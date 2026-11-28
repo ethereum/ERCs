@@ -6,18 +6,21 @@ interface IERC165 { function supportsInterface(bytes4 interfaceId) external view
 
 /// @title ProofRegistry — Reference implementation of ERC-XXXX (B-hybrid).
 /// @notice Normative text is `EIP-XXXX.md`. A satellite IERCXXXX registry:
-///         attach, flags, B-hybrid reads. Authorization is implementation-defined.
-/// @dev Authorization model (implementation-defined, satisfies EIP-XXXX § Authorization):
+///         attach, masked flag updates, B-hybrid reads.
+/// @dev Authorization & nonce model (satisfies EIP-XXXX § Authorization & § Definitions):
 ///        - Anyone may call `attachProof`.
-///        - `FLAG_VERIFIED` (bit 1) can only be set by an authorized verifier
-///          registered for the proof's `assetId`. The original submitter is
-///          NOT a verifier by default. Flags are not set at attach time.
-///        - `FLAG_FLAGGED` (bit 0) can be set by anyone but only cleared by the owner.
-///        - Custom flag bits (bits 2..255) can only be modified by the owner.
-///        - No-op calls (`flags == oldFlags`) return early without emitting `ProofFlagsUpdated`.
-///        - `proofId` uses the RECOMMENDED derivation with `attachNonce =
-///          getProofCount(assetId)` **before** the current attach is committed
-///          (first attach on an asset uses nonce `0`).
+///        - `proofId` uses the RECOMMENDED derivation with per-(assetId, submitter)
+///          `submitterNonce[assetId][msg.sender]`, initialized to `0` and incremented
+///          atomically by `+1` on each successful attach (unchanged on revert).
+///        - `FLAG_VERIFIED` (bit 1) can only be set or cleared by an authorized verifier
+///          registered for `assetId` (`isVerifier`). Submitters are NOT verifiers by default.
+///        - `FLAG_FLAGGED` (bit 0) can only be raised by a registered challenger for
+///          `assetId` (`isChallenger`) or `owner`, and only cleared by `owner`.
+///          Verifiers are NOT challengers by default (separation of duties).
+///        - Unsupported custom bits (bits 2..255) revert `UnsupportedFlagBit()` by default;
+///          extensions may override `_authorizeCustomFlags` to opt in bit-by-bit.
+///        - Overlapping masks `(setMask & clearMask) != 0` revert `ConflictingFlagMasks()`.
+///        - Authorized no-op calls (`newFlags == oldFlags`) return early without emitting.
 contract ProofRegistry is IERCXXXX, IERC165 {
     // ---------------------------------------------------------------------
     // Constants (EIP-XXXX § Constants)
@@ -27,6 +30,8 @@ contract ProofRegistry is IERCXXXX, IERC165 {
     uint256 public constant METADATA_HEAD_LEN = 96;
     uint256 public constant FLAG_FLAGGED = 1 << 0;
     uint256 public constant FLAG_VERIFIED = 1 << 1;
+
+    uint256 internal constant _RESERVED_FLAGS_MASK = FLAG_FLAGGED | FLAG_VERIFIED;
 
     /// @inheritdoc IERCXXXX
     uint256 public constant override MAX_METADATA_LEN = 16_384;
@@ -53,8 +58,14 @@ contract ProofRegistry is IERCXXXX, IERC165 {
     mapping(bytes32 => Proof) internal _proofs;
     mapping(bytes32 => bytes32[]) internal _byAsset;
 
-    /// @dev Verifier registry: assetId => verifier => allowed.
+    /// @notice Per-(assetId, submitter) monotonic attach nonce (starts at 0).
+    mapping(bytes32 => mapping(address => uint256)) public submitterNonce;
+
+    /// @dev Verifier registry: assetId => verifier => allowed (controls FLAG_VERIFIED).
     mapping(bytes32 => mapping(address => bool)) public isVerifier;
+
+    /// @dev Challenger registry: assetId => challenger => allowed (may raise FLAG_FLAGGED).
+    mapping(bytes32 => mapping(address => bool)) public isChallenger;
 
     address public owner;
 
@@ -67,14 +78,18 @@ contract ProofRegistry is IERCXXXX, IERC165 {
     error SelfReference();
     error ProofNotFound();
     error ProofIdCollision();
+    error ConflictingFlagMasks();
+    error UnsupportedFlagBit();
     error NotOwner();
     error NotVerifier();
+    error NotAuthorizedToFlag();
     error ZeroOwner();
 
     // ---------------------------------------------------------------------
     // Admin
     // ---------------------------------------------------------------------
     event VerifierSet(bytes32 indexed assetId, address indexed verifier, bool allowed);
+    event ChallengerSet(bytes32 indexed assetId, address indexed challenger, bool allowed);
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
     modifier onlyOwner() {
@@ -99,6 +114,11 @@ contract ProofRegistry is IERCXXXX, IERC165 {
         emit VerifierSet(assetId, verifier, allowed);
     }
 
+    function setChallenger(bytes32 assetId, address challenger, bool allowed) external onlyOwner {
+        isChallenger[assetId][challenger] = allowed;
+        emit ChallengerSet(assetId, challenger, allowed);
+    }
+
     // ---------------------------------------------------------------------
     // IERCXXXX
     // ---------------------------------------------------------------------
@@ -111,8 +131,8 @@ contract ProofRegistry is IERCXXXX, IERC165 {
         if (dependencies.length > MAX_DEPENDENCIES) revert DepsExceedMax();
         if (metadata.length > MAX_METADATA_LEN) revert MetadataTooLong();
 
-        // RECOMMENDED derivation: nonce = getProofCount(assetId) before commit.
-        uint256 nonce = _byAsset[assetId].length;
+        // RECOMMENDED derivation: per-(assetId, submitter) nonce before commit.
+        uint256 nonce = submitterNonce[assetId][msg.sender];
         proofId = keccak256(abi.encode(block.chainid, address(this), assetId, proofHash, msg.sender, nonce));
         if (_proofs[proofId].exists) revert ProofIdCollision();
 
@@ -134,36 +154,43 @@ contract ProofRegistry is IERCXXXX, IERC165 {
         p.dependencies = dependencies;
         p.exists = true;
 
+        submitterNonce[assetId][msg.sender] = nonce + 1;
         _byAsset[assetId].push(proofId);
 
         emit ProofAttached(assetId, proofId, msg.sender, metadataHash, metadata, dependencies);
     }
 
-    function setProofFlags(bytes32 proofId, uint256 flags) external virtual override {
+    function setProofFlags(bytes32 proofId, uint256 setMask, uint256 clearMask) external virtual override {
         Proof storage p = _proofs[proofId];
         if (!p.exists) revert ProofNotFound();
+        if ((setMask & clearMask) != 0) revert ConflictingFlagMasks();
 
-        uint256 oldFlags = p.flags;
-        if (flags == oldFlags) return;
-
-        uint256 diff = oldFlags ^ flags;
-        bool changingVerified = (diff & FLAG_VERIFIED) != 0;
-        bool changingFlagged = (diff & FLAG_FLAGGED) != 0;
-        bool changingCustom = (diff & ~(FLAG_FLAGGED | FLAG_VERIFIED)) != 0;
-
-        if (changingVerified) {
+        // Authorization is evaluated bit-by-bit solely on the requested masks,
+        // independent of unrelated bits in `p.flags`.
+        if (((setMask | clearMask) & FLAG_VERIFIED) != 0) {
             if (!isVerifier[p.assetId][msg.sender]) revert NotVerifier();
         }
-        if (changingFlagged) {
-            bool isSet = (flags & FLAG_FLAGGED) != 0;
-            if (!isSet && msg.sender != owner) revert NotOwner();
+        if ((setMask & FLAG_FLAGGED) != 0) {
+            if (msg.sender != owner && !isChallenger[p.assetId][msg.sender]) {
+                revert NotAuthorizedToFlag();
+            }
         }
-        if (changingCustom) {
+        if ((clearMask & FLAG_FLAGGED) != 0) {
             if (msg.sender != owner) revert NotOwner();
         }
 
-        p.flags = flags;
-        emit ProofFlagsUpdated(proofId, msg.sender, oldFlags, flags);
+        uint256 customSet = setMask & ~_RESERVED_FLAGS_MASK;
+        uint256 customClear = clearMask & ~_RESERVED_FLAGS_MASK;
+        if ((customSet | customClear) != 0) {
+            _authorizeCustomFlags(proofId, customSet, customClear);
+        }
+
+        uint256 oldFlags = p.flags;
+        uint256 newFlags = (oldFlags | setMask) & ~clearMask;
+        if (newFlags == oldFlags) return;
+
+        p.flags = newFlags;
+        emit ProofFlagsUpdated(proofId, msg.sender, oldFlags, newFlags);
     }
 
     function getProof(bytes32 proofId)
@@ -234,8 +261,14 @@ contract ProofRegistry is IERCXXXX, IERC165 {
     }
 
     // ---------------------------------------------------------------------
-    // Internals
+    // Internals / Extension Hooks
     // ---------------------------------------------------------------------
+    /// @dev Override in extensions to authorize and validate custom flag bits (2..255).
+    ///      Base `ProofRegistry` defines no custom flags and reverts on any unsupported bit.
+    function _authorizeCustomFlags(bytes32, uint256, uint256) internal virtual {
+        revert UnsupportedFlagBit();
+    }
+
     /// @dev `32 * floor(min(METADATA_HEAD_LEN, n) / 32)` → 0, 32, 64, or 96.
     function _wordAlignedHead(bytes calldata metadata) internal pure returns (bytes memory) {
         uint256 n = metadata.length;
