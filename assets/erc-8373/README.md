@@ -66,6 +66,20 @@ python3 canonicalization_check.py pq-key-binding-v1.canonicalization.json pq-key
 An independent on-chain anchor enforces the size bound at admission and proves canonical-form violations by a one-segment fraud proof. It is not part of these assets.
 
 
+## Member formats (`pq_key_binding.v1/member-formats`, decision D3, pending)
+
+| File | What it is |
+|------|------------|
+| `pq-key-binding-v1.member-format-vectors.json` | The published statements, unchanged (admitted), and one case per rule with one member of a published statement changed: address prefix and length, x-only case and prefix, a compressed key, `pq_pubkey` case, prefix and length for its `algorithm`, an unknown `algorithm`, string times, a negative `rotation_index`, content-address case and prefix, and missing required members. A lowercase address and an unknown member are admitted |
+| `member_format_check.py` | Checks each case; `--corpus FILE …` also checks every statement found in the given files |
+| `gen_member_format_vectors.py` | Regenerates the vectors from the published statements (deterministic) |
+| `mutants_member_format_check.py` | Mutation check: 18 mutants, each weakening one rule; the vectors must fail for every one |
+
+```
+python3 member_format_check.py pq-key-binding-v1.member-format-vectors.json --corpus $(ls *.json | grep -v member-format)
+python3 mutants_member_format_check.py
+```
+
 ## Signature fixtures (`pq_key_binding.v1/signatures`)
 
 | File | What it is |
