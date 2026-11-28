@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: CC0-1.0
 // Conformance runner: executes verify() against every fixture vector.
 import { readFileSync } from 'node:fs';
 import { verify, keccak256, blake2b256, TOPIC0, ERC165_INTERFACE_ID } from './verify.mjs';
