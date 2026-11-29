@@ -267,6 +267,8 @@ export async function verify(envelope, observationBytes, provider) {
   // 3.2 Fetch the receipt; it MUST exist and MUST have status == 1.
   const receipt = await provider.eth_getTransactionReceipt(envelope.tx_hash);
   if (!receipt) return reject('receipt_not_found');
+  // Pre-Byzantium receipts carry no status field: extraction fails (reject, do not throw).
+  if (receipt.status === undefined || receipt.status === null) return reject('receipt_status_missing');
   if (quantityToBigInt(receipt.status) !== 1n) return reject('receipt_reverted');
 
   // 3.3 Select the log by ARRAY POSITION within receipt.logs (zero-indexed).
