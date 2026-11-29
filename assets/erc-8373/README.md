@@ -110,7 +110,9 @@ The ERC's Test Cases section lists the normative file per facet and governs. For
 | Revocation | `pq-key-binding-v1.revocation-vectors.json` (+ `pq-key-binding-v0.revocation.json`) | Supersedes `pq-key-binding-v0.revocation-vectors.json`, kept unchanged |
 | Canonicalization | `pq-key-binding-v1.canonicalization-vectors.json` (+ `.canonicalization.json`) | Current |
 | Recovery classes | `recovery-classes-vectors.json` | Current |
-| Recovery D5 evidence precedence | `recovery-d5-precedence-vectors.json` | Draft, pending co-author agreement |
+| Recovery D5 evidence precedence | `recovery-d5-precedence-vectors.json` | Draft: P1, P2 and the original 25 cases |
+| Recovery D5 transitions | `recovery-d5-transition-vectors.json` | 46 cases by chugarchugarr, byte-identical to [erc8373-d5-recovery@be8125c](https://github.com/chugarchugarr/erc8373-d5-recovery/tree/be8125cfa354d95f783ed026aea4ba31b9fb89ce) (unchanged since `101dc73`), CC0-1.0, git blob `03a20af6`, SHA-256 `81e202b1…d1dd` |
+| Recovery commitment | `recovery-commitment-vectors.json` | Draft: 27 cases, Python and Node checkers |
 
 The Python checkers for the normative facets:
 
@@ -119,7 +121,7 @@ python3 cutoff_enforce.py pq-key-binding-v1.cutoff-vectors.json
 python3 cutoff_enforce.py pq-key-binding-v1.rotation-vectors.json
 python3 cutoff_enforce.py pq-key-binding-v1.revocation-vectors.json
 python3 canonicalization_check.py pq-key-binding-v1.canonicalization.json pq-key-binding-v1.canonicalization-vectors.json
-python3 recovery_check.py recovery-classes-vectors.json recovery-d5-precedence-vectors.json
+python3 recovery_check.py recovery-classes-vectors.json recovery-d5-precedence-vectors.json recovery-d5-transition-vectors.json
 ```
 
 `pq-key-binding-v0.per-agent-anchor.json` is an informative snapshot of one deployment's batch
