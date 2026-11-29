@@ -83,6 +83,13 @@ contract SettlementDeductionPolicy is ISettlementDeductionPolicy {
     }
 
     /// @inheritdoc ISettlementDeductionPolicy
+    /// @dev Zero is native currency, so an unannounced task reverts rather than read as zero.
+    function assetOf(uint256 taskId) external view returns (address) {
+        require(_deducted[taskId] != 0, "Deductions: unknown task");
+        return _asset[taskId];
+    }
+
+    /// @inheritdoc ISettlementDeductionPolicy
     function assignmentsOf(uint256 taskId, address payee) external view returns (Assignment[] memory) {
         return _assignments[taskId][payee];
     }

@@ -38,6 +38,10 @@ interface ISettlementDeductionPolicy is ISettlementDeductions {
     /// @notice The tax locked for `taskId` at its creation.
     function lockedTaxOf(uint256 taskId) external view returns (address treasury, uint16 bps);
 
+    /// @notice The asset `taskId` pays in, as announced by the escrow at its creation.
+    ///         Reverts for a task the escrow has not announced.
+    function assetOf(uint256 taskId) external view returns (address);
+
     /// @notice The payee's assignments on `taskId`, in the order they are served.
     function assignmentsOf(uint256 taskId, address payee) external view returns (Assignment[] memory);
 
