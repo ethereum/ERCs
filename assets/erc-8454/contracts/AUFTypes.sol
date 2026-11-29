@@ -10,7 +10,8 @@ struct UnitRef {
     uint32 version;
 }
 
-/// @notice Acknowledgment kinds (Section 5). Values above 4 are reserved for extensions.
+/// @notice Acknowledgment kinds (Section 5). The set is closed: an out-of-range value fails ABI decoding, so a new kind
+///         requires a revision of the interface.
 enum AckKind {
     None, // 0, invalid
     Participation, // 1 the acknowledging account takes part in the Unit
