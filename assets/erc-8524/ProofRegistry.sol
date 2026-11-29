@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: CC0-1.0
 pragma solidity ^0.8.20;
 
-import {IERCXXXX} from "./IERCXXXX.sol";
+import {IERC8524} from "./IERC8524.sol";
 interface IERC165 { function supportsInterface(bytes4 interfaceId) external view returns (bool); }
 
-/// @title ProofRegistry — Reference implementation of ERC-XXXX (B-hybrid).
-/// @notice Normative text is `EIP-XXXX.md`. A satellite IERCXXXX registry:
+/// @title ProofRegistry — Reference implementation of ERC-8524 (B-hybrid).
+/// @notice Normative text is `ERC-8524.md`. A satellite IERC8524 registry:
 ///         attach, masked flag updates, B-hybrid reads.
-/// @dev Authorization & nonce model (satisfies EIP-XXXX § Authorization & § Definitions):
+/// @dev Authorization & nonce model (satisfies ERC-8524 § Authorization & § Definitions):
 ///        - Anyone may call `attachProof`.
 ///        - `proofId` uses the RECOMMENDED derivation with per-(assetId, submitter)
 ///          `submitterNonce[assetId][msg.sender]`, initialized to `0` and incremented
@@ -21,11 +21,11 @@ interface IERC165 { function supportsInterface(bytes4 interfaceId) external view
 ///          extensions may override `_authorizeCustomFlags` to opt in bit-by-bit.
 ///        - Overlapping masks `(setMask & clearMask) != 0` revert `ConflictingFlagMasks()`.
 ///        - Authorized no-op calls (`newFlags == oldFlags`) return early without emitting.
-contract ProofRegistry is IERCXXXX, IERC165 {
+contract ProofRegistry is IERC8524, IERC165 {
     // ---------------------------------------------------------------------
-    // Constants (EIP-XXXX § Constants)
+    // Constants (ERC-8524 § Constants)
     // ---------------------------------------------------------------------
-    /// @dev Fixed by the ERC. Not part of IERCXXXX (uniform across implementations).
+    /// @dev Fixed by the ERC. Not part of IERC8524 (uniform across implementations).
     uint256 public constant MAX_DEPENDENCIES = 16;
     uint256 public constant METADATA_HEAD_LEN = 96;
     uint256 public constant FLAG_FLAGGED = 1 << 0;
@@ -33,10 +33,10 @@ contract ProofRegistry is IERCXXXX, IERC165 {
 
     uint256 internal constant _RESERVED_FLAGS_MASK = FLAG_FLAGGED | FLAG_VERIFIED;
 
-    /// @inheritdoc IERCXXXX
+    /// @inheritdoc IERC8524
     uint256 public constant override MAX_METADATA_LEN = 16_384;
 
-    /// @notice OPTIONAL EIP-XXXX page cap. `getAssetProofs` clamps `limit` to this.
+    /// @notice OPTIONAL ERC-8524 page cap. `getAssetProofs` clamps `limit` to this.
     uint256 public constant MAX_PAGE_SIZE = 100;
 
     // ---------------------------------------------------------------------
@@ -120,7 +120,7 @@ contract ProofRegistry is IERCXXXX, IERC165 {
     }
 
     // ---------------------------------------------------------------------
-    // IERCXXXX
+    // IERC8524
     // ---------------------------------------------------------------------
     function attachProof(
         bytes32 assetId,
@@ -257,7 +257,7 @@ contract ProofRegistry is IERCXXXX, IERC165 {
     // ERC-165
     // ---------------------------------------------------------------------
     function supportsInterface(bytes4 interfaceId) external pure override returns (bool) {
-        return interfaceId == type(IERCXXXX).interfaceId || interfaceId == type(IERC165).interfaceId;
+        return interfaceId == type(IERC8524).interfaceId || interfaceId == type(IERC165).interfaceId;
     }
 
     // ---------------------------------------------------------------------

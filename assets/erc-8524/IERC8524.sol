@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: CC0-1.0
 pragma solidity ^0.8.20;
 
-/// @title ERC-XXXX — Cryptographic Proof Attachment Standard
+/// @title ERC-8524 — Cryptographic Proof Attachment Standard
 /// @notice Minimal interface for attaching cryptographic proofs to arbitrary
 ///         on-chain assets through bounded DAG dependencies (B-hybrid).
-/// @dev    Normative text: `EIP-XXXX.md` at the repository root.
+/// @dev    Normative text: `ERC-8524.md` at the repository root.
 ///         ERC-165 id `0x1d613507` = XOR of the seven function selectors below
 ///         (return types ignored). Implementations MUST also support ERC-165
 ///         (`supportsInterface`). This file does **not** inherit IERC165: doing
-///         so would fold `supportsInterface` into `type(IERCXXXX).interfaceId`
+///         so would fold `supportsInterface` into `type(IERC8524).interfaceId`
 ///         and break the fixed id.
-interface IERCXXXX {
+interface IERC8524 {
     /// @dev ERC-165 identifier of this interface: XOR of the 7 external selectors below.
-    ///      IERCXXXX_INTERFACE_ID == 0x1d613507.
+    ///      IERC8524_INTERFACE_ID == 0x1d613507.
     /// @notice Emitted exactly once per successful `attachProof` call.
     /// @param assetId       The asset the proof is bound to.
     /// @param proofId       Unique identifier returned by `attachProof`.
@@ -41,7 +41,7 @@ interface IERCXXXX {
 
     /// @notice Attach a cryptographic proof to an asset.
     /// @dev MUST revert if `dependencies.length` exceeds the implementation cap
-    ///      (see EIP-XXXX "Constants"), if any dependency does not exist, or if
+    ///      (see ERC-8524 "Constants"), if any dependency does not exist, or if
     ///      `metadata` exceeds the implementation maximum length.
     /// @param assetId      Universal asset identifier (see "assetId" in Definitions).
     /// @param proofHash    Commitment to the off-chain proof data (typically `keccak256`).
@@ -60,7 +60,7 @@ interface IERCXXXX {
     /// @dev MUST revert if `proofId` does not exist or if `(setMask & clearMask) != 0`.
     ///      Computes `newFlags = (oldFlags | setMask) & ~clearMask`. Authorization is
     ///      evaluated bit-by-bit on the bits requested in `setMask` and `clearMask` per
-    ///      EIP-XXXX "Authorization", independent of unrelated bits in `oldFlags`.
+    ///      ERC-8524 "Authorization", independent of unrelated bits in `oldFlags`.
     ///      MUST emit `ProofFlagsUpdated` iff `newFlags != oldFlags`.
     /// @param proofId   The proof to update.
     /// @param setMask   Bitmask of flags to set to 1.
