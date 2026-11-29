@@ -360,7 +360,8 @@ contract BNPLManager is IBNPL, IOperatorManager, ReentrancyGuard {
         // ---- Step 3: Effects ----
         uint8 installmentNumber = o.paidInstallments + 1; // 1-indexed for event
         o.paidInstallments += 1;
-        o.paidAmount       += principal + lateFee;
+        o.paidAmount       += principal;    // principal only, not late fee
+        o.lateFeesPaid     += lateFee;      // track late fees separately
         o.nextPaymentDue   += o.installmentPeriod;
 
         bool completed = (o.paidInstallments == o.installments);

@@ -59,6 +59,7 @@ interface IBNPL {
         address     installmentAuthStrategy;
         uint256     totalAmount;
         uint256     paidAmount;
+        uint256     lateFeesPaid;
         uint256     downPaymentBps;
         uint8       installments;
         uint8       paidInstallments;
