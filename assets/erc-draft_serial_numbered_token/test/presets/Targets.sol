@@ -84,13 +84,15 @@ interface ITestToken {
     function frozenBalanceOf(address account) external view returns (uint256);
     function freezeReasonsOf(address account) external view returns (bytes32[] memory, uint256[] memory);
     function freezeReasonInfo(bytes32 reason) external view returns (string memory, string memory);
+    function canFreeze(bytes32 reason, address account) external view returns (bool);
+    function canUnfreeze(bytes32 reason, address account) external view returns (bool);
 
     function classSpanAt(uint256 serial) external view returns (bytes32 classId, uint256 length);
     function classAllows(bytes32 classId, address from, address to) external view returns (bool);
     function classesOf(address account) external view returns (bytes32[] memory, uint256[] memory);
     function classInfo(bytes32 classId) external view returns (string memory, string memory);
 
-    function consolidateSlices(uint256[] calldata starts, uint256[] calldata amounts) external returns (uint256 newStart);
+    function defragmentSlices(uint256[] calldata starts, uint256[] calldata amounts) external returns (uint256 newStart);
     function consolidatedSpanAt(uint256 serial)
         external
         view
@@ -110,7 +112,7 @@ interface ITestToken {
     function setClass(uint256 start, uint256 amount, bytes32 classId) external;
 }
 
-/// @dev What is wrong with the revert data of a consolidateSlices call on a token that keeps consolidation closed,
+/// @dev What is wrong with the revert data of a defragmentSlices call on a token that keeps consolidation closed,
 ///      when the arguments are valid and the serials are all held by the caller, not frozen and of the same class:
 ///      the data has to carry a custom error that is not an error about the arguments, holding, transferability or
 ///      consolidatability, and not a Panic (otherwise the call might have reverted for another reason, not because
@@ -143,7 +145,7 @@ abstract contract TokenTarget {
     ///      Consolidation belongs to the core interface and has no separate interface id, so the tests cannot tell
     ///      by supportsInterface, and each target marks it explicitly here: a target with consolidate true inherits the
     ///      consolidation module ERCXXXXConsolidation; in a target with consolidate false, consolidation is closed, and
-    ///      the tests assert the closed behavior (consolidateSlices always reverts, consolidatedSpanAt reports no
+    ///      the tests assert the closed behavior (defragmentSlices always reverts, consolidatedSpanAt reports no
     ///      consolidated serial).
     function _deployToken(address admin)
         internal

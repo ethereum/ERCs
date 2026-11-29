@@ -31,11 +31,12 @@ import "../presets/Targets.sol";
 abstract contract DraftSequencesBase is Test, TokenTarget {
     bytes32 internal constant TRANSFER_SIG = keccak256("Transfer(address,address,uint256)");
     bytes32 internal constant SERIAL_SIG = keccak256("SliceTransferred(address,address,uint256,uint256)");
-    bytes32 internal constant FORCED_SIG = keccak256("SliceForciblyTransferred(address,address,uint256,uint256)");
-    bytes32 internal constant FROZEN_SIG = keccak256("SliceFrozen(bytes32,uint256,uint256)");
+    bytes32 internal constant FORCED_SIG =
+        keccak256("SliceForciblyTransferred(address,address,address,uint256,uint256)");
+    bytes32 internal constant FROZEN_SIG = keccak256("SliceFrozen(bytes32,address,uint256,uint256)");
     bytes32 internal constant CLASS_SET_SIG = keccak256("SliceClassified(uint256,uint256,bytes32)");
-    bytes32 internal constant UNFROZEN_SIG = keccak256("SliceUnfrozen(bytes32,uint256,uint256)");
-    bytes32 internal constant CONSOL_SIG = keccak256("SliceConsolidated(address,uint256,uint256,uint256)");
+    bytes32 internal constant UNFROZEN_SIG = keccak256("SliceUnfrozen(bytes32,address,uint256,uint256)");
+    bytes32 internal constant CONSOL_SIG = keccak256("SliceConsolidated(address,address,uint256,uint256,uint256)");
     /// @dev ERC-165 identifier of the acceptance check ("Acceptance check" of the draft), which is also the selector
     ///      of the error ERCXXXXTransferRefused.
     bytes4 internal constant ACCEPTANCE_CHECK_ID = 0x29543499;
@@ -226,8 +227,8 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
         assertEq(t.decimals(), 6);
         // The two consolidation functions are in the core interface: the same id is declared whether or not
         // consolidation is open.
-        assertEq(type(IERCXXXX).interfaceId, bytes4(0x668ccf00));
-        assertEq(type(IERCXXXXFreezable).interfaceId, bytes4(0x6eb84bb0));
+        assertEq(type(IERCXXXX).interfaceId, bytes4(0x8fbd0cc8));
+        assertEq(type(IERCXXXXFreezable).interfaceId, bytes4(0xe3076627));
         assertEq(type(IERCXXXXClassified).interfaceId, bytes4(0xb62c1e43));
         assertEq(type(IERCXXXXAcceptance).interfaceId, bytes4(0x4689efd4));
         assertEq(IERCXXXX.ERCXXXXTransferRefused.selector, ACCEPTANCE_CHECK_ID);
@@ -277,7 +278,9 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
         vm.skip(!hasFreeze);
         _firstSequence();
 
-        // 5
+        // 5 (admin plays F)
+        assertTrue(t.canFreeze(r1, admin), "canFreeze(r1, F)");
+        _assertRefusedCallersRevert(r1, 0, 100, true);
         vm.prank(admin);
         t.freezeSlice(0, 100, r1);
         {
@@ -286,6 +289,7 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
             for (uint256 i; i < logs.length; ++i) {
                 if (logs[i].topics[0] != FROZEN_SIG) continue;
                 assertEq(logs[i].topics[1], r1, "SliceFrozen reason");
+                assertEq(address(uint160(uint256(logs[i].topics[2]))), admin, "SliceFrozen operator");
                 (uint256 start, uint256 amount) = abi.decode(logs[i].data, (uint256, uint256));
                 for (uint256 s = start; s < start + amount; ++s) {
                     fm[s] = true;
@@ -349,9 +353,22 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
         assertEq(entries, 1);
         assertEq(amt, 50);
 
-        // 8
+        // 8 (admin plays U)
+        assertTrue(t.canUnfreeze(r1, admin), "canUnfreeze(r1, U)");
+        _assertRefusedCallersRevert(r1, 0, 100, false);
+        vm.getRecordedLogs();
         vm.prank(admin);
         t.unfreezeSlice(0, 100, r1);
+        {
+            Vm.Log[] memory logs = vm.getRecordedLogs();
+            uint256 n;
+            for (uint256 i; i < logs.length; ++i) {
+                if (logs[i].emitter != address(t) || logs[i].topics[0] != UNFROZEN_SIG) continue;
+                assertEq(address(uint160(uint256(logs[i].topics[2]))), admin, "SliceUnfrozen operator");
+                ++n;
+            }
+            assertGt(n, 0, "step 8 SliceUnfrozen");
+        }
         (f,) = t.frozenSpanAt(0);
         assertTrue(f);
         _assertTransferableForAnyTo(A, 0);
@@ -680,7 +697,25 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
         assertTrue(len >= 1 && len <= 20);
     }
 
+    /// @dev Steps 5 and 8 of test-cases.md: each candidate for which canFreeze (freeze) or canUnfreeze
+    ///      returns false reverts when it makes the step's call. The candidates are the named addresses
+    ///      of the sequences and this test contract; at least one of them has to be refused.
+    function _assertRefusedCallersRevert(bytes32 reason, uint256 start, uint256 amount, bool freeze) internal {
+        address[8] memory xs = [A, B, C, D, M, T, Z, address(this)];
+        uint256 refused;
+        for (uint256 i; i < xs.length; ++i) {
+            if (freeze ? t.canFreeze(reason, xs[i]) : t.canUnfreeze(reason, xs[i])) continue;
+            ++refused;
+            vm.prank(xs[i]);
+            vm.expectRevert();
+            if (freeze) t.freezeSlice(start, amount, reason);
+            else t.unfreezeSlice(start, amount, reason);
+        }
+        assertGt(refused, 0, "no refused caller to try");
+    }
+
     /// @dev Exactly one SliceForciblyTransferred, with the same arguments as the call, and after the Transfer.
+    ///      Its operator is E, the caller of the forced operation, which is admin here.
     function _checkForcedLogs(Vm.Log[] memory logs, address from, address to, uint256 start, uint256 amount)
         internal
         view
@@ -695,6 +730,7 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
                 assertTrue(transferAt != type(uint256).max && i > transferAt, "SliceForciblyTransferred before Transfer");
                 assertEq(address(uint160(uint256(logs[i].topics[1]))), from);
                 assertEq(address(uint160(uint256(logs[i].topics[2]))), to);
+                assertEq(address(uint160(uint256(logs[i].topics[3]))), admin, "SliceForciblyTransferred operator");
                 (uint256 s, uint256 a) = abi.decode(logs[i].data, (uint256, uint256));
                 assertEq(s, start);
                 assertEq(a, amount);
@@ -705,8 +741,9 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
 
     // ───────────────────────── Consolidation sequence ─────────────────────────
 
-    /// @dev The SliceConsolidated events of this call equal (account, starts[i], newStarts[i], amounts[i]) in order,
-    ///      and there is no Transfer or SliceTransferred.
+    /// @dev The SliceConsolidated events of this call equal (account, account, starts[i], newStarts[i], amounts[i])
+    ///      in order, and there is no Transfer or SliceTransferred.
+    ///      The operator equals the account because every defragmentation in test-cases.md is made by the holder.
     function _checkConsolidated(
         Vm.Log[] memory logs,
         address account,
@@ -722,6 +759,7 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
             if (sig != CONSOL_SIG) continue;
             assertLt(k, starts.length, "too many SliceConsolidated");
             assertEq(address(uint160(uint256(logs[i].topics[1]))), account, "SliceConsolidated.account");
+            assertEq(address(uint160(uint256(logs[i].topics[2]))), account, "SliceConsolidated.operator");
             (uint256 s, uint256 ns, uint256 a) = abi.decode(logs[i].data, (uint256, uint256, uint256));
             assertEq(s, starts[k], "SliceConsolidated.start");
             assertEq(ns, newStarts[k], "SliceConsolidated.newStart");
@@ -733,6 +771,7 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
 
     /// @dev The set of serials covered by the SliceFrozen or SliceUnfrozen events (chosen by sig) of this call whose
     ///      reason is `reason`.
+    ///      Every such event, including those for successors, has the caller (admin) as operator.
     function _freezeEventMask(Vm.Log[] memory logs, bytes32 sig, bytes32 reason, uint256 size)
         internal
         view
@@ -742,6 +781,7 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
         for (uint256 i; i < logs.length; ++i) {
             if (logs[i].emitter != address(t) || logs[i].topics[0] != sig) continue;
             assertEq(logs[i].topics[1], reason, "event reason");
+            assertEq(address(uint160(uint256(logs[i].topics[2]))), admin, "event operator");
             (uint256 start, uint256 amount) = abi.decode(logs[i].data, (uint256, uint256));
             assertGt(amount, 0, "event amount");
             for (uint256 s = start; s < start + amount; ++s) {
@@ -773,7 +813,7 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
 
         // 2
         vm.prank(B);
-        assertEq(t.consolidateSlices(_three(10, 30, 50), _three(10, 10, 5)), 100, "step 2 newStart");
+        assertEq(t.defragmentSlices(_three(10, 30, 50), _three(10, 10, 5)), 100, "step 2 newStart");
         _checkConsolidated(vm.getRecordedLogs(), B, _three(10, 30, 50), _three(100, 110, 120), _three(10, 10, 5));
         assertEq(t.serialsIssued(), 125);
         assertEq(t.balanceOf(A), 70);
@@ -798,28 +838,28 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, B, 10, 1));
         t.transferSlices(A, _one(10), _one(1));
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, B, 10, 1));
-        t.consolidateSlices(_one(10), _one(1));
+        t.defragmentSlices(_one(10), _one(1));
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, B, 120, 10));
-        t.consolidateSlices(_one(120), _one(10));
+        t.defragmentSlices(_one(120), _one(10));
         vm.expectRevert();
-        t.consolidateSlices(_one(55), _one(0));
+        t.defragmentSlices(_one(55), _one(0));
         vm.expectRevert();
-        t.consolidateSlices(new uint256[](0), new uint256[](0));
+        t.defragmentSlices(new uint256[](0), new uint256[](0));
         vm.expectRevert();
-        t.consolidateSlices(_two(55, 100), _one(1));
+        t.defragmentSlices(_two(55, 100), _one(1));
         vm.expectRevert();
-        t.consolidateSlices(_two(100, 55), _two(1, 1));
+        t.defragmentSlices(_two(100, 55), _two(1, 1));
         vm.expectRevert();
-        t.consolidateSlices(_two(100, 105), _two(10, 1));
+        t.defragmentSlices(_two(100, 105), _two(10, 1));
         vm.stopPrank();
         vm.prank(A);
         vm.expectRevert();
-        t.consolidateSlices(_one(55), _one(1));
+        t.defragmentSlices(_one(55), _one(1));
 
         // 4
         vm.getRecordedLogs();
         vm.prank(B);
-        assertEq(t.consolidateSlices(_two(55, 100), _two(5, 10)), 125, "step 4 newStart");
+        assertEq(t.defragmentSlices(_two(55, 100), _two(5, 10)), 125, "step 4 newStart");
         _checkConsolidated(vm.getRecordedLogs(), B, _two(55, 100), _two(125, 130), _two(5, 10));
         assertEq(t.serialsIssued(), 140);
         assertEq(t.balanceOf(B), 30);
@@ -831,7 +871,7 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
 
     // ───────────────────────── Tokens that keep consolidation closed ─────────────────────────
     // Clause 7 of "Consolidation" of the draft: a contract that does not open consolidation MAY make
-    // consolidateSlices revert for every caller; such a contract has no consolidated serials.
+    // defragmentSlices revert for every caller; such a contract has no consolidated serials.
     // The tests below consolidate slices with valid arguments, all held by the caller, not frozen and of the same
     // class, and require the call to revert with an error that is not about the arguments, holding, transferability
     // or consolidatability (otherwise the revert might have another cause); the state does not change, and
@@ -845,8 +885,8 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
         uint256 supply = t.totalSupply();
         uint256 slices = t.sliceCount(account);
         vm.prank(account);
-        try t.consolidateSlices(starts, amounts) returns (uint256) {
-            fail("consolidateSlices succeeded on a token that keeps consolidation closed");
+        try t.defragmentSlices(starts, amounts) returns (uint256) {
+            fail("defragmentSlices succeeded on a token that keeps consolidation closed");
         } catch (bytes memory err) {
             assertEq(closedConsolidationErrorProblem(err), "", "closed consolidation reverted for another reason");
         }
@@ -889,9 +929,9 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
         // calls with invalid arguments of course revert as well
         vm.startPrank(B);
         vm.expectRevert();
-        t.consolidateSlices(new uint256[](0), new uint256[](0));
+        t.defragmentSlices(new uint256[](0), new uint256[](0));
         vm.expectRevert();
-        t.consolidateSlices(_one(55), _one(0));
+        t.defragmentSlices(_one(55), _one(0));
         vm.stopPrank();
     }
 
@@ -937,7 +977,7 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
         t.transferSlices(A, _one(135), _one(1));
         vm.prank(B);
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, B, 130, 10));
-        t.consolidateSlices(_one(130), _one(10));
+        t.defragmentSlices(_one(130), _one(10));
 
         // 7
         vm.prank(admin);
@@ -964,7 +1004,7 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
         t.unfreezeSlice(100, 5, r1);
         assertEq(t.frozenBalanceOf(B), 0);
         vm.prank(B);
-        assertEq(t.consolidateSlices(_one(130), _one(10)), 140);
+        assertEq(t.defragmentSlices(_one(130), _one(10)), 140);
         assertEq(t.balanceOf(A), 70);
         assertEq(t.balanceOf(B), 30);
         assertEq(t.totalSupply(), 100);
@@ -1028,14 +1068,14 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
         // 2
         vm.startPrank(A);
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 11, 5));
-        t.consolidateSlices(_two(0, 11), _two(10, 5));
+        t.defragmentSlices(_two(0, 11), _two(10, 5));
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 21, 5));
-        t.consolidateSlices(_two(11, 21), _two(5, 5));
+        t.defragmentSlices(_two(11, 21), _two(5, 5));
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 20, 2));
-        t.consolidateSlices(_one(20), _one(2));
+        t.defragmentSlices(_one(20), _one(2));
 
         // 3
-        assertEq(t.consolidateSlices(_two(0, 21), _two(10, 10)), 31);
+        assertEq(t.defragmentSlices(_two(0, 21), _two(10, 10)), 31);
         vm.stopPrank();
         {
             Vm.Log[] memory logs = vm.getRecordedLogs();
@@ -1067,7 +1107,7 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
 
         // 4
         vm.prank(A);
-        assertEq(t.consolidateSlices(_one(11), _one(10)), 51);
+        assertEq(t.defragmentSlices(_one(11), _one(10)), 51);
         {
             Vm.Log[] memory logs = vm.getRecordedLogs();
             for (uint256 i; i < logs.length; ++i) {

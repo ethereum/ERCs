@@ -1,6 +1,8 @@
 # Gas measurements: transfers, freezing, consolidation
 
 > This file accompanies the draft ERC "Serial-Numbered Fungible Tokens". It reports gas measurements of the reference implementation in this directory, compared with a plain ERC-20 and a gas-optimized variant.
+>
+> Note: the figures here were measured on the previous revision of the reference implementation. Since then the reference implementation has changed with the draft: every freezing and unfreezing function checks `canFreeze` / `canUnfreeze`, the events of freezing and of forced operations carry the `operator`, and consolidation has been renamed defragmentation. These changes raise the figures slightly, and for code sizes README.md is the current source; figures measured on the current revision will replace the ones in this file.
 
 The figures compare three tokens:
 

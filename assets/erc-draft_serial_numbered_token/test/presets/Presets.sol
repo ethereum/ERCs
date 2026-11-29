@@ -75,8 +75,12 @@ abstract contract FreezeAdmin is ERCXXXXFreezable, TestAdmin {
         _setReasonInfo(reason, name_, uri);
     }
 
-    function _authorizeFreeze(address caller, bytes32, bool) internal view override {
-        _checkAdmin(caller);
+    function canFreeze(bytes32, address account) public view override returns (bool) {
+        return account == admin;
+    }
+
+    function canUnfreeze(bytes32, address account) public view override returns (bool) {
+        return account == admin;
     }
 
     function _authorizeForced(address caller, address, address) internal view override {
@@ -337,12 +341,12 @@ abstract contract PresetAll is PresetBase, FreezeAdmin, ClassAdmin, ERCXXXXTidy,
 // and no limit on the number of slices of the account.
 
 abstract contract PresetCoreConsol is PresetBase, ERCXXXXConsolidation {
-    function consolidateSlices(uint256[] calldata starts, uint256[] calldata amounts)
+    function defragmentSlices(uint256[] calldata starts, uint256[] calldata amounts)
         public
         override(ERCXXXX, ERCXXXXConsolidation)
         returns (uint256)
     {
-        return super.consolidateSlices(starts, amounts);
+        return super.defragmentSlices(starts, amounts);
     }
 
     function consolidatedSpanAt(uint256 serial)
@@ -369,12 +373,12 @@ abstract contract PresetCoreConsol is PresetBase, ERCXXXXConsolidation {
 }
 
 abstract contract PresetFreezeConsol is PresetBase, FreezeAdmin, ERCXXXXTidy, ERCXXXXConsolidation {
-    function consolidateSlices(uint256[] calldata starts, uint256[] calldata amounts)
+    function defragmentSlices(uint256[] calldata starts, uint256[] calldata amounts)
         public
         override(ERCXXXX, ERCXXXXConsolidation)
         returns (uint256)
     {
-        return super.consolidateSlices(starts, amounts);
+        return super.defragmentSlices(starts, amounts);
     }
 
     function consolidatedSpanAt(uint256 serial)
@@ -418,12 +422,12 @@ abstract contract PresetFreezeConsol is PresetBase, FreezeAdmin, ERCXXXXTidy, ER
 }
 
 abstract contract PresetClassConsol is PresetBase, ClassAdmin, ERCXXXXTidy, ERCXXXXConsolidation {
-    function consolidateSlices(uint256[] calldata starts, uint256[] calldata amounts)
+    function defragmentSlices(uint256[] calldata starts, uint256[] calldata amounts)
         public
         override(ERCXXXX, ERCXXXXConsolidation)
         returns (uint256)
     {
-        return super.consolidateSlices(starts, amounts);
+        return super.defragmentSlices(starts, amounts);
     }
 
     function consolidatedSpanAt(uint256 serial)
@@ -483,12 +487,12 @@ abstract contract PresetClassConsol is PresetBase, ClassAdmin, ERCXXXXTidy, ERCX
 }
 
 abstract contract PresetBothConsol is PresetBase, FreezeAdmin, ClassAdmin, ERCXXXXTidy, ERCXXXXConsolidation {
-    function consolidateSlices(uint256[] calldata starts, uint256[] calldata amounts)
+    function defragmentSlices(uint256[] calldata starts, uint256[] calldata amounts)
         public
         override(ERCXXXX, ERCXXXXConsolidation)
         returns (uint256)
     {
-        return super.consolidateSlices(starts, amounts);
+        return super.defragmentSlices(starts, amounts);
     }
 
     function consolidatedSpanAt(uint256 serial)

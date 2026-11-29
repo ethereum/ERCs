@@ -12,11 +12,11 @@ import {SerialHoldingsStack} from "../holdings/SerialHoldingsStack.sol";
 
 /// @title ERCXXXXExampleToken
 /// @notice One concrete token that combines the core with the freezing extension, the classification
-///         extension with the example allowlist class, the acceptance check, open consolidation and the
+///         extension with the example allowlist class, the acceptance check, open defragmentation and the
 ///         tidying entry point `tidySlices`, on the slice stack with the default selection rule.
-///         It has no burn module. A single admin mints, describes reasons, defines classes, sets permitted
-///         recipients and classes, and is the only caller that can freeze, unfreeze and execute forced
-///         operations.
+///         It has no burn module and does not implement the on-behalf defragmentation extension. A single
+///         admin mints, describes reasons, defines classes, sets permitted recipients and classes, and is
+///         the only caller that can freeze, unfreeze and execute forced operations.
 ///
 ///         This is an example for reading. It is not audited, and its single admin is not a recommendation
 ///         of a permission model.
@@ -90,10 +90,15 @@ contract ERCXXXXExampleToken is
         _setClass(start, amount, classId);
     }
 
-    // Authorization hooks of the freezing extension.
+    // Authorization of the freezing extension. The freezing extension checks canFreeze and canUnfreeze
+    // against the caller of every freeze and release; forced operations are checked by _authorizeForced.
 
-    function _authorizeFreeze(address caller, bytes32, bool) internal view override {
-        _checkAdmin(caller);
+    function canFreeze(bytes32, address account) public view override returns (bool) {
+        return account == admin;
+    }
+
+    function canUnfreeze(bytes32, address account) public view override returns (bool) {
+        return account == admin;
     }
 
     function _authorizeForced(address caller, address, address) internal view override {
@@ -104,9 +109,9 @@ contract ERCXXXXExampleToken is
         if (caller != admin) revert NotAdmin(caller);
     }
 
-    // Consolidation keeps the module's defaults: any holder, at least 1 group, no slice threshold.
+    // Defragmentation keeps the module's defaults: any holder, at least 1 group, no slice threshold.
     // A real token should override _minConsolidationSlices and _consolidationThreshold
-    // (see "Costs of consolidation" in the draft).
+    // (see "Costs of defragmentation" in the draft).
 
     // The overrides below only resolve the linearization.
 
@@ -119,12 +124,12 @@ contract ERCXXXXExampleToken is
         return super.supportsInterface(interfaceId);
     }
 
-    function consolidateSlices(uint256[] calldata starts, uint256[] calldata amounts)
+    function defragmentSlices(uint256[] calldata starts, uint256[] calldata amounts)
         public
         override(ERCXXXX, ERCXXXXConsolidation)
         returns (uint256)
     {
-        return super.consolidateSlices(starts, amounts);
+        return super.defragmentSlices(starts, amounts);
     }
 
     function consolidatedSpanAt(uint256 serial)

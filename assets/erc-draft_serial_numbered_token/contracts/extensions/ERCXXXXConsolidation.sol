@@ -6,7 +6,7 @@ import {SerialConsolidations} from "../utils/SerialConsolidations.sol";
 
 /// @title ERCXXXXConsolidation: the module that opens consolidation
 /// @notice Consolidation belongs to the core interface ("Consolidation" in the draft), and the core contract ERCXXXX
-///         keeps it closed by default: consolidateSlices always reverts.
+///         keeps it closed by default: defragmentSlices always reverts.
 ///         A token that inherits this module opens consolidation: a holder moves its scattered units onto one slice
 ///         of newly issued consecutive serials, and the correspondence between old and new serials is recorded in
 ///         the contract and queried with consolidatedSpanAt. This module overrides these two functions of the core
@@ -70,7 +70,7 @@ abstract contract ERCXXXXConsolidation is ERCXXXX {
 
     // ───────────────────────── The two consolidation functions of IERCXXXX ─────────────────────────
 
-    function consolidateSlices(uint256[] calldata starts, uint256[] calldata amounts)
+    function defragmentSlices(uint256[] calldata starts, uint256[] calldata amounts)
         public
         virtual
         override

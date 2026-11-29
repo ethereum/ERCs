@@ -148,7 +148,8 @@ library SerialConsolidations {
         for (uint256 k; k < starts.length; ++k) {
             uint256 a = starts[k];
             uint256 len = amounts[k];
-            emit IERCXXXX.SliceConsolidated(account, a, p, len);
+            // The token reaches this library by DELEGATECALL, so msg.sender is the token's caller (the operator).
+            emit IERCXXXX.SliceConsolidated(account, msg.sender, a, p, len);
             if (gLen != 0 && a == gOld + gLen) {
                 gLen += len;
             } else {

@@ -20,7 +20,9 @@ import "../presets/Targets.sol";
 abstract contract ForcedAtAndTidyBase is Test, TokenTarget {
     event Transfer(address indexed from, address indexed to, uint256 value);
     event SliceTransferred(address indexed from, address indexed to, uint256 start, uint256 amount);
-    event SliceForciblyTransferred(address indexed from, address indexed to, uint256 start, uint256 amount);
+    event SliceForciblyTransferred(
+        address indexed from, address indexed to, address indexed operator, uint256 start, uint256 amount
+    );
 
     bytes32 internal constant DEFAULT = bytes32(0);
     bytes32 internal constant FROZEN = keccak256("ERCXXXX.pile.frozen");
@@ -152,7 +154,7 @@ abstract contract ForcedAtAndTidyBase is Test, TokenTarget {
         vm.expectEmit(address(t));
         emit Transfer(A, address(0), 10);
         vm.expectEmit(address(t));
-        emit SliceForciblyTransferred(A, address(0), 25, 10);
+        emit SliceForciblyTransferred(A, address(0), admin, 25, 10);
         vm.recordLogs();
         _destroyAt(A, 25, 10, DEFAULT, 0);
         assertEq(vm.getRecordedLogs().length, 3, "exactly three events");
@@ -178,7 +180,7 @@ abstract contract ForcedAtAndTidyBase is Test, TokenTarget {
         vm.expectEmit(address(t));
         emit Transfer(A, C, 40);
         vm.expectEmit(address(t));
-        emit SliceForciblyTransferred(A, C, 60, 40);
+        emit SliceForciblyTransferred(A, C, admin, 60, 40);
         vm.prank(admin);
         t.forcedTransferSliceAt(A, C, 60, 40, FROZEN, 0);
 

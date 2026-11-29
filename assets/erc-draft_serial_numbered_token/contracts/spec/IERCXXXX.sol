@@ -12,8 +12,11 @@ interface IERCXXXX /* is IERC20, IERC165 */ {
     /// @notice Emitted when the units with the `amount` consecutive serials starting at `start`,
     ///         held by `account`, are given the `amount` consecutive serials starting at
     ///         `newStart`.
-    /// @dev The unit with the serial `start + i` receives the serial `newStart + i`.
-    event SliceConsolidated(address indexed account, uint256 start, uint256 newStart, uint256 amount);
+    /// @dev The unit with the serial `start + i` receives the serial `newStart + i`. `operator` is
+    ///      the caller of the call in which the defragmentation took place.
+    event SliceConsolidated(
+        address indexed account, address indexed operator, uint256 start, uint256 newStart, uint256 amount
+    );
 
     /// @notice `from` holds at least `amount` units, but only `transferable` of them may currently
     ///         be moved to `to`.
@@ -66,7 +69,7 @@ interface IERCXXXX /* is IERC20, IERC165 */ {
     ///      if the arrays are empty or differ in length, if any amount is zero, if the slices are
     ///      not in ascending order of `start` or overlap, or if any of these serials is not held
     ///      by the caller.
-    function consolidateSlices(uint256[] calldata starts, uint256[] calldata amounts)
+    function defragmentSlices(uint256[] calldata starts, uint256[] calldata amounts)
         external
         returns (uint256 newStart);
 

@@ -22,16 +22,18 @@ import "../presets/Targets.sol";
 ///      one concrete contract for each combination that opens consolidation (at the end of the file); tests that use
 ///      freezing or classification are skipped on combinations that do not support them.
 abstract contract ConsolidationBase is Test, TokenTarget {
-    event SliceConsolidated(address indexed account, uint256 start, uint256 newStart, uint256 amount);
-    event SliceFrozen(bytes32 indexed reason, uint256 start, uint256 amount);
-    event SliceUnfrozen(bytes32 indexed reason, uint256 start, uint256 amount);
+    event SliceConsolidated(
+        address indexed account, address indexed operator, uint256 start, uint256 newStart, uint256 amount
+    );
+    event SliceFrozen(bytes32 indexed reason, address indexed operator, uint256 start, uint256 amount);
+    event SliceUnfrozen(bytes32 indexed reason, address indexed operator, uint256 start, uint256 amount);
     event SliceClassified(uint256 start, uint256 amount, bytes32 classId);
 
     bytes32 internal constant TRANSFER_SIG = keccak256("Transfer(address,address,uint256)");
     bytes32 internal constant SERIAL_SIG = keccak256("SliceTransferred(address,address,uint256,uint256)");
-    bytes32 internal constant CONSOL_SIG = keccak256("SliceConsolidated(address,uint256,uint256,uint256)");
-    bytes32 internal constant FROZEN_SIG = keccak256("SliceFrozen(bytes32,uint256,uint256)");
-    bytes32 internal constant UNFROZEN_SIG = keccak256("SliceUnfrozen(bytes32,uint256,uint256)");
+    bytes32 internal constant CONSOL_SIG = keccak256("SliceConsolidated(address,address,uint256,uint256,uint256)");
+    bytes32 internal constant FROZEN_SIG = keccak256("SliceFrozen(bytes32,address,uint256,uint256)");
+    bytes32 internal constant UNFROZEN_SIG = keccak256("SliceUnfrozen(bytes32,address,uint256,uint256)");
     bytes32 internal constant CLASS_SIG = keccak256("SliceClassified(uint256,uint256,bytes32)");
 
     ITestToken internal t;
@@ -97,7 +99,7 @@ abstract contract ConsolidationBase is Test, TokenTarget {
 
     function _consolidate(address who, uint256[] memory s, uint256[] memory a) internal returns (uint256) {
         vm.prank(who);
-        return t.consolidateSlices(s, a);
+        return t.defragmentSlices(s, a);
     }
 
     function _arr(uint256 x) internal pure returns (uint256[] memory r) {
@@ -223,7 +225,7 @@ abstract contract ConsolidationBase is Test, TokenTarget {
     ///      core, and there is no separate id for consolidation.
     function test_supportsInterface() public view {
         assertTrue(t.supportsInterface(type(IERCXXXX).interfaceId));
-        assertEq(type(IERCXXXX).interfaceId, bytes4(0x668ccf00));
+        assertEq(type(IERCXXXX).interfaceId, bytes4(0x8fbd0cc8));
     }
 
     // ───────────────────────── Consolidation: argument checks (clause 4 of "Consolidation") ─────────────────────────
@@ -233,48 +235,48 @@ abstract contract ConsolidationBase is Test, TokenTarget {
         _mint(A, 4); // A: 6..9
         vm.startPrank(A);
         vm.expectRevert(ERCXXXX.ERCXXXXInvalidRanges.selector);
-        t.consolidateSlices(new uint256[](0), new uint256[](0));
+        t.defragmentSlices(new uint256[](0), new uint256[](0));
         vm.expectRevert(ERCXXXX.ERCXXXXInvalidRanges.selector);
-        t.consolidateSlices(_arr(0, 2), _arr(1));
+        t.defragmentSlices(_arr(0, 2), _arr(1));
         vm.expectRevert(ERCXXXX.ERCXXXXInvalidRanges.selector);
-        t.consolidateSlices(_arr(0), _arr(1, 1));
+        t.defragmentSlices(_arr(0), _arr(1, 1));
         vm.expectRevert(ERCXXXX.ERCXXXXInvalidRanges.selector);
-        t.consolidateSlices(_arr(0, 2), _arr(1, 0));
+        t.defragmentSlices(_arr(0, 2), _arr(1, 0));
         // overlapping
         vm.expectRevert(ERCXXXX.ERCXXXXInvalidRanges.selector);
-        t.consolidateSlices(_arr(6, 7), _arr(2, 2));
+        t.defragmentSlices(_arr(6, 7), _arr(2, 2));
         // not in ascending order of start
         vm.expectRevert(ERCXXXX.ERCXXXXInvalidRanges.selector);
-        t.consolidateSlices(_arr(2, 0), _arr(1, 1));
+        t.defragmentSlices(_arr(2, 0), _arr(1, 1));
         // not held by the caller: another account's, partly another account's, not yet issued, partly not yet
         // issued; the error names the first slice that contains such a serial
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 1, 1));
-        t.consolidateSlices(_arr(0, 1), _arr(1, 1));
+        t.defragmentSlices(_arr(0, 1), _arr(1, 1));
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 4, 3));
-        t.consolidateSlices(_arr(0, 4), _arr(1, 3));
+        t.defragmentSlices(_arr(0, 4), _arr(1, 3));
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 10, 1));
-        t.consolidateSlices(_arr(0, 10), _arr(1, 1));
+        t.defragmentSlices(_arr(0, 10), _arr(1, 1));
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 8, 5));
-        t.consolidateSlices(_arr(8), _arr(5));
+        t.defragmentSlices(_arr(8), _arr(5));
         // the error in the earlier slice is found before the form error in the arrays
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 20, 1));
-        t.consolidateSlices(_arr(20, 30), _arr(1, 0));
+        t.defragmentSlices(_arr(20, 30), _arr(1, 0));
         vm.stopPrank();
         // destroyed serials
         vm.prank(A);
         t.burnSlices(_arr(4), _arr(1));
         vm.prank(A);
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 4, 1));
-        t.consolidateSlices(_arr(0, 4), _arr(1, 1));
+        t.defragmentSlices(_arr(0, 4), _arr(1, 1));
         // consolidated serials
         _consolidate(A, _arr(0), _arr(1));
         vm.prank(A);
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 0, 1));
-        t.consolidateSlices(_arr(0), _arr(1));
+        t.defragmentSlices(_arr(0), _arr(1));
         // an account with no holdings at all
         vm.prank(B);
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, B, 6, 1));
-        t.consolidateSlices(_arr(6), _arr(1));
+        t.defragmentSlices(_arr(6), _arr(1));
         // none of the failed calls above changed anything
         assertEq(t.balanceOf(A), 6);
         assertEq(t.serialsIssued(), 11);
@@ -302,6 +304,7 @@ abstract contract ConsolidationBase is Test, TokenTarget {
         for (uint256 i; i < logs.length; ++i) {
             if (logs[i].emitter != address(t) || logs[i].topics[0] != CONSOL_SIG) continue;
             assertEq(address(uint160(uint256(logs[i].topics[1]))), A, "SliceConsolidated.account");
+            assertEq(address(uint160(uint256(logs[i].topics[2]))), A, "SliceConsolidated.operator");
             (uint256 s, uint256 ns, uint256 a) = abi.decode(logs[i].data, (uint256, uint256, uint256));
             if (seen == 0) assertEq(abi.encode(s, ns, a), abi.encode(uint256(2), uint256(12), uint256(1)));
             else assertEq(abi.encode(s, ns, a), abi.encode(uint256(6), uint256(13), uint256(3)));
@@ -487,7 +490,7 @@ abstract contract ConsolidationBase is Test, TokenTarget {
         vm.expectRevert(
             abi.encodeWithSelector(ERCXXXX.ERCXXXXIssuanceOverflow.selector, type(uint128).max - 5, 10)
         );
-        t.consolidateSlices(_arr(s), _arr(10));
+        t.defragmentSlices(_arr(s), _arr(10));
         // a consolidation that fits still succeeds
         uint256 n = _consolidate(A, _arr(s, s + 5), _arr(2, 3));
         assertEq(n, type(uint128).max - 5);
@@ -507,17 +510,17 @@ abstract contract ConsolidationBase is Test, TokenTarget {
         _freeze(4, 1, R1);
         vm.startPrank(A);
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 4, 1));
-        t.consolidateSlices(_arr(0, 2, 4, 6), _arr(1, 1, 1, 1));
+        t.defragmentSlices(_arr(0, 2, 4, 6), _arr(1, 1, 1, 1));
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 4, 1));
-        t.consolidateSlices(_arr(4, 6), _arr(1, 1));
+        t.defragmentSlices(_arr(4, 6), _arr(1, 1));
         // a frozen serial not held by the caller: not held is reported first
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 5, 1));
-        t.consolidateSlices(_arr(0, 5), _arr(1, 1));
+        t.defragmentSlices(_arr(0, 5), _arr(1, 1));
         vm.stopPrank();
         _freeze(5, 1, R1); // X's serial 5
         vm.prank(A);
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 5, 1));
-        t.consolidateSlices(_arr(0, 5), _arr(1, 1));
+        t.defragmentSlices(_arr(0, 5), _arr(1, 1));
         // the rest can be consolidated
         _consolidate(A, _arr(0, 2, 6), _arr(1, 1, 1));
         // after the unfreeze, so can this one
@@ -813,14 +816,14 @@ abstract contract ConsolidationBase is Test, TokenTarget {
         // whose class differs from that of starts[0]
         vm.startPrank(A);
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 5, 2));
-        t.consolidateSlices(_arr(0, 5), _arr(2, 2));
+        t.defragmentSlices(_arr(0, 5), _arr(2, 2));
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 5, 2));
-        t.consolidateSlices(_arr(3, 5), _arr(2, 2));
+        t.defragmentSlices(_arr(3, 5), _arr(2, 2));
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 8, 1));
-        t.consolidateSlices(_arr(0, 3, 8), _arr(2, 2, 1));
+        t.defragmentSlices(_arr(0, 3, 8), _arr(2, 2, 1));
         // the classes already differ within one slice
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 3, 3));
-        t.consolidateSlices(_arr(3), _arr(3));
+        t.defragmentSlices(_arr(3), _arr(3));
         vm.stopPrank();
 
         // clause 2: the new serials keep a non-zero class, and SliceClassified comes after all the
@@ -889,7 +892,7 @@ abstract contract ConsolidationBase is Test, TokenTarget {
         t.setClass(0, 3, W); // 0 and 2 become W
         vm.prank(A);
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 4, 1));
-        t.consolidateSlices(_arr(0, 2, 4), _arr(1, 1, 1));
+        t.defragmentSlices(_arr(0, 2, 4), _arr(1, 1, 1));
         uint256 n = _consolidate(A, _arr(0, 2), _arr(1, 1));
         (bytes32 cid, uint256 len) = t.classSpanAt(n);
         assertEq(cid, W);
@@ -907,7 +910,7 @@ abstract contract ConsolidationBase is Test, TokenTarget {
         _freeze(5, 1, R1);
         vm.prank(A);
         vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 4, 3));
-        t.consolidateSlices(_arr(0, 4), _arr(3, 3));
+        t.defragmentSlices(_arr(0, 4), _arr(3, 3));
         _unfreeze(5, 1, R1);
         uint256 n = _consolidate(A, _arr(0, 4), _arr(3, 3));
         (bytes32 cid, uint256 len) = t.classSpanAt(n);
@@ -957,7 +960,7 @@ contract ConsolidationParams is Test {
     function test_defaultsAllowAnyHolderAndOneSlice() public {
         PresetBothConsolTunedStack t = _deploy(1, 0, false);
         vm.prank(A);
-        t.consolidateSlices(_arr(10, 11), _arr(1, 1)); // one group
+        t.defragmentSlices(_arr(10, 11), _arr(1, 1)); // one group
         assertEq(t.serialsIssued(), 22);
     }
 
@@ -965,11 +968,11 @@ contract ConsolidationParams is Test {
         PresetBothConsolTunedStack t = _deploy(1, 0, true);
         vm.prank(A);
         vm.expectRevert(abi.encodeWithSelector(PresetBothConsolTuned.ConsolidationNotAllowed.selector, A));
-        t.consolidateSlices(_arr(0, 2), _arr(1, 1));
+        t.defragmentSlices(_arr(0, 2), _arr(1, 1));
         vm.prank(admin);
         t.setConsolidator(A, true);
         vm.prank(A);
-        t.consolidateSlices(_arr(0, 2), _arr(1, 1));
+        t.defragmentSlices(_arr(0, 2), _arr(1, 1));
     }
 
     /// @dev The minimum number of groups is counted as slices that are not adjacent to one another: a slice split into
@@ -980,18 +983,18 @@ contract ConsolidationParams is Test {
         vm.expectRevert(
             abi.encodeWithSelector(ERCXXXXConsolidation.ERCXXXXConsolidationTooFewSlices.selector, 2, 3)
         );
-        t.consolidateSlices(_arr(0, 2), _arr(1, 1));
+        t.defragmentSlices(_arr(0, 2), _arr(1, 1));
         vm.expectRevert(
             abi.encodeWithSelector(ERCXXXXConsolidation.ERCXXXXConsolidationTooFewSlices.selector, 1, 3)
         );
-        t.consolidateSlices(_arr(10, 11, 12), _arr(1, 1, 1));
+        t.defragmentSlices(_arr(10, 11, 12), _arr(1, 1, 1));
         vm.expectRevert(
             abi.encodeWithSelector(ERCXXXXConsolidation.ERCXXXXConsolidationTooFewSlices.selector, 2, 3)
         );
-        t.consolidateSlices(_arr(0, 10, 11), _arr(1, 1, 1));
+        t.defragmentSlices(_arr(0, 10, 11), _arr(1, 1, 1));
         // several pieces of one slice that are not adjacent to one another are several groups
-        t.consolidateSlices(_arr(10, 12, 14), _arr(1, 1, 1));
-        t.consolidateSlices(_arr(0, 2, 4), _arr(1, 1, 1));
+        t.defragmentSlices(_arr(10, 12, 14), _arr(1, 1, 1));
+        t.defragmentSlices(_arr(0, 2, 4), _arr(1, 1, 1));
         vm.stopPrank();
     }
 
@@ -1005,7 +1008,7 @@ contract ConsolidationParams is Test {
                 ERCXXXXConsolidation.ERCXXXXConsolidationNotFragmented.selector, A, uint256(6), uint256(6)
             )
         );
-        t.consolidateSlices(_arr(0, 2), _arr(1, 1));
+        t.defragmentSlices(_arr(0, 2), _arr(1, 1));
         vm.prank(admin);
         t.mint(A, 1); // 20 is adjacent to 10..19, so the number of slices does not change
         vm.prank(admin);
@@ -1014,24 +1017,24 @@ contract ConsolidationParams is Test {
         t.mint(A, 1); // 22: the 7th slice
         assertEq(t.sliceCount(A), 7);
         vm.prank(A);
-        t.consolidateSlices(_arr(0, 2), _arr(1, 1));
+        t.defragmentSlices(_arr(0, 2), _arr(1, 1));
     }
 }
 
 // ───────────────────────── Consolidation closed (the default implementation of the core) ─────────────────────────
 
 /// @dev A token that does not inherit the consolidation module (clause 7 of "Consolidation" in the draft):
-///      consolidateSlices reverts with the implementation's own error for every caller and every argument, without
+///      defragmentSlices reverts with the implementation's own error for every caller and every argument, without
 ///      checking the arguments first; for an issued serial, consolidatedSpanAt returns the whole span from it to the
 ///      last issued serial, and for a serial not issued it returns (false, 0, 0); there are no consolidation
 ///      records, and freezes and unfreezes do not propagate. For each target that keeps consolidation closed, the
 ///      closed behavior is also asserted in the conformance tests.
 contract ConsolidationClosed is Test {
-    event SliceFrozen(bytes32 indexed reason, uint256 start, uint256 amount);
+    event SliceFrozen(bytes32 indexed reason, address indexed operator, uint256 start, uint256 amount);
 
     address internal A = makeAddr("A");
     address internal X = makeAddr("X");
-    bytes32 internal constant FROZEN_SIG = keccak256("SliceFrozen(bytes32,uint256,uint256)");
+    bytes32 internal constant FROZEN_SIG = keccak256("SliceFrozen(bytes32,address,uint256,uint256)");
 
     function _arr(uint256 x, uint256 y) internal pure returns (uint256[] memory r) {
         r = new uint256[](2);
@@ -1069,22 +1072,22 @@ contract ConsolidationClosed is Test {
     function _assertAlwaysReverts(ITestToken t, bytes4 err) internal {
         vm.prank(A);
         vm.expectRevert(err);
-        t.consolidateSlices(_arr(0, 4), _arr(3, 2));
+        t.defragmentSlices(_arr(0, 4), _arr(3, 2));
         vm.prank(A);
         vm.expectRevert(err);
-        t.consolidateSlices(_arr(5), _arr(1));
+        t.defragmentSlices(_arr(5), _arr(1));
         vm.prank(X);
         vm.expectRevert(err);
-        t.consolidateSlices(_arr(0), _arr(1));
+        t.defragmentSlices(_arr(0), _arr(1));
         vm.prank(A);
         vm.expectRevert(err);
-        t.consolidateSlices(new uint256[](0), new uint256[](0));
+        t.defragmentSlices(new uint256[](0), new uint256[](0));
         vm.prank(A);
         vm.expectRevert(err);
-        t.consolidateSlices(_arr(0), _arr(0));
+        t.defragmentSlices(_arr(0), _arr(0));
         vm.prank(A);
         vm.expectRevert(err);
-        t.consolidateSlices(_arr(6), _arr(1));
+        t.defragmentSlices(_arr(6), _arr(1));
         assertEq(t.serialsIssued(), 6);
     }
 

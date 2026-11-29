@@ -24,11 +24,12 @@ import "../presets/Targets.sol";
 contract ConformanceHandler is Test {
     bytes32 internal constant TRANSFER_SIG = keccak256("Transfer(address,address,uint256)");
     bytes32 internal constant SERIAL_SIG = keccak256("SliceTransferred(address,address,uint256,uint256)");
-    bytes32 internal constant FORCED_SIG = keccak256("SliceForciblyTransferred(address,address,uint256,uint256)");
-    bytes32 internal constant FROZEN_SIG = keccak256("SliceFrozen(bytes32,uint256,uint256)");
-    bytes32 internal constant UNFROZEN_SIG = keccak256("SliceUnfrozen(bytes32,uint256,uint256)");
+    bytes32 internal constant FORCED_SIG =
+        keccak256("SliceForciblyTransferred(address,address,address,uint256,uint256)");
+    bytes32 internal constant FROZEN_SIG = keccak256("SliceFrozen(bytes32,address,uint256,uint256)");
+    bytes32 internal constant UNFROZEN_SIG = keccak256("SliceUnfrozen(bytes32,address,uint256,uint256)");
     bytes32 internal constant CLASS_SET_SIG = keccak256("SliceClassified(uint256,uint256,bytes32)");
-    bytes32 internal constant CONSOL_SIG = keccak256("SliceConsolidated(address,uint256,uint256,uint256)");
+    bytes32 internal constant CONSOL_SIG = keccak256("SliceConsolidated(address,address,uint256,uint256,uint256)");
 
     /// @dev Upper limit on the total number of units minted; consolidation takes up further serials, and all serials
     ///      together do not exceed MAX_SPACE.
@@ -239,6 +240,8 @@ contract ConformanceHandler is Test {
             } else if (sig == FORCED_SIG) {
                 _onForced(st, lg);
             } else if (sig == FROZEN_SIG || sig == UNFROZEN_SIG) {
+                // This handler is the token's admin and the only caller that freezes or unfreezes.
+                assertEq(address(uint160(uint256(lg.topics[2]))), address(this), "freeze event operator");
                 (uint256 start, uint256 amount) = abi.decode(lg.data, (uint256, uint256));
                 _applyFreeze(lg.topics[1], start, amount, sig == FROZEN_SIG);
             } else if (sig == CLASS_SET_SIG) {
@@ -293,6 +296,7 @@ contract ConformanceHandler is Test {
         assertTrue(st.seenTransfer, "SliceForciblyTransferred before any Transfer");
         assertEq(address(uint160(uint256(lg.topics[1]))), st.tFrom, "Forced.from");
         assertEq(address(uint160(uint256(lg.topics[2]))), st.tTo, "Forced.to");
+        assertEq(address(uint160(uint256(lg.topics[3]))), address(this), "Forced.operator");
         (, uint256 amount) = abi.decode(lg.data, (uint256, uint256));
         st.forcedSum += amount;
         st.forcedOpen = true;
@@ -654,9 +658,9 @@ contract ConformanceHandler is Test {
         _discard();
         if (!hasConsol) return _consolidateClosed(from, starts, amounts, want);
         vm.prank(from);
-        try token.consolidateSlices(starts, amounts) returns (uint256 newStart) {
-            assertTrue(want, "consolidateSlices succeeded unexpectedly");
-            assertEq(newStart, n, "consolidateSlices return value");
+        try token.defragmentSlices(starts, amounts) returns (uint256 newStart) {
+            assertTrue(want, "defragmentSlices succeeded unexpectedly");
+            assertEq(newStart, n, "defragmentSlices return value");
             Vm.Log[] memory logs = vm.getRecordedLogs();
             _checkConsolEvents(logs, from, starts, amounts, n);
             inConsol = true;
@@ -668,7 +672,7 @@ contract ConformanceHandler is Test {
             assertEq(mIssued, n + v, "serialsIssued grows by v");
             ++okConsol;
         } catch (bytes memory err) {
-            assertFalse(want, "consolidateSlices reverted unexpectedly");
+            assertFalse(want, "defragmentSlices reverted unexpectedly");
             if (held) _expectNotConsolidatable(err, from, starts, amounts);
             if (frozenHit) ++consolFrozenRefused;
             else if (classHit) ++consolClassRefused;
@@ -681,8 +685,8 @@ contract ConformanceHandler is Test {
     ///      the revert must not have another cause.
     function _consolidateClosed(address from, uint256[] memory starts, uint256[] memory amounts, bool want) internal {
         vm.prank(from);
-        try token.consolidateSlices(starts, amounts) returns (uint256) {
-            fail("consolidateSlices succeeded on a token that keeps consolidation closed");
+        try token.defragmentSlices(starts, amounts) returns (uint256) {
+            fail("defragmentSlices succeeded on a token that keeps consolidation closed");
         } catch (bytes memory err) {
             if (want) {
                 assertEq(closedConsolidationErrorProblem(err), "", "closed consolidation reverted for another reason");
@@ -747,7 +751,7 @@ contract ConformanceHandler is Test {
         assertTrue(found, "NotConsolidatable does not name a blocking slice");
     }
 
-    /// @dev Exactly one SliceConsolidated(from, starts[i], n + p_i, amounts[i]) for each i, in the order of i;
+    /// @dev Exactly one SliceConsolidated(from, from, starts[i], n + p_i, amounts[i]) for each i, in the order of i;
     ///      all SliceClassified events come after them.
     function _checkConsolEvents(
         Vm.Log[] memory logs,
@@ -766,6 +770,7 @@ contract ConformanceHandler is Test {
             if (logs[i].topics[0] != CONSOL_SIG) continue;
             assertLt(k, starts.length, "too many SliceConsolidated");
             assertEq(address(uint160(uint256(logs[i].topics[1]))), from, "SliceConsolidated.account");
+            assertEq(address(uint160(uint256(logs[i].topics[2]))), from, "SliceConsolidated.operator");
             (uint256 s, uint256 ns, uint256 a) = abi.decode(logs[i].data, (uint256, uint256, uint256));
             assertEq(s, starts[k], "SliceConsolidated.start");
             assertEq(ns, n + p, "SliceConsolidated.newStart");

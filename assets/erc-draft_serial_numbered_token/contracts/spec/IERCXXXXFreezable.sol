@@ -6,16 +6,21 @@ pragma solidity ^0.8.20;
 interface IERCXXXXFreezable /* is IERCXXXX */ {
     /// @notice Emitted to report that the `amount` consecutive serials starting at `start` are
     ///         frozen for `reason`.
-    event SliceFrozen(bytes32 indexed reason, uint256 start, uint256 amount);
+    /// @dev `operator` is the caller of the operation that emits the event.
+    event SliceFrozen(bytes32 indexed reason, address indexed operator, uint256 start, uint256 amount);
 
     /// @notice Emitted to report that the `amount` consecutive serials starting at `start` are
     ///         not frozen for `reason`.
-    event SliceUnfrozen(bytes32 indexed reason, uint256 start, uint256 amount);
+    /// @dev `operator` is the caller of the operation that emits the event.
+    event SliceUnfrozen(bytes32 indexed reason, address indexed operator, uint256 start, uint256 amount);
 
     /// @notice Emitted when the `amount` consecutive serials starting at `start` are moved from
     ///         `from` to `to`, or destroyed, without the consent of `from`.
-    /// @dev `to` is the zero address when the serials are destroyed.
-    event SliceForciblyTransferred(address indexed from, address indexed to, uint256 start, uint256 amount);
+    /// @dev `to` is the zero address when the serials are destroyed. `operator` is the caller of
+    ///      the operation that emits the event.
+    event SliceForciblyTransferred(
+        address indexed from, address indexed to, address indexed operator, uint256 start, uint256 amount
+    );
 
     /// @notice Freezes the `amount` consecutive serials starting at `start` for `reason`.
     /// @dev Serials that are already frozen for `reason` remain so. The successors of consolidated
@@ -58,4 +63,14 @@ interface IERCXXXXFreezable /* is IERCXXXX */ {
     /// @dev `name` is a short human-readable name, and `uri` points to a JSON document or is an
     ///      empty string.
     function freezeReasonInfo(bytes32 reason) external view returns (string memory name, string memory uri);
+
+    /// @notice Whether `account` is among the callers permitted to freeze serials for `reason`.
+    /// @dev When this returns `false`, every call by `account` that would freeze issued serials for
+    ///      `reason` reverts.
+    function canFreeze(bytes32 reason, address account) external view returns (bool);
+
+    /// @notice Whether `account` is among the callers permitted to release serials from `reason`.
+    /// @dev When this returns `false`, every call by `account` that would release serials from
+    ///      `reason` reverts.
+    function canUnfreeze(bytes32 reason, address account) external view returns (bool);
 }

@@ -10,7 +10,7 @@ import {SerialHoldings} from "./holdings/SerialHoldings.sol";
 ///         interface (IERCXXXX); minting, burning, freezing and classification are in extension contracts, and how
 ///         holdings are stored is decided by a backend contract (a contract that inherits SerialHoldings).
 ///         Consolidation is part of the core interface but is closed by default (clause 7 of "Consolidation" in the
-///         draft): consolidateSlices always reverts, and consolidatedSpanAt reports no consolidated serials. A token
+///         draft): defragmentSlices always reverts, and consolidatedSpanAt reports no consolidated serials. A token
 ///         that opens consolidation also inherits the module ERCXXXXConsolidation and links the library
 ///         SerialConsolidations (which holds the consolidation records and the core's argument checks for
 ///         consolidation); with the slice stack backend it also links the library SerialStackBatch (the scan that
@@ -246,7 +246,7 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
     ///      argument (clause 7 of "Consolidation" in the draft).
     ///      A token that opens consolidation inherits ERCXXXXConsolidation, which overrides this function and
     ///      consolidatedSpanAt.
-    function consolidateSlices(uint256[] calldata, uint256[] calldata) public virtual returns (uint256) {
+    function defragmentSlices(uint256[] calldata, uint256[] calldata) public virtual returns (uint256) {
         revert ERCXXXXConsolidationClosed();
     }
 

@@ -9,7 +9,7 @@ import {SerialBounds} from "../utils/SerialBounds.sol";
 /// @title ERCXXXXFreezable: reference implementation of the freezing extension
 /// @notice Freezes serials by reason, and provides forced transfer and destruction.
 ///         Who can freeze, unfreeze and perform forced operations is decided by the token, which implements
-///         _authorizeFreeze and _authorizeForced (clause 10 of "Freezing and unfreezing" and clause 8 of
+///         canFreeze, canUnfreeze and _authorizeForced (clause 10 of "Freezing and unfreezing" and clause 8 of
 ///         "Forced transfer and destruction" in the draft require an implementation to restrict the caller).
 ///
 /// @dev Storage (implementation details):
@@ -82,6 +82,10 @@ abstract contract ERCXXXXFreezable is ERCXXXX, IERCXXXXFreezable {
     error ERCXXXXInvalidReason(bytes32 reason);
     /// @notice Some of the serials named by a forced operation are not frozen.
     error ERCXXXXNotFrozen(uint256 start, uint256 amount);
+    /// @notice `caller` may not freeze serials for `reason` (canFreeze returns false).
+    error ERCXXXXFreezeNotPermitted(bytes32 reason, address caller);
+    /// @notice `caller` may not release serials from `reason` (canUnfreeze returns false).
+    error ERCXXXXUnfreezeNotPermitted(bytes32 reason, address caller);
 
     /// @dev The serials frozen for each reason: in ascending order of start, pairwise disjoint and not adjacent.
     mapping(bytes32 reason => Range[]) private _reasonRanges;
@@ -101,12 +105,10 @@ abstract contract ERCXXXXFreezable is ERCXXXX, IERCXXXXFreezable {
     // ───────────────────────── IERCXXXXFreezable ─────────────────────────
 
     function freezeSlice(uint256 start, uint256 amount, bytes32 reason) public virtual {
-        _authorizeFreeze(msg.sender, reason, true);
         _freeze(start, amount, reason);
     }
 
     function unfreezeSlice(uint256 start, uint256 amount, bytes32 reason) public virtual {
-        _authorizeFreeze(msg.sender, reason, false);
         _unfreeze(start, amount, reason);
     }
 
@@ -233,8 +235,13 @@ abstract contract ERCXXXXFreezable is ERCXXXX, IERCXXXXFreezable {
 
     // ───────────────────────── Authorization hooks ─────────────────────────
 
-    /// @dev Whether caller can freeze (freeze is true) or unfreeze for reason. Reverts if not.
-    function _authorizeFreeze(address caller, bytes32 reason, bool freeze) internal virtual;
+    /// @dev The final contract implements these two queries, and they are the only restriction on callers
+    ///      of freezing and unfreezing: _freeze and _unfreeze check them against msg.sender, so every
+    ///      function built on them (freezeSlice, unfreezeSlice and any other the token adds) agrees with
+    ///      the queries (draft "Freeze queries", clause 8). They must not revert.
+    function canFreeze(bytes32 reason, address account) public view virtual returns (bool);
+
+    function canUnfreeze(bytes32 reason, address account) public view virtual returns (bool);
 
     /// @dev Whether caller can force a transfer of serials of from to the address to (to being the zero address
     ///      denotes destruction). Reverts if not.
@@ -274,7 +281,14 @@ abstract contract ERCXXXXFreezable is ERCXXXX, IERCXXXXFreezable {
     /// @dev The common path of _freeze (add true) and _unfreeze: checks the range, and for a freeze also requires the
     ///      reason to have a registered name; obtains the successors, then lets the library rebuild and emit the
     ///      events. The two share one library call so that it takes less of the token's size.
+    ///      The caller check comes first, so a caller that the query rejects always reverts with the
+    ///      not-permitted error, whatever the arguments.
     function _setFrozen(uint256 start, uint256 amount, bytes32 reason, bool add) private {
+        if (add) {
+            if (!canFreeze(reason, msg.sender)) revert ERCXXXXFreezeNotPermitted(reason, msg.sender);
+        } else if (!canUnfreeze(reason, msg.sender)) {
+            revert ERCXXXXUnfreezeNotPermitted(reason, msg.sender);
+        }
         uint256 end = _checkedRange(start, amount);
         if (add && bytes(_reasonInfo[reason].name).length == 0) revert ERCXXXXInvalidReason(reason);
         (uint256[] memory ss, uint256[] memory se) = _successorPieces(start, end);
@@ -358,7 +372,7 @@ abstract contract ERCXXXXFreezable is ERCXXXX, IERCXXXXFreezable {
         _requireFrozen(start, amount);
         if (hinted) _moveRangeAt(from, to, start, amount, pile, index);
         else _moveRange(from, to, start, amount);
-        emit SliceForciblyTransferred(from, to, start, amount);
+        emit SliceForciblyTransferred(from, to, msg.sender, start, amount);
     }
 
     // ───────────────────────── Private: cover count ─────────────────────────
@@ -439,15 +453,17 @@ library SerialFreezeOps {
         else p = _diffPieces(rs, _withSuccessors(start, end, ss, se));
         _syncReason(activeReasons, activeSlot, reason, rs.length);
         if (p.m != 0) _coverApply(cover, p, add ? SerialSteps.ADD : SerialSteps.SUB);
+        // The token reaches this library by DELEGATECALL, so msg.sender is the token's caller (the operator),
+        // also for the events of the successors (draft "Freezing and unfreezing", clause 12).
         if (add) {
-            emit IERCXXXXFreezable.SliceFrozen(reason, start, end - start);
+            emit IERCXXXXFreezable.SliceFrozen(reason, msg.sender, start, end - start);
             for (uint256 i; i < ss.length; ++i) {
-                emit IERCXXXXFreezable.SliceFrozen(reason, ss[i], se[i] - ss[i]);
+                emit IERCXXXXFreezable.SliceFrozen(reason, msg.sender, ss[i], se[i] - ss[i]);
             }
         } else {
-            emit IERCXXXXFreezable.SliceUnfrozen(reason, start, end - start);
+            emit IERCXXXXFreezable.SliceUnfrozen(reason, msg.sender, start, end - start);
             for (uint256 i; i < ss.length; ++i) {
-                emit IERCXXXXFreezable.SliceUnfrozen(reason, ss[i], se[i] - ss[i]);
+                emit IERCXXXXFreezable.SliceUnfrozen(reason, msg.sender, ss[i], se[i] - ss[i]);
             }
         }
     }

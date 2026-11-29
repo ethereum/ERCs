@@ -3,10 +3,12 @@ pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 import {ERCXXXXExampleToken} from "../../contracts/examples/ERCXXXXExampleToken.sol";
+import {ERCXXXXFreezable} from "../../contracts/extensions/ERCXXXXFreezable.sol";
 import {IERCXXXX} from "../../contracts/spec/IERCXXXX.sol";
 import {IERCXXXXFreezable} from "../../contracts/spec/IERCXXXXFreezable.sol";
 import {IERCXXXXClassified} from "../../contracts/spec/IERCXXXXClassified.sol";
 import {IERCXXXXAcceptance} from "../../contracts/spec/IERCXXXXAcceptance.sol";
+import {IERCXXXXDefragmentationFor} from "../../contracts/spec/IERCXXXXDefragmentationFor.sol";
 import {AcceptAllReceiver, ZeroReturnReceiver} from "../mocks/AcceptanceCheckers.sol";
 
 /// @dev Touches each feature of the example token once. Nothing is minted in setUp, so the serials of
@@ -51,6 +53,8 @@ contract ERCXXXXExampleTokenTest is Test {
         // The acceptance interface is implemented by receiving contracts, not by the token.
         assertEq(type(IERCXXXXAcceptance).interfaceId, bytes4(0x4689efd4));
         assertFalse(t.supportsInterface(0x4689efd4));
+        // The example token does not implement the on-behalf defragmentation extension.
+        assertFalse(t.supportsInterface(type(IERCXXXXDefragmentationFor).interfaceId));
         assertFalse(t.supportsInterface(0xffffffff));
     }
 
@@ -101,12 +105,17 @@ contract ERCXXXXExampleTokenTest is Test {
         vm.prank(admin);
         t.mint(alice, 100);
 
-        vm.expectRevert(abi.encodeWithSelector(ERCXXXXExampleToken.NotAdmin.selector, bob));
+        assertTrue(t.canFreeze(COURT, admin));
+        assertFalse(t.canFreeze(COURT, bob));
+        assertTrue(t.canUnfreeze(COURT, admin));
+        assertFalse(t.canUnfreeze(COURT, bob));
+
+        vm.expectRevert(abi.encodeWithSelector(ERCXXXXFreezable.ERCXXXXFreezeNotPermitted.selector, COURT, bob));
         vm.prank(bob);
         t.freezeSlice(20, 10, COURT);
 
         vm.expectEmit(address(t));
-        emit IERCXXXXFreezable.SliceFrozen(COURT, 20, 10);
+        emit IERCXXXXFreezable.SliceFrozen(COURT, admin, 20, 10);
         vm.prank(admin);
         t.freezeSlice(20, 10, COURT);
 
@@ -128,6 +137,12 @@ contract ERCXXXXExampleTokenTest is Test {
         vm.prank(alice);
         t.transfer(bob, 91);
 
+        vm.expectRevert(abi.encodeWithSelector(ERCXXXXFreezable.ERCXXXXUnfreezeNotPermitted.selector, COURT, bob));
+        vm.prank(bob);
+        t.unfreezeSlice(20, 10, COURT);
+
+        vm.expectEmit(address(t));
+        emit IERCXXXXFreezable.SliceUnfrozen(COURT, admin, 20, 10);
         vm.prank(admin);
         t.unfreezeSlice(20, 10, COURT);
         assertEq(t.frozenBalanceOf(alice), 0);
@@ -148,7 +163,7 @@ contract ERCXXXXExampleTokenTest is Test {
         t.forcedTransferSlice(alice, bob, 0, 10);
 
         vm.expectEmit(address(t));
-        emit IERCXXXXFreezable.SliceForciblyTransferred(alice, bob, 0, 10);
+        emit IERCXXXXFreezable.SliceForciblyTransferred(alice, bob, admin, 0, 10);
         vm.prank(admin);
         t.forcedTransferSlice(alice, bob, 0, 10);
         assertEq(t.balanceOf(alice), 90);
@@ -217,7 +232,7 @@ contract ERCXXXXExampleTokenTest is Test {
         assertEq(t.balanceOf(address(refusing)), 5);
     }
 
-    function test_ConsolidationAndFreezePropagation() public {
+    function test_DefragmentationAndFreezePropagation() public {
         vm.startPrank(admin);
         t.mint(alice, 10); // [0, 10)
         t.mint(bob, 10); // [10, 20)
@@ -226,7 +241,7 @@ contract ERCXXXXExampleTokenTest is Test {
         assertEq(t.sliceCount(alice), 2);
 
         vm.prank(alice);
-        assertEq(t.consolidateSlices(_pair(0, 20), _pair(10, 10)), 30);
+        assertEq(t.defragmentSlices(_pair(0, 20), _pair(10, 10)), 30);
         assertEq(t.serialsIssued(), 50);
         assertEq(t.totalSupply(), 30);
         assertEq(t.balanceOf(alice), 20);
@@ -238,9 +253,9 @@ contract ERCXXXXExampleTokenTest is Test {
 
         // Freezing old serials also freezes their successors.
         vm.expectEmit(address(t));
-        emit IERCXXXXFreezable.SliceFrozen(COURT, 0, 10);
+        emit IERCXXXXFreezable.SliceFrozen(COURT, admin, 0, 10);
         vm.expectEmit(address(t));
-        emit IERCXXXXFreezable.SliceFrozen(COURT, 30, 10);
+        emit IERCXXXXFreezable.SliceFrozen(COURT, admin, 30, 10);
         vm.prank(admin);
         t.freezeSlice(0, 10, COURT);
         _assertFrozenSpan(30, true, 10);
