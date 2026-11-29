@@ -17,8 +17,8 @@ interface IERC165 { function supportsInterface(bytes4 interfaceId) external view
 ///        - `FLAG_FLAGGED` (bit 0) can only be raised by a registered challenger for
 ///          `assetId` (`isChallenger`) or `owner`, and only cleared by `owner`.
 ///          Verifiers are NOT challengers by default (separation of duties).
-///        - Unsupported custom bits (bits 2..255) revert `UnsupportedFlagBit()` by default;
-///          extensions may override `_authorizeCustomFlags` to opt in bit-by-bit.
+///        - Unsupported bits (outside `SUPPORTED_FLAGS()`) revert `UnsupportedFlagBit()`;
+///          extensions override `SUPPORTED_FLAGS()` and `_authorizeCustomFlags` to opt in.
 ///        - Overlapping masks `(setMask & clearMask) != 0` revert `ConflictingFlagMasks()`.
 ///        - Authorized no-op calls (`newFlags == oldFlags`) return early without emitting.
 contract ProofRegistry is IERC8524, IERC165 {
@@ -38,6 +38,13 @@ contract ProofRegistry is IERC8524, IERC165 {
 
     /// @notice OPTIONAL ERC-8524 page cap. `getAssetProofs` clamps `limit` to this.
     uint256 public constant MAX_PAGE_SIZE = 100;
+
+    /// @notice OPTIONAL ERC-8524 bitmask of flag bits supported by this registry.
+    /// @dev Extensions defining bits in `2..255` override this view and
+    ///      `_authorizeCustomFlags` so wallets can discover which bits carry meaning.
+    function SUPPORTED_FLAGS() public view virtual returns (uint256) {
+        return _RESERVED_FLAGS_MASK;
+    }
 
     // ---------------------------------------------------------------------
     // Storage
@@ -164,6 +171,7 @@ contract ProofRegistry is IERC8524, IERC165 {
         Proof storage p = _proofs[proofId];
         if (!p.exists) revert ProofNotFound();
         if ((setMask & clearMask) != 0) revert ConflictingFlagMasks();
+        if (((setMask | clearMask) & ~SUPPORTED_FLAGS()) != 0) revert UnsupportedFlagBit();
 
         // Authorization is evaluated bit-by-bit solely on the requested masks,
         // independent of unrelated bits in `p.flags`.
