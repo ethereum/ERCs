@@ -30,7 +30,7 @@
           "chainId": { "type": "integer" },
           "contract": { "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$" },
           "tokenId": { "type": "string", "description": "decimal string (uint256)" },
-          "role": { "enum": ["creator", "funder", "bidder", "fulfiller", "judge"] },
+          "role": { "enum": ["creator", "funder", "fulfiller", "judge"], "description": "creator: recipient of the mint Transfer; funder: TenderFunded; fulfiller: FulfillmentSubmitted / FulfillmentAccepted / PayoutCredited; judge: newAuthority of AcceptanceAuthorityChanged" },
           "at": { "type": "integer" },
           "txHash": { "type": "string", "pattern": "^0x[0-9a-fA-F]{64}$" },
           "taskHash": { "type": "string", "pattern": "^0x[0-9a-fA-F]{64}$" },

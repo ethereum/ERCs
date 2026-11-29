@@ -300,24 +300,29 @@ function supersessionMap(facets) {
 }
 
 /** Clock tolerance of each anchor kind, in seconds (see the ERC, "timing"): the resolver subtracts it before deciding. */
+/** Chains whose `block` timestamp rule the resolver knows (one 12-second slot): Ethereum mainnet and its testnets.
+ *  ctx.blockTolerance = { [chainId]: seconds } extends or overrides the table; an unknown chain gives Infinity → integrity-only. */
+const BLOCK_TOLERANCE = { 1: 12, 11155111: 12, 17000: 12, 560048: 12 };
 const ANCHOR_TOLERANCE = {
-  block: () => 12,                                                  // post-merge Ethereum: one slot
+  block: (facet, ctx) => { const c = facet.committedAt && facet.committedAt.proof && facet.committedAt.proof.chainId; const t = (ctx && ctx.blockTolerance && ctx.blockTolerance[c]) ?? BLOCK_TOLERANCE[c]; return Number.isFinite(t) ? t : Infinity; },
   ots: () => 7200,                                                  // Bitcoin header time: within 2 h of network time
   rfc3161: (facet) => { const a = facet.committedAt && facet.committedAt.proof && facet.committedAt.proof.accuracySeconds; return Number.isFinite(a) ? a : 60; },
 };
-function toleranceOf(facet) { const f = ANCHOR_TOLERANCE[facet.committedAt && facet.committedAt.anchor]; return f ? f(facet) : Infinity; }
+function toleranceOf(facet, ctx) { const f = ANCHOR_TOLERANCE[facet.committedAt && facet.committedAt.anchor]; return f ? f(facet, ctx) : Infinity; }
 
 /**
  * When the replacement of a superseded facet was proven, relative to that facet's subjectWindow.until.
  * provenAt: proven time of the superseding facet or log entry (null if it has none); anchor: its anchor kind.
  */
-function supersessionTimingOf(facet, ownTiming, provenAt, anchor) {
+function supersessionTimingOf(facet, ownTiming, provenAt, anchor, ctx, chainId) {
   const w = facet.subjectWindow;
   let st;
   if (provenAt == null || !w || !Number.isFinite(w.until)) st = "unknown";
   else {
-    const f = ANCHOR_TOLERANCE[anchor]; const tol = f ? f({ committedAt: { anchor } }) : Infinity;
-    st = provenAt + tol < w.until ? "before-outcome" : "not-before-outcome";
+    // a `block`-anchored replacement is judged with the tolerance of its chain (the facet's own proof chain when the log entry names none)
+    const c = chainId ?? (facet.committedAt && facet.committedAt.proof && facet.committedAt.proof.chainId);
+    const tol = toleranceOf({ committedAt: { anchor, proof: { chainId: c } } }, ctx);
+    st = Number.isFinite(tol) && provenAt + tol < w.until ? "before-outcome" : Number.isFinite(tol) ? "not-before-outcome" : "unknown";
   }
   const out = { supersessionTiming: st };
   if (provenAt != null) out.supersededAtProven = provenAt;
@@ -325,11 +330,12 @@ function supersessionTimingOf(facet, ownTiming, provenAt, anchor) {
   return out;
 }
 
-function timingOf(facet, provenAt) {
+function timingOf(facet, provenAt, ctx) {
   if (!facet.committedAt) return { timing: "none" };
   if (provenAt == null) return { timing: "integrity-only", timingReason: "commitment not verified" };
   if (!facet.subjectWindow || !Number.isFinite(facet.subjectWindow.until)) return { timing: "integrity-only", timingReason: "no subjectWindow", committedAtVerified: provenAt };
-  const tol = toleranceOf(facet);
+  const tol = toleranceOf(facet, ctx);
+  if (!Number.isFinite(tol)) return { timing: "integrity-only", timingReason: `no known clock tolerance for anchor ${facet.committedAt.anchor} on chain ${facet.committedAt.proof && facet.committedAt.proof.chainId}`, committedAtVerified: provenAt };
   if (provenAt + tol < facet.subjectWindow.until) return { timing: "pre-outcome", committedAtVerified: provenAt, anchorTolerance: tol };
   if (provenAt < facet.subjectWindow.until) return { timing: "integrity-only", timingReason: `subjectWindow.until within anchor tolerance (${tol}s) of the proven time`, committedAtVerified: provenAt, anchorTolerance: tol };
   return { timing: "integrity-only", timingReason: "committed after subjectWindow.until", committedAtVerified: provenAt, anchorTolerance: tol };
@@ -368,19 +374,19 @@ async function resolveSnapshot(snap, now, ctx = {}) {
     // supersession visible in the document (same issuer)
     const by = sup.out.get(String(f.digest).toLowerCase());
     if (by) {
-      const own = timingOf(f, await verifyCommitment(f, ctx));
+      const own = timingOf(f, await verifyCommitment(f, ctx), ctx);
       const repl = listed.find((x) => String(x.digest).toLowerCase() === String(by).toLowerCase());
       const replAt = repl && repl.committedAt ? await verifyCommitment(repl, ctx) : null;
-      facets.history.push({ ...tag, ...own, supersededBy: by, reason: "superseded", ...supersessionTimingOf(f, own.timing, replAt, repl && repl.committedAt && repl.committedAt.anchor) });
+      facets.history.push({ ...tag, ...own, supersededBy: by, reason: "superseded", ...supersessionTimingOf(f, own.timing, replAt, repl && repl.committedAt && repl.committedAt.anchor, ctx, repl && repl.committedAt && repl.committedAt.proof && repl.committedAt.proof.chainId) });
       continue;
     }
     // supersession visible only in the issuer's declared log
     if (f.committedAt && f.committedAt.log) {
       const ex = exclusivityOf(f, snap.aid, ctx);
       if (ex.exclusivity === "superseded") {
-        const own = timingOf(f, await verifyCommitment(f, ctx));
+        const own = timingOf(f, await verifyCommitment(f, ctx), ctx);
         const { supersededAtProven, supersededAnchor, ...exRest } = ex;
-        facets.history.push({ ...tag, ...own, ...exRest, reason: "superseded in issuer log", ...supersessionTimingOf(f, own.timing, supersededAtProven, supersededAnchor) });
+        facets.history.push({ ...tag, ...own, ...exRest, reason: "superseded in issuer log", ...supersessionTimingOf(f, own.timing, supersededAtProven, supersededAnchor, ctx) });
         continue;
       }
     }
@@ -393,6 +399,7 @@ async function resolveSnapshot(snap, now, ctx = {}) {
     const observed = f.observedAt ?? f.validFrom ?? null;
     const agentKeyed = f.resolver && AGENT_KEYED.has(f.resolver.kind);
     if (agentKeyed && broken.length) { facets.unattributable.push({ ...tag, reason: "authority intervals not reconstructable" }); continue; }
+    if (agentKeyed && observed == null) { facets.unattributable.push({ ...tag, reason: "no observedAt or validFrom to place in an authority interval" }); continue; }
     if (intervals.length && observed != null) {
       tag.attribution = inIntervals(observed, intervals) ? "in-interval" : "outside-interval";
       if (agentKeyed && tag.attribution === "outside-interval") { facets.unattributable.push({ ...tag, reason: "observed outside every authority interval" }); continue; }
@@ -400,7 +407,7 @@ async function resolveSnapshot(snap, now, ctx = {}) {
       facets.unattributable.push({ ...tag, reason: "no authority interval" }); continue;
     }
     // timing (orthogonal to provenance) + exclusivity against the issuer-declared log
-    Object.assign(tag, timingOf(f, await verifyCommitment(f, ctx)));
+    Object.assign(tag, timingOf(f, await verifyCommitment(f, ctx), ctx));
     if (tag.timing === "pre-outcome") {
       const ex = exclusivityOf(f, snap.aid, ctx);
       Object.assign(tag, ex);

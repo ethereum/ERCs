@@ -9,7 +9,7 @@
   "lastSeen": 1790000000,
   "livenessWindow": 7776000,
   "successor": null,
-  "documentDigest": "0x088e58814c2c0bef2267cf97411a61c4f66c6e7616c7f2416e1f099d47409c0b",
+  "documentDigest": "0x8c24d8210a60eb0d69193f7d788bf6b448d80b39ca6628ebd42b6ac914e106f4",
   "document": {
     "version": "aid-document/v1",
     "aid": "eip155:11155111:0x65ab82feC38c3A5F2A5b0bd96cB3255E7A45ae42",
@@ -108,8 +108,7 @@
           "roles": [
             "creator",
             "owner",
-            "executor",
-            "genesisCreator"
+            "updateAuthority"
           ]
         }
       },
@@ -148,7 +147,6 @@
           "roles": [
             "creator",
             "funder",
-            "bidder",
             "fulfiller",
             "judge"
           ]

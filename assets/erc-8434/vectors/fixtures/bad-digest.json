@@ -108,8 +108,7 @@
           "roles": [
             "creator",
             "owner",
-            "executor",
-            "genesisCreator"
+            "updateAuthority"
           ]
         }
       },
@@ -148,7 +147,6 @@
           "roles": [
             "creator",
             "funder",
-            "bidder",
             "fulfiller",
             "judge"
           ]

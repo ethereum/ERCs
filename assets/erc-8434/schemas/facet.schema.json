@@ -17,7 +17,7 @@
   "properties": {
     "facetType": {
       "type": "string",
-      "pattern": "^aid:[a-z0-9-]+(/[a-z0-9-]+)*/v[0-9]+$",
+      "pattern": "^aid:[a-z0-9-]+(/[a-z0-9-]+)*/v(0|[1-9][0-9]*)$",
       "description": "namespaced URI; on-chain key = keccak256(utf8(facetType))"
     },
     "provenance": {
