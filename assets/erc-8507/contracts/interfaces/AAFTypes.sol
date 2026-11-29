@@ -105,6 +105,7 @@ struct Criteria {
 }
 
 /// @dev Input of createList.
+/// listId = keccak256(abi.encode(LIST_TAG, block.chainid, registry, creator, polarity, mode, source, salt))
 struct ListConfig {
     Polarity polarity;
     Mode mode;
@@ -204,6 +205,7 @@ struct ActionRule {
 }
 
 /// @dev What an adopter declares when it puts lists to use.
+/// bindingId = keccak256(abi.encode(BINDING_TAG, block.chainid, guard, consumer, scopeId, salt))
 struct BindingConfig {
     Scope scope; // scope.anchor is the consumer
     Role role;
@@ -274,7 +276,8 @@ bytes32 constant KIND_INSTANCE = keccak256("aaf.subject.instance");
 bytes32 constant KIND_DIGEST = keccak256("aaf.subject.digest");
 bytes32 constant KIND_NAME = keccak256("aaf.subject.name");
 
-// Reason codes of the registry. Codes are short ASCII strings; the vocabulary is open.
+// Reason codes of the registry. Codes are short American Standard Code for Information Interchange (ASCII) strings;
+// the vocabulary is open.
 bytes32 constant R_LISTED = "LISTED";
 bytes32 constant R_NOT_LISTED = "NOT_LISTED";
 bytes32 constant R_ENTRY_PENDING = "ENTRY_PENDING";
@@ -308,7 +311,6 @@ bytes32 constant R_DEFAULT = "DEFAULT";
 bytes32 constant R_UNDETERMINED_INPUT = "UNDETERMINED_INPUT";
 bytes32 constant R_BINDING_UNKNOWN = "BINDING_UNKNOWN";
 bytes32 constant R_BINDING_RETIRED = "BINDING_RETIRED";
-bytes32 constant R_CONSUMER_MISMATCH = "CONSUMER_MISMATCH";
 bytes32 constant R_ACTION_NOT_COVERED = "ACTION_NOT_COVERED";
 bytes32 constant R_CONTEXT_NOT_COVERED = "CONTEXT_NOT_COVERED";
 bytes32 constant R_LIST_STATE_CHANGED = "LIST_STATE_CHANGED";
