@@ -6,19 +6,24 @@ each command's flags; flags take `--flag value` or `--flag=value`.
 
 | File | What it is |
 | --- | --- |
-| `work-records.mjs` | The profile's rules, offline: Keccak-256, ERC-55, canonical JSON, descriptor rules, steps, outcomes, consistency, record files, reader rules, `giveFeedback` calldata |
+| `work-records.mjs` | The profile's rules, offline: Keccak-256, ERC-55, canonical JSON, descriptor rules, steps, outcomes, consistency, record files, reader rules, epochs, `giveFeedback` calldata |
 | `cli.mjs` | The writer (`build`), the reader (`check`, `entries`) and the vector runner (`vectors`) |
 | `sources/` | The descriptors BrainChain publishes for its `TaskBoard` 3.5.0 on mainnet (chain id 274663) and testnet (chain id 274630) |
 | `example-record.json` | The record of BrainChain mainnet task 50, as the record bytes a writer posts |
-| `vectors.json` | Eight tasks read from those chains, with their logs and expected records, and nine cases a reader must fail |
+| `vectors.json` | Nine tasks with their logs and expected records: eight from those chains and one ERC-8183 job on Base Sepolia, contributed by achemperety. Also nine cases a reader must fail, and one entry placed in its epoch |
 | `test.mjs` | Offline tests over the vectors, the rules the vectors do not reach, and the CLI's exit codes |
 
 Exit codes: 0 every check passed, 1 a check failed or an error, 2 usage, 3 nothing to post.
 
 ```sh
 node --test test.mjs
-node cli.mjs vectors --verify 274663=https://rpc.usebrainchain.com --verify 274630=https://rpc.testnet.usebrainchain.com
+node cli.mjs vectors --verify 274663=https://rpc.usebrainchain.com --verify 274630=https://rpc.testnet.usebrainchain.com \
+  --verify 84532=https://sepolia.base.org
 ```
+
+`vectors --verify` reads each task's logs through its terminal block, then the block times and the transfers. Base
+Sepolia's public endpoint answers `eth_getLogs` over 200 blocks at most, which is enough for that. `build`, `check` and
+`entries` scan a source up to its head, so for a Base Sepolia source they need an endpoint that allows wider ranges.
 
 ## Writing a record
 
@@ -129,6 +134,13 @@ Without the `work.workers` declaration the three entries read `unbound`. A revok
 was revoked, and its task counts as having no entry. Without `--descriptor` every record fails, since the reader holds no descriptor for the
 source. If the writer also posted task 50 for another agent, the entry for task 50 fails with
 `the writer also posted task 50 for agent …`.
+
+## Placing an entry in its epoch
+
+`epochOf` in `work-records.mjs` takes the Identity Registry's `Transfer` logs for the agent, its `MetadataSet` logs for
+`work.build`, the timestamps of their blocks and the source time of the task's last act. It returns the controller, the
+build and the epoch id. It follows the registry's owner, not binding adapters. The vectors' epoch case runs it, and
+`entries` does not report epochs.
 
 ## Notes on the BrainChain source
 

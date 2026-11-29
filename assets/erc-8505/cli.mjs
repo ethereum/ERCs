@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import {
   buildRecord, checkRecord, checksum, compileSource, createdAtProblem, dataUriBytes, decodeFeedback, decodeReadFeedback,
-  decodeWorkers, DUE_SECONDS, encodeCall, entryOf, findDuplicates, giveFeedbackCalldata, hexToBytes, indexGaps, isDue,
+  decodeWorkers, DUE_SECONDS, encodeCall, entryOf, epochOf, findDuplicates, giveFeedbackCalldata, hexToBytes, indexGaps, isDue,
   judge, keccak256, LAPSED, MAX_FILE, METADATA_SET, metadataValue, moneyTasks, moneyTxs, NEW_FEEDBACK, otherAgents,
   outcomeLabel, parseAddress, readFile, stepsOf, TAG1, taskKey, unbackedTransfers, validCreatedAt,
 } from "./work-records.mjs";
@@ -86,7 +86,7 @@ const COMMANDS = {
     },
   },
   vectors: {
-    about: "Compares vectors.json with what the library builds from the stored logs.\nWith --verify, also compares the stored logs, times and transfers with the chain's.",
+    about: "Compares vectors.json with the records and epochs the library builds from the stored logs.\nWith --verify, also compares the stored logs, times and transfers with the chain's.",
     flags: { verify: { type: "chainUrl", multi: true, help: "<chainId>=<url> of a chain to verify the vectors against" } },
   },
 };
@@ -153,13 +153,14 @@ async function rpc(url, method, params) {
       }
       throw new Error(`${method} at ${host}: HTTP ${res.status}`);
     }
-    if (!res.ok) throw new Error(`${method} at ${host}: HTTP ${res.status}`);
     let body;
     try {
       body = await res.json();
     } catch (cause) {
-      throw new Error(`${method} at ${host}: the reply is not JSON`, { cause });
+      throw new Error(`${method} at ${host}: ${res.ok ? "the reply is not JSON" : `HTTP ${res.status}`}`, { cause });
     }
+    // Some endpoints send a JSON-RPC error with a 4xx status, such as Base's 413 for a range that is too wide.
+    if (!res.ok && !body?.error) throw new Error(`${method} at ${host}: HTTP ${res.status}`);
     if (body.error) {
       if (body.error.code === -32005 && !TOO_BIG.test(body.error.message) && attempt < 3) {
         await sleep(backoff(attempt));
@@ -180,10 +181,14 @@ const hex = (n) => "0x" + BigInt(n).toString(16);
 const call = (url, to, data, block) => rpc(url, "eth_call", [{ to, data }, hex(block)]);
 const lower = (s) => String(s).toLowerCase();
 
-/** eth_getLogs over [from, to]: halves the span when the endpoint refuses a range or a result count, then grows it back. */
+/**
+ * eth_getLogs over [from, to]: halves the range when the endpoint refuses a range or a result count, then grows it back,
+ * never to a size that was refused.
+ */
 async function getLogs(url, filter, from, to, span = 10_000_000, cap = 2000) {
   const logs = [];
   let size = span;
+  let refused = Infinity;
   let requests = 0;
   for (let start = BigInt(from); start <= BigInt(to);) {
     const end = start + BigInt(size) - 1n < BigInt(to) ? start + BigInt(size) - 1n : BigInt(to);
@@ -191,10 +196,12 @@ async function getLogs(url, filter, from, to, span = 10_000_000, cap = 2000) {
     try {
       logs.push(...(await rpc(url, "eth_getLogs", [{ ...filter, fromBlock: hex(start), toBlock: hex(end) }])));
       start = end + 1n;
-      size = Math.min(span, size * 2);
+      if (size * 2 < refused) size = Math.min(span, size * 2);
     } catch (e) {
-      if (size <= 1 || !TOO_BIG.test(e.message)) throw e;
-      size = Math.floor(size / 2);
+      const tried = Number(end - start) + 1;
+      if (tried <= 1 || !TOO_BIG.test(e.message)) throw e;
+      refused = Math.min(refused, tried);
+      size = Math.floor(tried / 2);
     }
   }
   return logs;
@@ -620,7 +627,9 @@ async function vectors(o) {
     if (url) {
       await onChain(url, source.chainId, `the vectors' source`);
       const compiled = compileSource(source);
-      const live = await taskLogs(url, compiled, v.task, await head(url));
+      // Through the last stored block: later logs count only against an entry, which a vector lacks, and endpoints
+      // that answer a few hundred blocks a query stay usable.
+      const live = await taskLogs(url, compiled, v.task, Math.max(...v.logs.map((l) => l.blockNumber)));
       const strip = (ls) => ls.map((l) => ({ address: lower(l.address), blockNumber: Number(BigInt(l.blockNumber)), transactionHash: lower(l.transactionHash), logIndex: Number(BigInt(l.logIndex)), topics: l.topics.map(lower) }));
       if (JSON.stringify(strip(live)) !== JSON.stringify(strip(v.logs))) errors.push("stored logs differ from the chain's");
       for (const [i, l] of live.entries()) {
@@ -634,8 +643,22 @@ async function vectors(o) {
     if (errors.length) failures++;
     line(errors.length ? "FAIL" : "ok", `${v.name}${url ? " (verified on chain)" : ""}`, errors.length ? errors : [outcomeLabel(out)]);
   }
+  const epochs = file.epochs ?? [];
+  for (const e of epochs) {
+    const base = file.valid.find((x) => x.name === e.base);
+    const source = file.sources[base.source];
+    const { lastAct } = judge(stepsOf(compileSource(source), base.logs, base.task));
+    const placed = epochOf({ ...base.head, logs: e.logs, timeOf: (b) => e.blockTimes[b], at: e.actTime });
+    const errors = [];
+    if (lastAct.step !== e.expect.step || lastAct.block !== e.expect.block) errors.push(`the last act is the ${lastAct.step} step in block ${lastAct.block}`);
+    for (const k of ["controller", "build", "epoch"]) if (placed[k] !== e.expect[k]) errors.push(`${k} is ${placed[k]}`);
+    const url = verify.get(source.chainId);
+    if (url && (await blockTime(url, lastAct.block)) !== e.actTime) errors.push("actTime differs from the chain's");
+    if (errors.length) failures++;
+    line(errors.length ? "FAIL" : "ok", `${e.name}${url ? " (last act's time verified on chain)" : ""}`, errors.length ? errors : [`epoch ${placed.epoch}: ${placed.controller}, build "${placed.build}"`]);
+  }
   if (failures) console.error(`${failures} ${failures === 1 ? "vector" : "vectors"} failed`);
-  else console.log(`all ${file.valid.length} vectors pass; the ${file.invalid.length} invalid cases run in test.mjs`);
+  else console.log(`all ${file.valid.length} vectors and ${epochs.length} epoch ${epochs.length === 1 ? "case" : "cases"} pass; the ${file.invalid.length} invalid cases run in test.mjs`);
   return failures ? 1 : 0;
 }
 

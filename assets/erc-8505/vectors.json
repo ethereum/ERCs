@@ -1,10 +1,12 @@
 {
   "notes": [
-    "Each valid vector holds every log the source emitted for its task from the descriptor's fromBlock, as read from the chain, and the record a writer builds from them with the head given.",
+    "Each valid vector holds every log the source emitted for its task from the descriptor's fromBlock through its terminal transaction, as read from the chain, and the record a writer builds from them with the head given.",
     "A log's data is cut to its head words, one per non-indexed parameter, which is all a record reads; dataHash is keccak256 of the full data. Briefs travel inline in Posted and would otherwise add up to 24 KB a log.",
     "The head fields are inputs to the writer. Mainnet agent ids are the ERC-8004 agents BrainChain binds these workers to on Robinhood Chain; testnet agent ids are illustrative.",
-    "Every task here was posted, evaluated and recorded by BrainChain itself, and the writer key in the mainnet heads is the client of mainnet task 50. Disputes and appeals have happened only on BrainChain testnet so far.",
-    "node cli.mjs vectors --verify 274663=https://rpc.usebrainchain.com --verify 274630=https://rpc.testnet.usebrainchain.com re-reads every log from the chain and checks the transfers. The invalid cases run in test.mjs."
+    "Every BrainChain task here was posted, evaluated and recorded by BrainChain itself, and the writer key in the mainnet heads is the client of mainnet task 50. Disputes and appeals have happened only on BrainChain testnet so far.",
+    "The vector base sepolia job 1 is achemperety's, contributed under CC0: job 1 of an ERC-8183 reference contract he deployed on Base Sepolia, evaluated by his ProofEvaluator8183 and read with the descriptor template this ERC gives for ERC-8183. It is docs/test-vectors/erc8505-erc8183-lapsed-after-delivery.json in github.com/achemperety/exactzk-zk-inference-escrow at commit 9fcea0cc0101fadbc49d2203e245f1869847bb6b, whose README lists every transaction; its logs here are re-read from the chain and equal his. He left the head to the writer, so the head here is a stand-in, the mainnet head dated after the refund, and no such entry exists.",
+    "Each epoch case places an entry in its agent's epoch. Its Identity Registry logs are synthetic, at block numbers no real change uses, and blockTimes gives those blocks' timestamps; actTime is the source time of the base task's last act.",
+    "node cli.mjs vectors --verify 274663=https://rpc.usebrainchain.com --verify 274630=https://rpc.testnet.usebrainchain.com --verify 84532=https://sepolia.base.org re-reads every log of each task through its terminal block, the terminal and last-act times, and the transfers. The invalid cases run in test.mjs."
   ],
   "sources": {
     "brainchain-mainnet": {
@@ -205,6 +207,89 @@
             "amount": "amount",
             "task": "id",
             "to": "poster"
+          }
+        }
+      ]
+    },
+    "erc8183-reference-base-sepolia": {
+      "chainId": 84532,
+      "contract": "0x4EccB1c56e7C573f7dC7500BdbAf13B6fEF7cb33",
+      "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      "fromBlock": 64281327,
+      "finality": "finalized",
+      "events": [
+        {
+          "step": "assigned",
+          "event": "JobCreated(uint256 indexed jobId, address indexed client, address indexed provider, address evaluator, uint256 expiredAt, address hook)",
+          "fields": {
+            "task": "jobId",
+            "worker": "provider"
+          }
+        },
+        {
+          "step": "assigned",
+          "event": "ProviderSet(uint256 indexed jobId, address indexed provider)",
+          "fields": {
+            "task": "jobId",
+            "worker": "provider"
+          }
+        },
+        {
+          "step": "funded",
+          "event": "JobFunded(uint256 indexed jobId, address indexed client, uint256 amount)",
+          "fields": {
+            "task": "jobId",
+            "client": "client",
+            "amount": "amount"
+          }
+        },
+        {
+          "step": "delivered",
+          "event": "JobSubmitted(uint256 indexed jobId, address indexed provider, bytes32 deliverable)",
+          "fields": {
+            "task": "jobId",
+            "worker": "provider",
+            "result": "deliverable"
+          },
+          "actor": "worker"
+        },
+        {
+          "step": "verdict",
+          "event": "JobCompleted(uint256 indexed jobId, address indexed evaluator, bytes32 reason)",
+          "fields": {
+            "task": "jobId",
+            "accepted": true,
+            "ref": "reason",
+            "evaluator": "evaluator"
+          }
+        },
+        {
+          "step": "verdict",
+          "event": "JobRejected(uint256 indexed jobId, address indexed rejector, bytes32 reason)",
+          "fields": {
+            "task": "jobId",
+            "accepted": false,
+            "ref": "reason",
+            "evaluator": "rejector"
+          }
+        },
+        {
+          "step": "paid",
+          "event": "PaymentReleased(uint256 indexed jobId, address indexed provider, uint256 amount)",
+          "fields": {
+            "task": "jobId",
+            "worker": "provider",
+            "to": "provider",
+            "amount": "amount"
+          }
+        },
+        {
+          "step": "refunded",
+          "event": "Refunded(uint256 indexed jobId, address indexed client, uint256 amount)",
+          "fields": {
+            "task": "jobId",
+            "to": "client",
+            "amount": "amount"
           }
         }
       ]
@@ -986,6 +1071,85 @@
         "feedbackHash": "0x5d64947524a08eaaa7a69b9ba9c2a25fdd842af264680b7ac2d0967ef90db65e",
         "file": "{\"agentId\":1,\"agentRegistry\":\"eip155:46630:0x8004A818BFB912233c491871b3d84c89A494BD9e\",\"clientAddress\":\"eip155:46630:0x97D558417c3D61f1074422AD843e1Db1E565b952\",\"createdAt\":\"2026-11-16T12:00:00Z\",\"tag1\":\"work.outcome\",\"tag2\":\"accepted\",\"value\":100,\"valueDecimals\":0,\"work\":{\"outcome\":\"accepted\",\"source\":{\"asset\":\"eip155:274630/erc20:0xC4ec72794bF3Ce9ba1DE4B38085464c2eb0cDCf2\",\"chainId\":274630,\"contract\":\"0x7A7cC5D35A642CCc268C7B263fF800bc7eBD52A4\",\"events\":[{\"event\":\"Posted(uint256 indexed id, address indexed poster, uint128 bounty, uint64 deadline, bytes32 briefHash, string briefURI)\",\"fields\":{\"amount\":\"bounty\",\"brief\":\"briefHash\",\"client\":\"poster\",\"task\":\"id\"},\"step\":\"funded\"},{\"event\":\"WorkerHired(uint256 indexed id, bytes32 indexed model, uint256 indexed decisionId)\",\"fields\":{\"task\":\"id\",\"worker\":\"model\"},\"step\":\"assigned\"},{\"event\":\"WorkSubmitted(uint256 indexed id, bytes32 indexed model, bytes32 resultHash, string resultURI)\",\"fields\":{\"result\":\"resultHash\",\"task\":\"id\",\"worker\":\"model\"},\"step\":\"delivered\"},{\"event\":\"WorkGraded(uint256 indexed id, uint256 indexed decisionId, bool accepted)\",\"fields\":{\"accepted\":\"accepted\",\"ref\":\"decisionId\",\"task\":\"id\"},\"step\":\"verdict\"},{\"event\":\"GradeDisputed(uint256 indexed id, address indexed opener)\",\"fields\":{\"by\":\"opener\",\"task\":\"id\"},\"step\":\"challenge\"},{\"event\":\"Ruled(uint256 indexed id, uint256 indexed decisionId, bool paid, bool confident)\",\"fields\":{\"accepted\":\"paid\",\"ref\":\"decisionId\",\"task\":\"id\"},\"step\":\"verdict\"},{\"event\":\"Appealed(uint256 indexed id, address indexed appellant, uint128 bond)\",\"fields\":{\"bond\":\"bond\",\"by\":\"appellant\",\"task\":\"id\"},\"step\":\"challenge\"},{\"event\":\"AppealRuled(uint256 indexed id, uint256 indexed decisionId, bool paid, bool confident, bool overturned)\",\"fields\":{\"accepted\":\"paid\",\"ref\":\"decisionId\",\"task\":\"id\"},\"step\":\"verdict\"},{\"event\":\"BountyPaid(uint256 indexed id, bytes32 indexed model, address indexed account, uint128 bounty, uint128 fee)\",\"feeIncluded\":true,\"fields\":{\"amount\":\"bounty\",\"fee\":\"fee\",\"task\":\"id\",\"to\":\"account\",\"worker\":\"model\"},\"step\":\"paid\"},{\"event\":\"BountyRefunded(uint256 indexed id, address indexed poster, uint128 amount, uint8 reason)\",\"fields\":{\"amount\":\"amount\",\"task\":\"id\",\"to\":\"poster\"},\"step\":\"refunded\"}],\"finality\":\"finalized\",\"fromBlock\":2294},\"steps\":[{\"amount\":\"4000000\",\"block\":2317,\"brief\":\"0xc86707efee1ca7d16615a4c3c812f758664a1d4849975b4658656f564dccc1f8\",\"client\":\"0xD019DE9F1Ed5135dE692D8236d3aeB82b7Ef747b\",\"log\":1,\"step\":\"funded\",\"tx\":\"0x59a15f26faf273f640ea0acf82c710f48d9be587edc427a43781962acde3ea6a\"},{\"block\":2319,\"log\":0,\"step\":\"assigned\",\"tx\":\"0xe029f9f96ab78e0ff67a8e009fff1f82c7a39906ca2555949fcfa9f343f70cb1\",\"worker\":\"0x683eac6d7161e57da29b898582acbca020e9d7cb559023d4c58afd297f777c62\"},{\"block\":2320,\"log\":0,\"result\":\"0x9227fd91e5dd5818b44582742cddd2335f4eda904040b3d239572aacde06a980\",\"step\":\"delivered\",\"tx\":\"0x71cadae93129737b6d92f9837043eed3551234da6b0d7f5cd69cacb6301e61d8\",\"worker\":\"0x683eac6d7161e57da29b898582acbca020e9d7cb559023d4c58afd297f777c62\"},{\"accepted\":true,\"block\":2322,\"log\":0,\"ref\":\"0x0000000000000000000000000000000000000000000000000000000000000002\",\"step\":\"verdict\",\"tx\":\"0x22e365c7818ab22df7f5eb1105ef586f14fdb7b1ffec67709dce116c0cb40d26\"},{\"block\":2323,\"by\":\"0xD019DE9F1Ed5135dE692D8236d3aeB82b7Ef747b\",\"log\":0,\"step\":\"challenge\",\"tx\":\"0xfdd23c274a1fa56a282b8340dc73b393b188e14c88f921f3df69754edff55eb7\"},{\"accepted\":true,\"block\":2325,\"log\":0,\"ref\":\"0x0000000000000000000000000000000000000000000000000000000000000003\",\"step\":\"verdict\",\"tx\":\"0x39661f4e9d7904b41f52e71dd028168724aa6f8086d056d4ad17cd5d1f20c954\"},{\"block\":2326,\"bond\":\"1000000\",\"by\":\"0xD019DE9F1Ed5135dE692D8236d3aeB82b7Ef747b\",\"log\":1,\"step\":\"challenge\",\"tx\":\"0xf04d964076571ea0d7291134241101489390ea67fb9b1988b9d2800e6ba9b604\"},{\"accepted\":true,\"block\":2328,\"log\":0,\"ref\":\"0x0000000000000000000000000000000000000000000000000000000000000004\",\"step\":\"verdict\",\"tx\":\"0xeecaea918c8080abb63ec737890eba803a3bd0345e16cfa91cfc0f2078b9d3a2\"},{\"amount\":\"4000000\",\"block\":2328,\"fee\":\"120000\",\"log\":6,\"step\":\"paid\",\"to\":\"0xA1f966168e158090ab025f22e00233CB7AFa524B\",\"tx\":\"0xeecaea918c8080abb63ec737890eba803a3bd0345e16cfa91cfc0f2078b9d3a2\",\"worker\":\"0x683eac6d7161e57da29b898582acbca020e9d7cb559023d4c58afd297f777c62\"}],\"task\":\"1\",\"v\":\"work-record/v1\",\"worker\":\"0x683eac6d7161e57da29b898582acbca020e9d7cb559023d4c58afd297f777c62\"}}"
       }
+    },
+    {
+      "name": "base sepolia job 1 (achemperety): delivered, no proof presented, expired, refunded",
+      "network": "Base Sepolia (chain id 84532)",
+      "source": "erc8183-reference-base-sepolia",
+      "task": "1",
+      "terminalTime": 1795778618,
+      "head": {
+        "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+        "agentId": 20424,
+        "clientAddress": "eip155:4663:0x97D558417c3D61f1074422AD843e1Db1E565b952",
+        "createdAt": "2026-11-27T12:00:00Z"
+      },
+      "logs": [
+        {
+          "address": "0x4eccb1c56e7c573f7dc7500bdbaf13b6fef7cb33",
+          "blockNumber": 64281449,
+          "transactionHash": "0x3f3ede9c53dfe788b785904e8742cee9d51a3eee4a9ffde78ce7f7fe6cc7b4bd",
+          "logIndex": 0,
+          "topics": [
+            "0xb0f0239bfdd96453e24733e18bfc24b70d8fadf123dd977473518dd577ee79b9",
+            "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "0x0000000000000000000000004b4422b91f0a0331021b6b12a11c3c82925b5241",
+            "0x0000000000000000000000007091d27ab1fe6b3a3363d2bab2a926890d56ca7f"
+          ],
+          "data": "0x0000000000000000000000009a9efa2f42dd72e7c479ee8530bf5f9561033b99000000000000000000000000000000000000000000000000000000006b0968040000000000000000000000000000000000000000000000000000000000000000",
+          "dataHash": "0x1dda7c589c79353941f6031bf91626dd7aa6f98fad587d1b10edddc5ad29f66c"
+        },
+        {
+          "address": "0x4eccb1c56e7c573f7dc7500bdbaf13b6fef7cb33",
+          "blockNumber": 64281465,
+          "transactionHash": "0xa6f0feb743175b1bff95b957ddfbfd0db49008c97fcbb298f1b3b86060478544",
+          "logIndex": 11,
+          "topics": [
+            "0xe3fbcc1ea1bdc559ec7f0347efde7655e58b5f45a30b0e4470a583c3ef5496b3",
+            "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "0x0000000000000000000000004b4422b91f0a0331021b6b12a11c3c82925b5241"
+          ],
+          "data": "0x0000000000000000000000000000000000000000000000000000000000002710",
+          "dataHash": "0x1d460b64f7b8ba0be629afe9b4ae65333b379985d7ea823ff4c0b8c3b5102153"
+        },
+        {
+          "address": "0x4eccb1c56e7c573f7dc7500bdbaf13b6fef7cb33",
+          "blockNumber": 64281470,
+          "transactionHash": "0x5a38a23f5d99aa4062a0e76a709e9bfb4d4eab42327ec5178ceebe2d6ca336e0",
+          "logIndex": 0,
+          "topics": [
+            "0x80c17db79857f338a6a6df68a6883ecc0ce78e2202fe61ed979733573f40538e",
+            "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "0x0000000000000000000000007091d27ab1fe6b3a3363d2bab2a926890d56ca7f"
+          ],
+          "data": "0x4b060b3f8e9d1f3b68dce2caec32822cc2bd3c3a1a7608d3c4c77a924ee605ac",
+          "dataHash": "0x66294216f488305feb0dc3e91540aab2fb99a4e1fd648d9fafeefbbe913eb67c"
+        },
+        {
+          "address": "0x4eccb1c56e7c573f7dc7500bdbaf13b6fef7cb33",
+          "blockNumber": 64283748,
+          "transactionHash": "0xb922367ac1260e6c7609af31e969664ec5c9490dd63ec33b89d56ef09765cff9",
+          "logIndex": 8,
+          "topics": [
+            "0x7ca5472b7ea78c2c0141c5a12ee6d170cf4ce8ed06be3d22c8252ddfc7a6a2c4",
+            "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "0x0000000000000000000000004b4422b91f0a0331021b6b12a11c3c82925b5241"
+          ],
+          "data": "0x0000000000000000000000000000000000000000000000000000000000002710",
+          "dataHash": "0x1d460b64f7b8ba0be629afe9b4ae65333b379985d7ea823ff4c0b8c3b5102153"
+        }
+      ],
+      "expect": {
+        "outcome": "lapsed",
+        "entry": {
+          "tag1": "work.lapsed",
+          "tag2": "delivered",
+          "value": 0
+        },
+        "bytes": 2907,
+        "feedbackHash": "0x8836daba6281c0d91c5800148cc9a4afee8c3ccc0c0d5af7de0251329502b5c5",
+        "file": "{\"agentId\":20424,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"clientAddress\":\"eip155:4663:0x97D558417c3D61f1074422AD843e1Db1E565b952\",\"createdAt\":\"2026-11-27T12:00:00Z\",\"tag1\":\"work.lapsed\",\"tag2\":\"delivered\",\"value\":0,\"valueDecimals\":0,\"work\":{\"outcome\":\"lapsed\",\"source\":{\"asset\":\"eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e\",\"chainId\":84532,\"contract\":\"0x4EccB1c56e7C573f7dC7500BdbAf13B6fEF7cb33\",\"events\":[{\"event\":\"JobCreated(uint256 indexed jobId, address indexed client, address indexed provider, address evaluator, uint256 expiredAt, address hook)\",\"fields\":{\"task\":\"jobId\",\"worker\":\"provider\"},\"step\":\"assigned\"},{\"event\":\"ProviderSet(uint256 indexed jobId, address indexed provider)\",\"fields\":{\"task\":\"jobId\",\"worker\":\"provider\"},\"step\":\"assigned\"},{\"event\":\"JobFunded(uint256 indexed jobId, address indexed client, uint256 amount)\",\"fields\":{\"amount\":\"amount\",\"client\":\"client\",\"task\":\"jobId\"},\"step\":\"funded\"},{\"actor\":\"worker\",\"event\":\"JobSubmitted(uint256 indexed jobId, address indexed provider, bytes32 deliverable)\",\"fields\":{\"result\":\"deliverable\",\"task\":\"jobId\",\"worker\":\"provider\"},\"step\":\"delivered\"},{\"event\":\"JobCompleted(uint256 indexed jobId, address indexed evaluator, bytes32 reason)\",\"fields\":{\"accepted\":true,\"evaluator\":\"evaluator\",\"ref\":\"reason\",\"task\":\"jobId\"},\"step\":\"verdict\"},{\"event\":\"JobRejected(uint256 indexed jobId, address indexed rejector, bytes32 reason)\",\"fields\":{\"accepted\":false,\"evaluator\":\"rejector\",\"ref\":\"reason\",\"task\":\"jobId\"},\"step\":\"verdict\"},{\"event\":\"PaymentReleased(uint256 indexed jobId, address indexed provider, uint256 amount)\",\"fields\":{\"amount\":\"amount\",\"task\":\"jobId\",\"to\":\"provider\",\"worker\":\"provider\"},\"step\":\"paid\"},{\"event\":\"Refunded(uint256 indexed jobId, address indexed client, uint256 amount)\",\"fields\":{\"amount\":\"amount\",\"task\":\"jobId\",\"to\":\"client\"},\"step\":\"refunded\"}],\"finality\":\"finalized\",\"fromBlock\":64281327},\"steps\":[{\"block\":64281449,\"log\":0,\"step\":\"assigned\",\"tx\":\"0x3f3ede9c53dfe788b785904e8742cee9d51a3eee4a9ffde78ce7f7fe6cc7b4bd\",\"worker\":\"0x0000000000000000000000007091d27ab1fe6b3a3363d2bab2a926890d56ca7f\"},{\"amount\":\"10000\",\"block\":64281465,\"client\":\"0x4B4422B91f0A0331021b6B12A11c3c82925b5241\",\"log\":11,\"step\":\"funded\",\"tx\":\"0xa6f0feb743175b1bff95b957ddfbfd0db49008c97fcbb298f1b3b86060478544\"},{\"block\":64281470,\"log\":0,\"result\":\"0x4b060b3f8e9d1f3b68dce2caec32822cc2bd3c3a1a7608d3c4c77a924ee605ac\",\"step\":\"delivered\",\"tx\":\"0x5a38a23f5d99aa4062a0e76a709e9bfb4d4eab42327ec5178ceebe2d6ca336e0\",\"worker\":\"0x0000000000000000000000007091d27ab1fe6b3a3363d2bab2a926890d56ca7f\"},{\"amount\":\"10000\",\"block\":64283748,\"log\":8,\"step\":\"refunded\",\"to\":\"0x4B4422B91f0A0331021b6B12A11c3c82925b5241\",\"tx\":\"0xb922367ac1260e6c7609af31e969664ec5c9490dd63ec33b89d56ef09765cff9\"}],\"task\":\"1\",\"v\":\"work-record/v1\",\"worker\":\"0x0000000000000000000000007091d27ab1fe6b3a3363d2bab2a926890d56ca7f\"}}"
+      }
     }
   ],
   "invalid": [
@@ -1192,6 +1356,74 @@
       "kind": "build",
       "expectError": "precedes the terminal step",
       "createdAt": "2026-11-15T14:15:27Z"
+    }
+  ],
+  "epochs": [
+    {
+      "name": "mainnet task 51 with work.build changed between the hire and the delivery, and the agent sold before the entry (synthetic registry logs)",
+      "base": "mainnet task 51: rejected and refunded",
+      "logs": [
+        {
+          "address": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+          "blockNumber": 1,
+          "logIndex": 0,
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0x00000000000000000000000070c665780e43ba1496a4e691e408f24844db58ec",
+            "0x0000000000000000000000000000000000000000000000000000000000004fc8"
+          ],
+          "data": "0x"
+        },
+        {
+          "address": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+          "blockNumber": 1,
+          "logIndex": 1,
+          "topics": [
+            "0x2c149ed548c6d2993cd73efe187df6eccabe4538091b33adbd25fafdb8a1468b",
+            "0x0000000000000000000000000000000000000000000000000000000000004fc8",
+            "0x3be2270084475a11b5a279a554cb065d2a030728ed53d0fa3b68818beb8b6b1e"
+          ],
+          "data": "0x00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000a776f726b2e6275696c640000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000027631000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "address": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+          "blockNumber": 2,
+          "logIndex": 0,
+          "topics": [
+            "0x2c149ed548c6d2993cd73efe187df6eccabe4538091b33adbd25fafdb8a1468b",
+            "0x0000000000000000000000000000000000000000000000000000000000004fc8",
+            "0x3be2270084475a11b5a279a554cb065d2a030728ed53d0fa3b68818beb8b6b1e"
+          ],
+          "data": "0x00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000a776f726b2e6275696c640000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000027632000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "address": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+          "blockNumber": 3,
+          "logIndex": 0,
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x00000000000000000000000070c665780e43ba1496a4e691e408f24844db58ec",
+            "0x000000000000000000000000b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0",
+            "0x0000000000000000000000000000000000000000000000000000000000004fc8"
+          ],
+          "data": "0x"
+        }
+      ],
+      "blockTimes": {
+        "1": 1794268800,
+        "2": 1794787200,
+        "3": 1794826800
+      },
+      "actTime": 1794803780,
+      "entryTime": 1794830400,
+      "expect": {
+        "step": "delivered",
+        "block": 2513,
+        "controller": "0x70C665780E43BA1496a4E691e408F24844dB58eC",
+        "build": "v2",
+        "epoch": "0xb4a12a3d6634fa677ffd876c7d423ac1ee804b6b7b53f64c1cfccd90c8d7dd8d"
+      }
     }
   ]
 }

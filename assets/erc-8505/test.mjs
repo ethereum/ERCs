@@ -7,7 +7,7 @@ import { join } from "node:path";
 import test from "node:test";
 import {
   buildRecord, canonical, checkRecord, checksum, compileSource, createdAtProblem, dataUriBytes, decodeWorkers,
-  diffSteps, dropLate, encodeCall, findDuplicates, giveFeedbackCalldata, hexToBytes, indexGaps, isDue, judge, keccak256,
+  diffSteps, dropLate, encodeCall, epochId, epochOf, findDuplicates, giveFeedbackCalldata, hexToBytes, indexGaps, isDue, judge, keccak256,
   moneyTasks, otherAgents, parseAddress, parseEvent, readFile, stepsOf, taskKey, TRANSFER_TOPIC, unbackedTransfers,
   validCreatedAt,
 } from "./work-records.mjs";
@@ -325,6 +325,42 @@ test("giveFeedback calldata matches an independent ABI encoder; encodeCall check
   assert.throws(() => encodeCall("f(int8)", [-129]), /out of range/);
   assert.throws(() => encodeCall("f(string)", [5]), /not a string/);
   assert.throws(() => encodeCall("f(address)", ["0x12"]), /not an address/);
+});
+
+for (const e of vectors.epochs) {
+  test(`epoch: ${e.name}`, () => {
+    const base = vectors.valid.find((x) => x.name === e.base);
+    const { lastAct } = judge(stepsOf(compileSource(vectors.sources[base.source]), base.logs, base.task));
+    assert.deepEqual({ step: lastAct.step, block: lastAct.block }, { step: e.expect.step, block: e.expect.block });
+    const place = (at) => epochOf({ ...base.head, logs: e.logs, timeOf: (b) => e.blockTimes[b], at });
+    assert.deepEqual(place(e.actTime), { controller: e.expect.controller, build: e.expect.build, epoch: e.expect.epoch });
+    assert.notEqual(place(e.entryTime).epoch, e.expect.epoch, "the entry's own block would place it elsewhere");
+  });
+}
+
+test("the last act: the last delivery, or for a lapse after assigned the worker's last act", () => {
+  const lapsed = [funded(), taken(), taken(), refunded()];
+  assert.equal(outcomeOf(lapsed).lastAct.block, lapsed[2].blockNumber);
+  const resubmitted = [funded(), taken(), delivered(), verdict(false), delivered(), verdict(true), paid()];
+  assert.equal(outcomeOf(resubmitted).lastAct.block, resubmitted[4].blockNumber);
+  assert.equal(outcomeOf([funded(), hired(), refunded()]).lastAct, undefined);
+});
+
+test("epochs: keccak256(abi.encode(...)) of the controller and build in force at the last act", () => {
+  const R = "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432";
+  const O = "0x70C665780E43BA1496a4E691e408F24844dB58eC";
+  // keccak256 of what Foundry's `cast abi-encode "f(uint256,address,uint256,address,string)"` gives.
+  assert.equal(epochId(4663, R, 20424, O, "0x7632"), "0xb4a12a3d6634fa677ffd876c7d423ac1ee804b6b7b53f64c1cfccd90c8d7dd8d");
+  assert.equal(epochId(4663, R, 20424, O, "0x"), "0x1838fd9b36be407d174568e963e29aa7af58ade92ec68591665e5ac15a72691d");
+  const { logs, blockTimes } = vectors.epochs[0];
+  const place = (at, extra = []) => epochOf({ agentRegistry: `eip155:4663:${R}`, agentId: 20424, logs: [...logs, ...extra], timeOf: (b) => blockTimes[b], at });
+  assert.equal(place(blockTimes[2]).build, "v2", "a change at the act's timestamp is in force");
+  assert.equal(place(blockTimes[2] - 1).build, "v1");
+  assert.deepEqual(place(0), place(blockTimes[1]), "an act before registration takes the registration's epoch");
+  const otherKey = { ...logs[2], topics: [logs[2].topics[0], logs[2].topics[1], keccak256("work.workers")] };
+  const otherAgent = { ...logs[3], topics: [...logs[3].topics.slice(0, 3), "0x" + w32(20425)] };
+  assert.deepEqual(place(blockTimes[3], [otherKey, otherAgent]), place(blockTimes[3]));
+  assert.throws(() => epochOf({ agentRegistry: `eip155:4663:${R}`, agentId: 20424, logs: logs.slice(1), timeOf: (b) => blockTimes[b], at: 0 }), /no registration/);
 });
 
 test("work.workers metadata decodes with bounds checks", () => {

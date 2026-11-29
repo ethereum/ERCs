@@ -321,14 +321,19 @@ export function stepsOf(compiled, logs, taskId) {
 /** Drops the logs after the terminal transaction that `isLate(block)` places after the entry: they are the source's problem. */
 export const dropLate = (found, isLate) => ({ ...found, after: found.after.filter((s) => !isLate(s.block)) });
 
-/** The task's worker, its outcome (with the step a lapsed task lapsed after), and every consistency rule it breaks. */
+/**
+ * The task's worker, its outcome (with the step a lapsed task lapsed after), every consistency rule it breaks, and its
+ * last act: the last delivered step or, without one, the last worker act. The last act's block time fixes the epoch.
+ */
 export function judge({ settled, steps, entries, after, malformed = [] }) {
   const deliveredAt = steps.flatMap((s, i) => (s.step === "delivered" ? [i] : []));
   const assigned = steps.filter((s) => s.step === "assigned" && BigInt(s.worker) !== 0n);
   const worker = deliveredAt.length ? steps[deliveredAt[0]].worker : assigned.at(-1)?.worker;
   const lastDelivered = deliveredAt.at(-1) ?? -1;
   const verdicts = steps.filter((s, i) => s.step === "verdict" && lastDelivered >= 0 && i > lastDelivered);
-  const workerActed = worker !== undefined && steps.some((s, i) => s.step !== "delivered" && entries[i].actor && s.worker === worker);
+  const acts = worker === undefined ? [] : steps.flatMap((s, i) => (s.step !== "delivered" && entries[i].actor && s.worker === worker ? [i] : []));
+  const workerActed = acts.length > 0;
+  const lastAct = steps[deliveredAt.length ? lastDelivered : acts.at(-1)];
   let outcome;
   let lapsedAfter;
   if (!settled) outcome = "unsettled";
@@ -359,7 +364,7 @@ export function judge({ settled, steps, entries, after, malformed = [] }) {
     if (after.length) problems.push(`the source emitted ${after.length} declared ${after.length === 1 ? "log" : "logs"} after the terminal transaction`);
     for (const m of malformed) problems.push(`the source emitted a log that does not match its declared event (${m})`);
   }
-  return { worker, outcome, lapsedAfter, problems };
+  return { worker, outcome, lapsedAfter, problems, lastAct };
 }
 
 export function encodeFile(text) {
@@ -643,21 +648,26 @@ function encodeArg(type, v) {
   throw new Error(`encodeCall cannot encode a ${type}`);
 }
 
-/** ABI-encodes a call by its signature's types: integers, address, bytes32, bool and string. */
-export function encodeCall(signature, args) {
-  const types = /^\w+\((.*)\)$/.exec(signature)[1].split(",").filter(Boolean);
-  if (types.length !== args.length) throw new Error(`${signature} takes ${types.length} arguments`);
+/** `abi.encode` of integers, address, bytes32, bool, string, and bytes given as hex. Returns hex without 0x. */
+export function encodeArgs(types, args) {
   let head = "";
   let tail = "";
   for (const [i, type] of types.entries()) {
-    if (type === "string") {
-      if (typeof args[i] !== "string") throw new Error(`argument ${i} of ${signature} is not a string`);
+    if (type === "string" || type === "bytes") {
+      if (typeof args[i] !== "string") throw new Error(`argument ${i} is not a string`);
+      const hex = type === "string" ? Buffer.from(args[i], "utf8").toString("hex") : Buffer.from(hexToBytes(args[i])).toString("hex");
       head += pad(32 * types.length + tail.length / 2);
-      const hex = Buffer.from(args[i], "utf8").toString("hex");
       tail += pad(hex.length / 2) + hex.padEnd(Math.ceil(hex.length / 64) * 64, "0");
     } else head += encodeArg(type, args[i]);
   }
-  return keccak256(signature).slice(0, 10) + head + tail;
+  return head + tail;
+}
+
+/** ABI-encodes a call by its signature's types, as encodeArgs. */
+export function encodeCall(signature, args) {
+  const types = /^\w+\((.*)\)$/.exec(signature)[1].split(",").filter(Boolean);
+  if (types.length !== args.length) throw new Error(`${signature} takes ${types.length} arguments`);
+  return keccak256(signature).slice(0, 10) + encodeArgs(types, args);
 }
 
 export function giveFeedbackCalldata(agentId, entry, feedbackURI = entry.feedbackURI) {
@@ -736,4 +746,53 @@ export function decodeWorkers(value) {
     if (BigInt("0x" + word(value, base + 1)) >> 160n) throw new Error("a WorkerRef address has bits set above its 20 bytes");
     return { chainId: wordNum(value, base), source: checksum("0x" + word(value, base + 1).slice(24)), worker: "0x" + word(value, base + 2) };
   });
+}
+
+export const WORK_BUILD = "work.build";
+
+/** keccak256(abi.encode(chainId, identityRegistry, agentId, controller, build)), with build as the metadata value's bytes. */
+export function epochId(chainId, identity, agentId, controller, build) {
+  // A string and the same bytes encode alike, so the raw metadata value stands for the string.
+  return keccak256(hexToBytes("0x" + encodeArgs(["uint256", "address", "uint256", "address", "bytes"], [chainId, identity, agentId, controller, build])));
+}
+
+/**
+ * The epoch an entry belongs to: the agent's controller and build in force at `at`, the source time of its task's last
+ * act. `logs` holds the Identity Registry's Transfer logs for the agent and its MetadataSet logs for work.build;
+ * `timeOf(block)` is a registry block's timestamp. A change in a block whose timestamp is at or before `at` is in force.
+ * A last act before the agent's registration places the entry in the epoch in force at registration. The controller is
+ * the registry's owner: binding adapters are not followed.
+ */
+export function epochOf({ agentRegistry, agentId, logs, timeOf, at }) {
+  const [, chainId, identity] = CAIP10.exec(agentRegistry) ?? [];
+  if (!identity) throw new Error(`${agentRegistry} is not a CAIP-10 id`);
+  const agent = BigInt(agentId);
+  const buildKey = keccak256(WORK_BUILD);
+  const changes = [];
+  for (const l of logs) {
+    if (lower(l.address) !== lower(identity)) continue;
+    const topic = lower(l.topics[0]);
+    if (topic === TRANSFER_TOPIC && l.topics.length === 4 && BigInt(l.topics[3]) === agent) {
+      changes.push({ l, from: decodeWord(word(l.topics[1], 0), "address"), controller: decodeWord(word(l.topics[2], 0), "address") });
+    } else if (topic === METADATA_SET.topic && BigInt(l.topics[1]) === agent && lower(l.topics[2]) === buildKey) {
+      changes.push({ l, build: metadataValue(l) });
+    }
+  }
+  changes.sort((a, b) => num(a.l.blockNumber) - num(b.l.blockNumber) || num(a.l.logIndex) - num(b.l.logIndex));
+  const time = (l) => {
+    const t = timeOf(num(l.blockNumber));
+    if (!Number.isSafeInteger(t)) throw new Error(`no timestamp for registry block ${num(l.blockNumber)}`);
+    return t;
+  };
+  const minted = changes.find((c) => c.controller && BigInt(c.from) === 0n);
+  if (!minted) throw new Error(`the logs hold no registration of agent ${agent}`);
+  const t = Math.max(at, time(minted.l));
+  let controller;
+  let build = "0x";
+  for (const c of changes) {
+    if (time(c.l) > t) break;
+    if (c.controller) controller = c.controller;
+    else build = c.build;
+  }
+  return { controller, build: new TextDecoder().decode(hexToBytes(build)), epoch: epochId(Number(chainId), identity, agent, controller, build) };
 }
