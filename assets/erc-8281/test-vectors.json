@@ -670,6 +670,616 @@
         }
       },
       "reject_reason": "topic_count_invalid"
+    },
+    {
+      "id": "18",
+      "name": "topics[0] is another event with three topics",
+      "expect": "reject",
+      "observation_hex": "0x4552432d3832383120636f6e666f726d616e6365206f62736572766174696f6e20303031",
+      "envelope": {
+        "version": "erc8281/1",
+        "digest": "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+        "hash_function": "sha2-256",
+        "chain_id": "42161",
+        "contract": "0x0C0117AC70000000000000000000000000000001",
+        "tx_hash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+        "block_number": "352800417",
+        "receipt_log_position": "0",
+        "committer": "0xc0Aa17dE0000000000000000000000000000beEf"
+      },
+      "fixtures": {
+        "eth_chainId": "0xa4b1",
+        "receipt": {
+          "transactionHash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+          "status": "0x1",
+          "blockNumber": "0x15074ea1",
+          "blockHash": "0x31147401e22d1747af6e1411cf8837a12f27a08d6397e363cd93230059557c3d",
+          "logs": [
+            {
+              "address": "0x0c0117ac70000000000000000000000000000001",
+              "topics": [
+                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+                "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+                "0x000000000000000000000000c0aa17de0000000000000000000000000000beef"
+              ],
+              "data": "0x",
+              "logIndex": "0x0"
+            }
+          ]
+        }
+      },
+      "rule": "Extraction Rule, step 4: topics[0] MUST match",
+      "reject_reason": "topic0_mismatch"
+    },
+    {
+      "id": "19",
+      "name": "log with matching topics[0] but four topics",
+      "expect": "reject",
+      "observation_hex": "0x4552432d3832383120636f6e666f726d616e6365206f62736572766174696f6e20303031",
+      "envelope": {
+        "version": "erc8281/1",
+        "digest": "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+        "hash_function": "sha2-256",
+        "chain_id": "42161",
+        "contract": "0x0C0117AC70000000000000000000000000000001",
+        "tx_hash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+        "block_number": "352800417",
+        "receipt_log_position": "0",
+        "committer": "0xc0Aa17dE0000000000000000000000000000beEf"
+      },
+      "fixtures": {
+        "eth_chainId": "0xa4b1",
+        "receipt": {
+          "transactionHash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+          "status": "0x1",
+          "blockNumber": "0x15074ea1",
+          "blockHash": "0x31147401e22d1747af6e1411cf8837a12f27a08d6397e363cd93230059557c3d",
+          "logs": [
+            {
+              "address": "0x0c0117ac70000000000000000000000000000001",
+              "topics": [
+                "0xdca60c2087041cbb12d9a57628c6cad28ecbd0437e47c7ab6c3aa6e162bf4497",
+                "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+                "0x000000000000000000000000c0aa17de0000000000000000000000000000beef",
+                "0x0000000000000000000000000000000000000000000000000000000000000000"
+              ],
+              "data": "0x",
+              "logIndex": "0x0"
+            }
+          ]
+        }
+      },
+      "rule": "Extraction Rule, step 4: more than three topics MUST be rejected",
+      "reject_reason": "topic_count_invalid"
+    },
+    {
+      "id": "20",
+      "name": "two Recorded logs; the digest is at position 1, the envelope names position 0",
+      "expect": "reject",
+      "observation_hex": "0x4552432d3832383120636f6e666f726d616e6365206f62736572766174696f6e20303031",
+      "envelope": {
+        "version": "erc8281/1",
+        "digest": "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+        "hash_function": "sha2-256",
+        "chain_id": "42161",
+        "contract": "0x0C0117AC70000000000000000000000000000001",
+        "tx_hash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+        "block_number": "352800417",
+        "receipt_log_position": "0",
+        "committer": "0xc0Aa17dE0000000000000000000000000000beEf"
+      },
+      "fixtures": {
+        "eth_chainId": "0xa4b1",
+        "receipt": {
+          "transactionHash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+          "status": "0x1",
+          "blockNumber": "0x15074ea1",
+          "blockHash": "0x31147401e22d1747af6e1411cf8837a12f27a08d6397e363cd93230059557c3d",
+          "logs": [
+            {
+              "address": "0x0c0117ac70000000000000000000000000000001",
+              "topics": [
+                "0xdca60c2087041cbb12d9a57628c6cad28ecbd0437e47c7ab6c3aa6e162bf4497",
+                "0x1111111111111111111111111111111111111111111111111111111111111111",
+                "0x000000000000000000000000c0aa17de0000000000000000000000000000beef"
+              ],
+              "data": "0x",
+              "logIndex": "0x0"
+            },
+            {
+              "address": "0x0c0117ac70000000000000000000000000000001",
+              "topics": [
+                "0xdca60c2087041cbb12d9a57628c6cad28ecbd0437e47c7ab6c3aa6e162bf4497",
+                "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+                "0x000000000000000000000000c0aa17de0000000000000000000000000000beef"
+              ],
+              "data": "0x",
+              "logIndex": "0x0"
+            }
+          ]
+        }
+      },
+      "rule": "Extraction Rule, step 2: select by array position, not any match",
+      "reject_reason": "onchain_digest_mismatch"
+    },
+    {
+      "id": "21",
+      "name": "non-empty log data is ignored",
+      "expect": "pass",
+      "observation_hex": "0x4552432d3832383120636f6e666f726d616e6365206f62736572766174696f6e20303031",
+      "envelope": {
+        "version": "erc8281/1",
+        "digest": "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+        "hash_function": "sha2-256",
+        "chain_id": "42161",
+        "contract": "0x0C0117AC70000000000000000000000000000001",
+        "tx_hash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+        "block_number": "352800417",
+        "receipt_log_position": "0",
+        "committer": "0xc0Aa17dE0000000000000000000000000000beEf"
+      },
+      "fixtures": {
+        "eth_chainId": "0xa4b1",
+        "receipt": {
+          "transactionHash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+          "status": "0x1",
+          "blockNumber": "0x15074ea1",
+          "blockHash": "0x31147401e22d1747af6e1411cf8837a12f27a08d6397e363cd93230059557c3d",
+          "logs": [
+            {
+              "address": "0x0c0117ac70000000000000000000000000000001",
+              "topics": [
+                "0xdca60c2087041cbb12d9a57628c6cad28ecbd0437e47c7ab6c3aa6e162bf4497",
+                "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+                "0x000000000000000000000000c0aa17de0000000000000000000000000000beef"
+              ],
+              "data": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "logIndex": "0x0"
+            }
+          ]
+        }
+      },
+      "rule": "Extraction Rule, step 4: data MUST be ignored"
+    },
+    {
+      "id": "22",
+      "name": "unknown envelope field is ignored",
+      "expect": "pass",
+      "observation_hex": "0x4552432d3832383120636f6e666f726d616e6365206f62736572766174696f6e20303031",
+      "envelope": {
+        "version": "erc8281/1",
+        "digest": "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+        "hash_function": "sha2-256",
+        "chain_id": "42161",
+        "contract": "0x0C0117AC70000000000000000000000000000001",
+        "tx_hash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+        "block_number": "352800417",
+        "receipt_log_position": "0",
+        "committer": "0xc0Aa17dE0000000000000000000000000000beEf",
+        "x_note": "ignored"
+      },
+      "fixtures": {
+        "eth_chainId": "0xa4b1",
+        "receipt": {
+          "transactionHash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+          "status": "0x1",
+          "blockNumber": "0x15074ea1",
+          "blockHash": "0x31147401e22d1747af6e1411cf8837a12f27a08d6397e363cd93230059557c3d",
+          "logs": [
+            {
+              "address": "0x0c0117ac70000000000000000000000000000001",
+              "topics": [
+                "0xdca60c2087041cbb12d9a57628c6cad28ecbd0437e47c7ab6c3aa6e162bf4497",
+                "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+                "0x000000000000000000000000c0aa17de0000000000000000000000000000beef"
+              ],
+              "data": "0x",
+              "logIndex": "0x0"
+            }
+          ]
+        }
+      },
+      "rule": "Proof Envelope Schema: additional fields MUST be ignored"
+    },
+    {
+      "id": "23",
+      "name": "unsupported version string",
+      "expect": "reject",
+      "observation_hex": "0x4552432d3832383120636f6e666f726d616e6365206f62736572766174696f6e20303031",
+      "envelope": {
+        "version": "erc8281/2",
+        "digest": "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+        "hash_function": "sha2-256",
+        "chain_id": "42161",
+        "contract": "0x0C0117AC70000000000000000000000000000001",
+        "tx_hash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+        "block_number": "352800417",
+        "receipt_log_position": "0",
+        "committer": "0xc0Aa17dE0000000000000000000000000000beEf"
+      },
+      "fixtures": {
+        "eth_chainId": "0xa4b1",
+        "receipt": {
+          "transactionHash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+          "status": "0x1",
+          "blockNumber": "0x15074ea1",
+          "blockHash": "0x31147401e22d1747af6e1411cf8837a12f27a08d6397e363cd93230059557c3d",
+          "logs": [
+            {
+              "address": "0x0c0117ac70000000000000000000000000000001",
+              "topics": [
+                "0xdca60c2087041cbb12d9a57628c6cad28ecbd0437e47c7ab6c3aa6e162bf4497",
+                "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+                "0x000000000000000000000000c0aa17de0000000000000000000000000000beef"
+              ],
+              "data": "0x",
+              "logIndex": "0x0"
+            }
+          ]
+        }
+      },
+      "rule": "Proof Envelope Schema, version semantics: reject a version the verifier does not implement",
+      "reject_reason": "version_not_supported"
+    },
+    {
+      "id": "24",
+      "name": "version compared case-sensitively",
+      "expect": "reject",
+      "observation_hex": "0x4552432d3832383120636f6e666f726d616e6365206f62736572766174696f6e20303031",
+      "envelope": {
+        "version": "ERC8281/1",
+        "digest": "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+        "hash_function": "sha2-256",
+        "chain_id": "42161",
+        "contract": "0x0C0117AC70000000000000000000000000000001",
+        "tx_hash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+        "block_number": "352800417",
+        "receipt_log_position": "0",
+        "committer": "0xc0Aa17dE0000000000000000000000000000beEf"
+      },
+      "fixtures": {
+        "eth_chainId": "0xa4b1",
+        "receipt": {
+          "transactionHash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+          "status": "0x1",
+          "blockNumber": "0x15074ea1",
+          "blockHash": "0x31147401e22d1747af6e1411cf8837a12f27a08d6397e363cd93230059557c3d",
+          "logs": [
+            {
+              "address": "0x0c0117ac70000000000000000000000000000001",
+              "topics": [
+                "0xdca60c2087041cbb12d9a57628c6cad28ecbd0437e47c7ab6c3aa6e162bf4497",
+                "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+                "0x000000000000000000000000c0aa17de0000000000000000000000000000beef"
+              ],
+              "data": "0x",
+              "logIndex": "0x0"
+            }
+          ]
+        }
+      },
+      "rule": "Proof Envelope Schema, version semantics: exact, case-sensitive match",
+      "reject_reason": "version_not_supported"
+    },
+    {
+      "id": "25",
+      "name": "digest in uppercase hex",
+      "expect": "reject",
+      "observation_hex": "0x4552432d3832383120636f6e666f726d616e6365206f62736572766174696f6e20303031",
+      "envelope": {
+        "version": "erc8281/1",
+        "digest": "0x9F7F3830E030FD0C326A1F4E231C65B97583F06F264DFAE60D02A6F8B775445D",
+        "hash_function": "sha2-256",
+        "chain_id": "42161",
+        "contract": "0x0C0117AC70000000000000000000000000000001",
+        "tx_hash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+        "block_number": "352800417",
+        "receipt_log_position": "0",
+        "committer": "0xc0Aa17dE0000000000000000000000000000beEf"
+      },
+      "fixtures": {
+        "eth_chainId": "0xa4b1",
+        "receipt": {
+          "transactionHash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+          "status": "0x1",
+          "blockNumber": "0x15074ea1",
+          "blockHash": "0x31147401e22d1747af6e1411cf8837a12f27a08d6397e363cd93230059557c3d",
+          "logs": [
+            {
+              "address": "0x0c0117ac70000000000000000000000000000001",
+              "topics": [
+                "0xdca60c2087041cbb12d9a57628c6cad28ecbd0437e47c7ab6c3aa6e162bf4497",
+                "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+                "0x000000000000000000000000c0aa17de0000000000000000000000000000beef"
+              ],
+              "data": "0x",
+              "logIndex": "0x0"
+            }
+          ]
+        }
+      },
+      "rule": "Proof Envelope Schema, digest: lowercase hex",
+      "reject_reason": "digest_format_invalid"
+    },
+    {
+      "id": "26",
+      "name": "chain_id with a leading zero",
+      "expect": "reject",
+      "observation_hex": "0x4552432d3832383120636f6e666f726d616e6365206f62736572766174696f6e20303031",
+      "envelope": {
+        "version": "erc8281/1",
+        "digest": "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+        "hash_function": "sha2-256",
+        "chain_id": "042161",
+        "contract": "0x0C0117AC70000000000000000000000000000001",
+        "tx_hash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+        "block_number": "352800417",
+        "receipt_log_position": "0",
+        "committer": "0xc0Aa17dE0000000000000000000000000000beEf"
+      },
+      "fixtures": {
+        "eth_chainId": "0xa4b1",
+        "receipt": {
+          "transactionHash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+          "status": "0x1",
+          "blockNumber": "0x15074ea1",
+          "blockHash": "0x31147401e22d1747af6e1411cf8837a12f27a08d6397e363cd93230059557c3d",
+          "logs": [
+            {
+              "address": "0x0c0117ac70000000000000000000000000000001",
+              "topics": [
+                "0xdca60c2087041cbb12d9a57628c6cad28ecbd0437e47c7ab6c3aa6e162bf4497",
+                "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+                "0x000000000000000000000000c0aa17de0000000000000000000000000000beef"
+              ],
+              "data": "0x",
+              "logIndex": "0x0"
+            }
+          ]
+        }
+      },
+      "rule": "Proof Envelope Schema, chain_id: no leading zeros",
+      "reject_reason": "chain_id_format_invalid"
+    },
+    {
+      "id": "27",
+      "name": "tx_hash in uppercase hex",
+      "expect": "reject",
+      "observation_hex": "0x4552432d3832383120636f6e666f726d616e6365206f62736572766174696f6e20303031",
+      "envelope": {
+        "version": "erc8281/1",
+        "digest": "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+        "hash_function": "sha2-256",
+        "chain_id": "42161",
+        "contract": "0x0C0117AC70000000000000000000000000000001",
+        "tx_hash": "0x2AD1A7BBF87DF18E6FC0C190AA6FA5639CDEF2BDC94A3765F7C2E789EA877854",
+        "block_number": "352800417",
+        "receipt_log_position": "0",
+        "committer": "0xc0Aa17dE0000000000000000000000000000beEf"
+      },
+      "fixtures": {
+        "eth_chainId": "0xa4b1",
+        "receipt": {
+          "transactionHash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+          "status": "0x1",
+          "blockNumber": "0x15074ea1",
+          "blockHash": "0x31147401e22d1747af6e1411cf8837a12f27a08d6397e363cd93230059557c3d",
+          "logs": [
+            {
+              "address": "0x0c0117ac70000000000000000000000000000001",
+              "topics": [
+                "0xdca60c2087041cbb12d9a57628c6cad28ecbd0437e47c7ab6c3aa6e162bf4497",
+                "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+                "0x000000000000000000000000c0aa17de0000000000000000000000000000beef"
+              ],
+              "data": "0x",
+              "logIndex": "0x0"
+            }
+          ]
+        }
+      },
+      "rule": "Proof Envelope Schema, tx_hash: lowercase hex",
+      "reject_reason": "tx_hash_format_invalid"
+    },
+    {
+      "id": "28",
+      "name": "block_number with a leading zero",
+      "expect": "reject",
+      "observation_hex": "0x4552432d3832383120636f6e666f726d616e6365206f62736572766174696f6e20303031",
+      "envelope": {
+        "version": "erc8281/1",
+        "digest": "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+        "hash_function": "sha2-256",
+        "chain_id": "42161",
+        "contract": "0x0C0117AC70000000000000000000000000000001",
+        "tx_hash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+        "block_number": "0352800417",
+        "receipt_log_position": "0",
+        "committer": "0xc0Aa17dE0000000000000000000000000000beEf"
+      },
+      "fixtures": {
+        "eth_chainId": "0xa4b1",
+        "receipt": {
+          "transactionHash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+          "status": "0x1",
+          "blockNumber": "0x15074ea1",
+          "blockHash": "0x31147401e22d1747af6e1411cf8837a12f27a08d6397e363cd93230059557c3d",
+          "logs": [
+            {
+              "address": "0x0c0117ac70000000000000000000000000000001",
+              "topics": [
+                "0xdca60c2087041cbb12d9a57628c6cad28ecbd0437e47c7ab6c3aa6e162bf4497",
+                "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+                "0x000000000000000000000000c0aa17de0000000000000000000000000000beef"
+              ],
+              "data": "0x",
+              "logIndex": "0x0"
+            }
+          ]
+        }
+      },
+      "rule": "Proof Envelope Schema, block_number: no leading zeros",
+      "reject_reason": "block_number_format_invalid"
+    },
+    {
+      "id": "29",
+      "name": "receipt_log_position with a leading zero",
+      "expect": "reject",
+      "observation_hex": "0x4552432d3832383120636f6e666f726d616e6365206f62736572766174696f6e20303031",
+      "envelope": {
+        "version": "erc8281/1",
+        "digest": "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+        "hash_function": "sha2-256",
+        "chain_id": "42161",
+        "contract": "0x0C0117AC70000000000000000000000000000001",
+        "tx_hash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+        "block_number": "352800417",
+        "receipt_log_position": "00",
+        "committer": "0xc0Aa17dE0000000000000000000000000000beEf"
+      },
+      "fixtures": {
+        "eth_chainId": "0xa4b1",
+        "receipt": {
+          "transactionHash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+          "status": "0x1",
+          "blockNumber": "0x15074ea1",
+          "blockHash": "0x31147401e22d1747af6e1411cf8837a12f27a08d6397e363cd93230059557c3d",
+          "logs": [
+            {
+              "address": "0x0c0117ac70000000000000000000000000000001",
+              "topics": [
+                "0xdca60c2087041cbb12d9a57628c6cad28ecbd0437e47c7ab6c3aa6e162bf4497",
+                "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+                "0x000000000000000000000000c0aa17de0000000000000000000000000000beef"
+              ],
+              "data": "0x",
+              "logIndex": "0x0"
+            }
+          ]
+        }
+      },
+      "rule": "Proof Envelope Schema, receipt_log_position: no leading zeros",
+      "reject_reason": "log_position_format_invalid"
+    },
+    {
+      "id": "30",
+      "name": "block_hash present but not 32 bytes",
+      "expect": "reject",
+      "observation_hex": "0x4552432d3832383120636f6e666f726d616e6365206f62736572766174696f6e20303031",
+      "envelope": {
+        "version": "erc8281/1",
+        "digest": "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+        "hash_function": "sha2-256",
+        "chain_id": "42161",
+        "contract": "0x0C0117AC70000000000000000000000000000001",
+        "tx_hash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+        "block_number": "352800417",
+        "receipt_log_position": "0",
+        "committer": "0xc0Aa17dE0000000000000000000000000000beEf",
+        "block_hash": "0x1234"
+      },
+      "fixtures": {
+        "eth_chainId": "0xa4b1",
+        "receipt": {
+          "transactionHash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+          "status": "0x1",
+          "blockNumber": "0x15074ea1",
+          "blockHash": "0x31147401e22d1747af6e1411cf8837a12f27a08d6397e363cd93230059557c3d",
+          "logs": [
+            {
+              "address": "0x0c0117ac70000000000000000000000000000001",
+              "topics": [
+                "0xdca60c2087041cbb12d9a57628c6cad28ecbd0437e47c7ab6c3aa6e162bf4497",
+                "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+                "0x000000000000000000000000c0aa17de0000000000000000000000000000beef"
+              ],
+              "data": "0x",
+              "logIndex": "0x0"
+            }
+          ]
+        }
+      },
+      "rule": "Proof Envelope Schema, block_hash: 66 characters, lowercase hex",
+      "reject_reason": "block_hash_format_invalid"
+    },
+    {
+      "id": "31",
+      "name": "no receipt for tx_hash",
+      "expect": "reject",
+      "observation_hex": "0x4552432d3832383120636f6e666f726d616e6365206f62736572766174696f6e20303031",
+      "envelope": {
+        "version": "erc8281/1",
+        "digest": "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+        "hash_function": "sha2-256",
+        "chain_id": "42161",
+        "contract": "0x0C0117AC70000000000000000000000000000001",
+        "tx_hash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+        "block_number": "352800417",
+        "receipt_log_position": "0",
+        "committer": "0xc0Aa17dE0000000000000000000000000000beEf"
+      },
+      "fixtures": {
+        "eth_chainId": "0xa4b1",
+        "receipt": {
+          "transactionHash": "0xabababababababababababababababababababababababababababababababab",
+          "status": "0x1",
+          "blockNumber": "0x15074ea1",
+          "blockHash": "0x31147401e22d1747af6e1411cf8837a12f27a08d6397e363cd93230059557c3d",
+          "logs": [
+            {
+              "address": "0x0c0117ac70000000000000000000000000000001",
+              "topics": [
+                "0xdca60c2087041cbb12d9a57628c6cad28ecbd0437e47c7ab6c3aa6e162bf4497",
+                "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+                "0x000000000000000000000000c0aa17de0000000000000000000000000000beef"
+              ],
+              "data": "0x",
+              "logIndex": "0x0"
+            }
+          ]
+        }
+      },
+      "rule": "Extraction Rule, step 1: no receipt for tx_hash, extraction fails",
+      "reject_reason": "receipt_not_found"
+    },
+    {
+      "id": "32",
+      "name": "receipt with no status field (pre-Byzantium)",
+      "expect": "reject",
+      "observation_hex": "0x4552432d3832383120636f6e666f726d616e6365206f62736572766174696f6e20303031",
+      "envelope": {
+        "version": "erc8281/1",
+        "digest": "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+        "hash_function": "sha2-256",
+        "chain_id": "42161",
+        "contract": "0x0C0117AC70000000000000000000000000000001",
+        "tx_hash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+        "block_number": "352800417",
+        "receipt_log_position": "0",
+        "committer": "0xc0Aa17dE0000000000000000000000000000beEf"
+      },
+      "fixtures": {
+        "eth_chainId": "0xa4b1",
+        "receipt": {
+          "transactionHash": "0x2ad1a7bbf87df18e6fc0c190aa6fa5639cdef2bdc94a3765f7c2e789ea877854",
+          "blockNumber": "0x15074ea1",
+          "blockHash": "0x31147401e22d1747af6e1411cf8837a12f27a08d6397e363cd93230059557c3d",
+          "logs": [
+            {
+              "address": "0x0c0117ac70000000000000000000000000000001",
+              "topics": [
+                "0xdca60c2087041cbb12d9a57628c6cad28ecbd0437e47c7ab6c3aa6e162bf4497",
+                "0x9f7f3830e030fd0c326a1f4e231c65b97583f06f264dfae60d02a6f8b775445d",
+                "0x000000000000000000000000c0aa17de0000000000000000000000000000beef"
+              ],
+              "data": "0x",
+              "logIndex": "0x0"
+            }
+          ]
+        }
+      },
+      "rule": "Extraction Rule, step 1: no status field, extraction fails",
+      "reject_reason": "receipt_status_missing"
     }
   ]
 }
