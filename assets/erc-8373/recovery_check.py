@@ -119,7 +119,7 @@ def admit(state, b, r):
         return "bind_reject", evidence, step, s
     if s["history"] != V:                                                   # 1 terminal history
         return refuse(s["history"], "1:terminal_history")
-    if b["anchor_proof"] != V:                                              # 2 successor anchor (PENDING chugar)
+    if b["anchor_proof"] != V:                                              # 2 successor anchor
         return refuse(b["anchor_proof"], "2:successor_anchor_proof")
     if b["subject"] != s["subject"] or b["predecessor"] != s["tip"] or not b["anchor"] > s["tip_anchor"]:
         return refuse(F, "3:linear_successor")                              # 3 linear successor
@@ -137,20 +137,20 @@ def admit(state, b, r):
         t_i = max(unlifted)
         if r is None:
             return refuse(F, "7a:no_recovery")
-        if r["anchor_proof"] != V:                                          # (PENDING chugar)
+        if r["anchor_proof"] != V:                                          # evidence before content
             return refuse(r["anchor_proof"], "7b:recovery_anchor_proof")
-        if not (t_i < r["anchor"] < b["anchor"]):
-            return refuse(F, "7c:order")
-        if r["scope"] != "fleet":
-            return refuse(F, "7d:scope")
-        if r["epoch"] != s["current_fleet_epoch"] or not r["epoch"] > s["consumed_epoch"]:
-            return refuse(F, "7e:epoch")
-        if any(r[k] != b[k] for k in ("subject", "predecessor", "algorithm", "key")):
-            return refuse(F, "7f:commitment_fields")
         if r["authority"] != V:
-            return refuse(r["authority"], "7g:recovery_authority")
+            return refuse(r["authority"], "7c:recovery_authority")
         if r["commitment"] != V:
-            return refuse(r["commitment"], "7h:commitment_proof")
+            return refuse(r["commitment"], "7d:commitment_proof")
+        if not (t_i < r["anchor"] < b["anchor"]):
+            return refuse(F, "7e:order")
+        if r["scope"] != "fleet":
+            return refuse(F, "7f:scope")
+        if r["epoch"] != s["current_fleet_epoch"] or not r["epoch"] > s["consumed_epoch"]:
+            return refuse(F, "7g:epoch")
+        if any(r[k] != b[k] for k in ("subject", "predecessor", "algorithm", "key")):
+            return refuse(F, "7h:commitment_fields")
         return "bind_admit", V, "7:recovery", dict(s, tip=b["digest"], tip_anchor=b["anchor"],
                                                    lifted_through=t_i, consumed_epoch=r["epoch"])
     if r is not None:                                                       # 8 ordinary path
