@@ -170,12 +170,13 @@ library ASFLifecycle {
             return;
         }
         // Suspended -> Suspended: the record's set widens by union. Its document is always its owner's: a record that
-        // carried the adopter's own suspension becomes the intervener's, with the intervener's document (zero: none
-        // published yet); a record that carries the intervener's own suspension takes a non-zero document it
-        // supplies; a record that carries another intervener's suspension keeps that intervener's document, the
-        // widening intervener's document being the document of its own stop.
+        // carried the adopter's own suspension, or an intervener's suspension whose stop no longer stands (the record
+        // is the adopter's again), becomes the intervener's, with the intervener's document (zero: none published
+        // yet); a record that carries the intervener's own standing suspension takes a non-zero document it
+        // supplies; a record that carries another intervener's standing suspension keeps that intervener's document,
+        // the widening intervener's document being the document of its own stop.
         b.restrictions |= restrictions;
-        if (b.suspendedBy == b.adopter) {
+        if (!heldByIntervener(s, b)) {
             b.suspendedBy = msg.sender;
             b.responseRef = responseRef;
         } else if (b.suspendedBy == msg.sender && responseRef != bytes32(0)) {
@@ -270,10 +271,18 @@ library ASFLifecycle {
         );
     }
 
-    /// @dev Resume rights: RIGHT_RESUME on the binding, and an intervener's suspension is not the adopter's to lift.
+    /// @dev Resume rights: RIGHT_RESUME on the binding, and an intervener's suspension is not the adopter's to lift
+    ///      while that intervener's stop stands; once the stop is lifted the record is the adopter's again.
     function requireResumeRight(T.Store storage s, bytes32 bindingId, T.Binding storage b) internal view {
         if (rightsOf(s, bindingId, msg.sender) & T.RIGHT_RESUME == 0) revert ASFErrors.NotAuthorized();
-        if (b.suspendedBy != b.adopter && msg.sender == b.adopter) revert ASFErrors.NotAuthorized();
+        if (msg.sender == b.adopter && heldByIntervener(s, b)) revert ASFErrors.NotAuthorized();
+    }
+
+    /// @dev Whether a suspended record carries an intervener's suspension that still stands: `suspendedBy` is not the
+    ///      adopter and that account's stop for the record's adopter, subject and specification has not been lifted
+    ///      (Section 8.1). Lifting the stop does not reopen the record; it returns the record to its adopter.
+    function heldByIntervener(T.Store storage s, T.Binding storage b) internal view returns (bool) {
+        return b.suspendedBy != b.adopter && s.stops[stopKeyOf(b, b.suspendedBy)].bindingId != bytes32(0);
     }
 
     function existing(T.Store storage s, bytes32 bindingId) internal view returns (T.Binding storage b) {
