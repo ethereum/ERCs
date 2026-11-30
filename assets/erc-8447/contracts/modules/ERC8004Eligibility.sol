@@ -4,12 +4,12 @@ pragma solidity ^0.8.24;
 import {IEligibility} from "../interfaces/IEligibility.sol";
 import {IERC8004Identity} from "./interfaces/IERC8004Identity.sol";
 
-/// @title  ERC8004Eligibility — a member must be a registered agent it holds (reference v0.4)
-/// @notice An account declares the agent it acts for and posts a bond with the declaration. The
-///         declaration is accepted only if the account is the agent's owner or its agent wallet at
-///         that moment, and it counts only once it has stood for `maturity` seconds. `isEligible`
-///         also re-reads the predicate live, so a transfer of the agent or a change of its wallet
-///         makes a later `challenge` suspend the member.
+/// @title  ERC8004Eligibility — a member must be a registered agent it holds (reference v0.5)
+/// @notice An account declares, for one swarm, the agent it acts for and posts a bond with the
+///         declaration. The declaration is accepted only if the account is the agent's owner or its
+///         agent wallet at that moment, and it counts, for that swarm only, once it has stood for
+///         `maturity` seconds. `isEligible` also re-reads the predicate live, so a transfer of the
+///         agent or a change of its wallet makes a later `challenge` suspend the member.
 ///
 ///         The bond is what gives the period a meaning. An agent is an ERC-721 token: it can be lent
 ///         for one transaction, and ownership keeps no history, so a predicate read at declaration
@@ -26,30 +26,50 @@ import {IERC8004Identity} from "./interfaces/IERC8004Identity.sol";
 ///         not do is bind a seat after the declaration ends: that remains the work of `challenge`,
 ///         as for any module whose answer turns false.
 ///
-///         One standing declaration per account and per agent. A read the module cannot interpret
-///         is "unknown": `isEligible` reverts (the registry reads that as unevaluable) and voiding
-///         and withdrawal refuse. Only the registry's own report that an agent does not exist
-///         (`ERC721NonexistentToken`, as the ERC-8004 reference registry raises it) counts as an
-///         answer among failed reads, and a read naming someone else counts only if at least one
-///         eighth of the gas it started with is left — the registry's remainder rule, applied here
-///         so that a starved lookup can neither take a holder's bond nor suspend it. A registry that
-///         never answers again therefore freezes every declaration on it: no bond moves and no
-///         member is suspended through this module, which leaves removal to the swarm's `REMOVE`
-///         authority; a registry that reports nonexistence differently needs a module that
-///         recognizes its report.
+///         Declarations are kept per swarm: an account holds at most one seat in a swarm, and swarm
+///         identifiers are unique across registries (ERC-8447 Section 12), so one bond backs one
+///         seat, and an instance shared by many swarms gates each of them with that swarm's own
+///         declarations. One standing declaration per account and per agent in each swarm. An
+///         account is eligible in a swarm only a maturity after declaring for it — to be admitted,
+///         substituted in, or carried into a successor, whose members declare for it before
+///         accepting its charter — so a spec binding the module allows for the maturity in its
+///         windows. The initiator role is not served, and `isEligible` answers `false` for it: the
+///         registry checks that role once, while it forms the swarm, and the check opens no seat, so
+///         a declaration made for it would be read once, with no seat for a later challenge.
+///
+///         A read the module cannot interpret is "unknown": `isEligible` reverts (the registry reads
+///         that as unevaluable) and voiding and withdrawal refuse. Only the registry's own report
+///         that an agent does not exist (`ERC721NonexistentToken`, as the ERC-8004 reference registry
+///         raises it) counts as an answer among failed reads, and a read naming someone else counts
+///         only if at least one eighth of the gas it started with is left — the registry's remainder
+///         rule, applied here so that a starved lookup can neither take a holder's bond nor suspend
+///         it. A registry that never answers again therefore freezes every declaration on it: no
+///         bond moves and no member is suspended through this module, which leaves removal to the
+///         swarm's `REMOVE` authority; a registry that reports nonexistence differently needs a
+///         module that recognizes its report.
 ///         The module stores no claim about trust: it binds a seat to an identity and nothing more.
 ///         Compose it with assertion or state modules for trust conditions.
 /// @dev    v0.3: a declaration is a flag of its own, not the value of the agent id (ERC-8004
 ///         registries number agents from 0; Agent #0 exists on the official Sepolia deployment).
 ///         v0.4 (ERC-8447 revision 2.3): bond, tip, maturity, two-step withdrawal, voiding, one
 ///         declaration per agent, three-valued reads; the forfeited remainder stays in the module.
+///         v0.5 (revision 2.4): declarations keyed by swarm; the initiator role answered `false`.
 contract ERC8004Eligibility is IEligibility {
     /// Same divisor as the registry's gas-remainder rule (ERC-8447 Section 6.4).
     uint256 private constant GAS_RESERVE_DIVISOR = 8;
     /// `ERC721NonexistentToken(uint256)` of OpenZeppelin 5, which the ERC-8004 reference registry uses.
     bytes4 private constant NONEXISTENT_TOKEN = 0x7e273289;
+    /// The reserved initiator role of ERC-8447, checked at formation and never seated.
+    bytes32 private constant ROLE_INITIATOR = keccak256("sai.role.initiator");
 
     enum Hold { HELD, NOT_HELD, UNKNOWN }
+
+    struct Declaration {
+        bool declared;               // tells a declaration of agent 0 from no declaration
+        uint64 declaredAt;
+        uint64 withdrawalRequestedAt; // 0 while no withdrawal has been requested
+        uint256 agentId;
+    }
 
     IERC8004Identity public immutable identity;
 
@@ -63,29 +83,18 @@ contract ERC8004Eligibility is IEligibility {
     ///         completes; at least one, so a declaration never counts in the block it was made in.
     uint64 public immutable maturity;
 
-    /// @notice The agent an account declared; 0 when it declared none, and also when it declared
-    ///         agent 0 — read `declared` to tell the two apart.
-    mapping(address => uint256) public agentOf;
+    mapping(bytes32 => mapping(address => Declaration)) private _declarations;
 
-    /// @notice Whether a declaration of the account stands.
-    mapping(address => bool) public declared;
-
-    /// @notice When the account's standing declaration was made.
-    mapping(address => uint64) public declaredAt;
-
-    /// @notice When the account asked for its bond back; 0 when it has not.
-    mapping(address => uint64) public withdrawalRequestedAt;
-
-    /// @notice The account whose standing declaration names the agent; zero when none does.
-    mapping(uint256 => address) public declarantOf;
+    /// @notice The account whose standing declaration in the swarm names the agent; zero when none.
+    mapping(bytes32 => mapping(uint256 => address)) public declarantOf;
 
     /// @notice Wei kept from voided declarations (each bond less its tip). No function pays it out.
     uint256 public forfeited;
 
-    event AgentDeclared(address indexed account, uint256 indexed agentId);
-    event WithdrawalRequested(address indexed account, uint256 indexed agentId);
-    event DeclarationWithdrawn(address indexed account, uint256 indexed agentId, address to);
-    event DeclarationVoided(address indexed account, uint256 indexed agentId, address indexed voider);
+    event AgentDeclared(bytes32 indexed swarmId, address indexed account, uint256 indexed agentId);
+    event WithdrawalRequested(bytes32 indexed swarmId, address indexed account, uint256 indexed agentId);
+    event DeclarationWithdrawn(bytes32 indexed swarmId, address indexed account, uint256 indexed agentId, address to);
+    event DeclarationVoided(bytes32 indexed swarmId, address indexed account, uint256 agentId, address indexed voider);
 
     constructor(IERC8004Identity identity_, uint256 bond_, uint256 tip_, uint64 maturity_) {
         require(address(identity_) != address(0), "ERC8004Eligibility: zero registry");
@@ -97,47 +106,62 @@ contract ERC8004Eligibility is IEligibility {
         maturity = maturity_;
     }
 
-    /// @notice Declare the agent this account acts for, with the bond. Any id the registry knows is
-    ///         accepted, agent 0 included; the account must be the agent's owner or its agent wallet
-    ///         now, and neither the account nor the agent may have another standing declaration.
-    function declareAgent(uint256 agentId) external payable {
-        require(!declared[msg.sender], "ERC8004Eligibility: declaration standing");
-        require(declarantOf[agentId] == address(0), "ERC8004Eligibility: agent declared by another account");
+    /// @notice The account's declaration in the swarm: whether one stands, the agent it names (0
+    ///         both for agent 0 and for none — read `declared`), when it was made, and when a
+    ///         withdrawal was requested (0 when none was).
+    function declarationOf(bytes32 swarmId, address account)
+        external view returns (bool declared, uint256 agentId, uint64 declaredAt, uint64 withdrawalRequestedAt)
+    {
+        Declaration storage d = _declarations[swarmId][account];
+        return (d.declared, d.agentId, d.declaredAt, d.withdrawalRequestedAt);
+    }
+
+    /// @notice Declare, for one swarm, the agent this account acts for, with the bond. Any id the
+    ///         registry knows is accepted, agent 0 included; the account must be the agent's owner or
+    ///         its agent wallet now, and neither the account nor the agent may have another standing
+    ///         declaration in that swarm.
+    function declareAgent(bytes32 swarmId, uint256 agentId) external payable {
+        require(swarmId != bytes32(0), "ERC8004Eligibility: zero swarm");
+        Declaration storage d = _declarations[swarmId][msg.sender];
+        require(!d.declared, "ERC8004Eligibility: declaration standing");
+        require(declarantOf[swarmId][agentId] == address(0), "ERC8004Eligibility: agent declared by another account");
         require(msg.value == bond, "ERC8004Eligibility: wrong bond");
         Hold h = _hold(msg.sender, agentId);
         require(h != Hold.UNKNOWN, "ERC8004Eligibility: unevaluable");
         require(h == Hold.HELD, "ERC8004Eligibility: not the agent's owner or wallet");
-        agentOf[msg.sender] = agentId;
-        declared[msg.sender] = true;
-        declaredAt[msg.sender] = uint64(block.timestamp);
-        declarantOf[agentId] = msg.sender;
-        emit AgentDeclared(msg.sender, agentId);
+        d.declared = true;
+        d.declaredAt = uint64(block.timestamp);
+        d.agentId = agentId;
+        declarantOf[swarmId][agentId] = msg.sender;
+        emit AgentDeclared(swarmId, msg.sender, agentId);
     }
 
     /// @notice Ask for the bond back. The declaration stops counting at once; it still stands, and
     ///         can be voided, until the withdrawal completes. A request cannot be taken back.
-    function requestWithdrawal() external {
-        require(declared[msg.sender], "ERC8004Eligibility: no declaration");
-        require(withdrawalRequestedAt[msg.sender] == 0, "ERC8004Eligibility: withdrawal requested");
-        Hold h = _hold(msg.sender, agentOf[msg.sender]);
+    function requestWithdrawal(bytes32 swarmId) external {
+        Declaration storage d = _declarations[swarmId][msg.sender];
+        require(d.declared, "ERC8004Eligibility: no declaration");
+        require(d.withdrawalRequestedAt == 0, "ERC8004Eligibility: withdrawal requested");
+        Hold h = _hold(msg.sender, d.agentId);
         require(h != Hold.UNKNOWN, "ERC8004Eligibility: unevaluable");
         require(h == Hold.HELD, "ERC8004Eligibility: not held");
-        withdrawalRequestedAt[msg.sender] = uint64(block.timestamp);
-        emit WithdrawalRequested(msg.sender, agentOf[msg.sender]);
+        d.withdrawalRequestedAt = uint64(block.timestamp);
+        emit WithdrawalRequested(swarmId, msg.sender, d.agentId);
     }
 
     /// @notice Recover the bond, `maturity` seconds after the request, while still holding the
     ///         agent. The bond goes to `to`, so an account that cannot receive value names one that can.
-    function completeWithdrawal(address payable to) external {
-        uint64 requested = withdrawalRequestedAt[msg.sender];
-        require(declared[msg.sender] && requested != 0, "ERC8004Eligibility: no withdrawal requested");
+    function completeWithdrawal(bytes32 swarmId, address payable to) external {
+        Declaration storage d = _declarations[swarmId][msg.sender];
+        uint64 requested = d.withdrawalRequestedAt;
+        require(d.declared && requested != 0, "ERC8004Eligibility: no withdrawal requested");
         require(block.timestamp >= uint256(requested) + maturity, "ERC8004Eligibility: withdrawal not yet due");
-        uint256 agentId = agentOf[msg.sender];
+        uint256 agentId = d.agentId;
         Hold h = _hold(msg.sender, agentId);
         require(h != Hold.UNKNOWN, "ERC8004Eligibility: unevaluable");
         require(h == Hold.HELD, "ERC8004Eligibility: not held");
-        _clear(msg.sender, agentId);
-        emit DeclarationWithdrawn(msg.sender, agentId, to);
+        _clear(swarmId, msg.sender, agentId);
+        emit DeclarationWithdrawn(swarmId, msg.sender, agentId, to);
         _send(to, bond);
     }
 
@@ -145,25 +169,29 @@ contract ERC8004Eligibility is IEligibility {
     ///         wallet changed, it no longer exists — including while a withdrawal is pending. Anyone
     ///         may call, the account itself included; the caller is paid the tip and the module keeps
     ///         the rest.
-    function voidDeclaration(address account) external {
-        require(declared[account], "ERC8004Eligibility: no declaration");
-        uint256 agentId = agentOf[account];
+    function voidDeclaration(bytes32 swarmId, address account) external {
+        Declaration storage d = _declarations[swarmId][account];
+        require(d.declared, "ERC8004Eligibility: no declaration");
+        uint256 agentId = d.agentId;
         Hold h = _hold(account, agentId);
         require(h != Hold.UNKNOWN, "ERC8004Eligibility: unevaluable");
         require(h == Hold.NOT_HELD, "ERC8004Eligibility: still held");
-        _clear(account, agentId);
-        emit DeclarationVoided(account, agentId, msg.sender);
+        _clear(swarmId, account, agentId);
+        emit DeclarationVoided(swarmId, account, agentId, msg.sender);
         forfeited += bond - tip;
         _send(payable(msg.sender), tip);
     }
 
-    /// @notice `true` iff the account's declaration has matured, no withdrawal has been requested
-    ///         and the account is still the agent's owner or its agent wallet. Reverts when the
-    ///         registry's answer cannot be read: unknown is not `false`.
-    function isEligible(bytes32, bytes32, address account) external view returns (bool) {
-        if (!declared[account] || withdrawalRequestedAt[account] != 0) return false;
-        if (block.timestamp < uint256(declaredAt[account]) + maturity) return false;
-        Hold h = _hold(account, agentOf[account]);
+    /// @notice `true` iff the account's declaration in this swarm has matured, no withdrawal has
+    ///         been requested and the account is still the agent's owner or its agent wallet; `false`
+    ///         for the initiator role. Reverts when the registry's answer cannot be read: unknown is
+    ///         not `false`.
+    function isEligible(bytes32 swarmId, bytes32 roleId, address account) external view returns (bool) {
+        if (roleId == ROLE_INITIATOR) return false;
+        Declaration storage d = _declarations[swarmId][account];
+        if (!d.declared || d.withdrawalRequestedAt != 0) return false;
+        if (block.timestamp < uint256(d.declaredAt) + maturity) return false;
+        Hold h = _hold(account, d.agentId);
         require(h != Hold.UNKNOWN, "ERC8004Eligibility: unevaluable");
         return h == Hold.HELD;
     }
@@ -189,12 +217,9 @@ contract ERC8004Eligibility is IEligibility {
         return gasleft() < g1 / GAS_RESERVE_DIVISOR ? Hold.UNKNOWN : Hold.NOT_HELD;
     }
 
-    function _clear(address account, uint256 agentId) private {
-        delete agentOf[account];
-        delete declared[account];
-        delete declaredAt[account];
-        delete withdrawalRequestedAt[account];
-        delete declarantOf[agentId];
+    function _clear(bytes32 swarmId, address account, uint256 agentId) private {
+        delete _declarations[swarmId][account];
+        delete declarantOf[swarmId][agentId];
     }
 
     function _send(address payable to, uint256 amount) private {
