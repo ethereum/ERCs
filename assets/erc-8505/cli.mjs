@@ -648,14 +648,27 @@ async function vectors(o) {
     const base = file.valid.find((x) => x.name === e.base);
     const source = file.sources[base.source];
     const { lastAct } = judge(stepsOf(compileSource(source), base.logs, base.task));
-    const placed = epochOf({ ...base.head, logs: e.logs, timeOf: (b) => e.blockTimes[b], at: e.actTime });
+    const act = { chainId: source.chainId, block: lastAct.block, log: lastAct.log, time: e.actTime };
+    const placed = epochOf({ agentRegistry: e.agentRegistry, agentId: e.agentId, logs: e.logs, timeOf: (b) => e.blockTimes[b], act });
     const errors = [];
-    if (lastAct.step !== e.expect.step || lastAct.block !== e.expect.block) errors.push(`the last act is the ${lastAct.step} step in block ${lastAct.block}`);
+    if (lastAct.step !== e.expect.step || lastAct.block !== e.expect.block || lastAct.log !== e.expect.log) {
+      errors.push(`the last act is the ${lastAct.step} step at log ${lastAct.log} of block ${lastAct.block}`);
+    }
     for (const k of ["controller", "build", "epoch"]) if (placed[k] !== e.expect[k]) errors.push(`${k} is ${placed[k]}`);
     const url = verify.get(source.chainId);
+    // Registry logs on the source's chain sit in real blocks, so their times are the chain's too.
+    const sameChain = Number(e.agentRegistry.split(":")[1]) === source.chainId;
     if (url && (await blockTime(url, lastAct.block)) !== e.actTime) errors.push("actTime differs from the chain's");
+    if (url && sameChain) {
+      for (const [b, t] of Object.entries(e.blockTimes)) {
+        if ((await blockTime(url, Number(b))) !== t) errors.push(`the time of block ${b} differs from the chain's`);
+        const taken = (await rpc(url, "eth_getLogs", [{ fromBlock: hex(Number(b)), toBlock: hex(Number(b)) }])).length;
+        for (const l of e.logs) if (l.blockNumber === Number(b) && l.logIndex < taken) errors.push(`log ${l.logIndex} of block ${b} is a real log's position`);
+      }
+    }
     if (errors.length) failures++;
-    line(errors.length ? "FAIL" : "ok", `${e.name}${url ? " (last act's time verified on chain)" : ""}`, errors.length ? errors : [`epoch ${placed.epoch}: ${placed.controller}, build "${placed.build}"`]);
+    const verified = url ? (sameChain ? " (last act's and registry blocks' times verified on chain)" : " (last act's time verified on chain)") : "";
+    line(errors.length ? "FAIL" : "ok", `${e.name}${verified}`, errors.length ? errors : [`epoch ${placed.epoch}: ${placed.controller}, build "${placed.build}"`]);
   }
   if (failures) console.error(`${failures} ${failures === 1 ? "vector" : "vectors"} failed`);
   else console.log(`all ${file.valid.length} vectors and ${epochs.length} epoch ${epochs.length === 1 ? "case" : "cases"} pass; the ${file.invalid.length} invalid cases run in test.mjs`);

@@ -5,7 +5,7 @@
     "The head fields are inputs to the writer. Mainnet agent ids are the ERC-8004 agents BrainChain binds these workers to on Robinhood Chain; testnet agent ids are illustrative.",
     "Every BrainChain task here was posted, evaluated and recorded by BrainChain itself, and the writer key in the mainnet heads is the client of mainnet task 50. Disputes and appeals have happened only on BrainChain testnet so far.",
     "The vector base sepolia job 1 is achemperety's, contributed under CC0: job 1 of an ERC-8183 reference contract he deployed on Base Sepolia, evaluated by his ProofEvaluator8183 and read with the descriptor template this ERC gives for ERC-8183. It is docs/test-vectors/erc8505-erc8183-lapsed-after-delivery.json in github.com/achemperety/exactzk-zk-inference-escrow at commit 9fcea0cc0101fadbc49d2203e245f1869847bb6b, whose README lists every transaction; its logs here are re-read from the chain and equal his. He left the head to the writer, so the head here is a stand-in, the mainnet head dated after the refund, and no such entry exists.",
-    "Each epoch case places an entry in its agent's epoch. Its Identity Registry logs are synthetic, at block numbers no real change uses, and blockTimes gives those blocks' timestamps; actTime is the source time of the base task's last act.",
+    "Each epoch case places an entry in its agent's epoch, with synthetic Identity Registry logs. In the first the registries are on Robinhood Chain, at block numbers no real change uses, and blockTimes is made up. In the second they are on BrainChain mainnet, the source's chain, which has no Identity Registry: the logs follow every real log of their blocks, and blockTimes is those blocks' timestamps. actTime is the source time of the base task's last act, and expect.block and expect.log its position.",
     "node cli.mjs vectors --verify 274663=https://rpc.usebrainchain.com --verify 274630=https://rpc.testnet.usebrainchain.com --verify 84532=https://sepolia.base.org re-reads every log of each task through its terminal block, the terminal and last-act times, and the transfers. The invalid cases run in test.mjs."
   ],
   "sources": {
@@ -1360,8 +1360,10 @@
   ],
   "epochs": [
     {
-      "name": "mainnet task 51 with work.build changed between the hire and the delivery, and the agent sold before the entry (synthetic registry logs)",
+      "name": "mainnet task 51 with its agent on Robinhood Chain: work.build changed between the hire and the delivery and again in the delivery's second, and the agent sold before the entry (synthetic registry logs)",
       "base": "mainnet task 51: rejected and refunded",
+      "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": 20424,
       "logs": [
         {
           "address": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
@@ -1402,6 +1404,17 @@
           "blockNumber": 3,
           "logIndex": 0,
           "topics": [
+            "0x2c149ed548c6d2993cd73efe187df6eccabe4538091b33adbd25fafdb8a1468b",
+            "0x0000000000000000000000000000000000000000000000000000000000004fc8",
+            "0x3be2270084475a11b5a279a554cb065d2a030728ed53d0fa3b68818beb8b6b1e"
+          ],
+          "data": "0x00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000a776f726b2e6275696c640000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000027633000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "address": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+          "blockNumber": 4,
+          "logIndex": 0,
+          "topics": [
             "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
             "0x00000000000000000000000070c665780e43ba1496a4e691e408f24844db58ec",
             "0x000000000000000000000000b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0",
@@ -1413,16 +1426,74 @@
       "blockTimes": {
         "1": 1794268800,
         "2": 1794787200,
-        "3": 1794826800
+        "3": 1794803780,
+        "4": 1794826800
       },
       "actTime": 1794803780,
       "entryTime": 1794830400,
       "expect": {
         "step": "delivered",
         "block": 2513,
+        "log": 0,
         "controller": "0x70C665780E43BA1496a4E691e408F24844dB58eC",
         "build": "v2",
         "epoch": "0xb4a12a3d6634fa677ffd876c7d423ac1ee804b6b7b53f64c1cfccd90c8d7dd8d"
+      }
+    },
+    {
+      "name": "mainnet task 50 with its agent on BrainChain mainnet: the agent sold in the delivery's block, right after the delivery (synthetic registry logs)",
+      "base": "mainnet task 50: accepted and paid",
+      "agentRegistry": "eip155:274663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": 20424,
+      "logs": [
+        {
+          "address": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+          "blockNumber": 2450,
+          "logIndex": 0,
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0x00000000000000000000000070c665780e43ba1496a4e691e408f24844db58ec",
+            "0x0000000000000000000000000000000000000000000000000000000000004fc8"
+          ],
+          "data": "0x"
+        },
+        {
+          "address": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+          "blockNumber": 2450,
+          "logIndex": 1,
+          "topics": [
+            "0x2c149ed548c6d2993cd73efe187df6eccabe4538091b33adbd25fafdb8a1468b",
+            "0x0000000000000000000000000000000000000000000000000000000000004fc8",
+            "0x3be2270084475a11b5a279a554cb065d2a030728ed53d0fa3b68818beb8b6b1e"
+          ],
+          "data": "0x00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000a776f726b2e6275696c640000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000027631000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "address": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+          "blockNumber": 2454,
+          "logIndex": 1,
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x00000000000000000000000070c665780e43ba1496a4e691e408f24844db58ec",
+            "0x000000000000000000000000b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0",
+            "0x0000000000000000000000000000000000000000000000000000000000004fc8"
+          ],
+          "data": "0x"
+        }
+      ],
+      "blockTimes": {
+        "2450": 1794726759,
+        "2454": 1794730449
+      },
+      "actTime": 1794730449,
+      "expect": {
+        "step": "delivered",
+        "block": 2454,
+        "log": 0,
+        "controller": "0x70C665780E43BA1496a4E691e408F24844dB58eC",
+        "build": "v1",
+        "epoch": "0x303cb2fbb74a50ad87f828a025d976c687a3be93d98c1c12344fa098903ffd90"
       }
     }
   ]

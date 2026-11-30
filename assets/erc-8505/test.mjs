@@ -330,11 +330,15 @@ test("giveFeedback calldata matches an independent ABI encoder; encodeCall check
 for (const e of vectors.epochs) {
   test(`epoch: ${e.name}`, () => {
     const base = vectors.valid.find((x) => x.name === e.base);
+    const { chainId } = vectors.sources[base.source];
     const { lastAct } = judge(stepsOf(compileSource(vectors.sources[base.source]), base.logs, base.task));
-    assert.deepEqual({ step: lastAct.step, block: lastAct.block }, { step: e.expect.step, block: e.expect.block });
-    const place = (at) => epochOf({ ...base.head, logs: e.logs, timeOf: (b) => e.blockTimes[b], at });
-    assert.deepEqual(place(e.actTime), { controller: e.expect.controller, build: e.expect.build, epoch: e.expect.epoch });
-    assert.notEqual(place(e.entryTime).epoch, e.expect.epoch, "the entry's own block would place it elsewhere");
+    assert.deepEqual({ step: lastAct.step, block: lastAct.block, log: lastAct.log }, { step: e.expect.step, block: e.expect.block, log: e.expect.log });
+    const place = (act) => epochOf({ agentRegistry: e.agentRegistry, agentId: e.agentId, logs: e.logs, timeOf: (b) => e.blockTimes[b], act });
+    const act = { chainId, block: lastAct.block, log: lastAct.log, time: e.actTime };
+    assert.deepEqual(place(act), { controller: e.expect.controller, build: e.expect.build, epoch: e.expect.epoch });
+    // Chain id 0 forces a timestamp comparison; counting the act's own second would move the entry.
+    assert.notEqual(place({ chainId: 0, time: e.actTime + 1 }).epoch, e.expect.epoch, "a change in the last act's second would place it elsewhere");
+    if (e.entryTime !== undefined) assert.notEqual(place({ chainId: 0, time: e.entryTime }).epoch, e.expect.epoch, "the entry's own block would place it elsewhere");
   });
 }
 
@@ -352,15 +356,29 @@ test("epochs: keccak256(abi.encode(...)) of the controller and build in force at
   // keccak256 of what Foundry's `cast abi-encode "f(uint256,address,uint256,address,string)"` gives.
   assert.equal(epochId(4663, R, 20424, O, "0x7632"), "0xb4a12a3d6634fa677ffd876c7d423ac1ee804b6b7b53f64c1cfccd90c8d7dd8d");
   assert.equal(epochId(4663, R, 20424, O, "0x"), "0x1838fd9b36be407d174568e963e29aa7af58ade92ec68591665e5ac15a72691d");
+  assert.equal(epochId(274663, R, 20424, O, "0x7631"), "0x303cb2fbb74a50ad87f828a025d976c687a3be93d98c1c12344fa098903ffd90");
   const { logs, blockTimes } = vectors.epochs[0];
-  const place = (at, extra = []) => epochOf({ agentRegistry: `eip155:4663:${R}`, agentId: 20424, logs: [...logs, ...extra], timeOf: (b) => blockTimes[b], at });
-  assert.equal(place(blockTimes[2]).build, "v2", "a change at the act's timestamp is in force");
-  assert.equal(place(blockTimes[2] - 1).build, "v1");
-  assert.deepEqual(place(0), place(blockTimes[1]), "an act before registration takes the registration's epoch");
+  const across = (time, extra = []) => epochOf({ agentRegistry: `eip155:4663:${R}`, agentId: 20424, logs: [...logs, ...extra], timeOf: (b) => blockTimes[b], act: { chainId: 274663, time } });
+  assert.equal(across(blockTimes[2]).build, "v1", "across chains a change in the act's second is not in force");
+  assert.equal(across(blockTimes[2] + 1).build, "v2");
+  assert.deepEqual(across(0), across(blockTimes[1]), "an act before registration takes the registration's epoch");
+  assert.deepEqual(across(0), across(blockTimes[1] + 1));
   const otherKey = { ...logs[2], topics: [logs[2].topics[0], logs[2].topics[1], keccak256("work.workers")] };
-  const otherAgent = { ...logs[3], topics: [...logs[3].topics.slice(0, 3), "0x" + w32(20425)] };
-  assert.deepEqual(place(blockTimes[3], [otherKey, otherAgent]), place(blockTimes[3]));
-  assert.throws(() => epochOf({ agentRegistry: `eip155:4663:${R}`, agentId: 20424, logs: logs.slice(1), timeOf: (b) => blockTimes[b], at: 0 }), /no registration/);
+  const otherAgent = { ...logs[4], topics: [...logs[4].topics.slice(0, 3), "0x" + w32(20425)] };
+  assert.deepEqual(across(blockTimes[4] + 1, [otherKey, otherAgent]), across(blockTimes[4] + 1));
+  assert.throws(() => epochOf({ agentRegistry: `eip155:4663:${R}`, agentId: 20424, logs: logs.slice(1), timeOf: (b) => blockTimes[b], act: { chainId: 274663, time: 0 } }), /no registration/);
+  assert.throws(() => across(undefined), /block's timestamp/);
+
+  const same = vectors.epochs[1];
+  const [registration, , sale] = same.logs;
+  // On one chain timestamps play no part, so the registry blocks need none.
+  const on = (block, log) => epochOf({ agentRegistry: same.agentRegistry, agentId: 20424, logs: same.logs, timeOf: () => undefined, act: { chainId: 274663, block, log } });
+  assert.equal(on(sale.blockNumber, sale.logIndex).controller, O, "on one chain a change at or after the act's log is not in force");
+  assert.equal(on(sale.blockNumber, sale.logIndex + 1).controller, checksum("0x" + "b0".repeat(20)));
+  assert.equal(on(sale.blockNumber + 1, 0).controller, checksum("0x" + "b0".repeat(20)));
+  assert.deepEqual(on(0, 0), on(registration.blockNumber, registration.logIndex), "an act before registration takes the registration's epoch");
+  assert.equal(on(registration.blockNumber, registration.logIndex).build, "v1", "the registration's epoch holds the rest of its block");
+  assert.throws(() => on(sale.blockNumber, undefined), /block and log index/);
 });
 
 test("work.workers metadata decodes with bounds checks", () => {

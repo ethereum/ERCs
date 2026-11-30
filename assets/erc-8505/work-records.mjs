@@ -323,7 +323,7 @@ export const dropLate = (found, isLate) => ({ ...found, after: found.after.filte
 
 /**
  * The task's worker, its outcome (with the step a lapsed task lapsed after), every consistency rule it breaks, and its
- * last act: the last delivered step or, without one, the last worker act. The last act's block time fixes the epoch.
+ * last act: the last delivered step or, without one, the last worker act. The last act fixes the epoch.
  */
 export function judge({ settled, steps, entries, after, malformed = [] }) {
   const deliveredAt = steps.flatMap((s, i) => (s.step === "delivered" ? [i] : []));
@@ -757,15 +757,21 @@ export function epochId(chainId, identity, agentId, controller, build) {
 }
 
 /**
- * The epoch an entry belongs to: the agent's controller and build in force at `at`, the source time of its task's last
- * act. `logs` holds the Identity Registry's Transfer logs for the agent and its MetadataSet logs for work.build;
- * `timeOf(block)` is a registry block's timestamp. A change in a block whose timestamp is at or before `at` is in force.
- * A last act before the agent's registration places the entry in the epoch in force at registration. The controller is
+ * The epoch an entry belongs to: the agent's controller and build after every change that comes before its task's last
+ * act, `act` being `{ chainId, block, log, time }` with `time` its block's timestamp. `logs` holds the Identity
+ * Registry's Transfer logs for the agent and its MetadataSet logs for work.build; `timeOf(block)` is a registry block's
+ * timestamp. On one chain, block number and log index order a change and the act. Across chains only a strictly earlier
+ * timestamp puts a change before the act, so a change in the act's second never counts. A registration that does not
+ * come before the act places the entry in the epoch in force at the end of the registration's block. The controller is
  * the registry's owner: binding adapters are not followed.
  */
-export function epochOf({ agentRegistry, agentId, logs, timeOf, at }) {
+export function epochOf({ agentRegistry, agentId, logs, timeOf, act }) {
   const [, chainId, identity] = CAIP10.exec(agentRegistry) ?? [];
   if (!identity) throw new Error(`${agentRegistry} is not a CAIP-10 id`);
+  const sameChain = Number(act.chainId) === Number(chainId);
+  if (sameChain ? !Number.isSafeInteger(act.block) || !Number.isSafeInteger(act.log) : !Number.isSafeInteger(act.time)) {
+    throw new Error(sameChain ? "the last act needs its block and log index" : "the last act needs its block's timestamp");
+  }
   const agent = BigInt(agentId);
   const buildKey = keccak256(WORK_BUILD);
   const changes = [];
@@ -784,13 +790,16 @@ export function epochOf({ agentRegistry, agentId, logs, timeOf, at }) {
     if (!Number.isSafeInteger(t)) throw new Error(`no timestamp for registry block ${num(l.blockNumber)}`);
     return t;
   };
+  const before = sameChain
+    ? (l) => num(l.blockNumber) < act.block || (num(l.blockNumber) === act.block && num(l.logIndex) < act.log)
+    : (l) => time(l) < act.time;
   const minted = changes.find((c) => c.controller && BigInt(c.from) === 0n);
   if (!minted) throw new Error(`the logs hold no registration of agent ${agent}`);
-  const t = Math.max(at, time(minted.l));
+  const counts = before(minted.l) ? before : (l) => num(l.blockNumber) <= num(minted.l.blockNumber);
   let controller;
   let build = "0x";
   for (const c of changes) {
-    if (time(c.l) > t) break;
+    if (!counts(c.l)) break;
     if (c.controller) controller = c.controller;
     else build = c.build;
   }

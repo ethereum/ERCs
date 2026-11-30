@@ -10,7 +10,7 @@ each command's flags; flags take `--flag value` or `--flag=value`.
 | `cli.mjs` | The writer (`build`), the reader (`check`, `entries`) and the vector runner (`vectors`) |
 | `sources/` | The descriptors BrainChain publishes for its `TaskBoard` 3.5.0 on mainnet (chain id 274663) and testnet (chain id 274630) |
 | `example-record.json` | The record of BrainChain mainnet task 50, as the record bytes a writer posts |
-| `vectors.json` | Nine tasks with their logs and expected records: eight from those chains and one ERC-8183 job on Base Sepolia, contributed by achemperety. Also nine cases a reader must fail, and one entry placed in its epoch |
+| `vectors.json` | Nine tasks with their logs and expected records: eight from those chains and one ERC-8183 job on Base Sepolia, contributed by achemperety. Also nine cases a reader must fail, and two entries placed in their epochs, one with the registries on another chain and one on the source's chain |
 | `test.mjs` | Offline tests over the vectors, the rules the vectors do not reach, and the CLI's exit codes |
 
 Exit codes: 0 every check passed, 1 a check failed or an error, 2 usage, 3 nothing to post.
@@ -138,9 +138,14 @@ source. If the writer also posted task 50 for another agent, the entry for task 
 ## Placing an entry in its epoch
 
 `epochOf` in `work-records.mjs` takes the Identity Registry's `Transfer` logs for the agent, its `MetadataSet` logs for
-`work.build`, the timestamps of their blocks and the source time of the task's last act. It returns the controller, the
-build and the epoch id. It follows the registry's owner, not binding adapters. The vectors' epoch case runs it, and
-`entries` does not report epochs.
+`work.build`, the timestamps of their blocks, and the task's last act: its chain, block, log index and source time. It
+returns the controller, the build and the epoch id. When the registries are on the source's chain, a change counts if
+its log comes before the last act's, by block number and log index. Across chains, a change counts only if its block's
+timestamp is earlier than the last act's, so a change in the same second never moves an entry. It follows the
+registry's owner, not binding adapters. The vectors' two epoch cases run it, and `entries` does not report epochs.
+
+`vectors --verify` checks the last act's time on the source chain. For the case whose registries share the source's
+chain, it also checks the registry blocks' times and that the synthetic logs follow every real log in those blocks.
 
 ## Notes on the BrainChain source
 
