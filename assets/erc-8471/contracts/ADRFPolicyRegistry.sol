@@ -16,6 +16,11 @@ import {IADRFJudgmentMethod} from "./interfaces/IADRFJudgmentMethod.sol";
 ///         a method must exist and declare its interface, a JUDGED method must fit into the decision
 ///         window, the hard cap must cover every round and review window.
 contract ADRFPolicyRegistry is IADRFPolicyRegistry {
+    /// The shortest resolution interval a policy may give a round, in seconds of the registry clock: the time
+    /// between the close of the evidence window and the decision deadline, in which a method's UNDETERMINED can
+    /// be resolved. Every round keeps the policy's whole interval (`decisionWindow - evidenceWindow`).
+    uint64 public constant MIN_RESOLUTION_INTERVAL = 300;
+
     mapping(bytes32 => T.PolicySpec) private _policies;
     mapping(bytes32 => bool) private _exists;
     mapping(bytes32 => address) private _familyAuthority;
@@ -93,7 +98,9 @@ contract ADRFPolicyRegistry is IADRFPolicyRegistry {
         T.Track calldata t = spec.track;
         if (t.filingWindow == 0) revert E.ADRF_InvalidPolicy("zero filing window");
         if (t.decisionWindow == 0) revert E.ADRF_InvalidPolicy("zero decision window");
-        if (t.evidenceWindow >= t.decisionWindow) revert E.ADRF_InvalidPolicy("evidence window not shorter than decision window");
+        if (t.evidenceWindow >= t.decisionWindow || t.decisionWindow - t.evidenceWindow < MIN_RESOLUTION_INTERVAL) {
+            revert E.ADRF_InvalidPolicy("resolution interval too short");
+        }
         if (t.maxReviews > 0) {
             if (t.reviewWindow == 0) revert E.ADRF_InvalidPolicy("zero review window");
             if (t.reviewTypes == 0 || t.reviewTypes > 31) revert E.ADRF_InvalidPolicy("review types");
