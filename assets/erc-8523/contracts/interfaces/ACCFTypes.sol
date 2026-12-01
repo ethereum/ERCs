@@ -138,7 +138,7 @@ library ACCFTypes {
         uint32 boundaryVersion;
         uint32 controlVersion; // advances when the controller changes
         uint32 authorizationRevision; // advances when recovery, grants, approvals or allowances change
-        uint48 authorizationExpiry; // earliest expiry among the grants in force; 0 if none
+        uint48 authorizationExpiry; // earliest expiry among the grants in force when read; 0 if none
         uint32 manifestVersion;
         uint32 generation; // 0 for a registered unit, parent's generation + 1 for a derived unit
         uint48 registeredAt;
@@ -304,6 +304,8 @@ library ACCFTypes {
         uint48 observedTo;
         uint48 validUntil;
         uint48 revokedAt; // 0: not revoked
+        uint48 authorizationExpiry; // if it depends on the authorization configuration: the earliest expiry
+        // among the grants in force at issuance; 0 otherwise or if none
         uint256 coverage;
         uint256 dependencies;
         bytes32 dependencyDigest; // digest of the dependencies at issuance, equal to the expected digest
@@ -368,7 +370,7 @@ library ACCFTypes {
     uint32 internal constant FLAG_STATE = 1 << 8; // the operating state is not accepted by the policy
     uint32 internal constant FLAG_NOT_BASELINE = 1 << 9; // the profile does not claim the Baseline Requirements
     uint32 internal constant FLAG_PROFILE_DEPRECATED = 1 << 10; // the profile was deprecated by its publisher
-    uint32 internal constant FLAG_AUTHORIZATION_LAPSED = 1 << 11; // a grant in force expired, and the statement depends on it
+    uint32 internal constant FLAG_AUTHORIZATION_LAPSED = 1 << 11; // a grant in force at issuance has expired since
     uint32 internal constant FLAG_EVIDENCE_UNVERIFIED = 1 << 12; // a dynamic reference was not verified by this evaluation
 
     /// @notice Derived view of one unit under one policy at one timepoint. Nothing in it is stored.

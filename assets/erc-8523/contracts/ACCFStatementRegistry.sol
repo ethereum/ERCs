@@ -45,7 +45,6 @@ contract ACCFStatementRegistry is IACCFStatements, ACCFErrors {
         bytes32 profileId;
         uint48 timepoint;
         uint48 maxAge;
-        uint48 authorizationExpiry;
         bool liveEvidence;
         bytes32[] methods;
         bytes32 lastId;
@@ -141,6 +140,8 @@ contract ACCFStatementRegistry is IACCFStatements, ACCFErrors {
         s.coverage = input.coverage;
         s.dependencies = dependencies;
         s.dependencyDigest = digest;
+        // a statement that depends on the authorization configuration depends on the grants in force now
+        if (closed & T.DEP_AUTHORIZATION != 0) s.authorizationExpiry = u.authorizationExpiry;
         s.manifestRoot = u.manifestRoot;
         s.methodId = input.methodId;
         s.evidenceHash = input.evidenceHash;
@@ -243,7 +244,6 @@ contract ACCFStatementRegistry is IACCFStatements, ACCFErrors {
         Context memory c;
         c.unitId = s.unitId;
         c.timepoint = clock();
-        c.authorizationExpiry = _unitRegistry.unitOf(s.unitId).authorizationExpiry;
         c.liveEvidence = liveEvidence;
         flags = _classify(c, statementId, s);
         applicable = flags & ~SNAPSHOT_ONLY == 0;
@@ -273,7 +273,6 @@ contract ACCFStatementRegistry is IACCFStatements, ACCFErrors {
         c.profileId = p.profileId;
         c.timepoint = ev.timepoint;
         c.maxAge = p.maxAge;
-        c.authorizationExpiry = u.authorizationExpiry;
         c.liveEvidence = p.liveEvidence;
         c.methods = p.methods;
 
@@ -456,12 +455,9 @@ contract ACCFStatementRegistry is IACCFStatements, ACCFErrors {
             if (!found) flags |= T.FLAG_METHOD;
         }
         if (_unitRegistry.dependencyDigest(c.unitId, s.dependencies) != s.dependencyDigest) flags |= T.FLAG_INAPPLICABLE;
-        // a grant in force has lapsed, and the statement depends on the authorization configuration directly
-        // or through a declared relation; while the statement applies, its closure is the one it was issued on
-        if (
-            c.authorizationExpiry != 0 && c.authorizationExpiry < c.timepoint
-                && _unitRegistry.dependencyClosure(c.unitId, s.dependencies) & T.DEP_AUTHORIZATION != 0
-        ) flags |= T.FLAG_AUTHORIZATION_LAPSED;
+        // a grant in force at issuance has expired since, and the statement depends on the authorization
+        // configuration directly or through a declared relation (its expiry is recorded only then)
+        if (s.authorizationExpiry != 0 && s.authorizationExpiry < c.timepoint) flags |= T.FLAG_AUTHORIZATION_LAPSED;
         if (flags == 0) {
             if (c.liveEvidence) {
                 flags = _probe(c, statementId);

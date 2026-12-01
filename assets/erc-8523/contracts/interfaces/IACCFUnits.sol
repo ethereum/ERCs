@@ -88,9 +88,8 @@ interface IACCFUnits {
     function setRecovery(bytes32 unitId, address recovery) external;
 
     /// @notice Grants `operator` the given scopes until `validUntil`, a time still to come, replacing any grant to
-    ///         `operator`; zero scopes revoke. Controller only. Advances the authorization revision and sets the
-    ///         authorization expiry to the earliest expiry among the grants then in force. Every grant ends when
-    ///         the control relation changes.
+    ///         `operator`; zero scopes revoke. Controller only. Advances the authorization revision; grants that
+    ///         have expired leave the grants in force. Every grant ends when the control relation changes.
     function setOperator(bytes32 unitId, address operator, uint256 scopes, uint48 validUntil) external;
 
     /// @notice Proposes a new controller. Controller or recovery authority.

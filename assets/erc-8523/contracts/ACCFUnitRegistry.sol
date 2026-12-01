@@ -522,9 +522,11 @@ contract ACCFUnitRegistry is IACCFUnits, ACCFErrors {
         return _units[unitId].registeredAt != 0;
     }
 
-    function unitOf(bytes32 unitId) external view returns (T.Unit memory) {
-        if (_units[unitId].registeredAt == 0) revert UnknownUnit(unitId);
-        return _units[unitId];
+    function unitOf(bytes32 unitId) external view returns (T.Unit memory u) {
+        u = _units[unitId];
+        if (u.registeredAt == 0) revert UnknownUnit(unitId);
+        // an expired grant is no longer in force: the expiry is that of the grants still in force
+        u.authorizationExpiry = ACCFGrantLib.expiry(_grants[unitId], u.authorizationExpiry);
     }
 
     function entryOf(bytes32 unitId, uint8 entry) external view returns (bytes32) {
@@ -554,8 +556,7 @@ contract ACCFUnitRegistry is IACCFUnits, ACCFErrors {
         if (u.registeredAt == 0 || u.state == T.OperatingState.Retired) return false;
         if (account == u.controller) return true;
         if (scope == 0) return false;
-        ACCFGrantLib.Grant storage g = _grants[unitId].byOperator[account];
-        return g.controlVersion == u.controlVersion && g.validUntil >= clock() && g.scopes & scope == scope;
+        return ACCFGrantLib.permits(_grants[unitId], account, scope, u.controlVersion);
     }
 
     function operatorOf(bytes32 unitId, address operator) external view returns (uint256 scopes, uint48 validUntil) {
@@ -625,10 +626,7 @@ contract ACCFUnitRegistry is IACCFUnits, ACCFErrors {
 
     function _authorize(bytes32 unitId, T.Unit storage u, uint256 scope) private view {
         if (msg.sender == u.controller) return;
-        if (scope != 0) {
-            ACCFGrantLib.Grant storage g = _grants[unitId].byOperator[msg.sender];
-            if (g.controlVersion == u.controlVersion && g.validUntil >= clock() && g.scopes & scope == scope) return;
-        }
+        if (scope != 0 && ACCFGrantLib.permits(_grants[unitId], msg.sender, scope, u.controlVersion)) return;
         revert NotAuthorized(unitId, msg.sender);
     }
 
