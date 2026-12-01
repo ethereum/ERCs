@@ -451,6 +451,15 @@ contract SovereignDiveLogTest {
         log.logDive(i);
     }
 
+    function test_logDive_revertsInvalidDateWhenStartTimeIsZero() public {
+        IDiveLogTypes.DiveInput memory i = input();
+        i.startTime = 0;
+        i.diveDate = 19700101; // UTC date of timestamp 0; would pass the date-match check
+        vm.expectRevert(IDiveLog.InvalidDate.selector);
+        vm.prank(owner);
+        log.logDive(i);
+    }
+
     function test_logDive_allowsHistoricStartTime() public {
         IDiveLogTypes.DiveInput memory i = input();
         i.startTime = HISTORIC_START;
