@@ -1,5 +1,5 @@
 {
-  "description": "ERC-AID test vectors. All hashes are keccak256. Addresses: the ERC-8004 Identity Registry, agent 10387 and the ERC-8419 registry/adapter are real Sepolia deployments; the AID registry, reputation registry and profiler addresses are placeholders.",
+  "description": "ERC-AID test vectors. All hashes are keccak256, except the sha256 commitment-log heads. Addresses: the ERC-8004 Identity Registry, agent 10387 and the ERC-8419 registry/adapter are real Sepolia deployments; the AID registry, reputation registry and profiler addresses are placeholders.",
   "inputs": {
     "chainId": 11155111,
     "anchor": "0x65ab82feC38c3A5F2A5b0bd96cB3255E7A45ae42",
@@ -232,5 +232,65 @@
   },
   "interfaceId": {
     "IAIDRegistry": "0x72750a54"
+  },
+  "commitmentLog": {
+    "description": "Commitment-log profile (section 7): tag_n = keccak256(abi.encode(string subject, string facetType, uint64 from, uint64 until)); entryHash_n = H(tag_n || content_n || supersedes_n); head_n = H(head_{n-1} || entryHash_n), head_0 = 32 zero bytes; H = commitmentLog.hash. Heads are given for keccak256 and sha256. The entries are the two of the third-party issuer log in examples/sepolia-commitment-log. That log was recorded on 2026-10-14, before the profile was normative, under its own one-step rule head_n = keccak256(tag_n || content_n || supersedes_n || head_{n-1}); its anchored heads are kept as recorded in anchoredHeads and are not profile heads.",
+    "log": "https://github.com/babyblueviper1/preaction-governance-conformance/blob/7dbd2f8161a41f0e04c58f560e5c32f250e28768/examples/aid-commitment-log/log.json",
+    "tagInputs": {
+      "subject": "eip155:11155111:0xd6b24DF77E6f5e7BEFf51460a1d60C2fb7ac9eb2",
+      "facetType": "aid:behavior/verification-verdict/v1",
+      "from": 1792196556,
+      "until": 1792311756
+    },
+    "entries": [
+      {
+        "position": 1,
+        "tag": "0xcfb5df3802cae51bb97a832b0a501a8197adcf69cfa337edd4db4850551bd503",
+        "content": "0x71b3cdabb45904d398ec19feef08df05fcfa431935f2dab682625cdb20c457d2",
+        "supersedes": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "position": 2,
+        "tag": "0xcfb5df3802cae51bb97a832b0a501a8197adcf69cfa337edd4db4850551bd503",
+        "content": "0xbd10294901f18bb35f9fa22f2ccfad924b05ee7d20ae04069a620914349f239c",
+        "supersedes": "0x71b3cdabb45904d398ec19feef08df05fcfa431935f2dab682625cdb20c457d2"
+      }
+    ],
+    "heads": {
+      "keccak256": [
+        {
+          "position": 1,
+          "entryHash": "0x9e88873573fe347bd238d1e9f818fcbf53135796ceb4ad959dbaab76bd18ea46",
+          "head": "0x55557109923aca2135843d38fa3d172e740aee3de81c08fb379bd7eb3657138a"
+        },
+        {
+          "position": 2,
+          "entryHash": "0x192e30a390fa00007639945f1618ae113c062fc0b3b0e8b365e4ad3fac59db6c",
+          "head": "0x38c0cd3c0bb41564388b8817337b788e9377a0ac4590b68ed4f9453dafc5b16e"
+        }
+      ],
+      "sha256": [
+        {
+          "position": 1,
+          "entryHash": "0xfe73eee22936cb1cd7c0b5878db55d16b5d6a660b5f357722a4776c422213a3f",
+          "head": "0xff3516adfac8ea965ec2dd697685779ed9d304d8836497aedfbc5ac0f078cce0"
+        },
+        {
+          "position": 2,
+          "entryHash": "0x2746b459777ae9536cc3e84af8ba0b9ecc9e1c4442f80e3a0d5163d51cb96167",
+          "head": "0x1d060655d1cc4151b30d40b307143448551b179dfe180a6ab2d8c3b0270c586d"
+        }
+      ]
+    },
+    "anchoredHeads": [
+      {
+        "position": 1,
+        "head": "0xe9ce9c3b39e3ae6233080ee05fe66fef9095442a4566fc3fee392b83f3682b95"
+      },
+      {
+        "position": 2,
+        "head": "0x19a10a220beefe10fed19f8b6280a56ee7597891725e70f3009a02e8775f4fad"
+      }
+    ]
   }
 }

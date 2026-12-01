@@ -55,5 +55,29 @@ let id = 0n;
 for (const sig of sigs) id ^= BigInt(ethers.id(sig).slice(0, 10));
 check(`interfaceId.IAIDRegistry (${sigs.length} functions)`, V.interfaceId.IAIDRegistry, "0x" + id.toString(16).padStart(8, "0"));
 
+// 6. Commitment-log profile (section 7): tag, entryHash and head for every entry under each hash function listed
+if (V.commitmentLog) {
+  const c = V.commitmentLog;
+  const t = c.tagInputs;
+  const tag = ethers.keccak256(abi.encode(["string", "string", "uint64", "uint64"], [t.subject, t.facetType, t.from, t.until]));
+  const H = { keccak256: ethers.keccak256, sha256: ethers.sha256 };
+  for (const e of c.entries) check(`commitmentLog.tag position ${e.position}`, e.tag, tag);
+  for (const [alg, rows] of Object.entries(c.heads)) {
+    let head = ethers.ZeroHash;
+    c.entries.forEach((e, i) => {
+      const entryHash = H[alg](ethers.concat([e.tag, e.content, e.supersedes]));
+      head = H[alg](ethers.concat([head, entryHash]));
+      check(`commitmentLog.${alg} entryHash position ${e.position}`, rows[i].entryHash, entryHash);
+      check(`commitmentLog.${alg} head position ${e.position}`, rows[i].head, head);
+    });
+  }
+  // the heads anchored when the log was recorded follow its own earlier one-step rule; recomputed here so the note stays checkable
+  let v1 = ethers.ZeroHash;
+  c.entries.forEach((e, i) => {
+    v1 = ethers.keccak256(ethers.concat([e.tag, e.content, e.supersedes, v1]));
+    check(`commitmentLog.anchoredHead position ${e.position} (pre-profile one-step rule)`, c.anchoredHeads[i].head, v1);
+  });
+}
+
 console.log(fails ? `\n${fails} mismatch(es)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
