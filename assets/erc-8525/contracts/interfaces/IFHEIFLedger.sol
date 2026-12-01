@@ -153,8 +153,9 @@ interface IFHEIFLedger {
 
     function approveDisclosure(bytes32 disclosureId) external;
 
-    /// @notice Records that a key holder contributes to the release, after checking again that the
-    /// release is authorized now. The disclosure is released when the epoch's quorum has attested.
+    /// @notice Records that a key holder commits to contribute to the release, after checking again that
+    /// the release is authorized now. The disclosure is released when the epoch's quorum has attested;
+    /// holders contribute only after that.
     function attestRelease(bytes32 disclosureId) external;
 
     function refuseDisclosure(bytes32 disclosureId, bytes32 reason) external;
