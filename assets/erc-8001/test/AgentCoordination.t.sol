@@ -2,8 +2,8 @@
 pragma solidity ^0.8.26;
 
 import "forge-std/Test.sol";
-import "../src/AgentCoordination.sol";
-import "../src/IAgentCoordination.sol";
+import "../contracts/AgentCoordination.sol";
+import "../contracts/IAgentCoordination.sol";
 
 contract AgentCoordinationCoreTest is Test {
     AgentCoordination core;
@@ -229,4 +229,144 @@ contract AgentCoordinationCoreTest is Test {
         vm.expectRevert("Nonce not strictly increasing");
         core.proposeCoordination(it, sig, pl);
     }
+
+    // ============ Specification conformance ============
+
+    function _proposeSimple(uint64 expiry) internal returns (bytes32 ih, IAgentCoordination.CoordinationPayload memory pl) {
+        bytes32 ctype = keccak256("TEST_V1");
+        IAgentCoordination.AgentIntent memory it = _intent(_participants(alice, bob), alice, ctype, 1);
+        it.expiry = expiry;
+        pl = _payload(ctype);
+        it.payloadHash = core.getPayloadHash(pl);
+        bytes memory sig;
+        (sig, ih) = _signIntent(it, aliceKey);
+        core.proposeCoordination(it, sig, pl);
+    }
+
+    function _acceptAs(bytes32 ih, address who, uint256 key, uint64 expiry) internal {
+        IAgentCoordination.AcceptanceAttestation memory att = IAgentCoordination.AcceptanceAttestation({
+            intentHash: ih,
+            participant: who,
+            nonce: 1,
+            expiry: expiry,
+            conditionsHash: keccak256("ok"),
+            signature: ""
+        });
+        (att.signature,) = _signAcceptance(att, key);
+        vm.prank(who);
+        core.acceptCoordination(ih, att);
+    }
+
+    function _status(bytes32 ih) internal view returns (Status s) {
+        (s,,,,) = core.getCoordinationStatus(ih);
+    }
+
+    /// The domain is derived from the specification text, not read back from the contract.
+    function testDomainMatchesSpecification() public {
+        bytes32 specDomain = keccak256(
+            abi.encode(
+                keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
+                keccak256("ERC-8001"),
+                keccak256("1"),
+                block.chainid,
+                address(core)
+            )
+        );
+        assertEq(core.getDomainSeparator(), specDomain);
+
+        bytes32 ctype = keccak256("TEST_V1");
+        IAgentCoordination.AgentIntent memory it = _intent(_participants(alice, bob), alice, ctype, 1);
+        IAgentCoordination.CoordinationPayload memory pl = _payload(ctype);
+        it.payloadHash = core.getPayloadHash(pl);
+        bytes32 digest = keccak256(abi.encodePacked(hex"1901", specDomain, core.getIntentHash(it)));
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(aliceKey, digest);
+        core.proposeCoordination(it, abi.encodePacked(r, s, v), pl);
+    }
+
+    function testStatusReportsExpired() public {
+        uint64 expiry = uint64(block.timestamp + 3600);
+        (bytes32 ih,) = _proposeSimple(expiry);
+        assertEq(uint8(_status(ih)), uint8(Status.Proposed));
+        vm.warp(expiry);
+        assertEq(uint8(_status(ih)), uint8(Status.Expired));
+    }
+
+    function testAcceptAtIntentExpiryReverts() public {
+        uint64 expiry = uint64(block.timestamp + 3600);
+        (bytes32 ih,) = _proposeSimple(expiry);
+        vm.warp(expiry);
+        IAgentCoordination.AcceptanceAttestation memory att = IAgentCoordination.AcceptanceAttestation({
+            intentHash: ih,
+            participant: bob,
+            nonce: 1,
+            expiry: expiry + 3600,
+            conditionsHash: keccak256("ok"),
+            signature: ""
+        });
+        (att.signature,) = _signAcceptance(att, bobKey);
+        vm.prank(bob);
+        vm.expectRevert("Intent expired");
+        core.acceptCoordination(ih, att);
+    }
+
+    function testExecuteAtIntentExpiryReverts() public {
+        uint64 expiry = uint64(block.timestamp + 3600);
+        (bytes32 ih, IAgentCoordination.CoordinationPayload memory pl) = _proposeSimple(expiry);
+        _acceptAs(ih, alice, aliceKey, expiry + 3600);
+        _acceptAs(ih, bob, bobKey, expiry + 3600);
+        vm.warp(expiry);
+        vm.expectRevert("Intent expired");
+        core.executeCoordination(ih, pl, "");
+    }
+
+    function testExecuteAtAcceptanceExpiryReverts() public {
+        uint64 expiry = uint64(block.timestamp + 7200);
+        (bytes32 ih, IAgentCoordination.CoordinationPayload memory pl) = _proposeSimple(expiry);
+        uint64 acceptanceExpiry = uint64(block.timestamp + 3600);
+        _acceptAs(ih, alice, aliceKey, acceptanceExpiry);
+        _acceptAs(ih, bob, bobKey, expiry);
+        vm.warp(acceptanceExpiry);
+        vm.expectRevert("Acceptance expired");
+        core.executeCoordination(ih, pl, "");
+    }
+
+    function testCancelAfterExpirySetsCancelled() public {
+        uint64 expiry = uint64(block.timestamp + 3600);
+        (bytes32 ih,) = _proposeSimple(expiry);
+        vm.prank(charlie);
+        vm.expectRevert("Not authorised");
+        core.cancelCoordination(ih, "too early");
+        vm.warp(expiry);
+        vm.prank(charlie);
+        core.cancelCoordination(ih, "cleanup");
+        assertEq(uint8(_status(ih)), uint8(Status.Cancelled));
+    }
+
+    /// An EIP-7702 delegated EOA still signs with its own key.
+    function testDelegatedEoaCanSign() public {
+        vm.signAndAttachDelegation(address(new NoopDelegate()), aliceKey);
+        assertEq(alice.code.length, 23);
+        (bytes32 ih,) = _proposeSimple(uint64(block.timestamp + 3600));
+        assertEq(uint8(_status(ih)), uint8(Status.Proposed));
+    }
+
+    /// Acceptances are authenticated by the participant's signature and may be relayed by anyone.
+    function testRelayedAcceptance() public {
+        (bytes32 ih,) = _proposeSimple(uint64(block.timestamp + 3600));
+        IAgentCoordination.AcceptanceAttestation memory att = IAgentCoordination.AcceptanceAttestation({
+            intentHash: ih,
+            participant: bob,
+            nonce: 1,
+            expiry: uint64(block.timestamp + 1200),
+            conditionsHash: keccak256("ok"),
+            signature: ""
+        });
+        (att.signature,) = _signAcceptance(att, bobKey);
+        vm.prank(charlie);
+        core.acceptCoordination(ih, att);
+        assertTrue(core.hasAccepted(ih, bob));
+    }
 }
+
+/// An EIP-7702 delegate that does not implement ERC-1271.
+contract NoopDelegate {}
