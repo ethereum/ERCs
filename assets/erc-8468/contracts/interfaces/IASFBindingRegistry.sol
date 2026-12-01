@@ -72,18 +72,21 @@ interface IASFBindingRegistry /* is IERC165 */ {
     ///         intervener's standing stop against the adopter for the binding's subject and specification: a new
     ///         stop when none stands, otherwise the union of the response sets (Section 8.5).
     ///         Suspended -> Suspended by an intervener with RIGHT_SUSPEND widens the existing suspension: the
-    ///         record's set becomes the union; a record that carried the adopter's own suspension becomes the
-    ///         intervener's, with the intervener's document; a record carrying the intervener's own suspension takes
-    ///         a non-zero document it supplies; a record carrying another intervener's suspension keeps that
-    ///         intervener's document. A suspension by an intervener of a Terminated record leaves the record
+    ///         record's set becomes the union; a record that carried the adopter's own suspension, or an
+    ///         intervener's suspension whose stop no longer stands, becomes the intervener's, with the intervener's
+    ///         document; a record carrying the intervener's own standing suspension takes a non-zero document it
+    ///         supplies; a record carrying another intervener's standing suspension keeps that intervener's
+    ///         document. A suspension by an intervener of a Terminated record leaves the record
     ///         unchanged. In every case the intervener's stop is recorded or widened: neither an existing suspension
     ///         nor termination blocks an intervener (Section 8.1). The adopter can suspend only an Active record.
     function suspend(bytes32 bindingId, uint8 restrictions, bytes32 responseRef, bytes32 reasonRef) external;
 
     /// @notice Suspended -> Active. Adopter or intervener with RIGHT_RESUME, except that a suspension recorded by
-    ///         an intervener can only be lifted by an intervener holding RIGHT_RESUME, never by the adopter.
-    ///         Acts on the record; the standing stop of the account that suspended it is lifted as well only when
-    ///         the caller is that account or the lifter it named. Reverts on a Terminated binding.
+    ///         an intervener can only be lifted by an intervener holding RIGHT_RESUME, never by the adopter, while
+    ///         that intervener's stop stands; once its stop is lifted, the record is the adopter's again and the
+    ///         adopter may resume it. Acts on the record; the standing stop of the account that suspended it is
+    ///         lifted as well only when the caller is that account or the lifter it named. Reverts on a Terminated
+    ///         binding.
     function resume(bytes32 bindingId, bytes32 reasonRef) external;
 
     /// @notice Active or Suspended -> Terminated (terminal). Adopter or intervener with RIGHT_TERMINATE. The
