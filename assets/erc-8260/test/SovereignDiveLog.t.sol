@@ -715,6 +715,17 @@ contract SovereignDiveLogTest {
         log.attestDive(1, hash, 0, abi.encodePacked(r, sHigh, v));
     }
 
+    function test_attestDive_acceptsV0or1As27or28() public {
+        logDive();
+        bytes32 hash = log.getDive(1).contentHash;
+        bytes32 digest = DiveLogTypedData.attestationDigest(1, hash, address(log), block.chainid, 0);
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(attesterKey, digest);
+        uint8 vAlt = v - 27; // 0 or 1
+        log.attestDive(1, hash, 0, abi.encodePacked(r, s, vAlt));
+        eq(log.attestationCount(1), 1);
+        ok(log.getAttestation(1, 0).attester == attester);
+    }
+
     function test_attestDive_revertsOnReplayBySameAttester() public {
         logDive();
         bytes32 hash = log.getDive(1).contentHash;

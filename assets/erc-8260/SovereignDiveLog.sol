@@ -311,8 +311,9 @@ contract SovereignDiveLog is IDiveLog {
         h.profileURI = r.profileURI;
     }
 
-    /// @dev 65-byte `r ‖ s ‖ v` with v in {27, 28}; rejects high-`s` (EIP-2) and
-    ///      failed recoveries by returning address(0).
+    /// @dev 65-byte `r ‖ s ‖ v` with v in {27, 28} or {0, 1} (0 and 1 are
+    ///      treated as 27 and 28); rejects high-`s` (EIP-2) and failed
+    ///      recoveries by returning address(0).
     function _recoverSigner(bytes32 digest, bytes calldata signature) private pure returns (address) {
         if (signature.length != 65) return address(0);
         bytes32 r;
