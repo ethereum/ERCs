@@ -44,7 +44,7 @@ interface IEIP3009 {
 }
 
 /**
- * @title ERC3009Auth
+ * @title ERC_3009_Auth
  * @notice IPaymentAuth strategy using EIP-3009 receiveWithAuthorization.
  *
  * @dev Uses receiveWithAuthorization (not transferWithAuthorization) to
@@ -78,9 +78,9 @@ interface IEIP3009 {
  * verifyingContract = token address) — NOT this contract's domain.
  * The customer must sign using the token's EIP-712 domain.
  */
-contract ERC3009Auth is IPaymentAuth, ReentrancyGuard {
+contract ERC_3009_Auth is IPaymentAuth, ReentrancyGuard {
 
-    bytes4 public constant AUTH_TYPE_ID = bytes4(keccak256("ERC3009Auth"));
+    bytes4 public constant AUTH_TYPE_ID = bytes4(keccak256("ERC_3009_Auth"));
 
     address public immutable bnplContract;
 
@@ -123,7 +123,7 @@ contract ERC3009Auth is IPaymentAuth, ReentrancyGuard {
         uint256 amount,
         bytes calldata authData
     ) external override nonReentrant returns (bool) {
-        require(msg.sender == bnplContract, "ERC3009Auth: only BNPL contract");
+        require(msg.sender == bnplContract, "ERC_3009_Auth: only BNPL contract");
 
         (
             uint256 validAfter,
@@ -160,7 +160,7 @@ contract ERC3009Auth is IPaymentAuth, ReentrancyGuard {
         );
         require(
             success && (data.length == 0 || abi.decode(data, (bool))),
-            "ERC3009Auth: transfer to recipient failed"
+            "ERC_3009_Auth: transfer to recipient failed"
         );
 
         return true;
