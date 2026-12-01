@@ -97,7 +97,7 @@ interface IDiveLog is IERC165 {
     function getAttestation(uint256 diveId, uint256 index)
         external
         view
-        returns (IDiveLogTypes.Attestation memory);
+        returns (IDiveLogTypes.AttestationRecord memory);
 
     /// @notice The attester's current nonce (starts at 0); signers must query it before signing.
     function attesterNonce(address attester) external view returns (uint256);

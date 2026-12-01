@@ -49,7 +49,7 @@ contract SovereignDiveLog is IDiveLog {
 
     mapping(uint256 => DiveRecord) private _dives;
     mapping(uint256 => IDiveLogTypes.VoidInfo) private _voids;
-    mapping(uint256 => IDiveLogTypes.Attestation[]) private _attestations;
+    mapping(uint256 => IDiveLogTypes.AttestationRecord[]) private _attestations;
     mapping(uint256 => mapping(address => bool)) private _hasAttested;
     mapping(address => uint256) private _attesterNonces;
 
@@ -129,7 +129,7 @@ contract SovereignDiveLog is IDiveLog {
 
         _attesterNonces[attester] = nonce + 1;
         _hasAttested[diveId][attester] = true;
-        _attestations[diveId].push(IDiveLogTypes.Attestation({attester: attester, attestedAt: uint64(block.timestamp), nonce: nonce}));
+        _attestations[diveId].push(IDiveLogTypes.AttestationRecord({attester: attester, attestedAt: uint64(block.timestamp), nonce: nonce}));
 
         emit DiveAttested(diveId, attester, contentHash);
     }
@@ -166,7 +166,7 @@ contract SovereignDiveLog is IDiveLog {
         return _attestations[diveId].length;
     }
 
-    function getAttestation(uint256 diveId, uint256 index) external view returns (IDiveLogTypes.Attestation memory) {
+    function getAttestation(uint256 diveId, uint256 index) external view returns (IDiveLogTypes.AttestationRecord memory) {
         if (diveId == 0 || diveId > diveCount) revert DiveNotFound(diveId);
         if (index >= _attestations[diveId].length) revert InvalidAttestationIndex(index);
         return _attestations[diveId][index];

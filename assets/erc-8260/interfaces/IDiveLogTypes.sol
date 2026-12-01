@@ -70,7 +70,8 @@ interface IDiveLogTypes {
     }
 
     /// @notice An on-chain record of one EIP-712 attestation that bound `diveId` to its `contentHash`.
-    struct Attestation {
+    /// @dev Distinct from the EIP-712 type named `Attestation`.
+    struct AttestationRecord {
         address attester;
         uint64 attestedAt;
         uint256 nonce;

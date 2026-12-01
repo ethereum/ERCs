@@ -667,7 +667,7 @@ contract SovereignDiveLogTest {
         log.attestDive(1, hash, 0, sig); // any address may submit
 
         eq(log.attestationCount(1), 1);
-        IDiveLogTypes.Attestation memory a = log.getAttestation(1, 0);
+        IDiveLogTypes.AttestationRecord memory a = log.getAttestation(1, 0);
         ok(a.attester == attester);
         eq(a.nonce, 0);
         eq(log.attesterNonce(attester), 1); // incremented
