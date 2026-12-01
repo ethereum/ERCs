@@ -2,22 +2,22 @@
 pragma solidity ^0.8.24;
 
 import {Test, Vm} from "forge-std/Test.sol";
-import {ERCXXXX} from "../../contracts/ERCXXXX.sol";
-import {ERCXXXXFreezable} from "../../contracts/extensions/ERCXXXXFreezable.sol";
-import {ERCXXXXConsolidation} from "../../contracts/extensions/ERCXXXXConsolidation.sol";
-import {SerialHoldingsStack} from "../../contracts/holdings/SerialHoldingsStack.sol";
+import {ERC8527} from "../../contracts/ERC8527.sol";
+import {ERC8527Freezable} from "../../contracts/extensions/ERC8527Freezable.sol";
+import {ERC8527Consolidation} from "../../contracts/extensions/ERC8527Consolidation.sol";
+import {ERC8527HoldingsStack} from "../../contracts/holdings/ERC8527HoldingsStack.sol";
 
 /// @dev A token whose freezer and unfreezer differ per reason, with one more freezing and one more
 ///      unfreezing function of its own (draft "Freezing and unfreezing", clause 11) built on _freeze and
 ///      _unfreeze. Forced operations belong to a separate enforcer. Setup functions are unrestricted.
-contract RolesFreezeToken is ERCXXXXFreezable, ERCXXXXConsolidation, SerialHoldingsStack {
+contract RolesFreezeToken is ERC8527Freezable, ERC8527Consolidation, ERC8527HoldingsStack {
     error NotEnforcer(address caller);
 
     address public immutable enforcer;
     mapping(bytes32 reason => address) public freezer;
     mapping(bytes32 reason => address) public unfreezer;
 
-    constructor(address enforcer_) ERCXXXX("Serial", "SRL") SerialHoldingsStack(0) {
+    constructor(address enforcer_) ERC8527("Serial", "SRL") ERC8527HoldingsStack(0) {
         enforcer = enforcer_;
     }
 
@@ -57,7 +57,7 @@ contract RolesFreezeToken is ERCXXXXFreezable, ERCXXXXConsolidation, SerialHoldi
 
     function defragmentSlices(uint256[] calldata starts, uint256[] calldata amounts)
         public
-        override(ERCXXXX, ERCXXXXConsolidation)
+        override(ERC8527, ERC8527Consolidation)
         returns (uint256)
     {
         return super.defragmentSlices(starts, amounts);
@@ -66,24 +66,24 @@ contract RolesFreezeToken is ERCXXXXFreezable, ERCXXXXConsolidation, SerialHoldi
     function consolidatedSpanAt(uint256 serial)
         public
         view
-        override(ERCXXXX, ERCXXXXConsolidation)
+        override(ERC8527, ERC8527Consolidation)
         returns (bool, uint256, uint256)
     {
         return super.consolidatedSpanAt(serial);
     }
 
-    function supportsInterface(bytes4 id) public view override(ERCXXXX, ERCXXXXFreezable) returns (bool) {
+    function supportsInterface(bytes4 id) public view override(ERC8527, ERC8527Freezable) returns (bool) {
         return super.supportsInterface(id);
     }
 
-    function _hasRestrictions() internal view override(ERCXXXX, ERCXXXXFreezable) returns (bool) {
+    function _hasRestrictions() internal view override(ERC8527, ERC8527Freezable) returns (bool) {
         return super._hasRestrictions();
     }
 
     function _segmentAt(uint256 serial)
         internal
         view
-        override(ERCXXXX, ERCXXXXFreezable)
+        override(ERC8527, ERC8527Freezable)
         returns (uint256, uint256, bytes32)
     {
         return super._segmentAt(serial);
@@ -92,7 +92,7 @@ contract RolesFreezeToken is ERCXXXXFreezable, ERCXXXXConsolidation, SerialHoldi
     function _successorPieces(uint256 start, uint256 end)
         internal
         view
-        override(ERCXXXX, ERCXXXXConsolidation)
+        override(ERC8527, ERC8527Consolidation)
         returns (uint256[] memory, uint256[] memory)
     {
         return super._successorPieces(start, end);
@@ -159,7 +159,7 @@ contract FreezeQueriesTest is Test {
     }
 
     /// @dev For every caller and reason, freezeSlice and the token's own freezeSlices succeed exactly when
-    ///      canFreeze returns true, and otherwise revert with ERCXXXXFreezeNotPermitted.
+    ///      canFreeze returns true, and otherwise revert with ERC8527FreezeNotPermitted.
     function test_everyFreezingFunctionFollowsCanFreeze() public {
         address[7] memory cs = _callers();
         bytes32[3] memory rs = [R1, R2, R3];
@@ -168,7 +168,7 @@ contract FreezeQueriesTest is Test {
             for (uint256 j; j < rs.length; ++j) {
                 bool ok = t.canFreeze(rs[j], cs[i]);
                 bytes memory err =
-                    abi.encodeWithSelector(ERCXXXXFreezable.ERCXXXXFreezeNotPermitted.selector, rs[j], cs[i]);
+                    abi.encodeWithSelector(ERC8527Freezable.ERC8527FreezeNotPermitted.selector, rs[j], cs[i]);
                 vm.prank(cs[i]);
                 if (!ok) vm.expectRevert(err);
                 t.freezeSlice(0, 10, rs[j]);
@@ -194,7 +194,7 @@ contract FreezeQueriesTest is Test {
             for (uint256 j; j < rs.length; ++j) {
                 bool ok = t.canUnfreeze(rs[j], cs[i]);
                 bytes memory err =
-                    abi.encodeWithSelector(ERCXXXXFreezable.ERCXXXXUnfreezeNotPermitted.selector, rs[j], cs[i]);
+                    abi.encodeWithSelector(ERC8527Freezable.ERC8527UnfreezeNotPermitted.selector, rs[j], cs[i]);
                 vm.prank(cs[i]);
                 if (!ok) vm.expectRevert(err);
                 t.unfreezeSlice(0, 10, rs[j]);
@@ -212,16 +212,16 @@ contract FreezeQueriesTest is Test {
     ///      for arguments that are invalid, and a permitted caller can still be rejected on other grounds.
     function test_callerCheckedFirst() public {
         vm.prank(X);
-        vm.expectRevert(abi.encodeWithSelector(ERCXXXXFreezable.ERCXXXXFreezeNotPermitted.selector, R1, X));
+        vm.expectRevert(abi.encodeWithSelector(ERC8527Freezable.ERC8527FreezeNotPermitted.selector, R1, X));
         t.freezeSlice(0, 0, R1);
         vm.prank(F1);
-        vm.expectRevert(abi.encodeWithSelector(ERCXXXXFreezable.ERCXXXXUnfreezeNotPermitted.selector, R1, F1));
+        vm.expectRevert(abi.encodeWithSelector(ERC8527Freezable.ERC8527UnfreezeNotPermitted.selector, R1, F1));
         t.unfreezeSlice(500, 1, R1);
         vm.prank(F1);
-        vm.expectRevert(abi.encodeWithSelector(ERCXXXX.ERCXXXXInvalidRange.selector, 0, 0));
+        vm.expectRevert(abi.encodeWithSelector(ERC8527.ERC8527InvalidRange.selector, 0, 0));
         t.freezeSlice(0, 0, R1);
         vm.prank(U1);
-        vm.expectRevert(abi.encodeWithSelector(ERCXXXX.ERCXXXXInvalidRange.selector, 500, 1));
+        vm.expectRevert(abi.encodeWithSelector(ERC8527.ERC8527InvalidRange.selector, 500, 1));
         t.unfreezeSlice(500, 1, R1);
     }
 

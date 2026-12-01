@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {ERCXXXX} from "../ERCXXXX.sol";
+import {ERC8527} from "../ERC8527.sol";
 
-/// @title ERCXXXXBurnable
+/// @title ERC8527Burnable
 /// @notice Lets holders burn their own units, with the signatures that clauses 5 and 6 of
 ///         "Requirements on ERC-20 behavior" in the draft recommend.
-///         These three functions are not part of IERCXXXX and do not count toward its ERC-165 identifier.
-abstract contract ERCXXXXBurnable is ERCXXXX {
+///         These three functions are not part of IERC8527 and do not count toward its ERC-165 identifier.
+abstract contract ERC8527Burnable is ERC8527 {
     /// @notice Burns value units of the caller; the selection rule decides which serials are burned.
     function burn(uint256 value) public virtual {
         _burn(msg.sender, value);

@@ -2,19 +2,19 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
-import {ERCXXXXExampleToken} from "../../contracts/examples/ERCXXXXExampleToken.sol";
-import {ERCXXXXFreezable} from "../../contracts/extensions/ERCXXXXFreezable.sol";
-import {IERCXXXX} from "../../contracts/spec/IERCXXXX.sol";
-import {IERCXXXXFreezable} from "../../contracts/spec/IERCXXXXFreezable.sol";
-import {IERCXXXXClassified} from "../../contracts/spec/IERCXXXXClassified.sol";
-import {IERCXXXXAcceptance} from "../../contracts/spec/IERCXXXXAcceptance.sol";
-import {IERCXXXXDefragmentationFor} from "../../contracts/spec/IERCXXXXDefragmentationFor.sol";
+import {ERC8527ExampleToken} from "../../contracts/examples/ERC8527ExampleToken.sol";
+import {ERC8527Freezable} from "../../contracts/extensions/ERC8527Freezable.sol";
+import {IERC8527} from "../../contracts/spec/IERC8527.sol";
+import {IERC8527Freezable} from "../../contracts/spec/IERC8527Freezable.sol";
+import {IERC8527Classified} from "../../contracts/spec/IERC8527Classified.sol";
+import {IERC8527Acceptance} from "../../contracts/spec/IERC8527Acceptance.sol";
+import {IERC8527DefragmentationFor} from "../../contracts/spec/IERC8527DefragmentationFor.sol";
 import {AcceptAllReceiver, ZeroReturnReceiver} from "../mocks/AcceptanceCheckers.sol";
 
 /// @dev Touches each feature of the example token once. Nothing is minted in setUp, so the serials of
 ///      every test start at 0.
-contract ERCXXXXExampleTokenTest is Test {
-    ERCXXXXExampleToken internal t;
+contract ERC8527ExampleTokenTest is Test {
+    ERC8527ExampleToken internal t;
 
     address internal admin = makeAddr("admin");
     address internal alice = makeAddr("alice");
@@ -25,10 +25,10 @@ contract ERCXXXXExampleTokenTest is Test {
     bytes32 internal constant COURT = "court-order";
     bytes32 internal constant VOUCHER = "voucher";
     /// @dev The key of the frozen pile in the reference implementation (an implementation detail).
-    bytes32 internal constant FROZEN_PILE = keccak256("ERCXXXX.pile.frozen");
+    bytes32 internal constant FROZEN_PILE = keccak256("ERC8527.pile.frozen");
 
     function setUp() public {
-        t = new ERCXXXXExampleToken("Example Serial Token", "EST", admin);
+        t = new ERC8527ExampleToken("Example Serial Token", "EST", admin);
         vm.startPrank(admin);
         t.setReasonInfo(COURT, "Court order", "ipfs://court-order");
         t.defineAllowlistClass(VOUCHER, "Voucher", "");
@@ -44,17 +44,17 @@ contract ERCXXXXExampleTokenTest is Test {
         assertEq(t.serialsIssued(), 0);
 
         assertTrue(t.supportsInterface(0x01ffc9a7)); // ERC-165
-        assertTrue(t.supportsInterface(type(IERCXXXX).interfaceId));
-        assertTrue(t.supportsInterface(type(IERCXXXXFreezable).interfaceId));
-        assertTrue(t.supportsInterface(type(IERCXXXXClassified).interfaceId));
-        // The acceptance check identifier is the selector of ERCXXXXTransferRefused.
-        assertEq(IERCXXXX.ERCXXXXTransferRefused.selector, bytes4(0x29543499));
-        assertTrue(t.supportsInterface(0x29543499));
+        assertTrue(t.supportsInterface(type(IERC8527).interfaceId));
+        assertTrue(t.supportsInterface(type(IERC8527Freezable).interfaceId));
+        assertTrue(t.supportsInterface(type(IERC8527Classified).interfaceId));
+        // The acceptance check identifier is the selector of ERC8527TransferRefused.
+        assertEq(IERC8527.ERC8527TransferRefused.selector, bytes4(0xde7278e5));
+        assertTrue(t.supportsInterface(0xde7278e5));
         // The acceptance interface is implemented by receiving contracts, not by the token.
-        assertEq(type(IERCXXXXAcceptance).interfaceId, bytes4(0x4689efd4));
-        assertFalse(t.supportsInterface(0x4689efd4));
+        assertEq(type(IERC8527Acceptance).interfaceId, bytes4(0x3fbf9755));
+        assertFalse(t.supportsInterface(0x3fbf9755));
         // The example token does not implement the on-behalf defragmentation extension.
-        assertFalse(t.supportsInterface(type(IERCXXXXDefragmentationFor).interfaceId));
+        assertFalse(t.supportsInterface(type(IERC8527DefragmentationFor).interfaceId));
         assertFalse(t.supportsInterface(0xffffffff));
     }
 
@@ -96,7 +96,7 @@ contract ERCXXXXExampleTokenTest is Test {
         _assertSlice(bob, 0, 10, 5);
         _assertSlice(bob, 1, 50, 10);
 
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, alice, 10, 5));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, alice, 10, 5));
         vm.prank(alice);
         t.transferSlices(bob, _one(10), _one(5));
     }
@@ -110,12 +110,12 @@ contract ERCXXXXExampleTokenTest is Test {
         assertTrue(t.canUnfreeze(COURT, admin));
         assertFalse(t.canUnfreeze(COURT, bob));
 
-        vm.expectRevert(abi.encodeWithSelector(ERCXXXXFreezable.ERCXXXXFreezeNotPermitted.selector, COURT, bob));
+        vm.expectRevert(abi.encodeWithSelector(ERC8527Freezable.ERC8527FreezeNotPermitted.selector, COURT, bob));
         vm.prank(bob);
         t.freezeSlice(20, 10, COURT);
 
         vm.expectEmit(address(t));
-        emit IERCXXXXFreezable.SliceFrozen(COURT, admin, 20, 10);
+        emit IERC8527Freezable.SliceFrozen(COURT, admin, 20, 10);
         vm.prank(admin);
         t.freezeSlice(20, 10, COURT);
 
@@ -132,17 +132,17 @@ contract ERCXXXXExampleTokenTest is Test {
         assertEq(uri, "ipfs://court-order");
 
         vm.expectRevert(
-            abi.encodeWithSelector(IERCXXXX.ERCXXXXInsufficientTransferableBalance.selector, alice, bob, 91, 90)
+            abi.encodeWithSelector(IERC8527.ERC8527InsufficientTransferableBalance.selector, alice, bob, 91, 90)
         );
         vm.prank(alice);
         t.transfer(bob, 91);
 
-        vm.expectRevert(abi.encodeWithSelector(ERCXXXXFreezable.ERCXXXXUnfreezeNotPermitted.selector, COURT, bob));
+        vm.expectRevert(abi.encodeWithSelector(ERC8527Freezable.ERC8527UnfreezeNotPermitted.selector, COURT, bob));
         vm.prank(bob);
         t.unfreezeSlice(20, 10, COURT);
 
         vm.expectEmit(address(t));
-        emit IERCXXXXFreezable.SliceUnfrozen(COURT, admin, 20, 10);
+        emit IERC8527Freezable.SliceUnfrozen(COURT, admin, 20, 10);
         vm.prank(admin);
         t.unfreezeSlice(20, 10, COURT);
         assertEq(t.frozenBalanceOf(alice), 0);
@@ -158,12 +158,12 @@ contract ERCXXXXExampleTokenTest is Test {
         t.freezeSlice(0, 10, COURT);
         vm.stopPrank();
 
-        vm.expectRevert(abi.encodeWithSelector(ERCXXXXExampleToken.NotAdmin.selector, bob));
+        vm.expectRevert(abi.encodeWithSelector(ERC8527ExampleToken.NotAdmin.selector, bob));
         vm.prank(bob);
         t.forcedTransferSlice(alice, bob, 0, 10);
 
         vm.expectEmit(address(t));
-        emit IERCXXXXFreezable.SliceForciblyTransferred(alice, bob, admin, 0, 10);
+        emit IERC8527Freezable.SliceForciblyTransferred(alice, bob, admin, 0, 10);
         vm.prank(admin);
         t.forcedTransferSlice(alice, bob, 0, 10);
         assertEq(t.balanceOf(alice), 90);
@@ -187,7 +187,7 @@ contract ERCXXXXExampleTokenTest is Test {
         assertEq(t.transferableBalanceOf(alice, bob), 60);
         assertEq(t.transferableBalanceOf(alice, merchant), 100);
 
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotTransferable.selector, alice, bob, 0, 10));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotTransferable.selector, alice, bob, 0, 10));
         vm.prank(alice);
         t.transferSlices(bob, _one(0), _one(10));
 
@@ -204,7 +204,7 @@ contract ERCXXXXExampleTokenTest is Test {
         t.setClass(90, 10, VOUCHER);
         assertEq(t.transferableBalanceOf(alice, bob), 50);
         vm.expectRevert(
-            abi.encodeWithSelector(IERCXXXX.ERCXXXXInsufficientTransferableBalance.selector, alice, bob, 51, 50)
+            abi.encodeWithSelector(IERC8527.ERC8527InsufficientTransferableBalance.selector, alice, bob, 51, 50)
         );
         vm.prank(alice);
         t.transfer(bob, 51);
@@ -217,7 +217,7 @@ contract ERCXXXXExampleTokenTest is Test {
         t.mint(alice, 100);
 
         vm.expectRevert(
-            abi.encodeWithSelector(IERCXXXX.ERCXXXXTransferRefused.selector, alice, address(refusing), 10)
+            abi.encodeWithSelector(IERC8527.ERC8527TransferRefused.selector, alice, address(refusing), 10)
         );
         vm.prank(alice);
         t.transfer(address(refusing), 10);
@@ -253,9 +253,9 @@ contract ERCXXXXExampleTokenTest is Test {
 
         // Freezing old serials also freezes their successors.
         vm.expectEmit(address(t));
-        emit IERCXXXXFreezable.SliceFrozen(COURT, admin, 0, 10);
+        emit IERC8527Freezable.SliceFrozen(COURT, admin, 0, 10);
         vm.expectEmit(address(t));
-        emit IERCXXXXFreezable.SliceFrozen(COURT, admin, 30, 10);
+        emit IERC8527Freezable.SliceFrozen(COURT, admin, 30, 10);
         vm.prank(admin);
         t.freezeSlice(0, 10, COURT);
         _assertFrozenSpan(30, true, 10);
@@ -287,7 +287,7 @@ contract ERCXXXXExampleTokenTest is Test {
     }
 
     function test_TransferAdmin() public {
-        vm.expectRevert(abi.encodeWithSelector(ERCXXXXExampleToken.NotAdmin.selector, bob));
+        vm.expectRevert(abi.encodeWithSelector(ERC8527ExampleToken.NotAdmin.selector, bob));
         vm.prank(bob);
         t.transferAdmin(bob);
 
@@ -295,7 +295,7 @@ contract ERCXXXXExampleTokenTest is Test {
         t.transferAdmin(bob);
         assertEq(t.admin(), bob);
 
-        vm.expectRevert(abi.encodeWithSelector(ERCXXXXExampleToken.NotAdmin.selector, admin));
+        vm.expectRevert(abi.encodeWithSelector(ERC8527ExampleToken.NotAdmin.selector, admin));
         vm.prank(admin);
         t.mint(alice, 1);
     }

@@ -2,13 +2,13 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
-import {SerialHoldings} from "../../contracts/holdings/SerialHoldings.sol";
-import {SerialHoldingsStack} from "../../contracts/holdings/SerialHoldingsStack.sol";
-import {SerialHoldingsSorted} from "../../contracts/holdings/SerialHoldingsSorted.sol";
+import {ERC8527Holdings} from "../../contracts/holdings/ERC8527Holdings.sol";
+import {ERC8527HoldingsStack} from "../../contracts/holdings/ERC8527HoldingsStack.sol";
+import {ERC8527HoldingsSorted} from "../../contracts/holdings/ERC8527HoldingsSorted.sol";
 
 /// @dev Wraps the internal functions of a backend as external functions. Uses only one pile of one account; the
 ///      number of slices is stored here (in the core, the account record keeps it).
-abstract contract HoldingsHarness is SerialHoldings {
+abstract contract HoldingsHarness is ERC8527Holdings {
     bytes32 internal constant PILE = bytes32(0);
     uint256 public n;
 
@@ -45,11 +45,11 @@ abstract contract HoldingsHarness is SerialHoldings {
     }
 }
 
-contract StackHarness is HoldingsHarness, SerialHoldingsStack {
-    constructor() SerialHoldingsStack(0) {}
+contract StackHarness is HoldingsHarness, ERC8527HoldingsStack {
+    constructor() ERC8527HoldingsStack(0) {}
 }
 
-contract SortedHarness is HoldingsHarness, SerialHoldingsSorted {}
+contract SortedHarness is HoldingsHarness, ERC8527HoldingsSorted {}
 
 /// @notice Fuzz test of a backend against a model: random adds, batch adds, removals by index, removals by serial,
 ///         batch removals by serial (used by consolidation) and shortening of the last slice; after each step it
@@ -292,7 +292,7 @@ contract HoldingsFuzz_Sorted is HoldingsFuzzBase {
         uint256[] memory l = new uint256[](3);
         (s[0], s[1], s[2]) = (5, 3, 9);
         (l[0], l[1], l[2]) = (1, 1, 1);
-        vm.expectRevert(SerialHoldingsSorted.SerialHoldingsUnorderedBatch.selector);
+        vm.expectRevert(ERC8527HoldingsSorted.ERC8527HoldingsUnorderedBatch.selector);
         h.addRanges(s, l);
     }
 }

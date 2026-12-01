@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {SerialHoldings} from "./SerialHoldings.sol";
+import {ERC8527Holdings} from "./ERC8527Holdings.sol";
 
-/// @title SerialHoldingsArray
+/// @title ERC8527HoldingsArray
 /// @notice Stores the slices of each pile in an "index -> slice" mapping, one storage slot per slice (128 bits each
 ///         for the start and the length). The two backends, the stack and the sorted array, share this layer and
 ///         differ only in how they add and remove slices.
-abstract contract SerialHoldingsArray is SerialHoldings {
+abstract contract ERC8527HoldingsArray is ERC8527Holdings {
     mapping(address account => mapping(bytes32 pile => mapping(uint256 index => uint256 packed))) private _slots;
 
     function _rangeAt(address account, bytes32 pile, uint256 i)
@@ -49,7 +49,7 @@ abstract contract SerialHoldingsArray is SerialHoldings {
     }
 
     /// @dev The "index -> slice" mapping of pile `pile` of account. The backend passes it as a storage reference to a
-    ///      linked library (see SerialStackBatch at the end of SerialHoldingsStack), which through DELEGATECALL reads
+    ///      linked library (see ERC8527StackBatch at the end of ERC8527HoldingsStack), which through DELEGATECALL reads
     ///      and writes the token's own storage.
     function _pileSlots(address account, bytes32 pile)
         internal

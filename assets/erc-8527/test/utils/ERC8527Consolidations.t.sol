@@ -2,17 +2,17 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
-import {SerialConsolidations} from "../../contracts/utils/SerialConsolidations.sol";
-import {SerialConsolidationsOracle} from "./SerialConsolidationsOracle.sol";
+import {ERC8527Consolidations} from "../../contracts/utils/ERC8527Consolidations.sol";
+import {ERC8527ConsolidationsOracle} from "./ERC8527ConsolidationsOracle.sol";
 
-/// @dev Writes the same records into both SerialConsolidations and the version before the change
-///      (SerialConsolidationsOracle), and compares the query results one by one.
+/// @dev Writes the same records into both ERC8527Consolidations and the version before the change
+///      (ERC8527ConsolidationsOracle), and compares the query results one by one.
 contract ConsolidationsHarness {
-    using SerialConsolidations for SerialConsolidations.Records;
-    using SerialConsolidationsOracle for SerialConsolidationsOracle.Records;
+    using ERC8527Consolidations for ERC8527Consolidations.Records;
+    using ERC8527ConsolidationsOracle for ERC8527ConsolidationsOracle.Records;
 
-    SerialConsolidations.Records internal _a;
-    SerialConsolidationsOracle.Records internal _o;
+    ERC8527Consolidations.Records internal _a;
+    ERC8527ConsolidationsOracle.Records internal _o;
 
     function add(uint256 oldStart, uint256 successor, uint256 len) external {
         _a.add(oldStart, successor, len);
@@ -58,7 +58,7 @@ contract ConsolidationsHarness {
 /// @dev Differential test: random sets of keys mixing several magnitudes (dense, every 2^32 after 2^56, random gaps
 ///      of 2^8 to 2^48, random 127-bit values, near 2^127) are added one by one; then floor and ceiling lookups,
 ///      consolidatedSpanAt and the successor query are compared near each key and at random positions.
-contract SerialConsolidationsDiffTest is Test {
+contract ERC8527ConsolidationsDiffTest is Test {
     ConsolidationsHarness internal h;
     uint256[] internal keys;
     uint256[] internal lens;

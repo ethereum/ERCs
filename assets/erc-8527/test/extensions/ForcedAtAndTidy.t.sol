@@ -3,9 +3,9 @@ pragma solidity ^0.8.24;
 
 import {Test, Vm} from "forge-std/Test.sol";
 import {IERC20Errors} from "../../contracts/utils/IERC20.sol";
-import {IERCXXXX} from "../../contracts/spec/IERCXXXX.sol";
-import {ERCXXXX} from "../../contracts/ERCXXXX.sol";
-import {ERCXXXXFreezable} from "../../contracts/extensions/ERCXXXXFreezable.sol";
+import {IERC8527} from "../../contracts/spec/IERC8527.sol";
+import {ERC8527} from "../../contracts/ERC8527.sol";
+import {ERC8527Freezable} from "../../contracts/extensions/ERC8527Freezable.sol";
 import {Rule, TestAdmin} from "../presets/Presets.sol";
 import "../presets/Targets.sol";
 
@@ -25,7 +25,7 @@ abstract contract ForcedAtAndTidyBase is Test, TokenTarget {
     );
 
     bytes32 internal constant DEFAULT = bytes32(0);
-    bytes32 internal constant FROZEN = keccak256("ERCXXXX.pile.frozen");
+    bytes32 internal constant FROZEN = keccak256("ERC8527.pile.frozen");
     bytes32 internal constant R = "r";
     bytes32 internal constant W = "w";
 
@@ -102,7 +102,7 @@ abstract contract ForcedAtAndTidyBase is Test, TokenTarget {
     }
 
     function _stale(address account, bytes32 pile, uint256 index) internal pure returns (bytes memory) {
-        return abi.encodeWithSelector(ERCXXXX.ERCXXXXStaleHint.selector, account, pile, index);
+        return abi.encodeWithSelector(ERC8527.ERC8527StaleHint.selector, account, pile, index);
     }
 
     function _destroyAt(address from, uint256 start, uint256 amount, bytes32 pile, uint256 index) internal {
@@ -237,19 +237,19 @@ abstract contract ForcedAtAndTidyBase is Test, TokenTarget {
         _sameError(
             abi.encodeCall(ITestToken.destroySlice, (A, 40, 20)),
             abi.encodeCall(ITestToken.destroySliceAt, (A, 40, 20, DEFAULT, bad)),
-            abi.encodeWithSelector(ERCXXXXFreezable.ERCXXXXNotFrozen.selector, 40, 20)
+            abi.encodeWithSelector(ERC8527Freezable.ERC8527NotFrozen.selector, 40, 20)
         );
         // zero amount
         _sameError(
             abi.encodeCall(ITestToken.destroySlice, (A, 0, 0)),
             abi.encodeCall(ITestToken.destroySliceAt, (A, 0, 0, DEFAULT, bad)),
-            abi.encodeWithSelector(ERCXXXX.ERCXXXXInvalidRange.selector, 0, 0)
+            abi.encodeWithSelector(ERC8527.ERC8527InvalidRange.selector, 0, 0)
         );
         // not issued
         _sameError(
             abi.encodeCall(ITestToken.destroySlice, (A, 1000, 1)),
             abi.encodeCall(ITestToken.destroySliceAt, (A, 1000, 1, DEFAULT, bad)),
-            abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 1000, 1)
+            abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, A, 1000, 1)
         );
         // the payee is the zero address or from itself
         _sameError(

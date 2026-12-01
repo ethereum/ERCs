@@ -3,9 +3,9 @@ pragma solidity ^0.8.24;
 
 import {Test, Vm} from "forge-std/Test.sol";
 import {VmSafe} from "forge-std/Vm.sol";
-import {IERCXXXX} from "../../contracts/spec/IERCXXXX.sol";
-import {IERCXXXXAcceptance} from "../../contracts/spec/IERCXXXXAcceptance.sol";
-import {ERCXXXXAcceptance} from "../../contracts/extensions/ERCXXXXAcceptance.sol";
+import {IERC8527} from "../../contracts/spec/IERC8527.sol";
+import {IERC8527Acceptance} from "../../contracts/spec/IERC8527Acceptance.sol";
+import {ERC8527Acceptance} from "../../contracts/extensions/ERC8527Acceptance.sol";
 import {Rule} from "../presets/Presets.sol";
 import "../presets/Targets.sol";
 import "../mocks/AcceptanceCheckers.sol";
@@ -14,11 +14,11 @@ import "../mocks/AcceptanceCheckers.sol";
 ///      reference implementation itself (the queries and the call take place after the change of holder, the gas
 ///      forwarded to the receiving contract is not limited, restricted issuance and forced operations do not query).
 ///      The draft's sequences of operations are in test/conformance/DraftSequences.t.sol.
-///      Runs only on tokens that inherit ERCXXXXAcceptance (the four contracts at the end of the file).
+///      Runs only on tokens that inherit ERC8527Acceptance (the four contracts at the end of the file).
 abstract contract AcceptanceBase is Test, TokenTarget {
     bytes32 internal constant SERIAL_SIG = keccak256("SliceTransferred(address,address,uint256,uint256)");
-    bytes4 internal constant ACCEPTANCE_CHECK_ID = 0x29543499;
-    bytes4 internal constant QUERY_OUT_OF_GAS = ERCXXXXAcceptance.ERCXXXXAcceptanceQueryOutOfGas.selector;
+    bytes4 internal constant ACCEPTANCE_CHECK_ID = 0xde7278e5;
+    bytes4 internal constant QUERY_OUT_OF_GAS = ERC8527Acceptance.ERC8527AcceptanceQueryOutOfGas.selector;
 
     ITestToken internal t;
     bool internal hasFreeze;
@@ -58,7 +58,7 @@ abstract contract AcceptanceBase is Test, TokenTarget {
     }
 
     function _expectRefused(address from, address to, uint256 value) internal {
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXTransferRefused.selector, from, to, value));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527TransferRefused.selector, from, to, value));
     }
 
     /// @dev The number of SliceTransferred events the token emitted in the most recent batch of logs.
@@ -78,7 +78,7 @@ abstract contract AcceptanceBase is Test, TokenTarget {
         pure
         returns (bytes memory)
     {
-        return abi.encodeCall(IERCXXXXAcceptance.acceptsERCXXXXTransfer, (operator, from, value, ranges));
+        return abi.encodeCall(IERC8527Acceptance.acceptsERC8527Transfer, (operator, from, value, ranges));
     }
 
     /// @dev All the calls (CALL, STATICCALL, DELEGATECALL, CALLCODE) that the token made to `to` in one state diff
@@ -108,7 +108,7 @@ abstract contract AcceptanceBase is Test, TokenTarget {
             || a.kind == VmSafe.AccountAccessKind.DelegateCall || a.kind == VmSafe.AccountAccessKind.CallCode;
     }
 
-    /// @dev The calls the token made to `to` are exactly the three ERC-165 queries and one acceptsERCXXXXTransfer, in
+    /// @dev The calls the token made to `to` are exactly the three ERC-165 queries and one acceptsERC8527Transfer, in
     ///      that order, all of them STATICCALL.
     function _assertQueriedAndAsked(Vm.AccountAccess[] memory accesses, address to, bytes memory acceptsCall)
         internal
@@ -122,20 +122,20 @@ abstract contract AcceptanceBase is Test, TokenTarget {
         assertEq(data[0], _supportsInterfaceCall(ERC165_ID), "first ERC-165 query");
         assertEq(data[1], _supportsInterfaceCall(INVALID_ID), "second ERC-165 query");
         assertEq(data[2], _supportsInterfaceCall(ACCEPT), "interface query");
-        assertEq(data[3], acceptsCall, "acceptsERCXXXXTransfer arguments");
+        assertEq(data[3], acceptsCall, "acceptsERC8527Transfer arguments");
     }
 
     // ───────────────────────── Declaration ─────────────────────────
 
-    /// @dev A token that supports the acceptance check returns true for 0x29543499, and does not return true for the
-    ///      recipient's interface 0x4689efd4.
+    /// @dev A token that supports the acceptance check returns true for 0xde7278e5, and does not return true for the
+    ///      recipient's interface 0x3fbf9755.
     function test_supportsInterface() public view {
         assertTrue(t.supportsInterface(ACCEPTANCE_CHECK_ID));
-        assertEq(ACCEPTANCE_CHECK_ID, IERCXXXX.ERCXXXXTransferRefused.selector);
-        assertFalse(t.supportsInterface(type(IERCXXXXAcceptance).interfaceId));
-        assertFalse(t.supportsInterface(0x4689efd4));
+        assertEq(ACCEPTANCE_CHECK_ID, IERC8527.ERC8527TransferRefused.selector);
+        assertFalse(t.supportsInterface(type(IERC8527Acceptance).interfaceId));
+        assertFalse(t.supportsInterface(0x3fbf9755));
         assertTrue(t.supportsInterface(ERC165_ID));
-        assertTrue(t.supportsInterface(type(IERCXXXX).interfaceId));
+        assertTrue(t.supportsInterface(type(IERC8527).interfaceId));
         assertFalse(t.supportsInterface(INVALID_ID));
     }
 
@@ -208,7 +208,7 @@ abstract contract AcceptanceBase is Test, TokenTarget {
         assertEq(probe.pokes(), 1);
     }
 
-    /// @dev Contracts that are not receiving contracts receive payments as usual, and acceptsERCXXXXTransfer is not
+    /// @dev Contracts that are not receiving contracts receive payments as usual, and acceptsERC8527Transfer is not
     ///      called, including when they have this function themselves.
     function _assertNotAsked(address x) internal {
         vm.expectCall(x, abi.encodeWithSelector(ACCEPT), 0);
@@ -261,7 +261,7 @@ abstract contract AcceptanceBase is Test, TokenTarget {
         _assertNotAsked(address(new Erc165GasBurnerContract()));
     }
 
-    /// @dev The token itself implements ERC-165 but does not return true for 0x4689efd4, so it is not a receiving
+    /// @dev The token itself implements ERC-165 but does not return true for 0x3fbf9755, so it is not a receiving
     ///      contract.
     function test_tokenAsRecipientIsNotAsked() public {
         vm.prank(A);
@@ -306,7 +306,7 @@ abstract contract AcceptanceBase is Test, TokenTarget {
 
     // ───────────────────────── Acceptance and refusal ─────────────────────────
 
-    /// @dev x refuses: transfer, transferSlices and transferFrom all revert with ERCXXXXTransferRefused, and the
+    /// @dev x refuses: transfer, transferSlices and transferFrom all revert with ERC8527TransferRefused, and the
     ///      balances do not change.
     function _assertRefusedBy(address x) internal {
         _expectRefused(A, x, 1);
@@ -344,7 +344,7 @@ abstract contract AcceptanceBase is Test, TokenTarget {
         _assertRefusedBy(address(new DirtyReturnReceiver()));
     }
 
-    /// @dev A receiving contract that tries to write state in acceptsERCXXXXTransfer: STATICCALL makes the call fail,
+    /// @dev A receiving contract that tries to write state in acceptsERC8527Transfer: STATICCALL makes the call fail,
     ///      which counts as a refusal.
     function test_receiverThatWritesState() public {
         WritingReceiver x = new WritingReceiver();
@@ -352,7 +352,7 @@ abstract contract AcceptanceBase is Test, TokenTarget {
         assertEq(x.calls(), 0);
     }
 
-    /// @dev acceptsERCXXXXTransfer uses up all its gas: the call fails, which counts as a refusal; the 1/64 that the
+    /// @dev acceptsERC8527Transfer uses up all its gas: the call fails, which counts as a refusal; the 1/64 that the
     ///      token keeps is enough to revert with the agreed error.
     function test_receiverThatBurnsAllGas() public {
         _assertRefusedBy(address(new GasBurningReceiver()));
@@ -367,7 +367,7 @@ abstract contract AcceptanceBase is Test, TokenTarget {
         assertEq(t.balanceOf(x), 1);
     }
 
-    /// @dev This implementation does not limit the gas forwarded to acceptsERCXXXXTransfer (clause 7 of "Acceptance
+    /// @dev This implementation does not limit the gas forwarded to acceptsERC8527Transfer (clause 7 of "Acceptance
     ///      check" in the draft): a receiving contract that uses 200,000 gas still accepts.
     function test_noGasLimitForAcceptsCall() public {
         address x = address(new ExpensiveAcceptReceiver(200_000));
@@ -498,7 +498,7 @@ abstract contract AcceptanceBase is Test, TokenTarget {
     // ───────────────────────── Clause 5: lowering the gas does not bypass the check ─────────────────────────
 
     /// @dev Calls the token as `caller` with every gas limit from `lo` to `hi` (in steps of `step`), asserts that no
-    ///      call succeeds, and returns the number of calls that failed with ERCXXXXAcceptanceQueryOutOfGas.
+    ///      call succeeds, and returns the number of calls that failed with ERC8527AcceptanceQueryOutOfGas.
     function _sweep(address caller, bytes memory callData, uint256 lo, uint256 hi, uint256 step)
         internal
         returns (uint256 outOfGas)
@@ -513,7 +513,7 @@ abstract contract AcceptanceBase is Test, TokenTarget {
 
     /// @dev A conforming receiving contract whose supportsInterface uses about 20,000 gas, and which refuses
     ///      everything. Whatever gas the payer gives, the transfer does not succeed; some of the gas limits leave one
-    ///      of the queries short of 30,000 gas, and the token reverts with ERCXXXXAcceptanceQueryOutOfGas.
+    ///      of the queries short of 30,000 gas, and the token reverts with ERC8527AcceptanceQueryOutOfGas.
     function test_lowGasCannotBypass_heavyReceiver() public {
         address x = address(new HeavyReceiver(false));
         uint256 n = _sweep(A, abi.encodeCall(ITestToken.transfer, (x, 1)), 30_000, 250_000, 59);

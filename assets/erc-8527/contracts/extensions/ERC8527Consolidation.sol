@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {ERCXXXX} from "../ERCXXXX.sol";
-import {SerialConsolidations} from "../utils/SerialConsolidations.sol";
+import {ERC8527} from "../ERC8527.sol";
+import {ERC8527Consolidations} from "../utils/ERC8527Consolidations.sol";
 
-/// @title ERCXXXXConsolidation: the module that opens consolidation
-/// @notice Consolidation belongs to the core interface ("Consolidation" in the draft), and the core contract ERCXXXX
+/// @title ERC8527Consolidation: the module that opens consolidation
+/// @notice Consolidation belongs to the core interface ("Consolidation" in the draft), and the core contract ERC8527
 ///         keeps it closed by default: defragmentSlices always reverts.
 ///         A token that inherits this module opens consolidation: a holder moves its scattered units onto one slice
 ///         of newly issued consecutive serials, and the correspondence between old and new serials is recorded in
@@ -32,20 +32,20 @@ import {SerialConsolidations} from "../utils/SerialConsolidations.sol";
 ///      The checks are made in this order: permission to call, the account's slice threshold, the form of the
 ///      arguments and whether the serials are issued (the same as transferSlices), whether the serials are held
 ///      by the caller, the number of groups, freezes and classes. So when the serials named include some that are
-///      not held by the caller and some that are frozen, the call reverts with ERCXXXXNotHeld.
+///      not held by the caller and some that are frozen, the call reverts with ERC8527NotHeld.
 ///
-///      Storage (see SerialConsolidations): one storage slot per record, plus a 256-ary bitmap tree keyed by old
+///      Storage (see ERC8527Consolidations): one storage slot per record, plus a 256-ary bitmap tree keyed by old
 ///      start; the tree is expanded only where it branches, so when old starts are sparse each record mostly
 ///      creates only one new slot in the tree. Slices of one consolidation that are adjacent to one another
 ///      become one record; records of different consolidations are not merged. consolidatedSpanAt joins, at query
 ///      time, the records that follow immediately in both the old serials and the successors, but at most 32
-///      more records after the record that contains the serial (SerialConsolidations.MAX_SPAN_EXTENSION), so the
+///      more records after the record that contains the serial (ERC8527Consolidations.MAX_SPAN_EXTENSION), so the
 ///      cost of one query is bounded; when more records follow one another, the span returned is shorter than the
 ///      longest one, which clause 10 of "Consolidation" in the draft allows.
 ///      Transfers by amount, transferSlices and forced operations do not read the consolidation records, and their
 ///      cost is not affected by this module.
 ///
-///      SerialConsolidations is a library deployed separately and linked by the token, so its code does not count
+///      ERC8527Consolidations is a library deployed separately and linked by the token, so its code does not count
 ///      toward the token's size (EIP-170 limits it to 24,576 bytes):
 ///      - _consolidate calls consolidation twice through _consolidationCall: first to check the form of the
 ///        arguments and whether the serials are issued, then, once all checks have passed and the new serials have
@@ -54,21 +54,21 @@ import {SerialConsolidations} from "../utils/SerialConsolidations.sol";
 ///      - consolidatedSpanAt calls spanAt, and during freeze propagation _successorPieces calls successorsOf, one
 ///        DELEGATECALL each.
 ///      So a consolidation makes two DELEGATECALLs to this library; with the slice stack backend, removing the
-///      named serials from each pile that has to be scanned takes one more each (the library SerialStackBatch; see
-///      the end of SerialHoldingsStack).
-abstract contract ERCXXXXConsolidation is ERCXXXX {
-    using SerialConsolidations for SerialConsolidations.Records;
+///      named serials from each pile that has to be scanned takes one more each (the library ERC8527StackBatch; see
+///      the end of ERC8527HoldingsStack).
+abstract contract ERC8527Consolidation is ERC8527 {
+    using ERC8527Consolidations for ERC8527Consolidations.Records;
 
     /// @notice The number of groups of a consolidation (the number of slices not adjacent to one another) is less
     ///         than the minimum number of groups that the implementation requires.
-    error ERCXXXXConsolidationTooFewSlices(uint256 slices, uint256 minSlices);
+    error ERC8527ConsolidationTooFewSlices(uint256 slices, uint256 minSlices);
     /// @notice The account's number of slices does not exceed the threshold set by the implementation, so it cannot
     ///         consolidate.
-    error ERCXXXXConsolidationNotFragmented(address account, uint256 sliceCount, uint256 threshold);
+    error ERC8527ConsolidationNotFragmented(address account, uint256 sliceCount, uint256 threshold);
 
-    SerialConsolidations.Records private _consolidations;
+    ERC8527Consolidations.Records private _consolidations;
 
-    // ───────────────────────── The two consolidation functions of IERCXXXX ─────────────────────────
+    // ───────────────────────── The two consolidation functions of IERC8527 ─────────────────────────
 
     function defragmentSlices(uint256[] calldata starts, uint256[] calldata amounts)
         public
@@ -119,20 +119,20 @@ abstract contract ERCXXXXConsolidation is ERCXXXX {
         uint256 threshold = _consolidationThreshold();
         if (threshold != 0) {
             uint256 c = sliceCount(account);
-            if (c <= threshold) revert ERCXXXXConsolidationNotFragmented(account, c, threshold);
+            if (c <= threshold) revert ERC8527ConsolidationNotFragmented(account, c, threshold);
         }
         (uint256[] memory los, uint256[] memory his, uint256 value, uint256 groups) =
             _consolidationCall(account, starts, amounts, serialsIssued(), false);
         _detachSlices(account, starts, amounts, los, his, value);
         uint256 minSlices = _minConsolidationSlices();
-        if (groups < minSlices) revert ERCXXXXConsolidationTooFewSlices(groups, minSlices);
+        if (groups < minSlices) revert ERC8527ConsolidationTooFewSlices(groups, minSlices);
         bytes32 pile = _consolidationPile(account, starts, amounts);
         newStart = _issueConsolidated(account, value, pile);
         _consolidationCall(account, starts, amounts, newStart, true);
         _afterConsolidation(newStart, value, pile);
     }
 
-    /// @dev The call to the linked library function SerialConsolidations.consolidation (one DELEGATECALL): with write
+    /// @dev The call to the linked library function ERC8527Consolidations.consolidation (one DELEGATECALL): with write
     ///      false it checks the arguments and returns the endpoints of the slices, the sum of the amounts and the
     ///      number of groups; with write true it writes the records and emits SliceConsolidated.
     ///      Both calls in _consolidate go through here, so the token has only one copy of the calling code.
@@ -150,7 +150,7 @@ abstract contract ERCXXXXConsolidation is ERCXXXX {
     ///      frozen pile (clause 1 of "Freezing and consolidation" and clause 1 of "Classes and consolidation" in the
     ///      draft). In this implementation the pile where a serial that is not frozen belongs is its class, so
     ///      "the same pile" means "the same class".
-    ///      Otherwise reverts with ERCXXXXNotConsolidatable(account, starts[i], amounts[i]), where slice i is the
+    ///      Otherwise reverts with ERC8527NotConsolidatable(account, starts[i], amounts[i]), where slice i is the
     ///      first slice that contains a frozen serial or a serial whose class differs from that of the serial
     ///      starts[0]. When there are no restrictions attached to serials, no check is needed.
     function _consolidationPile(address account, uint256[] calldata starts, uint256[] calldata amounts)
@@ -165,7 +165,7 @@ abstract contract ERCXXXXConsolidation is ERCXXXX {
             uint256 b = x + amounts[k];
             while (x < b) {
                 (, uint256 hi, bytes32 q) = _segmentAt(x);
-                if (q != pile || q == _FROZEN_PILE) revert ERCXXXXNotConsolidatable(account, starts[k], amounts[k]);
+                if (q != pile || q == _FROZEN_PILE) revert ERC8527NotConsolidatable(account, starts[k], amounts[k]);
                 x = hi;
             }
         }

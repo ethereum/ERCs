@@ -30,8 +30,8 @@ import {
     PresetBothStackWindowTight,
     PresetBothConsolStackWindow
 } from "./Presets.sol";
-import {ERCXXXX} from "../../contracts/ERCXXXX.sol";
-import {IERCXXXX} from "../../contracts/spec/IERCXXXX.sol";
+import {ERC8527} from "../../contracts/ERC8527.sol";
+import {IERC8527} from "../../contracts/spec/IERC8527.sol";
 
 /// @dev All external functions of the test tokens: ERC-20, the core interface (including consolidation), burning,
 ///      the two extensions (freezing and classification), this implementation's own forced operations that take a
@@ -120,17 +120,17 @@ interface ITestToken {
 function closedConsolidationErrorProblem(bytes memory err) pure returns (string memory) {
     if (err.length < 4) return "closed consolidation must revert with an error";
     bytes4 sel = bytes4(err);
-    if (sel == IERCXXXX.ERCXXXXNotHeld.selector) return "closed consolidation reverted with NotHeld";
-    if (sel == IERCXXXX.ERCXXXXNotConsolidatable.selector) {
+    if (sel == IERC8527.ERC8527NotHeld.selector) return "closed consolidation reverted with NotHeld";
+    if (sel == IERC8527.ERC8527NotConsolidatable.selector) {
         return "closed consolidation reverted with NotConsolidatable";
     }
-    if (sel == IERCXXXX.ERCXXXXNotTransferable.selector) {
+    if (sel == IERC8527.ERC8527NotTransferable.selector) {
         return "closed consolidation reverted with NotTransferable";
     }
-    if (sel == ERCXXXX.ERCXXXXInvalidRanges.selector) {
+    if (sel == ERC8527.ERC8527InvalidRanges.selector) {
         return "closed consolidation reverted with InvalidRanges";
     }
-    if (sel == ERCXXXX.ERCXXXXInvalidRange.selector) {
+    if (sel == ERC8527.ERC8527InvalidRange.selector) {
         return "closed consolidation reverted with InvalidRange";
     }
     if (sel == bytes4(0x4e487b71)) return "closed consolidation reverted with a panic";
@@ -144,7 +144,7 @@ abstract contract TokenTarget {
     ///      extensions it is expected to support (freeze, class_) and whether it opens consolidation (consolidate).
     ///      Consolidation belongs to the core interface and has no separate interface id, so the tests cannot tell
     ///      by supportsInterface, and each target marks it explicitly here: a target with consolidate true inherits the
-    ///      consolidation module ERCXXXXConsolidation; in a target with consolidate false, consolidation is closed, and
+    ///      consolidation module ERC8527Consolidation; in a target with consolidate false, consolidation is closed, and
     ///      the tests assert the closed behavior (defragmentSlices always reverts, consolidatedSpanAt reports no
     ///      consolidated serial).
     function _deployToken(address admin)

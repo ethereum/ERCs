@@ -3,11 +3,11 @@ pragma solidity ^0.8.24;
 
 import {Test, Vm} from "forge-std/Test.sol";
 import {IERC20Errors} from "../../contracts/utils/IERC20.sol";
-import {IERCXXXX} from "../../contracts/spec/IERCXXXX.sol";
-import {ERCXXXX} from "../../contracts/ERCXXXX.sol";
-import {ERCXXXXFreezable} from "../../contracts/extensions/ERCXXXXFreezable.sol";
-import {ERCXXXXClassified} from "../../contracts/extensions/ERCXXXXClassified.sol";
-import {ERCXXXXAllowlist} from "../../contracts/extensions/ERCXXXXAllowlist.sol";
+import {IERC8527} from "../../contracts/spec/IERC8527.sol";
+import {ERC8527} from "../../contracts/ERC8527.sol";
+import {ERC8527Freezable} from "../../contracts/extensions/ERC8527Freezable.sol";
+import {ERC8527Classified} from "../../contracts/extensions/ERC8527Classified.sol";
+import {ERC8527Allowlist} from "../../contracts/extensions/ERC8527Allowlist.sol";
 import {Rule, TestAdmin} from "../presets/Presets.sol";
 import "../presets/Targets.sol";
 
@@ -136,9 +136,9 @@ abstract contract ErrorsBase is Test, TokenTarget {
         t.transfer(B, 70);
         assertEq(t.sliceCount(A), 2);
         t.sliceAt(A, 1);
-        vm.expectRevert(abi.encodeWithSelector(ERCXXXX.ERCXXXXRangeIndexOutOfBounds.selector, A, 2));
+        vm.expectRevert(abi.encodeWithSelector(ERC8527.ERC8527RangeIndexOutOfBounds.selector, A, 2));
         t.sliceAt(A, 2);
-        vm.expectRevert(abi.encodeWithSelector(ERCXXXX.ERCXXXXRangeIndexOutOfBounds.selector, B, 5));
+        vm.expectRevert(abi.encodeWithSelector(ERC8527.ERC8527RangeIndexOutOfBounds.selector, B, 5));
         t.sliceAt(B, 5);
     }
 
@@ -149,7 +149,7 @@ abstract contract ErrorsBase is Test, TokenTarget {
         assertEq(t.serialsIssued(), type(uint128).max);
         vm.prank(admin);
         vm.expectRevert(
-            abi.encodeWithSelector(ERCXXXX.ERCXXXXIssuanceOverflow.selector, uint256(type(uint128).max), 1)
+            abi.encodeWithSelector(ERC8527.ERC8527IssuanceOverflow.selector, uint256(type(uint128).max), 1)
         );
         t.mint(A, 1);
         // The largest serial can still be transferred out
@@ -160,15 +160,15 @@ abstract contract ErrorsBase is Test, TokenTarget {
 
     function test_invalidRanges() public {
         vm.startPrank(admin);
-        vm.expectRevert(abi.encodeWithSelector(ERCXXXX.ERCXXXXInvalidRange.selector, 0, 0));
+        vm.expectRevert(abi.encodeWithSelector(ERC8527.ERC8527InvalidRange.selector, 0, 0));
         t.freezeSlice(0, 0, R);
-        vm.expectRevert(abi.encodeWithSelector(ERCXXXX.ERCXXXXInvalidRange.selector, 90, 11));
+        vm.expectRevert(abi.encodeWithSelector(ERC8527.ERC8527InvalidRange.selector, 90, 11));
         t.unfreezeSlice(90, 11, R);
-        vm.expectRevert(abi.encodeWithSelector(ERCXXXX.ERCXXXXInvalidRange.selector, 100, 1));
+        vm.expectRevert(abi.encodeWithSelector(ERC8527.ERC8527InvalidRange.selector, 100, 1));
         t.setClass(100, 1, W);
         vm.stopPrank();
         vm.prank(A);
-        vm.expectRevert(ERCXXXX.ERCXXXXInvalidRanges.selector);
+        vm.expectRevert(ERC8527.ERC8527InvalidRanges.selector);
         t.transferSlices(B, _one(0), new uint256[](0));
     }
 
@@ -181,9 +181,9 @@ abstract contract ErrorsBase is Test, TokenTarget {
         assertEq(bytes(uri).length, 0);
 
         vm.startPrank(admin);
-        vm.expectRevert(abi.encodeWithSelector(ERCXXXXFreezable.ERCXXXXInvalidReason.selector, bytes32("x")));
+        vm.expectRevert(abi.encodeWithSelector(ERC8527Freezable.ERC8527InvalidReason.selector, bytes32("x")));
         t.setReasonInfo("x", "", "");
-        vm.expectRevert(abi.encodeWithSelector(ERCXXXXFreezable.ERCXXXXInvalidReason.selector, bytes32("x")));
+        vm.expectRevert(abi.encodeWithSelector(ERC8527Freezable.ERC8527InvalidReason.selector, bytes32("x")));
         t.freezeSlice(0, 1, "x");
         vm.stopPrank();
     }
@@ -195,11 +195,11 @@ abstract contract ErrorsBase is Test, TokenTarget {
         t.forcedTransferSlice(A, address(0), 0, 5);
         vm.expectRevert(abi.encodeWithSelector(IERC20Errors.ERC20InvalidReceiver.selector, A));
         t.forcedTransferSlice(A, A, 0, 5);
-        vm.expectRevert(abi.encodeWithSelector(ERCXXXX.ERCXXXXInvalidRange.selector, 0, 0));
+        vm.expectRevert(abi.encodeWithSelector(ERC8527.ERC8527InvalidRange.selector, 0, 0));
         t.forcedTransferSlice(A, B, 0, 0);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 95, 10));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, A, 95, 10));
         t.destroySlice(A, 95, 10);
-        vm.expectRevert(abi.encodeWithSelector(ERCXXXXFreezable.ERCXXXXNotFrozen.selector, 5, 10));
+        vm.expectRevert(abi.encodeWithSelector(ERC8527Freezable.ERC8527NotFrozen.selector, 5, 10));
         t.forcedTransferSlice(A, B, 5, 10);
         vm.stopPrank();
         vm.prank(A);
@@ -215,8 +215,8 @@ abstract contract ErrorsBase is Test, TokenTarget {
         assertEq(bytes(nm).length + bytes(uri).length, 0);
         assertTrue(t.classAllows(bytes32(0), A, address(0)));
 
-        bytes32 frozenPile = keccak256("ERCXXXX.pile.frozen");
-        bytes4 bad = ERCXXXXClassified.ERCXXXXInvalidClass.selector;
+        bytes32 frozenPile = keccak256("ERC8527.pile.frozen");
+        bytes4 bad = ERC8527Classified.ERC8527InvalidClass.selector;
         vm.startPrank(admin);
         vm.expectRevert(abi.encodeWithSelector(bad, bytes32(0)));
         t.defineClass(bytes32(0), Rule.None, 0, "zero", "");
@@ -235,7 +235,7 @@ abstract contract ErrorsBase is Test, TokenTarget {
         vm.expectRevert(abi.encodeWithSelector(bad, bytes32("c")));
         t.setAllowed("c", B, true);
         vm.expectEmit(address(t));
-        emit ERCXXXXAllowlist.DesignatedRecipientSet(W, B, true);
+        emit ERC8527Allowlist.DesignatedRecipientSet(W, B, true);
         t.setAllowed(W, B, true);
         vm.stopPrank();
         assertTrue(t.classAllows(W, A, B));

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title SerialHoldings
-/// @notice Abstract interface of the storage backend for holdings. The core contract ERCXXXX reads and writes slices
+/// @title ERC8527Holdings
+/// @notice Abstract interface of the storage backend for holdings. The core contract ERC8527 reads and writes slices
 ///         only through these functions, so the same core and extensions can switch to a different data structure,
 ///         which serves to compare gas.
 /// @dev Each account's holding is divided into several piles; each pile is a set of pairwise disjoint slices, with
@@ -11,8 +11,8 @@ pragma solidity ^0.8.24;
 ///      Convention: in selection by amount, the core takes from the end of a slice with the largest serials. The
 ///      default rule (_selectionWindow() is 0) always takes the slice at index n - 1, so index n - 1 is the first
 ///      slice in the backend's "selection order"; the second rule picks one slice by length among the W slices at
-///      indexes [n - W, n) (see ERCXXXX).
-abstract contract SerialHoldings {
+///      indexes [n - W, n) (see ERC8527).
+abstract contract ERC8527Holdings {
     /// @dev The selection rule for selection by amount (fixed at deployment, unchanged afterward): 0 means the
     ///      default rule; W >= 1 means the second rule, whose window is the first W slices in selection order.
     ///      A backend that supports only the default rule returns the constant 0; a backend that supports the second

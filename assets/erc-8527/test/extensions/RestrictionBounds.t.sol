@@ -5,7 +5,7 @@ import {Test, Vm} from "forge-std/Test.sol";
 import {Rule} from "../presets/Presets.sol";
 import "../presets/Targets.sol";
 
-/// @dev The bounding slice shared by freezing and classification (contracts/utils/SerialBounds.sol) is only a
+/// @dev The bounding slice shared by freezing and classification (contracts/utils/ERC8527Bounds.sol) is only a
 ///      shortcut for transfers and must not change any observable result.
 ///      The bounding slice records serials exactly only below 2^126: for larger serials the slice gets wider, every
 ///      serial inside it is looked up in the step function, and the inferences "outside the slice" and "only one

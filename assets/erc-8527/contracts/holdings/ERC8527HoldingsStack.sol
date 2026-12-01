@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {SerialHoldingsArray} from "./SerialHoldingsArray.sol";
+import {ERC8527HoldingsArray} from "./ERC8527HoldingsArray.sol";
 
-/// @title SerialHoldingsStack
+/// @title ERC8527HoldingsStack
 /// @notice Slice stack: a newly received slice is pushed on top of the stack, and is merged with the top slice when
 ///         adjacent to it; a transfer by amount takes from the top of the stack, that is, last-in-first-out.
 /// @dev Cost profile:
@@ -17,7 +17,7 @@ import {SerialHoldingsArray} from "./SerialHoldingsArray.sol";
 ///      immutable: it cannot be changed after deployment, and transfers read no extra storage for it:
 ///      - 0: the default rule, take from the top of the stack, that is, last-in-first-out.
 ///      - W >= 1: the second rule, "best fit in a bounded window", which looks only at the at most W slices on top
-///        of the stack (defined in the notes at the top of ERCXXXX).
+///        of the stack (defined in the notes at the top of ERC8527).
 ///        With W = 1 the result is the same as under the default rule, but the code of the second rule runs, which
 ///        costs slightly more; when W is not less than the number of slices in the pile, it is a best fit over the
 ///        whole pile, and each pick reads the whole pile.
@@ -27,10 +27,10 @@ import {SerialHoldingsArray} from "./SerialHoldingsArray.sol";
 ///      order in which they were received.
 ///
 ///      For consolidation, the scan that removes several slices by serial in one go (_removeSerialsBatch) is in
-///      the library SerialStackBatch at the end of this file, which is deployed separately and linked by the
+///      the library ERC8527StackBatch at the end of this file, which is deployed separately and linked by the
 ///      token, so its code does not count toward the token's size; transfers by amount, transferSlices and forced
 ///      operations do not call it.
-abstract contract SerialHoldingsStack is SerialHoldingsArray {
+abstract contract ERC8527HoldingsStack is ERC8527HoldingsArray {
     /// @dev The window size W of the second rule; 0 means the default rule.
     uint256 private immutable _window;
 
@@ -128,7 +128,7 @@ abstract contract SerialHoldingsStack is SerialHoldingsArray {
 
     /// @dev Scans once from the top of the stack downward; for each slice, finds by binary search the given slices
     ///      that intersect it; stops once want serials have been removed.
-    ///      The scan is in the linked library SerialStackBatch (at the end of this file), one DELEGATECALL; the
+    ///      The scan is in the linked library ERC8527StackBatch (at the end of this file), one DELEGATECALL; the
     ///      library reads and writes the storage of this pile directly.
     ///      Memory in the library does not come back to the caller, so the library returns got, and it is copied
     ///      back into the caller's array.
@@ -142,30 +142,30 @@ abstract contract SerialHoldingsStack is SerialHoldingsArray {
         uint256 want
     ) internal virtual override returns (uint256 newN, uint256 total) {
         uint256[] memory g;
-        (newN, total, g) = SerialStackBatch.removeBatch(_pileSlots(account, pile), n, los, his, got, want);
+        (newN, total, g) = ERC8527StackBatch.removeBatch(_pileSlots(account, pile), n, los, his, got, want);
         for (uint256 k; k < g.length; ++k) {
             got[k] = g[k];
         }
     }
 }
 
-/// @title SerialStackBatch: removing several slices by serial in one go for the slice stack backend (a library
+/// @title ERC8527StackBatch: removing several slices by serial in one go for the slice stack backend (a library
 ///        deployed separately and linked by the token)
-/// @notice Only consolidation uses it: ERCXXXX._detachSlices -> _removeBatchFromAll -> _removeFromPileBatch
-///         -> SerialHoldingsStack._removeSerialsBatch -> removeBatch, one DELEGATECALL for each pile that is not
+/// @notice Only consolidation uses it: ERC8527._detachSlices -> _removeBatchFromAll -> _removeFromPileBatch
+///         -> ERC8527HoldingsStack._removeSerialsBatch -> removeBatch, one DELEGATECALL for each pile that is not
 ///         empty.
 ///         The function is external, so its code does not count toward the token's size (EIP-170 limits it to
 ///         24,576 bytes); it reads and writes the token's own storage (the storage reference among the parameters,
-///         that is, the "index -> slice" mapping of this pile in SerialHoldingsArray).
-/// @dev The rule for removing from a slice is the same as in SerialHoldingsStack._removeAt, of which this is a
+///         that is, the "index -> slice" mapping of this pile in ERC8527HoldingsArray).
+/// @dev The rule for removing from a slice is the same as in ERC8527HoldingsStack._removeAt, of which this is a
 ///      copy: transfers use the copy in the contract and do not call the library.
-///      The storage format is the same as in SerialHoldingsArray: one slot per slice, with the start in the high
+///      The storage format is the same as in ERC8527HoldingsArray: one slot per slice, with the start in the high
 ///      128 bits and the length in the low 128 bits.
-library SerialStackBatch {
+library ERC8527StackBatch {
     /// @notice Removes from the pile slots, which has n slices, the serials that fall within the slices
     ///         [los[j], his[j]); the number removed for slice j is added to got[j], and it stops once want serials
     ///         have been removed. Returns the new number of slices, the total removed by this call and the updated
-    ///         got. For the requirements on the slices, see SerialHoldings._removeSerialsBatch.
+    ///         got. For the requirements on the slices, see ERC8527Holdings._removeSerialsBatch.
     function removeBatch(
         mapping(uint256 => uint256) storage slots,
         uint256 n,
@@ -211,7 +211,7 @@ library SerialStackBatch {
         }
     }
 
-    /// @dev A copy of SerialHoldingsStack._removeAt: the lower remainder stays in place and the upper remainder is
+    /// @dev A copy of ERC8527HoldingsStack._removeAt: the lower remainder stays in place and the upper remainder is
     ///      appended at the end; when nothing remains on either side, the last slice is moved into this position.
     function _removeAt(mapping(uint256 => uint256) storage slots, uint256 n, uint256 i, uint256 lo, uint256 hi)
         private

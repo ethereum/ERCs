@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {IERCXXXX} from "../spec/IERCXXXX.sol";
-import {ERCXXXX} from "../ERCXXXX.sol";
+import {IERC8527} from "../spec/IERC8527.sol";
+import {ERC8527} from "../ERC8527.sol";
 
-/// @title SerialConsolidations
+/// @title ERC8527Consolidations
 /// @notice Storage of consolidation records: each record states that the units of a slice of old serials
 ///         [oldStart, oldStart + length) received the new serials starting at successor. The old serials of the
 ///         records are pairwise disjoint (a serial is consolidated at most once). Used by the consolidation module
-///         ERCXXXXConsolidation.
+///         ERC8527Consolidation.
 ///         The three public functions consolidation, spanAt and successorsOf are external: this library is
 ///         deployed separately and linked by the token, which calls them with DELEGATECALL, so they read and write
 ///         the token's own storage (the storage reference to Records). The library has no state, and all tokens
 ///         can share one deployment.
-///         Callers: consolidation is called twice by ERCXXXXConsolidation._consolidate through
+///         Callers: consolidation is called twice by ERC8527Consolidation._consolidate through
 ///         _consolidationCall (first to check the arguments, then, once all checks have passed, to write the
 ///         records); spanAt is called by consolidatedSpanAt; successorsOf is called by _successorPieces (freeze
 ///         propagation).
@@ -51,7 +51,7 @@ import {ERCXXXX} from "../ERCXXXX.sol";
 ///        after that, the search for each record continues from the bit of the previous record in its expanded
 ///        word (the records are pairwise disjoint), without reading upward from level 0 again; no record unrelated
 ///        to [a, b) is read.
-library SerialConsolidations {
+library ERC8527Consolidations {
     struct Records {
         uint256 height;
         mapping(uint256 oldStart => uint256 packed) runs;
@@ -81,7 +81,7 @@ library SerialConsolidations {
     // ───────────────────────── Checking the arguments, recording ─────────────────────────
 
     /// @dev The two calls in the consolidation module's _consolidate share this one entry point, so the token has
-    ///      only one copy of the calling code (ERCXXXXConsolidation._consolidationCall):
+    ///      only one copy of the calling code (ERC8527Consolidation._consolidationCall):
     ///      - write false: checks the arguments (_bounds); issued is the number of serials issued (the core's
     ///        serialsIssued()). Returns [los[k], his[k]) for each slice, the sum of the amounts and the number of
     ///        groups, which the token then uses to remove these serials from the holding (the core's _detachSlices).
@@ -108,15 +108,15 @@ library SerialConsolidations {
         returns (uint256[] memory los, uint256[] memory his, uint256 value, uint256 groups)
     {
         uint256 count = starts.length;
-        if (count == 0 || count != amounts.length) revert ERCXXXX.ERCXXXXInvalidRanges();
+        if (count == 0 || count != amounts.length) revert ERC8527.ERC8527InvalidRanges();
         los = new uint256[](count);
         his = new uint256[](count);
         uint256 previousEnd;
         for (uint256 k; k < count; ++k) {
             uint256 a = starts[k];
             uint256 len = amounts[k];
-            if (len == 0 || (k != 0 && a < previousEnd)) revert ERCXXXX.ERCXXXXInvalidRanges();
-            if (a >= issued || len > issued - a) revert IERCXXXX.ERCXXXXNotHeld(account, a, len);
+            if (len == 0 || (k != 0 && a < previousEnd)) revert ERC8527.ERC8527InvalidRanges();
+            if (a >= issued || len > issued - a) revert IERC8527.ERC8527NotHeld(account, a, len);
             if (k == 0 || a != previousEnd) ++groups;
             previousEnd = a + len;
             (los[k], his[k]) = (a, previousEnd);
@@ -149,7 +149,7 @@ library SerialConsolidations {
             uint256 a = starts[k];
             uint256 len = amounts[k];
             // The token reaches this library by DELEGATECALL, so msg.sender is the token's caller (the operator).
-            emit IERCXXXX.SliceConsolidated(account, msg.sender, a, p, len);
+            emit IERC8527.SliceConsolidated(account, msg.sender, a, p, len);
             if (gLen != 0 && a == gOld + gLen) {
                 gLen += len;
             } else {

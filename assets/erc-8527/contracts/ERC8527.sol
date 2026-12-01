@@ -2,23 +2,23 @@
 pragma solidity ^0.8.24;
 
 import {IERC20, IERC20Metadata, IERC20Errors, IERC165} from "./utils/IERC20.sol";
-import {IERCXXXX} from "./spec/IERCXXXX.sol";
-import {SerialHoldings} from "./holdings/SerialHoldings.sol";
+import {IERC8527} from "./spec/IERC8527.sol";
+import {ERC8527Holdings} from "./holdings/ERC8527Holdings.sol";
 
-/// @title ERCXXXX: reference implementation of the core interface of this proposal
+/// @title ERC8527: reference implementation of the core interface of this proposal
 /// @notice An ERC-20 token in which every smallest unit has a permanent serial. It implements only the core
-///         interface (IERCXXXX); minting, burning, freezing and classification are in extension contracts, and how
-///         holdings are stored is decided by a backend contract (a contract that inherits SerialHoldings).
+///         interface (IERC8527); minting, burning, freezing and classification are in extension contracts, and how
+///         holdings are stored is decided by a backend contract (a contract that inherits ERC8527Holdings).
 ///         Consolidation is part of the core interface but is closed by default (clause 7 of "Consolidation" in the
 ///         draft): defragmentSlices always reverts, and consolidatedSpanAt reports no consolidated serials. A token
-///         that opens consolidation also inherits the module ERCXXXXConsolidation and links the library
-///         SerialConsolidations (which holds the consolidation records and the core's argument checks for
-///         consolidation); with the slice stack backend it also links the library SerialStackBatch (the scan that
-///         removes several slices by serial in one go for consolidation; see the end of SerialHoldingsStack). A
+///         that opens consolidation also inherits the module ERC8527Consolidation and links the library
+///         ERC8527Consolidations (which holds the consolidation records and the core's argument checks for
+///         consolidation); with the slice stack backend it also links the library ERC8527StackBatch (the scan that
+///         removes several slices by serial in one go for consolidation; see the end of ERC8527HoldingsStack). A
 ///         token that does not open consolidation calls neither library and need not link them.
 ///         The token contract has to inherit both this contract and a backend, for example:
 ///
-///             contract MyToken is ERCXXXX, SerialHoldingsStack { ... }
+///             contract MyToken is ERC8527, ERC8527HoldingsStack { ... }
 ///
 ///         The constructor of the slice stack takes a deployment parameter selectionWindow, which sets the selection
 ///         rule for selection by amount (see "Selection rule for selection by amount" below).
@@ -45,11 +45,11 @@ import {SerialHoldings} from "./holdings/SerialHoldings.sol";
 ///        slices are tidied, every transfer still pays the cost of skipping them in place.
 ///      - Tidying is also possible without transferring: _tidy moves the misplaced slices in one pile to the piles
 ///        where they belong, at most a given number of slices per call; the public function is in the extension
-///        ERCXXXXTidy. It also moves back the slices that stay in the frozen pile after they are unfrozen.
+///        ERC8527Tidy. It also moves back the slices that stay in the frozen pile after they are unfrozen.
 ///        _tidy walks the indexes from high to low, and _removeAt changes the positions only of slices at indexes
 ///        not less than the current one, all of which have already been visited; the slices moved away are written
 ///        grouped by destination pile, and for the sorted array a batch from one source pile is in strictly
-///        descending order (see SerialHoldings._addRanges).
+///        descending order (see ERC8527Holdings._addRanges).
 ///      - Locating by serial requires searching the holding. Forced operations can instead take the position from
 ///        the caller (_moveRangeAt; the position is read with _positionOf), at constant cost on the slice stack;
 ///        when the position is no longer valid, the call only reverts and does not touch other serials.
@@ -83,7 +83,7 @@ import {SerialHoldings} from "./holdings/SerialHoldings.sol";
 ///        Together the two passes ensure clause 4 of "Transferable balance" in the draft: as long as the amount
 ///        does not exceed the transferable balance, a transfer does not fail because the sender holds serials that
 ///        are not transferable.
-abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC165, IERCXXXX {
+abstract contract ERC8527 is ERC8527Holdings, IERC20Metadata, IERC20Errors, IERC165, IERC8527 {
     /// @dev The balance and the number of slices in the default pile share one storage slot, so the first receipt
     ///      of a payee writes only one new slot.
     struct Account {
@@ -116,23 +116,23 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
     /// @dev The key of the default pile.
     bytes32 internal constant _DEFAULT_PILE = bytes32(0);
     /// @dev The pile that holds frozen slices. The classification extension does not allow it to be used as a class.
-    bytes32 internal constant _FROZEN_PILE = keccak256("ERCXXXX.pile.frozen");
+    bytes32 internal constant _FROZEN_PILE = keccak256("ERC8527.pile.frozen");
 
     /// @notice Invalid arguments to transferSlices / burnSlices: the arrays are empty or differ in length, an amount
     ///         is zero, or the slices are not in ascending order or overlap.
-    error ERCXXXXInvalidRanges();
+    error ERC8527InvalidRanges();
     /// @notice The slice is empty or extends beyond the issued serials.
-    error ERCXXXXInvalidRange(uint256 start, uint256 amount);
+    error ERC8527InvalidRange(uint256 start, uint256 amount);
     /// @notice This contract does not open consolidation (clause 7 of "Consolidation" in the draft).
-    error ERCXXXXConsolidationClosed();
+    error ERC8527ConsolidationClosed();
     /// @notice The serial space is exhausted: the number of issued serials cannot exceed 2^128 - 1.
-    error ERCXXXXIssuanceOverflow(uint256 issued, uint256 value);
+    error ERC8527IssuanceOverflow(uint256 issued, uint256 value);
     /// @notice The index passed to sliceAt is out of bounds.
-    error ERCXXXXRangeIndexOutOfBounds(address account, uint256 index);
+    error ERC8527RangeIndexOutOfBounds(address account, uint256 index);
     /// @notice An operation that takes a position hint: pile of account has no slice at index, or that slice does
     ///         not contain the specified slice.
     ///         After holdings change, an old position may no longer be valid; read the position again and call again.
-    error ERCXXXXStaleHint(address account, bytes32 pile, uint256 index);
+    error ERC8527StaleHint(address account, bytes32 pile, uint256 index);
 
     mapping(address account => Account) private _accounts;
     /// @dev The non-default piles of each account that are not empty.
@@ -157,7 +157,7 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
     // ───────────────────────── ERC-165 ─────────────────────────
 
     function supportsInterface(bytes4 interfaceId) public view virtual returns (bool) {
-        return interfaceId == type(IERC165).interfaceId || interfaceId == type(IERCXXXX).interfaceId;
+        return interfaceId == type(IERC165).interfaceId || interfaceId == type(IERC8527).interfaceId;
     }
 
     // ───────────────────────── ERC-20 ─────────────────────────
@@ -203,7 +203,7 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
         return true;
     }
 
-    // ───────────────────────── IERCXXXX ─────────────────────────
+    // ───────────────────────── IERC8527 ─────────────────────────
 
     function serialsIssued() public view virtual returns (uint256) {
         return _issued;
@@ -219,7 +219,7 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
         Account memory a = _accounts[account];
         if (index < a.defaultRanges) return _rangeAt(account, _DEFAULT_PILE, index);
         uint256 i = index - a.defaultRanges;
-        if (i >= a.otherRanges) revert ERCXXXXRangeIndexOutOfBounds(account, index);
+        if (i >= a.otherRanges) revert ERC8527RangeIndexOutOfBounds(account, index);
         bytes32[] storage keys = _pileKeys[account];
         for (uint256 k;; ++k) {
             bytes32 p = keys[k];
@@ -242,12 +242,12 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
         return _transferableUpTo(from, to, type(uint256).max);
     }
 
-    /// @dev Consolidation is closed by default: reverts with ERCXXXXConsolidationClosed for every caller and every
+    /// @dev Consolidation is closed by default: reverts with ERC8527ConsolidationClosed for every caller and every
     ///      argument (clause 7 of "Consolidation" in the draft).
-    ///      A token that opens consolidation inherits ERCXXXXConsolidation, which overrides this function and
+    ///      A token that opens consolidation inherits ERC8527Consolidation, which overrides this function and
     ///      consolidatedSpanAt.
     function defragmentSlices(uint256[] calldata, uint256[] calldata) public virtual returns (uint256) {
-        revert ERCXXXXConsolidationClosed();
+        revert ERC8527ConsolidationClosed();
     }
 
     /// @dev Consolidation is closed by default, so there are no consolidated serials: for an issued serial, returns
@@ -281,7 +281,7 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
     function _issue(address to, uint256 value, bytes32 pile) internal virtual returns (uint256 start) {
         if (to == address(0)) revert ERC20InvalidReceiver(address(0));
         start = _issued;
-        if (value > type(uint128).max - start) revert ERCXXXXIssuanceOverflow(start, value);
+        if (value > type(uint128).max - start) revert ERC8527IssuanceOverflow(start, value);
         _issued = uint128(start + value);
         _totalSupply += uint128(value);
         if (value != 0) {
@@ -370,17 +370,17 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
     function _moveRange(address from, address to, uint256 start, uint256 amount) internal virtual {
         uint256 end = _movableEnd(from, start, amount);
         if (from == to) {
-            if (_heldIn(from, start, end) != amount) revert ERCXXXXNotHeld(from, start, amount);
+            if (_heldIn(from, start, end) != amount) revert ERC8527NotHeld(from, start, amount);
             emit Transfer(from, to, amount);
             return;
         }
-        if (_removeFromAll(from, start, end) != amount) revert ERCXXXXNotHeld(from, start, amount);
+        if (_removeFromAll(from, start, end) != amount) revert ERC8527NotHeld(from, start, amount);
         _settleMove(from, to, start, amount);
     }
 
     /// @dev The same as _moveRange, but does not search the holding: the caller gives the position of these serials,
     ///      that is, the slice at index in pile of `from` (read with _positionOf). [start, start + amount) has to lie
-    ///      entirely within that slice, otherwise the call reverts with ERCXXXXStaleHint.
+    ///      entirely within that slice, otherwise the call reverts with ERC8527StaleHint.
     ///      The other checks and their order are the same as in _moveRange.
     ///      The cost depends on the backend's _removeAt: constant on the slice stack; on the sorted array, taking
     ///      from the middle shifts the following slices, and the position hint cannot save that part.
@@ -390,9 +390,9 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
     {
         uint256 end = _movableEnd(from, start, amount);
         uint256 n = _pileCount(from, pile);
-        if (index >= n) revert ERCXXXXStaleHint(from, pile, index);
+        if (index >= n) revert ERC8527StaleHint(from, pile, index);
         (uint256 s, uint256 len) = _rangeAt(from, pile, index);
-        if (start < s || end > s + len) revert ERCXXXXStaleHint(from, pile, index);
+        if (start < s || end > s + len) revert ERC8527StaleHint(from, pile, index);
         if (from == to) {
             emit Transfer(from, to, amount);
             return;
@@ -477,7 +477,7 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
     ///      freezing and by setting classes.
     function _checkedRange(uint256 start, uint256 amount) internal view returns (uint256 end) {
         uint256 issued = _issued;
-        if (amount == 0 || start >= issued || amount > issued - start) revert ERCXXXXInvalidRange(start, amount);
+        if (amount == 0 || start >= issued || amount > issued - start) revert ERC8527InvalidRange(start, amount);
         return start + amount;
     }
 
@@ -515,15 +515,15 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
     /// @dev First step of consolidation: removes the named serials from the piles of account. Changes no balance and
     ///      emits no events.
     ///      Before the call, the consolidation module has already checked starts / amounts by the rules of
-    ///      transferSlices in the linked library SerialConsolidations (consolidation): by i in ascending order, first
-    ///      the form (ERCXXXXInvalidRanges) and then whether the serials are issued.
+    ///      transferSlices in the linked library ERC8527Consolidations (consolidation): by i in ascending order, first
+    ///      the form (ERC8527InvalidRanges) and then whether the serials are issued.
     ///      los / his are the endpoints [los[i], his[i]) of the slices returned there, and value is the sum of the
     ///      amounts.
     ///      The serials are removed here in one go, and when some serial is not held by account (including one that is
-    ///      destroyed or consolidated), the call reverts with ERCXXXXNotHeld(account, starts[i], amounts[i]) for the
+    ///      destroyed or consolidated), the call reverts with ERC8527NotHeld(account, starts[i], amounts[i]) for the
     ///      first such slice.
     ///      The removal uses the backend's _removeSerialsBatch, which scans each pile once rather than searching once
-    ///      for each slice; for the slice stack backend the scan is in the linked library SerialStackBatch, one
+    ///      for each slice; for the slice stack backend the scan is in the linked library ERC8527StackBatch, one
     ///      DELEGATECALL for each pile that is not empty.
     function _detachSlices(
         address account,
@@ -536,7 +536,7 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
         uint256[] memory got = new uint256[](los.length);
         if (_removeBatchFromAll(account, los, his, got, value) != value) {
             for (uint256 k;; ++k) {
-                if (got[k] != amounts[k]) revert ERCXXXXNotHeld(account, starts[k], amounts[k]);
+                if (got[k] != amounts[k]) revert ERC8527NotHeld(account, starts[k], amounts[k]);
             }
         }
     }
@@ -544,10 +544,10 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
     /// @dev Second step of consolidation: records the value new serials [serialsIssued(), serialsIssued() + value)
     ///      in pile of account, and increases serialsIssued() by value (clause 1 of "Serial model" in the draft).
     ///      Changes neither balances nor the total supply and emits no events. Returns the first new serial.
-    ///      When the serial space is exhausted, reverts with ERCXXXXIssuanceOverflow, as issuance does.
+    ///      When the serial space is exhausted, reverts with ERC8527IssuanceOverflow, as issuance does.
     function _issueConsolidated(address account, uint256 value, bytes32 pile) internal returns (uint256 start) {
         start = _issued;
-        if (value > type(uint128).max - start) revert ERCXXXXIssuanceOverflow(start, value);
+        if (value > type(uint128).max - start) revert ERC8527IssuanceOverflow(start, value);
         _issued = uint128(start + value);
         _addToPile(account, pile, start, value);
     }
@@ -560,7 +560,7 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
     ///      disjoint, and adjacent ones are merged. The freezing extension uses it to propagate freezes and
     ///      unfreezes to successors (clauses 2 and 3 of "Freezing and consolidation" in the draft).
     ///      By default there are no consolidation records and it returns empty arrays; the consolidation module
-    ///      ERCXXXXConsolidation overrides it.
+    ///      ERC8527Consolidation overrides it.
     ///      The empty arrays allocate no memory (an unassigned memory array points to the zero slot, whose length is
     ///      0), and callers read only their length. On a token that does not open consolidation, freezing and
     ///      unfreezing therefore cost only one extra internal call; allocating two empty arrays would shift all
@@ -613,7 +613,7 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
     }
 
     /// @dev The hook for the acceptance check (the section "Acceptance check" of the draft), overridden by the
-    ///      extension ERCXXXXAcceptance; reverts when `to` refuses.
+    ///      extension ERC8527Acceptance; reverts when `to` refuses.
     ///      By default it does nothing, so a token that does not inherit that extension does not support the
     ///      acceptance check and makes no external calls.
     ///      Called only in transfers initiated by the holder (_transfer and _transferSlices), and only when
@@ -671,7 +671,7 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
         }
         if (c.remaining != 0) {
             // The two passes went through the whole holding, so the units taken are all of the transferable units.
-            revert ERCXXXXInsufficientTransferableBalance(from, to, value, value - c.remaining);
+            revert ERC8527InsufficientTransferableBalance(from, to, value, value - c.remaining);
         }
         return c.delivered;
     }
@@ -831,7 +831,7 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
     ///      transferable balance.
     function _requireTransferableAmount(address from, address to, uint256 value) private view {
         uint256 t = _transferableUpTo(from, to, value);
-        if (t < value) revert ERCXXXXInsufficientTransferableBalance(from, to, value, t);
+        if (t < value) revert ERC8527InsufficientTransferableBalance(from, to, value, t);
     }
 
     /// @dev The number of units held by `from` that are transferable for (from, to); stops counting once the total
@@ -878,7 +878,7 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
         returns (uint256 value)
     {
         uint256 count = starts.length;
-        if (count == 0 || count != amounts.length) revert ERCXXXXInvalidRanges();
+        if (count == 0 || count != amounts.length) revert ERC8527InvalidRanges();
         Take memory c;
         c.from = from;
         c.to = to;
@@ -886,7 +886,7 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
         uint256 previousEnd;
         for (uint256 k; k < count; ++k) {
             uint256 len = amounts[k];
-            if (len == 0 || (k != 0 && starts[k] < previousEnd)) revert ERCXXXXInvalidRanges();
+            if (len == 0 || (k != 0 && starts[k] < previousEnd)) revert ERC8527InvalidRanges();
             previousEnd = _moveOneRange(c, starts[k], len);
             value += len;
         }
@@ -897,7 +897,7 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
     ///      (in ascending order of start).
     function _moveOneRange(Take memory c, uint256 a, uint256 len) private returns (uint256 b) {
         uint256 issued = _issued;
-        if (a >= issued || len > issued - a) revert ERCXXXXNotHeld(c.from, a, len);
+        if (a >= issued || len > issued - a) revert ERC8527NotHeld(c.from, a, len);
         b = a + len;
         bool credit = c.from != c.to && c.to != address(0);
         // The cheap transferability check comes first, then the locating, whose cost grows with the number of
@@ -907,7 +907,7 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
             while (x < b) {
                 (, uint256 hi, bytes32 q) = _segmentAt(x);
                 if (hi > b) hi = b;
-                if (!_pileUsable(q, c.from, c.to)) revert ERCXXXXNotTransferable(c.from, c.to, a, len);
+                if (!_pileUsable(q, c.from, c.to)) revert ERC8527NotTransferable(c.from, c.to, a, len);
                 if (credit) _push(c.out, q, x, hi - x);
                 x = hi;
             }
@@ -915,9 +915,9 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
             _push(c.out, _DEFAULT_PILE, a, len);
         }
         if (c.from == c.to) {
-            if (_heldIn(c.from, a, b) != len) revert ERCXXXXNotHeld(c.from, a, len);
+            if (_heldIn(c.from, a, b) != len) revert ERC8527NotHeld(c.from, a, len);
         } else {
-            if (_removeFromAll(c.from, a, b) != len) revert ERCXXXXNotHeld(c.from, a, len);
+            if (_removeFromAll(c.from, a, b) != len) revert ERC8527NotHeld(c.from, a, len);
             emit SliceTransferred(c.from, c.to, a, len);
         }
     }
@@ -925,9 +925,9 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
     /// @dev The checks shared by _moveRange and _moveRangeAt before the move: the slice is not empty and is issued.
     ///      Returns its end.
     function _movableEnd(address from, uint256 start, uint256 amount) private view returns (uint256) {
-        if (amount == 0) revert ERCXXXXInvalidRange(start, amount);
+        if (amount == 0) revert ERC8527InvalidRange(start, amount);
         uint256 issued = _issued;
-        if (start >= issued || amount > issued - start) revert ERCXXXXNotHeld(from, start, amount);
+        if (start >= issued || amount > issued - start) revert ERC8527NotHeld(from, start, amount);
         return start + amount;
     }
 
@@ -1053,7 +1053,7 @@ abstract contract ERCXXXX is SerialHoldings, IERC20Metadata, IERC20Errors, IERC1
 
     /// @dev Writes a batch of slices into the holding of account, grouped by destination pile, then empties the
     ///      batch. Each group keeps the original relative order, so it is still strictly monotonic (see
-    ///      SerialHoldings._addRanges).
+    ///      ERC8527Holdings._addRanges).
     function _flush(address account, PileBatch memory b) private {
         uint256 m = b.m;
         if (m == 0) return;

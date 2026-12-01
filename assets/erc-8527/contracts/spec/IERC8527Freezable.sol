@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: CC0-1.0
 pragma solidity ^0.8.20;
 
-/// @title Serial-Numbered Fungible Tokens, optional freezing extension
-/// @dev A compliant contract MUST also implement IERCXXXX.
-interface IERCXXXXFreezable /* is IERCXXXX */ {
+/// @title Serial-Numbered ERC-20 Tokens, optional freezing extension
+/// @dev A compliant contract MUST also implement IERC8527.
+interface IERC8527Freezable /* is IERC8527 */ {
     /// @notice Emitted to report that the `amount` consecutive serials starting at `start` are
     ///         frozen for `reason`.
     /// @dev `operator` is the caller of the operation that emits the event.

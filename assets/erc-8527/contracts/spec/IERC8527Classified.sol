@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: CC0-1.0
 pragma solidity ^0.8.20;
 
-/// @title Serial-Numbered Fungible Tokens, optional classification extension
-/// @dev A compliant contract MUST also implement IERCXXXX.
-interface IERCXXXXClassified /* is IERCXXXX */ {
+/// @title Serial-Numbered ERC-20 Tokens, optional classification extension
+/// @dev A compliant contract MUST also implement IERC8527.
+interface IERC8527Classified /* is IERC8527 */ {
     /// @notice Emitted when the class of the `amount` consecutive serials starting at `start` is
     ///         set to `classId`.
     event SliceClassified(uint256 start, uint256 amount, bytes32 classId);

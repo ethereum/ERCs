@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title SerialBounds
+/// @title ERC8527Bounds
 /// @notice The "bounding slice" shared by the freezing extension and the classification extension: the smallest
 ///         slice [lo, hi) that covers all frozen serials and all serials of non-default classes, and, for each of
 ///         the two extensions, whether it has any restriction and whether it has only one slice. A serial outside
@@ -28,7 +28,7 @@ pragma solidity ^0.8.24;
 ///      Updated (setPart) on freezing, unfreezing, setting a class and issuance with a class: reads and writes its
 ///      own slot, reads and writes the combined slot, and also reads the other extension's slot when that
 ///      extension has restrictions; a value that does not change is not written.
-library SerialBounds {
+library ERC8527Bounds {
     uint256 internal constant FREEZE = 0;
     uint256 internal constant CLASS = 1;
 
@@ -45,7 +45,7 @@ library SerialBounds {
 
     uint256 private constant _MASK = (1 << 126) - 1;
 
-    bytes32 private constant _SLOT = keccak256("ERCXXXX.restriction.bounds");
+    bytes32 private constant _SLOT = keccak256("ERC8527.restriction.bounds");
 
     /// @dev Whether any freeze or any non-default class exists.
     function any() internal view returns (bool) {

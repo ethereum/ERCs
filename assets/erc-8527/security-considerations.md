@@ -1,6 +1,6 @@
 # Security Considerations (Full Text)
 
-> This file accompanies the draft ERC "Serial-Numbered Fungible Tokens". It is the full text of the draft's "Security Considerations" section; the draft itself keeps only a summary of the subsections "Fragmentation and gas", "Dust attacks" and "The acceptance check and failed payments". A section name in quotation marks refers to a section of this file if there is one. Otherwise, the subsections of "Rationale" are given in full in [rationale.md](./rationale.md), and every other name refers to the section of that name in the draft. ERC and EIP numbers are not linked in this file.
+> This file accompanies the draft ERC "Serial-Numbered ERC-20 Tokens". It is the full text of the draft's "Security Considerations" section; the draft itself keeps only a summary of the subsections "Fragmentation and gas", "Dust attacks" and "The acceptance check and failed payments". A section name in quotation marks refers to a section of this file if there is one. Otherwise, the subsections of "Rationale" are given in full in [rationale.md](./rationale.md), and every other name refers to the section of that name in the draft. ERC and EIP numbers are not linked in this file.
 
 ## Freezing follows units, not people
 

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: CC0-1.0
 pragma solidity ^0.8.20;
 
-/// @title Serial-Numbered Fungible Tokens, optional on-behalf defragmentation extension
-/// @dev A compliant contract MUST also implement IERCXXXX.
-interface IERCXXXXDefragmentationFor /* is IERCXXXX */ {
+/// @title Serial-Numbered ERC-20 Tokens, optional on-behalf defragmentation extension
+/// @dev A compliant contract MUST also implement IERC8527.
+interface IERC8527DefragmentationFor /* is IERC8527 */ {
     /// @notice Gives the units with the serials in the slices `(starts[i], amounts[i])`, held by
     ///         `account`, new consecutive serials starting at `newStart`.
     /// @dev MUST revert if `account` is the caller, or if the caller may not defragment for

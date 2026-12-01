@@ -2,7 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {Test, Vm, console} from "forge-std/Test.sol";
-import {IERCXXXX} from "../../contracts/spec/IERCXXXX.sol";
+import {IERC8527} from "../../contracts/spec/IERC8527.sol";
 import {Rule} from "../presets/Presets.sol";
 import "../presets/Targets.sol";
 
@@ -460,7 +460,7 @@ contract ConformanceHandler is Test {
             keccak256(err),
             keccak256(
                 abi.encodeWithSelector(
-                    IERCXXXX.ERCXXXXInsufficientTransferableBalance.selector, from, to, amount, tr
+                    IERC8527.ERC8527InsufficientTransferableBalance.selector, from, to, amount, tr
                 )
             ),
             "wrong error for insufficient transferable balance"
@@ -725,7 +725,7 @@ contract ConformanceHandler is Test {
         }
     }
 
-    /// @dev The recommended error: ERCXXXXNotConsolidatable(from, starts[i], amounts[i]), where slice i contains a
+    /// @dev The recommended error: ERC8527NotConsolidatable(from, starts[i], amounts[i]), where slice i contains a
     ///      serial that is frozen or whose class differs from that of starts[0].
     function _expectNotConsolidatable(
         bytes memory err,
@@ -733,7 +733,7 @@ contract ConformanceHandler is Test {
         uint256[] memory starts,
         uint256[] memory amounts
     ) internal view {
-        assertEq(bytes4(err), IERCXXXX.ERCXXXXNotConsolidatable.selector, "wrong error");
+        assertEq(bytes4(err), IERC8527.ERC8527NotConsolidatable.selector, "wrong error");
         bytes memory args = new bytes(err.length - 4);
         for (uint256 i; i < args.length; ++i) {
             args[i] = err[i + 4];
@@ -925,7 +925,7 @@ contract ConformanceHandler is Test {
         // Misplaced slices are mostly in the default pile (frozen or given a class after they were received), so
         // half the time pick the default pile.
         bytes32[8] memory piles =
-            [bytes32(0), bytes32(0), bytes32(0), keccak256("ERCXXXX.pile.frozen"), CA, CL, CN, bytes32("nope")];
+            [bytes32(0), bytes32(0), bytes32(0), keccak256("ERC8527.pile.frozen"), CA, CL, CN, bytes32("nope")];
         bytes32 pile = piles[(maxSeed >> 8) % 8];
         _discard();
         vm.prank(outsider);

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title SerialSteps
+/// @title ERC8527Steps
 /// @notice Rebuilds a step function "serial -> value" in memory. The freezing extension uses it to keep, for each
 ///         serial, the number of reasons for which it is frozen, and the classification extension uses it to keep
 ///         the class of each slice of serials.
@@ -11,7 +11,7 @@ pragma solidity ^0.8.24;
 ///      value of the last point is 0.
 ///      The cost of a rebuild is linear in the number of points. This is a known limitation of the two extensions:
 ///      every freeze, unfreeze or setting of a class rewrites the whole list of points.
-library SerialSteps {
+library ERC8527Steps {
     uint8 internal constant ADD = 0;
     uint8 internal constant SUB = 1;
     uint8 internal constant SET = 2;

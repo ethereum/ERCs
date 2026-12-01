@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {ERCXXXX} from "../ERCXXXX.sol";
-import {IERCXXXXAcceptance} from "../spec/IERCXXXXAcceptance.sol";
+import {ERC8527} from "../ERC8527.sol";
+import {IERC8527Acceptance} from "../spec/IERC8527Acceptance.sol";
 
-/// @title ERCXXXXAcceptance: reference implementation of the acceptance check
+/// @title ERC8527Acceptance: reference implementation of the acceptance check
 /// @notice A token that inherits this contract supports the acceptance check (clauses 1 to 10 of "Acceptance check"
 ///         in the draft): when units are transferred to an address that has code, the contract first determines
 ///         by ERC-165 whether that address is a receiving contract; if it is, the contract calls its
-///         acceptsERCXXXXTransfer with STATICCALL, and if it does not accept, the operation reverts with
-///         ERCXXXXTransferRefused(from, to, value).
-///         The acceptance interface IERCXXXXAcceptance is implemented by the recipient; this contract does not
+///         acceptsERC8527Transfer with STATICCALL, and if it does not accept, the operation reverts with
+///         ERC8527TransferRefused(from, to, value).
+///         The acceptance interface IERC8527Acceptance is implemented by the recipient; this contract does not
 ///         implement it.
 ///
 /// @dev Choices of this implementation (the places that the draft asks to be documented):
-///      - Declaration: supportsInterface returns true for 0x29543499, the identifier of the acceptance check (the
-///        selector of the error ERCXXXXTransferRefused); it does not return true for 0x4689efd4, the interface of
-///        the recipient. A token that does not inherit this contract returns false for 0x29543499.
+///      - Declaration: supportsInterface returns true for 0xde7278e5, the identifier of the acceptance check (the
+///        selector of the error ERC8527TransferRefused); it does not return true for 0x3fbf9755, the interface of
+///        the recipient. A token that does not inherit this contract returns false for 0xde7278e5.
 ///      - Operations covered: the core functions _transfer and _transferSlices call the hook _checkAcceptance, so
 ///        transfer, transferFrom and transferSlices are covered, and so is any transfer that the token provides
 ///        on its own and that goes through these two functions (clause 1). operator is msg.sender.
@@ -32,7 +32,7 @@ import {IERCXXXXAcceptance} from "../spec/IERCXXXXAcceptance.sol";
 ///           receiving contract.
 ///        3. STATICCALL supportsInterface(0xffffffff), forwarding 30,000 gas. If it fails or does not return
 ///           false: not a receiving contract.
-///        4. STATICCALL supportsInterface(0x4689efd4), forwarding 30,000 gas. to is a receiving contract only if
+///        4. STATICCALL supportsInterface(0x3fbf9755), forwarding 30,000 gas. to is a receiving contract only if
 ///           it returns true.
 ///        The return value is the first word of the return data; a call that returns fewer than 32 bytes of data
 ///        is treated as failed. "false" in step 2 means that this word is 0, step 3 requires it to be 0, and
@@ -43,7 +43,7 @@ import {IERCXXXXAcceptance} from "../spec/IERCXXXXAcceptance.sol";
 ///        clause 5 of "Acceptance check" in the draft.
 ///      - Clause 5 (gas): before each supportsInterface query the contract reads gasleft(); when it is below
 ///        _QUERY_GAS_FLOOR, the query is not made and the operation reverts with
-///        ERCXXXXAcceptanceQueryOutOfGas(to), whether or not the query would have returned successfully. A query
+///        ERC8527AcceptanceQueryOutOfGas(to), whether or not the query would have returned successfully. A query
 ///        that cannot get 30,000 gas might fail only because the gas is insufficient; a false that it returns
 ///        successfully might also be only the answer given when the gas is insufficient (for example, the callee
 ///        skips a subcall when gas is short, or catches the failure of a subcall). Neither case can be used to
@@ -59,11 +59,11 @@ import {IERCXXXXAcceptance} from "../spec/IERCXXXXAcceptance.sol";
 ///        can execute, they take place after the Transfer of the issuance). A payer who is refused therefore pays
 ///        the gas of the whole movement; during the call the receiving contract reads the token state as it is
 ///        after the incoming transfer.
-///      - Clause 7: the gas forwarded to acceptsERCXXXXTransfer is not limited; the call forwards all the gas
+///      - Clause 7: the gas forwarded to acceptsERC8527Transfer is not limited; the call forwards all the gas
 ///        available at that point (less the 1/64 retained under EIP-150). A failure of this call, including for
 ///        lack of gas, counts as a refusal. Only the first 32 bytes of the return data are copied into memory.
 ///        "Accept" means that the call succeeds, returns at least 32 bytes of data, and the first word is exactly
-///        0x4689efd4 followed by 28 zero bytes.
+///        0x3fbf9755 followed by 28 zero bytes.
 ///      - Clause 8: selection by amount does not look at the recipient and does not look for a selection that
 ///        would be accepted.
 ///      - Clause 9: restricted issuance (_mint and _issue of the core, _mintWithClass of the classification
@@ -77,19 +77,19 @@ import {IERCXXXXAcceptance} from "../spec/IERCXXXXAcceptance.sol";
 ///        allowance does not change.
 ///      - The receive limit for accounts that "The acceptance check and failed payments" in the draft recommends
 ///        is not provided, and the notification of ERC-1363 is not implemented.
-abstract contract ERCXXXXAcceptance is ERCXXXX {
+abstract contract ERC8527Acceptance is ERC8527 {
     /// @notice While determining whether to is a receiving contract, the remaining gas was not enough to guarantee
     ///         that 30,000 gas is forwarded to the next supportsInterface query (clause 5 of "Acceptance check" in
     ///         the draft), and that query was not made. Resending the transaction with more gas is enough.
-    error ERCXXXXAcceptanceQueryOutOfGas(address to);
+    error ERC8527AcceptanceQueryOutOfGas(address to);
 
-    /// @dev The ERC-165 identifier of the acceptance check, 0x29543499, that is, the selector of the error
-    ///      ERCXXXXTransferRefused.
-    bytes4 internal constant _ACCEPTANCE_CHECK_ID = ERCXXXXTransferRefused.selector;
+    /// @dev The ERC-165 identifier of the acceptance check, 0xde7278e5, that is, the selector of the error
+    ///      ERC8527TransferRefused.
+    bytes4 internal constant _ACCEPTANCE_CHECK_ID = ERC8527TransferRefused.selector;
 
-    /// @dev The value a recipient returns to accept, which is also the ERC-165 identifier of IERCXXXXAcceptance,
-    ///      0x4689efd4.
-    bytes4 private constant _ACCEPTED = IERCXXXXAcceptance.acceptsERCXXXXTransfer.selector;
+    /// @dev The value a recipient returns to accept, which is also the ERC-165 identifier of IERC8527Acceptance,
+    ///      0x3fbf9755.
+    bytes4 private constant _ACCEPTED = IERC8527Acceptance.acceptsERC8527Transfer.selector;
 
     /// @dev The gas that the detection procedure of ERC-165 forwards to each supportsInterface query.
     uint256 private constant _QUERY_GAS = 30_000;
@@ -131,7 +131,7 @@ abstract contract ERCXXXXAcceptance is ERCXXXX {
     }
 
     /// @dev Whether to is a receiving contract (as defined in "Acceptance check" in the draft); the steps are
-    ///      described at the top of the contract. Reverts with ERCXXXXAcceptanceQueryOutOfGas when the remaining gas
+    ///      described at the top of the contract. Reverts with ERC8527AcceptanceQueryOutOfGas when the remaining gas
     ///      before any supportsInterface query is below _QUERY_GAS_FLOOR.
     function _isReceivingContract(address to) internal view returns (bool) {
         if (to.code.length == 0) return false;
@@ -152,7 +152,7 @@ abstract contract ERCXXXXAcceptance is ERCXXXX {
         // Exempt incoming transfer: no determination and no call (clause 4 of "Acceptance check" in the draft).
         if (value == 0 || from == to || operator == to) return;
         if (!_isReceivingContract(to)) return;
-        if (!_accepts(to, operator, from, value, ranges)) revert ERCXXXXTransferRefused(from, to, value);
+        if (!_accepts(to, operator, from, value, ranges)) revert ERC8527TransferRefused(from, to, value);
     }
 
     /// @dev Calls supportsInterface(interfaceId) on to with STATICCALL, forwarding _QUERY_GAS.
@@ -160,7 +160,7 @@ abstract contract ERCXXXXAcceptance is ERCXXXX {
     ///      data. When gasleft() is below _QUERY_GAS_FLOOR before the call, the call is not made and the function
     ///      reverts right away, whether or not the call would have succeeded.
     function _query(address to, bytes4 interfaceId) private view returns (bool ok, uint256 word) {
-        if (gasleft() < _QUERY_GAS_FLOOR) revert ERCXXXXAcceptanceQueryOutOfGas(to);
+        if (gasleft() < _QUERY_GAS_FLOOR) revert ERC8527AcceptanceQueryOutOfGas(to);
         bytes4 selector = 0x01ffc9a7; // supportsInterface(bytes4)
         uint256 size;
         assembly ("memory-safe") {
@@ -174,16 +174,16 @@ abstract contract ERCXXXXAcceptance is ERCXXXX {
         ok = ok && size >= 32;
     }
 
-    /// @dev Calls acceptsERCXXXXTransfer on the receiving contract to with STATICCALL, without limiting the gas.
+    /// @dev Calls acceptsERC8527Transfer on the receiving contract to with STATICCALL, without limiting the gas.
     ///      The receiving contract accepts when the call succeeds, returns at least 32 bytes of data, and the first
-    ///      word is 0x4689efd4 padded with zeros; every other case is a refusal.
+    ///      word is 0x3fbf9755 padded with zeros; every other case is a refusal.
     function _accepts(address to, address operator, address from, uint256 value, uint256 ranges)
         private
         view
         returns (bool)
     {
         bytes memory data =
-            abi.encodeCall(IERCXXXXAcceptance.acceptsERCXXXXTransfer, (operator, from, value, ranges));
+            abi.encodeCall(IERC8527Acceptance.acceptsERC8527Transfer, (operator, from, value, ranges));
         bool ok;
         uint256 size;
         bytes32 word;

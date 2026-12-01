@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {ERCXXXX} from "../ERCXXXX.sol";
-import {ERCXXXXFreezable} from "../extensions/ERCXXXXFreezable.sol";
-import {ERCXXXXClassified} from "../extensions/ERCXXXXClassified.sol";
-import {ERCXXXXAllowlist} from "../extensions/ERCXXXXAllowlist.sol";
-import {ERCXXXXAcceptance} from "../extensions/ERCXXXXAcceptance.sol";
-import {ERCXXXXConsolidation} from "../extensions/ERCXXXXConsolidation.sol";
-import {ERCXXXXTidy} from "../extensions/ERCXXXXTidy.sol";
-import {SerialHoldingsStack} from "../holdings/SerialHoldingsStack.sol";
+import {ERC8527} from "../ERC8527.sol";
+import {ERC8527Freezable} from "../extensions/ERC8527Freezable.sol";
+import {ERC8527Classified} from "../extensions/ERC8527Classified.sol";
+import {ERC8527Allowlist} from "../extensions/ERC8527Allowlist.sol";
+import {ERC8527Acceptance} from "../extensions/ERC8527Acceptance.sol";
+import {ERC8527Consolidation} from "../extensions/ERC8527Consolidation.sol";
+import {ERC8527Tidy} from "../extensions/ERC8527Tidy.sol";
+import {ERC8527HoldingsStack} from "../holdings/ERC8527HoldingsStack.sol";
 
-/// @title ERCXXXXExampleToken
+/// @title ERC8527ExampleToken
 /// @notice One concrete token that combines the core with the freezing extension, the classification
 ///         extension with the example allowlist class, the acceptance check, open defragmentation and the
 ///         tidying entry point `tidySlices`, on the slice stack with the default selection rule.
@@ -25,13 +25,13 @@ import {SerialHoldingsStack} from "../holdings/SerialHoldingsStack.sol";
 ///         once the libraries it uses are deployed and linked; the sizes are listed in the package README.
 ///         It is included so that a reader has one concrete token showing how the modules are combined and
 ///         which overrides the combination needs.
-contract ERCXXXXExampleToken is
-    ERCXXXXFreezable,
-    ERCXXXXAllowlist,
-    ERCXXXXAcceptance,
-    ERCXXXXConsolidation,
-    ERCXXXXTidy,
-    SerialHoldingsStack
+contract ERC8527ExampleToken is
+    ERC8527Freezable,
+    ERC8527Allowlist,
+    ERC8527Acceptance,
+    ERC8527Consolidation,
+    ERC8527Tidy,
+    ERC8527HoldingsStack
 {
     /// @notice The caller is not the admin.
     error NotAdmin(address caller);
@@ -47,8 +47,8 @@ contract ERCXXXXExampleToken is
 
     /// @dev Keeps the core's default `decimals()` (18). Selection window 0 is the default selection rule.
     constructor(string memory name_, string memory symbol_, address admin_)
-        ERCXXXX(name_, symbol_)
-        SerialHoldingsStack(0)
+        ERC8527(name_, symbol_)
+        ERC8527HoldingsStack(0)
     {
         admin = admin_;
         emit AdminTransferred(address(0), admin_);
@@ -118,7 +118,7 @@ contract ERCXXXXExampleToken is
     function supportsInterface(bytes4 interfaceId)
         public
         view
-        override(ERCXXXX, ERCXXXXFreezable, ERCXXXXClassified, ERCXXXXAcceptance)
+        override(ERC8527, ERC8527Freezable, ERC8527Classified, ERC8527Acceptance)
         returns (bool)
     {
         return super.supportsInterface(interfaceId);
@@ -126,7 +126,7 @@ contract ERCXXXXExampleToken is
 
     function defragmentSlices(uint256[] calldata starts, uint256[] calldata amounts)
         public
-        override(ERCXXXX, ERCXXXXConsolidation)
+        override(ERC8527, ERC8527Consolidation)
         returns (uint256)
     {
         return super.defragmentSlices(starts, amounts);
@@ -135,20 +135,20 @@ contract ERCXXXXExampleToken is
     function consolidatedSpanAt(uint256 serial)
         public
         view
-        override(ERCXXXX, ERCXXXXConsolidation)
+        override(ERC8527, ERC8527Consolidation)
         returns (bool, uint256, uint256)
     {
         return super.consolidatedSpanAt(serial);
     }
 
-    function _hasRestrictions() internal view override(ERCXXXX, ERCXXXXFreezable, ERCXXXXClassified) returns (bool) {
+    function _hasRestrictions() internal view override(ERC8527, ERC8527Freezable, ERC8527Classified) returns (bool) {
         return super._hasRestrictions();
     }
 
     function _segmentAt(uint256 serial)
         internal
         view
-        override(ERCXXXX, ERCXXXXFreezable, ERCXXXXClassified)
+        override(ERC8527, ERC8527Freezable, ERC8527Classified)
         returns (uint256, uint256, bytes32)
     {
         return super._segmentAt(serial);
@@ -157,7 +157,7 @@ contract ERCXXXXExampleToken is
     function _pileUsable(bytes32 pile, address from, address to)
         internal
         view
-        override(ERCXXXX, ERCXXXXClassified)
+        override(ERC8527, ERC8527Classified)
         returns (bool)
     {
         return super._pileUsable(pile, from, to);
@@ -166,7 +166,7 @@ contract ERCXXXXExampleToken is
     function _checkAcceptance(address from, address to, uint256 value, uint256 slices)
         internal
         view
-        override(ERCXXXX, ERCXXXXAcceptance)
+        override(ERC8527, ERC8527Acceptance)
     {
         super._checkAcceptance(from, to, value, slices);
     }
@@ -174,7 +174,7 @@ contract ERCXXXXExampleToken is
     function _successorPieces(uint256 start, uint256 end)
         internal
         view
-        override(ERCXXXX, ERCXXXXConsolidation)
+        override(ERC8527, ERC8527Consolidation)
         returns (uint256[] memory, uint256[] memory)
     {
         return super._successorPieces(start, end);
@@ -182,7 +182,7 @@ contract ERCXXXXExampleToken is
 
     function _afterConsolidation(uint256 newStart, uint256 amount, bytes32 pile)
         internal
-        override(ERCXXXX, ERCXXXXClassified)
+        override(ERC8527, ERC8527Classified)
     {
         super._afterConsolidation(newStart, amount, pile);
     }

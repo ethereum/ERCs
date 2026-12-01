@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {ERCXXXX} from "../ERCXXXX.sol";
-import {IERCXXXXClassified} from "../spec/IERCXXXXClassified.sol";
-import {SerialSteps} from "../utils/SerialSteps.sol";
-import {SerialBounds} from "../utils/SerialBounds.sol";
+import {ERC8527} from "../ERC8527.sol";
+import {IERC8527Classified} from "../spec/IERC8527Classified.sol";
+import {ERC8527Steps} from "../utils/ERC8527Steps.sol";
+import {ERC8527Bounds} from "../utils/ERC8527Bounds.sol";
 
-/// @title ERCXXXXClassified: reference implementation of the classification extension
+/// @title ERC8527Classified: reference implementation of the classification extension
 /// @notice Sets classes on serials, and makes transfers obey the flow rules of the classes.
 ///         This contract only records and describes classes and carries no flow rule: unless a child contract
 ///         overrides _classAllows, every class allows every destination.
@@ -19,7 +19,7 @@ import {SerialBounds} from "../utils/SerialBounds.sol";
 ///      - Classes are recorded on serials, independently of holders, so destroyed serials keep their original
 ///        class.
 ///      - Issuance with a non-zero class changes only the end of the step function, at a constant cost.
-///      - The bounding slice shared with the freezing extension (SerialBounds, at a fixed storage slot): all
+///      - The bounding slice shared with the freezing extension (ERC8527Bounds, at a fixed storage slot): all
 ///        serials of non-default classes lie within it, and it also records whether there is any non-default
 ///        class and whether the step function consists of a single slice. A transfer reads it first; when there
 ///        is no non-default class, or the serial lies outside the bounding slice, the step function is not read;
@@ -34,7 +34,7 @@ import {SerialBounds} from "../utils/SerialBounds.sol";
 ///      number of breakpoints.
 ///
 ///      Rewriting the step function, the SliceClassified events, writing the class descriptions and the counting
-///      for classesOf are in the library SerialClassOps at the end of this file, which is deployed separately and
+///      for classesOf are in the library ERC8527ClassOps at the end of this file, which is deployed separately and
 ///      linked by the token, so its code does not count toward the token's size; each of these operations costs
 ///      one more DELEGATECALL. The code that looks up classes during transfers stays in this contract and does not
 ///      call the library.
@@ -46,7 +46,7 @@ import {SerialBounds} from "../utils/SerialBounds.sol";
 ///      tell that the internal function does not return, and would keep return-value encoding that is never used.
 ///      RETURN ends the whole call, so these two functions are external (they cannot be called from inside the
 ///      contract), and a child contract that overrides them cannot call super either.
-abstract contract ERCXXXXClassified is ERCXXXX, IERCXXXXClassified {
+abstract contract ERC8527Classified is ERC8527, IERC8527Classified {
     /// @dev A breakpoint of the class step function; it takes two storage slots.
     struct ClassPoint {
         uint128 pos;
@@ -61,7 +61,7 @@ abstract contract ERCXXXXClassified is ERCXXXX, IERCXXXXClassified {
 
     /// @notice The class is not defined, or its definition is invalid: the class is zero or equals an internally
     ///         reserved key, or the name is empty.
-    error ERCXXXXInvalidClass(bytes32 classId);
+    error ERC8527InvalidClass(bytes32 classId);
 
     ClassPoint[] private _classPoints;
     mapping(bytes32 classId => ClassInfo) private _classInfo;
@@ -69,10 +69,10 @@ abstract contract ERCXXXXClassified is ERCXXXX, IERCXXXXClassified {
     // ───────────────────────── ERC-165 ─────────────────────────
 
     function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
-        return interfaceId == type(IERCXXXXClassified).interfaceId || super.supportsInterface(interfaceId);
+        return interfaceId == type(IERC8527Classified).interfaceId || super.supportsInterface(interfaceId);
     }
 
-    // ───────────────────────── IERCXXXXClassified ─────────────────────────
+    // ───────────────────────── IERC8527Classified ─────────────────────────
 
     function classSpanAt(uint256 serial) public view virtual returns (bytes32 classId, uint256 length) {
         uint256 issued = serialsIssued();
@@ -85,12 +85,12 @@ abstract contract ERCXXXXClassified is ERCXXXX, IERCXXXXClassified {
         return _classAllows(classId, from, to);
     }
 
-    /// @dev The counting and the encoding of the return value are in the linked library SerialClassOps
+    /// @dev The counting and the encoding of the return value are in the linked library ERC8527ClassOps
     ///      (classesInRaw); the token returns the library's return data unchanged (see the notes at the top of this
     ///      contract).
     function classesOf(address account) external view virtual returns (bytes32[] memory, uint256[] memory) {
         (uint256[] memory starts, uint256[] memory lens) = _heldRanges(account);
-        SerialClassOps.classesInRaw(_classPoints, starts, lens);
+        ERC8527ClassOps.classesInRaw(_classPoints, starts, lens);
         assembly ("memory-safe") {
             let p := mload(0x40)
             returndatacopy(p, 0, returndatasize())
@@ -98,10 +98,10 @@ abstract contract ERCXXXXClassified is ERCXXXX, IERCXXXXClassified {
         }
     }
 
-    /// @dev The reading and the encoding are in the linked library SerialClassOps (classInfoRaw); the token returns
+    /// @dev The reading and the encoding are in the linked library ERC8527ClassOps (classInfoRaw); the token returns
     ///      the library's return data unchanged (see the notes at the top of this contract).
     function classInfo(bytes32 classId) external view virtual returns (string memory, string memory) {
-        SerialClassOps.classInfoRaw(_classInfo, classId);
+        ERC8527ClassOps.classInfoRaw(_classInfo, classId);
         assembly ("memory-safe") {
             let p := mload(0x40)
             returndatacopy(p, 0, returndatasize())
@@ -126,12 +126,12 @@ abstract contract ERCXXXXClassified is ERCXXXX, IERCXXXXClassified {
     // ───────────────────────── Internal operations ─────────────────────────
 
     /// @dev Defines or modifies the description of a non-zero class. The write is in the linked library
-    ///      SerialClassOps.
+    ///      ERC8527ClassOps.
     function _defineClass(bytes32 classId, string memory name_, string memory uri) internal virtual {
         if (classId == bytes32(0) || classId == _FROZEN_PILE || bytes(name_).length == 0) {
-            revert ERCXXXXInvalidClass(classId);
+            revert ERC8527InvalidClass(classId);
         }
-        SerialClassOps.setClassInfo(_classInfo, classId, name_, uri);
+        ERC8527ClassOps.setClassInfo(_classInfo, classId, name_, uri);
     }
 
     function _isClassDefined(bytes32 classId) internal view returns (bool) {
@@ -140,18 +140,18 @@ abstract contract ERCXXXXClassified is ERCXXXX, IERCXXXXClassified {
 
     /// @dev Sets the class of [start, start + amount) to classId (zero means the default class). Rebuilds the whole
     ///      step function.
-    ///      The checks stay here; the rebuild and SliceClassified are in the linked library SerialClassOps (see the
+    ///      The checks stay here; the rebuild and SliceClassified are in the linked library ERC8527ClassOps (see the
     ///      end of this file).
     function _setClass(uint256 start, uint256 amount, bytes32 classId) internal virtual {
         uint256 end = _checkedRange(start, amount);
-        if (classId != bytes32(0) && !_classInfo[classId].defined) revert ERCXXXXInvalidClass(classId);
-        SerialClassOps.setClass(_classPoints, start, end, classId);
+        if (classId != bytes32(0) && !_classInfo[classId].defined) revert ERC8527InvalidClass(classId);
+        ERC8527ClassOps.setClass(_classPoints, start, end, classId);
     }
 
     /// @dev Issues value units of the class classId to the address to and returns the first serial. The cost is
     ///      constant and does not grow with the number of existing class slices.
     function _mintWithClass(address to, uint256 value, bytes32 classId) internal virtual returns (uint256 start) {
-        if (classId != bytes32(0) && !_classInfo[classId].defined) revert ERCXXXXInvalidClass(classId);
+        if (classId != bytes32(0) && !_classInfo[classId].defined) revert ERC8527InvalidClass(classId);
         // Put the units directly into the pile of this class (the pile of class 0 is the default pile).
         start = _issue(to, value, classId);
         // Emits SliceClassified; the draft requires it to come after the Transfer of the issuance.
@@ -162,12 +162,12 @@ abstract contract ERCXXXXClassified is ERCXXXX, IERCXXXXClassified {
 
     /// @dev Reads only the one slot of the bounding slice, the same slot that the freezing extension reads.
     function _hasRestrictions() internal view virtual override returns (bool) {
-        return SerialBounds.any() || super._hasRestrictions();
+        return ERC8527Bounds.any() || super._hasRestrictions();
     }
 
     /// @dev A serial of a non-zero class belongs to the pile keyed by its class. A serial that another extension has
     ///      already assigned to another pile (for example the frozen pile) stays there.
-    ///      It first reads the slot of the bounding slice (SerialBounds), so in most cases the step function need
+    ///      It first reads the slot of the bounding slice (ERC8527Bounds), so in most cases the step function need
     ///      not be read:
     ///      - No non-default class: no narrowing.
     ///      - The serial lies outside the bounding slice [bl, bh): default class; the slice is narrowed to this side
@@ -177,11 +177,11 @@ abstract contract ERCXXXXClassified is ERCXXXX, IERCXXXXClassified {
     ///      In the other cases, the function does a binary search on the step function.
     function _segmentAt(uint256 serial) internal view virtual override returns (uint256 lo, uint256 hi, bytes32 pile) {
         (lo, hi, pile) = super._segmentAt(serial);
-        (uint256 ks, uint256 ke, uint256 kind) = SerialBounds.probe(serial, SerialBounds.CLASS);
-        if (kind == SerialBounds.NONE) return (lo, hi, pile);
+        (uint256 ks, uint256 ke, uint256 kind) = ERC8527Bounds.probe(serial, ERC8527Bounds.CLASS);
+        if (kind == ERC8527Bounds.NONE) return (lo, hi, pile);
         bytes32 c;
-        if (kind == SerialBounds.SINGLE) c = _firstClass();
-        else if (kind == SerialBounds.LOOKUP) (ks, ke, c) = _classSeg(serial);
+        if (kind == ERC8527Bounds.SINGLE) c = _firstClass();
+        else if (kind == ERC8527Bounds.LOOKUP) (ks, ke, c) = _classSeg(serial);
         if (ks > lo) lo = ks;
         if (ke < hi) hi = ke;
         if (pile == _DEFAULT_PILE) pile = c;
@@ -204,9 +204,9 @@ abstract contract ERCXXXXClassified is ERCXXXX, IERCXXXXClassified {
     // ───────────────────────── Private ─────────────────────────
 
     /// @dev Newly issued serials always come after the existing serials, so only the end needs to change. The
-    ///      change and SliceClassified are in the linked library SerialClassOps.
+    ///      change and SliceClassified are in the linked library ERC8527ClassOps.
     function _appendClass(uint256 start, uint256 end, bytes32 classId) private {
-        SerialClassOps.append(_classPoints, start, end, classId);
+        ERC8527ClassOps.append(_classPoints, start, end, classId);
     }
 
     /// @dev The class of the first breakpoint. The caller guarantees that the step function is not empty; the slot
@@ -235,7 +235,7 @@ abstract contract ERCXXXXClassified is ERCXXXX, IERCXXXXClassified {
     }
 }
 
-/// @title SerialClassOps: storage rewrites and heavy queries of the classification extension (a library deployed
+/// @title ERC8527ClassOps: storage rewrites and heavy queries of the classification extension (a library deployed
 ///        separately and linked by the token)
 /// @notice Rewrites the class storage when a class is set, when units are issued with a class, when units of a class
 ///         are consolidated and when a class is defined, and does the counting for classesOf and the reading for
@@ -244,35 +244,35 @@ abstract contract ERCXXXXClassified is ERCXXXX, IERCXXXXClassified {
 ///         own storage (the storage references among the parameters), and the events are emitted from the token's
 ///         address too. The library has no state and does not call the token's functions, so one deployment can be
 ///         shared by all tokens. The transfer path does not call it.
-///         Callers: setClass <- ERCXXXXClassified._setClass; append <- _appendClass (_mintWithClass,
+///         Callers: setClass <- ERC8527Classified._setClass; append <- _appendClass (_mintWithClass,
 ///         _afterConsolidation); setClassInfo <- _defineClass; classesInRaw <- classesOf; classInfoRaw <- classInfo.
 /// @dev The code is moved out of the token so that a token with the classification extension stays below the
 ///      runtime code limit of EIP-170 (24,576 bytes). The price is one more DELEGATECALL for each of these
 ///      operations (to a cold address) and the encoding of the arguments. The checks and the authorization stay in
-///      ERCXXXXClassified.
+///      ERC8527Classified.
 ///      The functions take the token's state variables as storage reference parameters, and SliceClassified is
 ///      emitted here.
-///      The bounding slice shared with the freezing extension (SerialBounds) is updated after the step function is
+///      The bounding slice shared with the freezing extension (ERC8527Bounds) is updated after the step function is
 ///      rewritten: it is at a fixed storage slot, and the library writes it directly, in the token's storage.
-library SerialClassOps {
+library ERC8527ClassOps {
     /// @dev Sets the class of [start, end) to classId, rebuilds the step function points, then emits
     ///      SliceClassified.
-    function setClass(ERCXXXXClassified.ClassPoint[] storage points, uint256 start, uint256 end, bytes32 classId)
+    function setClass(ERC8527Classified.ClassPoint[] storage points, uint256 start, uint256 end, bytes32 classId)
         external
     {
         uint256 n = points.length;
-        SerialSteps.Steps memory old = SerialSteps.newSteps(n);
+        ERC8527Steps.Steps memory old = ERC8527Steps.newSteps(n);
         for (uint256 i; i < n; ++i) {
-            ERCXXXXClassified.ClassPoint memory p = points[i];
-            SerialSteps.push(old, p.pos, uint256(p.classId));
+            ERC8527Classified.ClassPoint memory p = points[i];
+            ERC8527Steps.push(old, p.pos, uint256(p.classId));
         }
-        SerialSteps.Steps memory st =
-            SerialSteps.rebuild(old, SerialSteps.onePiece(start, end), SerialSteps.SET, uint256(classId));
+        ERC8527Steps.Steps memory st =
+            ERC8527Steps.rebuild(old, ERC8527Steps.onePiece(start, end), ERC8527Steps.SET, uint256(classId));
         for (uint256 i; i < st.n; ++i) {
-            ERCXXXXClassified.ClassPoint memory p =
-                ERCXXXXClassified.ClassPoint(uint128(st.pos[i]), bytes32(st.val[i]));
+            ERC8527Classified.ClassPoint memory p =
+                ERC8527Classified.ClassPoint(uint128(st.pos[i]), bytes32(st.val[i]));
             if (i < n) {
-                ERCXXXXClassified.ClassPoint memory cur = points[i];
+                ERC8527Classified.ClassPoint memory cur = points[i];
                 if (cur.pos != p.pos || cur.classId != p.classId) points[i] = p;
             } else {
                 points.push(p);
@@ -283,34 +283,34 @@ library SerialClassOps {
         }
         // Canonical form: the class of the first breakpoint is not 0 and the class of the last breakpoint is 0,
         // so the serials of non-default classes lie exactly between these two breakpoints.
-        // The slot of SerialBounds is fixed, so through DELEGATECALL the write goes to the token's own storage.
-        if (st.n == 0) SerialBounds.setPart(SerialBounds.CLASS, 0, 0, 0);
-        else SerialBounds.setPart(SerialBounds.CLASS, st.pos[0], st.pos[st.n - 1], st.n);
-        emit IERCXXXXClassified.SliceClassified(start, end - start, classId);
+        // The slot of ERC8527Bounds is fixed, so through DELEGATECALL the write goes to the token's own storage.
+        if (st.n == 0) ERC8527Bounds.setPart(ERC8527Bounds.CLASS, 0, 0, 0);
+        else ERC8527Bounds.setPart(ERC8527Bounds.CLASS, st.pos[0], st.pos[st.n - 1], st.n);
+        emit IERC8527Classified.SliceClassified(start, end - start, classId);
     }
 
     /// @dev Writes the description of the class classId, marking it as defined.
     function setClassInfo(
-        mapping(bytes32 => ERCXXXXClassified.ClassInfo) storage infos,
+        mapping(bytes32 => ERC8527Classified.ClassInfo) storage infos,
         bytes32 classId,
         string memory name_,
         string memory uri
     ) external {
-        infos[classId] = ERCXXXXClassified.ClassInfo(true, name_, uri);
+        infos[classId] = ERC8527Classified.ClassInfo(true, name_, uri);
     }
 
     /// @dev Sets the class of the newly issued [start, end) to classId (not zero), changing only the end of the step
     ///      function, at a constant cost. Then emits SliceClassified.
-    function append(ERCXXXXClassified.ClassPoint[] storage points, uint256 start, uint256 end, bytes32 classId)
+    function append(ERC8527Classified.ClassPoint[] storage points, uint256 start, uint256 end, bytes32 classId)
         external
     {
         _append(points, start, end, classId);
-        emit IERCXXXXClassified.SliceClassified(start, end - start, classId);
+        emit IERC8527Classified.SliceClassified(start, end - start, classId);
     }
 
     /// @dev Newly issued serials always come after the existing serials, so only the end needs to change; the
     ///      bounding slice becomes [first breakpoint, end).
-    function _append(ERCXXXXClassified.ClassPoint[] storage points, uint256 start, uint256 end, bytes32 classId)
+    function _append(ERC8527Classified.ClassPoint[] storage points, uint256 start, uint256 end, bytes32 classId)
         private
     {
         uint256 n = points.length;
@@ -321,24 +321,24 @@ library SerialClassOps {
                 points[n - 1].pos = uint128(end);
             } else {
                 points[n - 1].classId = classId;
-                points.push(ERCXXXXClassified.ClassPoint(uint128(end), bytes32(0)));
+                points.push(ERC8527Classified.ClassPoint(uint128(end), bytes32(0)));
                 ++n;
             }
         } else {
-            points.push(ERCXXXXClassified.ClassPoint(uint128(start), classId));
-            points.push(ERCXXXXClassified.ClassPoint(uint128(end), bytes32(0)));
+            points.push(ERC8527Classified.ClassPoint(uint128(start), classId));
+            points.push(ERC8527Classified.ClassPoint(uint128(end), bytes32(0)));
             n += 2;
         }
-        SerialBounds.setPart(SerialBounds.CLASS, first, end, n);
+        ERC8527Bounds.setPart(ERC8527Bounds.CLASS, first, end, n);
     }
 
     // The functions whose names end in Raw declare no return values: they encode the result according to the return
     // types of the token's query function and return it directly with RETURN, and the token passes it on unchanged
-    // (see the notes at the top of ERCXXXXClassified), without decoding and re-encoding it.
+    // (see the notes at the top of ERC8527Classified), without decoding and re-encoding it.
 
     /// @dev The return data of classesOf(account), (bytes32[] classIds, uint256[] amounts); see classesIn.
     function classesInRaw(
-        ERCXXXXClassified.ClassPoint[] storage points,
+        ERC8527Classified.ClassPoint[] storage points,
         uint256[] memory starts,
         uint256[] memory lens
     ) external view {
@@ -347,11 +347,11 @@ library SerialClassOps {
     }
 
     /// @dev The return data of classInfo(classId), (string name, string uri).
-    function classInfoRaw(mapping(bytes32 => ERCXXXXClassified.ClassInfo) storage infos, bytes32 classId)
+    function classInfoRaw(mapping(bytes32 => ERC8527Classified.ClassInfo) storage infos, bytes32 classId)
         external
         view
     {
-        ERCXXXXClassified.ClassInfo storage d = infos[classId];
+        ERC8527Classified.ClassInfo storage d = infos[classId];
         _rawReturn(abi.encode(d.name, d.uri));
     }
 
@@ -364,7 +364,7 @@ library SerialClassOps {
 
     /// @dev The counting for classesOf: the number of units of each class in the holding (starts[i], lens[i]),
     ///      listed in the order in which the classes are first met.
-    function classesIn(ERCXXXXClassified.ClassPoint[] storage points, uint256[] memory starts, uint256[] memory lens)
+    function classesIn(ERC8527Classified.ClassPoint[] storage points, uint256[] memory starts, uint256[] memory lens)
         private
         view
         returns (bytes32[] memory classIds, uint256[] memory amounts)
@@ -403,9 +403,9 @@ library SerialClassOps {
         }
     }
 
-    /// @dev The end and the class of the slice that contains x; the same as ERCXXXXClassified._classSeg (that copy is
+    /// @dev The end and the class of the slice that contains x; the same as ERC8527Classified._classSeg (that copy is
     ///      on the transfer path and stays in the token).
-    function _classSegEnd(ERCXXXXClassified.ClassPoint[] storage points, uint256 x)
+    function _classSegEnd(ERC8527Classified.ClassPoint[] storage points, uint256 x)
         private
         view
         returns (uint256 segEnd, bytes32 classId)

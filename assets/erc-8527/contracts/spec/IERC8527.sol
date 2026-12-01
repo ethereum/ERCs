@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: CC0-1.0
 pragma solidity ^0.8.20;
 
-/// @title Serial-Numbered Fungible Tokens, core interface
+/// @title Serial-Numbered ERC-20 Tokens, core interface
 /// @dev A compliant contract MUST also implement ERC-20 and ERC-165.
-interface IERCXXXX /* is IERC20, IERC165 */ {
+interface IERC8527 /* is IERC20, IERC165 */ {
     /// @notice Emitted when the `amount` consecutive serials starting at `start` change holder.
     /// @dev `from` is the zero address when the serials are issued, and `to` is the zero address
     ///      when they are destroyed.
@@ -20,22 +20,22 @@ interface IERCXXXX /* is IERC20, IERC165 */ {
 
     /// @notice `from` holds at least `amount` units, but only `transferable` of them may currently
     ///         be moved to `to`.
-    error ERCXXXXInsufficientTransferableBalance(address from, address to, uint256 amount, uint256 transferable);
+    error ERC8527InsufficientTransferableBalance(address from, address to, uint256 amount, uint256 transferable);
 
     /// @notice Some of the `amount` consecutive serials starting at `start` are not held by `from`.
-    error ERCXXXXNotHeld(address from, uint256 start, uint256 amount);
+    error ERC8527NotHeld(address from, uint256 start, uint256 amount);
 
     /// @notice Some of the `amount` consecutive serials starting at `start` may not currently be
     ///         moved from `from` to `to` because of state attached to them, such as a freeze.
-    error ERCXXXXNotTransferable(address from, address to, uint256 start, uint256 amount);
+    error ERC8527NotTransferable(address from, address to, uint256 start, uint256 amount);
 
     /// @notice `to` refuses a transfer of `value` units from `from`.
-    error ERCXXXXTransferRefused(address from, address to, uint256 value);
+    error ERC8527TransferRefused(address from, address to, uint256 value);
 
     /// @notice Some of the `amount` consecutive serials starting at `start`, held by `account`,
     ///         may not currently be consolidated because of state attached to them, such as a
     ///         freeze.
-    error ERCXXXXNotConsolidatable(address account, uint256 start, uint256 amount);
+    error ERC8527NotConsolidatable(address account, uint256 start, uint256 amount);
 
     /// @notice The number of serials issued so far, including serials that were later destroyed
     ///         or consolidated.

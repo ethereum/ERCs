@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {IERCXXXXAcceptance} from "../../contracts/spec/IERCXXXXAcceptance.sol";
+import {IERC8527Acceptance} from "../../contracts/spec/IERC8527Acceptance.sol";
 
-/// @dev The value a recipient returns to accept, 0x4689efd4.
-bytes4 constant ACCEPT = IERCXXXXAcceptance.acceptsERCXXXXTransfer.selector;
+/// @dev The value a recipient returns to accept, 0x3fbf9755.
+bytes4 constant ACCEPT = IERC8527Acceptance.acceptsERC8527Transfer.selector;
 bytes4 constant ERC165_ID = 0x01ffc9a7;
 bytes4 constant INVALID_ID = 0xffffffff;
 
@@ -22,10 +22,10 @@ function _burn(uint256 amount) view {
 
 // ───────────────────────── Conforming receiving contracts ─────────────────────────
 
-/// @dev A receiving contract that declares IERCXXXXAcceptance through ERC-165.
-abstract contract Receiver is IERCXXXXAcceptance {
+/// @dev A receiving contract that declares IERC8527Acceptance through ERC-165.
+abstract contract Receiver is IERC8527Acceptance {
     function supportsInterface(bytes4 id) public view virtual returns (bool) {
-        return id == ERC165_ID || id == type(IERCXXXXAcceptance).interfaceId;
+        return id == ERC165_ID || id == type(IERC8527Acceptance).interfaceId;
     }
 }
 
@@ -38,7 +38,7 @@ contract RangeLimitReceiver is Receiver {
         maxRanges = maxRanges_;
     }
 
-    function acceptsERCXXXXTransfer(address, address, uint256, uint256 slices) external view returns (bytes4) {
+    function acceptsERC8527Transfer(address, address, uint256, uint256 slices) external view returns (bytes4) {
         return slices <= maxRanges ? ACCEPT : bytes4(0);
     }
 }
@@ -54,7 +54,7 @@ contract PullingReceiver is Receiver {
         token = token_;
     }
 
-    function acceptsERCXXXXTransfer(address, address, uint256, uint256) external pure returns (bytes4) {
+    function acceptsERC8527Transfer(address, address, uint256, uint256) external pure returns (bytes4) {
         revert Refused();
     }
 
@@ -65,14 +65,14 @@ contract PullingReceiver is Receiver {
 
 /// @dev Accepts everything.
 contract AcceptAllReceiver is Receiver {
-    function acceptsERCXXXXTransfer(address, address, uint256, uint256) external pure returns (bytes4) {
+    function acceptsERC8527Transfer(address, address, uint256, uint256) external pure returns (bytes4) {
         return ACCEPT;
     }
 }
 
 /// @dev Returns 0x00000000.
 contract ZeroReturnReceiver is Receiver {
-    function acceptsERCXXXXTransfer(address, address, uint256, uint256) external pure returns (bytes4) {
+    function acceptsERC8527Transfer(address, address, uint256, uint256) external pure returns (bytes4) {
         return bytes4(0);
     }
 }
@@ -88,7 +88,7 @@ contract ExactReceiver is Receiver {
         expected = keccak256(abi.encode(operator, from, value, ranges));
     }
 
-    function acceptsERCXXXXTransfer(address operator, address from, uint256 value, uint256 slices)
+    function acceptsERC8527Transfer(address operator, address from, uint256 value, uint256 slices)
         external
         view
         returns (bytes4)
@@ -107,14 +107,14 @@ contract BalanceThresholdReceiver is Receiver {
         threshold = threshold_;
     }
 
-    function acceptsERCXXXXTransfer(address, address, uint256, uint256) external view returns (bytes4) {
+    function acceptsERC8527Transfer(address, address, uint256, uint256) external view returns (bytes4) {
         (bool ok, bytes memory ret) =
             msg.sender.staticcall(abi.encodeWithSignature("balanceOf(address)", address(this)));
         return ok && abi.decode(ret, (uint256)) >= threshold ? ACCEPT : bytes4(0);
     }
 }
 
-/// @dev acceptsERCXXXXTransfer first uses about `used` gas and then accepts. Used to show that this implementation
+/// @dev acceptsERC8527Transfer first uses about `used` gas and then accepts. Used to show that this implementation
 ///      does not limit the gas forwarded to it.
 contract ExpensiveAcceptReceiver is Receiver {
     uint256 public immutable used;
@@ -123,7 +123,7 @@ contract ExpensiveAcceptReceiver is Receiver {
         used = used_;
     }
 
-    function acceptsERCXXXXTransfer(address, address, uint256, uint256) external view returns (bytes4) {
+    function acceptsERC8527Transfer(address, address, uint256, uint256) external view returns (bytes4) {
         _burn(used);
         return ACCEPT;
     }
@@ -132,7 +132,7 @@ contract ExpensiveAcceptReceiver is Receiver {
 /// @dev supportsInterface conforms but uses about 20,000 gas (within the 30,000 of ERC-165);
 ///      when `accepting` is false, it refuses everything. Used to test that a payer cannot bypass the acceptance
 ///      check by lowering the gas.
-contract HeavyReceiver is IERCXXXXAcceptance {
+contract HeavyReceiver is IERC8527Acceptance {
     bool public immutable accepting;
 
     constructor(bool accepting_) {
@@ -141,10 +141,10 @@ contract HeavyReceiver is IERCXXXXAcceptance {
 
     function supportsInterface(bytes4 id) external view returns (bool) {
         _burn(20_000);
-        return id == ERC165_ID || id == type(IERCXXXXAcceptance).interfaceId;
+        return id == ERC165_ID || id == type(IERC8527Acceptance).interfaceId;
     }
 
-    function acceptsERCXXXXTransfer(address, address, uint256, uint256) external view returns (bytes4) {
+    function acceptsERC8527Transfer(address, address, uint256, uint256) external view returns (bytes4) {
         return accepting ? ACCEPT : bytes4(0);
     }
 }
@@ -153,13 +153,13 @@ contract HeavyReceiver is IERCXXXXAcceptance {
 ///      gas to the token. Refuses everything. When such a receiving contract fails for lack of gas, the failure does
 ///      not also exhaust the token's gas, so an implementation that only looks at whether the call succeeded treats
 ///      it as not being a receiving contract and lets the transfer through.
-contract GasCheckingReceiver is IERCXXXXAcceptance {
+contract GasCheckingReceiver is IERC8527Acceptance {
     function supportsInterface(bytes4 id) external view returns (bool) {
         require(gasleft() >= 25_000);
-        return id == ERC165_ID || id == type(IERCXXXXAcceptance).interfaceId;
+        return id == ERC165_ID || id == type(IERC8527Acceptance).interfaceId;
     }
 
-    function acceptsERCXXXXTransfer(address, address, uint256, uint256) external pure returns (bytes4) {
+    function acceptsERC8527Transfer(address, address, uint256, uint256) external pure returns (bytes4) {
         return bytes4(0);
     }
 }
@@ -169,13 +169,13 @@ contract GasCheckingReceiver is IERCXXXXAcceptance {
 ///      receiving contract as the draft defines it. When gas is short it does not fail but successfully answers
 ///      false, so an implementation that checks the gas only when a query fails treats it as not being a receiving
 ///      contract.
-contract FalseOnLowGasReceiver is IERCXXXXAcceptance {
+contract FalseOnLowGasReceiver is IERC8527Acceptance {
     function supportsInterface(bytes4 id) external view returns (bool) {
         if (gasleft() < 25_000) return false;
-        return id == ERC165_ID || id == type(IERCXXXXAcceptance).interfaceId;
+        return id == ERC165_ID || id == type(IERC8527Acceptance).interfaceId;
     }
 
-    function acceptsERCXXXXTransfer(address, address, uint256, uint256) external pure returns (bytes4) {
+    function acceptsERC8527Transfer(address, address, uint256, uint256) external pure returns (bytes4) {
         return bytes4(0);
     }
 }
@@ -195,8 +195,8 @@ contract SlowInterfaceRegistry {
 ///      left for the catch branch (a common pattern that keeps the catch branch itself from failing for lack of
 ///      gas), and after the subcall fails most of this gas goes back to the token.
 ///      Given the full 30,000 gas, the subcall succeeds and the contract answers true for 0x01ffc9a7 and
-///      0x4689efd4, so it is a receiving contract.
-contract TryCatchReceiver is IERCXXXXAcceptance {
+///      0x3fbf9755, so it is a receiving contract.
+contract TryCatchReceiver is IERC8527Acceptance {
     SlowInterfaceRegistry public immutable registry;
     uint256 public immutable reserve;
 
@@ -214,16 +214,16 @@ contract TryCatchReceiver is IERCXXXXAcceptance {
         }
     }
 
-    function acceptsERCXXXXTransfer(address, address, uint256, uint256) external pure returns (bytes4) {
+    function acceptsERC8527Transfer(address, address, uint256, uint256) external pure returns (bytes4) {
         return bytes4(0);
     }
 }
 
 // ───────────────────────── Return values that do not mean acceptance ─────────────────────────
-// They all declare the acceptance check interface through ERC-165; only what acceptsERCXXXXTransfer returns does
+// They all declare the acceptance check interface through ERC-165; only what acceptsERC8527Transfer returns does
 // not mean acceptance.
 
-/// @dev Tries to write state in acceptsERCXXXXTransfer. The token calls it with STATICCALL, so the call fails.
+/// @dev Tries to write state in acceptsERC8527Transfer. The token calls it with STATICCALL, so the call fails.
 contract WritingReceiver {
     uint256 public calls;
 
@@ -231,7 +231,7 @@ contract WritingReceiver {
         return id == ERC165_ID || id == ACCEPT;
     }
 
-    function acceptsERCXXXXTransfer(address, address, uint256, uint256) external returns (bytes4) {
+    function acceptsERC8527Transfer(address, address, uint256, uint256) external returns (bytes4) {
         ++calls;
         return ACCEPT;
     }
@@ -243,12 +243,12 @@ contract BoolReturnReceiver {
         return id == ERC165_ID || id == ACCEPT;
     }
 
-    function acceptsERCXXXXTransfer(address, address, uint256, uint256) external pure returns (bool) {
+    function acceptsERC8527Transfer(address, address, uint256, uint256) external pure returns (bool) {
         return true;
     }
 }
 
-/// @dev The common part of the receiving contracts that answer acceptsERCXXXXTransfer through their fallback.
+/// @dev The common part of the receiving contracts that answer acceptsERC8527Transfer through their fallback.
 abstract contract RawReceiver {
     function supportsInterface(bytes4 id) external pure returns (bool) {
         return id == ERC165_ID || id == ACCEPT;
@@ -311,7 +311,7 @@ contract StaticOnlyReceiver {
         ++pokes;
     }
 
-    function acceptsERCXXXXTransfer(address, address, uint256, uint256) external returns (bytes4) {
+    function acceptsERC8527Transfer(address, address, uint256, uint256) external returns (bytes4) {
         (bool wrote,) = address(this).call{gas: 30_000}(abi.encodeCall(this.poke, ()));
         return wrote ? bytes4(0) : ACCEPT;
     }
@@ -319,7 +319,7 @@ contract StaticOnlyReceiver {
 
 /// @dev Declares the acceptance check interface only in a read-only context, and refuses everything. When the token
 ///      queries it with STATICCALL, it is a receiving contract and the transfer is refused; when queried with a
-///      call that can change state, it answers false for 0x4689efd4 and the transfer would succeed.
+///      call that can change state, it answers false for 0x3fbf9755 and the transfer would succeed.
 contract StaticOnlyErc165Receiver {
     /// @dev The initial value is not zero: changing a non-zero value to another non-zero value costs about 5,000
     ///      gas, within the 10,000 forwarded to poke, so when the call is not a STATICCALL, poke always manages to
@@ -337,13 +337,13 @@ contract StaticOnlyErc165Receiver {
         return !wrote;
     }
 
-    function acceptsERCXXXXTransfer(address, address, uint256, uint256) external pure returns (bytes4) {
+    function acceptsERC8527Transfer(address, address, uint256, uint256) external pure returns (bytes4) {
         return bytes4(0);
     }
 }
 
 // ───────────────────────── Contracts that are not receiving contracts ─────────────────────────
-// Their acceptsERCXXXXTransfer always refuses (reverts or returns another value); if the token called it, the
+// Their acceptsERC8527Transfer always refuses (reverts or returns another value); if the token called it, the
 // transfer would fail.
 
 /// @dev P of the acceptance check sequence in the draft's test cases: has code and does not implement ERC-165 (it has
@@ -360,26 +360,26 @@ contract AllTrueContract {
     }
 }
 
-/// @dev Implements ERC-165 but does not declare the acceptance check interface; it has an acceptsERCXXXXTransfer
+/// @dev Implements ERC-165 but does not declare the acceptance check interface; it has an acceptsERC8527Transfer
 ///      that always reverts.
 contract Erc165OnlyContract {
     function supportsInterface(bytes4 id) external pure returns (bool) {
         return id == ERC165_ID;
     }
 
-    function acceptsERCXXXXTransfer(address, address, uint256, uint256) external pure returns (bytes4) {
+    function acceptsERC8527Transfer(address, address, uint256, uint256) external pure returns (bytes4) {
         revert("must not be called");
     }
 }
 
 /// @dev supportsInterface(0x01ffc9a7) returns false: by ERC-165 the contract does not implement ERC-165, even though
-///      it returns true for 0x4689efd4.
+///      it returns true for 0x3fbf9755.
 contract Erc165FalseContract {
     function supportsInterface(bytes4 id) external pure returns (bool) {
         return id == ACCEPT;
     }
 
-    function acceptsERCXXXXTransfer(address, address, uint256, uint256) external pure returns (bytes4) {
+    function acceptsERC8527Transfer(address, address, uint256, uint256) external pure returns (bytes4) {
         revert("must not be called");
     }
 }
@@ -392,7 +392,7 @@ contract InvalidIdRevertsContract {
         return id == ERC165_ID || id == ACCEPT;
     }
 
-    function acceptsERCXXXXTransfer(address, address, uint256, uint256) external pure returns (bytes4) {
+    function acceptsERC8527Transfer(address, address, uint256, uint256) external pure returns (bytes4) {
         revert("must not be called");
     }
 }
@@ -433,7 +433,7 @@ contract FirstQueryNonBoolReceiver {
             if (id == ERC165_ID) answer = 2;
             else if (id == ACCEPT) answer = 1;
         }
-        // acceptsERCXXXXTransfer also ends up here and returns 0, which means refusal.
+        // acceptsERC8527Transfer also ends up here and returns 0, which means refusal.
         assembly {
             mstore(0x00, answer)
             return(0x00, 0x20)
@@ -449,7 +449,7 @@ contract Erc165GasBurnerContract {
         return true;
     }
 
-    function acceptsERCXXXXTransfer(address, address, uint256, uint256) external pure returns (bytes4) {
+    function acceptsERC8527Transfer(address, address, uint256, uint256) external pure returns (bytes4) {
         revert("must not be called");
     }
 }

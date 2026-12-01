@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {SerialHoldingsArray} from "./SerialHoldingsArray.sol";
+import {ERC8527HoldingsArray} from "./ERC8527HoldingsArray.sol";
 
-/// @title SerialHoldingsSorted
+/// @title ERC8527HoldingsSorted
 /// @notice Sorted array: the slices of each pile are kept in ascending order of start; a transfer by amount takes
 ///         from the slice with the largest serials.
 /// @dev Cost profile:
@@ -23,9 +23,9 @@ import {SerialHoldingsArray} from "./SerialHoldingsArray.sol";
 ///        both append at the end, at constant cost.
 ///      - Selection by amount supports only the default rule (take from the slice with the largest serials); there
 ///        is no deployment parameter selectionWindow as on the slice stack.
-abstract contract SerialHoldingsSorted is SerialHoldingsArray {
+abstract contract ERC8527HoldingsSorted is ERC8527HoldingsArray {
     /// @notice A batch of slices added at once is not strictly monotonic (the core ensures that this does not happen).
-    error SerialHoldingsUnorderedBatch();
+    error ERC8527HoldingsUnorderedBatch();
 
     /// @dev Supports only the default rule.
     function _selectionWindow() internal view virtual override returns (uint256) {
@@ -95,7 +95,7 @@ abstract contract SerialHoldingsSorted is SerialHoldingsArray {
         if (m == 1) return _addRange(account, pile, n, starts[0], lens[0]);
         bool desc = starts[0] > starts[1];
         for (uint256 i = 1; i < m; ++i) {
-            if (desc ? starts[i] >= starts[i - 1] : starts[i] <= starts[i - 1]) revert SerialHoldingsUnorderedBatch();
+            if (desc ? starts[i] >= starts[i - 1] : starts[i] <= starts[i - 1]) revert ERC8527HoldingsUnorderedBatch();
         }
         uint256 base = _firstStartAbove(account, pile, n, desc ? starts[m - 1] : starts[0]);
         if (base != 0) --base;

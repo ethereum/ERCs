@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {ERCXXXXClassified} from "./ERCXXXXClassified.sol";
+import {ERC8527Classified} from "./ERC8527Classified.sol";
 
-/// @title ERCXXXXAllowlist: an example class that restricts destinations by payee address
+/// @title ERC8527Allowlist: an example class that restricts destinations by payee address
 /// @notice A class defined with _defineAllowlistClass carries a list of permitted recipients: units of such a class
 ///         can only be transferred to addresses on the list, and can also be burned. Whether a transfer is allowed
 ///         depends only on to, not on from. Who can maintain the list is decided by the token.
-abstract contract ERCXXXXAllowlist is ERCXXXXClassified {
+abstract contract ERC8527Allowlist is ERC8527Classified {
     /// @notice The list of permitted recipients has changed. The draft does not require this event; this
     ///         implementation emits it so that indexers can track the list.
     event DesignatedRecipientSet(bytes32 indexed classId, address indexed account, bool allowed);
@@ -23,7 +23,7 @@ abstract contract ERCXXXXAllowlist is ERCXXXXClassified {
     /// @dev Adds account to, or removes it from, the list of permitted recipients of the class classId. classId has
     ///      to be a defined allowlist class.
     function _setDesignatedRecipient(bytes32 classId, address account, bool allowed) internal virtual {
-        if (!_isAllowlist[classId]) revert ERCXXXXInvalidClass(classId);
+        if (!_isAllowlist[classId]) revert ERC8527InvalidClass(classId);
         _recipients[classId][account] = allowed;
         emit DesignatedRecipientSet(classId, account, allowed);
     }

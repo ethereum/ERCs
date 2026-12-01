@@ -2,10 +2,10 @@
 pragma solidity ^0.8.24;
 
 import {Test, Vm} from "forge-std/Test.sol";
-import {IERCXXXX} from "../../contracts/spec/IERCXXXX.sol";
-import {IERCXXXXFreezable} from "../../contracts/spec/IERCXXXXFreezable.sol";
-import {IERCXXXXClassified} from "../../contracts/spec/IERCXXXXClassified.sol";
-import {IERCXXXXAcceptance} from "../../contracts/spec/IERCXXXXAcceptance.sol";
+import {IERC8527} from "../../contracts/spec/IERC8527.sol";
+import {IERC8527Freezable} from "../../contracts/spec/IERC8527Freezable.sol";
+import {IERC8527Classified} from "../../contracts/spec/IERC8527Classified.sol";
+import {IERC8527Acceptance} from "../../contracts/spec/IERC8527Acceptance.sol";
 import {IERC20} from "../../contracts/utils/IERC20.sol";
 import {
     ACCEPT,
@@ -18,7 +18,7 @@ import {Rule} from "../presets/Presets.sol";
 import "../presets/Targets.sol";
 
 /// @dev The test sequences of the draft, written as tests step by step following the text. The sequences are in
-///      assets/erc-draft_serial_numbered_token/test-cases.md, the file linked from the section "Test Cases" of the
+///      assets/erc-8527/test-cases.md, the file linked from the section "Test Cases" of the
 ///      draft.
 ///      The acceptance check sequence has one more test, which checks what the last paragraph of the sequence states
 ///      about contracts that do not support the acceptance check.
@@ -38,8 +38,8 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
     bytes32 internal constant UNFROZEN_SIG = keccak256("SliceUnfrozen(bytes32,address,uint256,uint256)");
     bytes32 internal constant CONSOL_SIG = keccak256("SliceConsolidated(address,address,uint256,uint256,uint256)");
     /// @dev ERC-165 identifier of the acceptance check ("Acceptance check" of the draft), which is also the selector
-    ///      of the error ERCXXXXTransferRefused.
-    bytes4 internal constant ACCEPTANCE_CHECK_ID = 0x29543499;
+    ///      of the error ERC8527TransferRefused.
+    bytes4 internal constant ACCEPTANCE_CHECK_ID = 0xde7278e5;
 
     ITestToken internal t;
     bool internal hasFreeze;
@@ -79,7 +79,7 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
     }
 
     /// @dev Whether the token under test should support the acceptance check. The targets with the extension
-    ///      ERCXXXXAcceptance override it at the end of the file.
+    ///      ERC8527Acceptance override it at the end of the file.
     function _mustAccept() internal pure virtual returns (bool) {
         return false;
     }
@@ -216,22 +216,22 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
 
     function test_supportsInterface() public view {
         assertTrue(t.supportsInterface(0x01ffc9a7));
-        assertTrue(t.supportsInterface(type(IERCXXXX).interfaceId));
-        assertEq(t.supportsInterface(type(IERCXXXXFreezable).interfaceId), hasFreeze);
-        assertEq(t.supportsInterface(type(IERCXXXXClassified).interfaceId), hasClass);
+        assertTrue(t.supportsInterface(type(IERC8527).interfaceId));
+        assertEq(t.supportsInterface(type(IERC8527Freezable).interfaceId), hasFreeze);
+        assertEq(t.supportsInterface(type(IERC8527Classified).interfaceId), hasClass);
         assertEq(t.supportsInterface(ACCEPTANCE_CHECK_ID), _mustAccept());
-        // 0x4689efd4 is the interface of recipients; supporting the acceptance check does not make the token
+        // 0x3fbf9755 is the interface of recipients; supporting the acceptance check does not make the token
         // declare it.
-        assertFalse(t.supportsInterface(type(IERCXXXXAcceptance).interfaceId));
+        assertFalse(t.supportsInterface(type(IERC8527Acceptance).interfaceId));
         assertFalse(t.supportsInterface(0xffffffff));
         assertEq(t.decimals(), 6);
         // The two consolidation functions are in the core interface: the same id is declared whether or not
         // consolidation is open.
-        assertEq(type(IERCXXXX).interfaceId, bytes4(0x8fbd0cc8));
-        assertEq(type(IERCXXXXFreezable).interfaceId, bytes4(0xe3076627));
-        assertEq(type(IERCXXXXClassified).interfaceId, bytes4(0xb62c1e43));
-        assertEq(type(IERCXXXXAcceptance).interfaceId, bytes4(0x4689efd4));
-        assertEq(IERCXXXX.ERCXXXXTransferRefused.selector, ACCEPTANCE_CHECK_ID);
+        assertEq(type(IERC8527).interfaceId, bytes4(0x8fbd0cc8));
+        assertEq(type(IERC8527Freezable).interfaceId, bytes4(0xe3076627));
+        assertEq(type(IERC8527Classified).interfaceId, bytes4(0xb62c1e43));
+        assertEq(type(IERC8527Acceptance).interfaceId, bytes4(0x3fbf9755));
+        assertEq(IERC8527.ERC8527TransferRefused.selector, ACCEPTANCE_CHECK_ID);
     }
 
     // ───────────────────────── First sequence and freezing steps ─────────────────────────
@@ -331,7 +331,7 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
         t.transfer(A, 1);
         vm.prank(C);
         vm.expectRevert(
-            abi.encodeWithSelector(IERCXXXX.ERCXXXXInsufficientTransferableBalance.selector, C, D, 51, 50)
+            abi.encodeWithSelector(IERC8527.ERC8527InsufficientTransferableBalance.selector, C, D, 51, 50)
         );
         t.transfer(D, 51);
         vm.getRecordedLogs();
@@ -398,10 +398,10 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
         _assertTransferableForAnyTo(D, 0);
         _send(B, D, 1);
         vm.prank(D);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotTransferable.selector, D, A, 100, 1));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotTransferable.selector, D, A, 100, 1));
         t.transferSlices(A, _one(100), _one(1));
         vm.prank(D);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotTransferable.selector, D, address(0), 100, 1));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotTransferable.selector, D, address(0), 100, 1));
         t.burnSlices(_one(100), _one(1));
 
         // 10
@@ -450,9 +450,9 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
 
         // 4
         vm.startPrank(A);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 30, 20));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, A, 30, 20));
         t.transferSlices(B, _one(30), _one(20));
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 90, 20));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, A, 90, 20));
         t.transferSlices(B, _one(90), _one(20));
         vm.expectRevert();
         t.transferSlices(B, _one(10), _one(0));
@@ -514,7 +514,7 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
 
         // 7
         vm.prank(A);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 0, 5));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, A, 0, 5));
         t.burnSlices(_one(0), _one(5));
         vm.prank(A);
         t.burnSlices(_two(10, 60), _two(5, 10));
@@ -594,7 +594,7 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
         // 3
         vm.prank(A);
         vm.expectRevert(
-            abi.encodeWithSelector(IERCXXXX.ERCXXXXInsufficientTransferableBalance.selector, A, B, 51, 50)
+            abi.encodeWithSelector(IERC8527.ERC8527InsufficientTransferableBalance.selector, A, B, 51, 50)
         );
         t.transfer(B, 51);
         vm.getRecordedLogs(); // vm.recordLogs also records the events emitted by the reverted call
@@ -654,7 +654,7 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
 
         // 4
         vm.prank(admin);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 20, 10));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, A, 20, 10));
         t.forcedTransferSlice(A, T, 20, 10);
         vm.prank(admin);
         t.forcedTransferSlice(B, T, 20, 10);
@@ -835,11 +835,11 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
 
         // 3
         vm.startPrank(B);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, B, 10, 1));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, B, 10, 1));
         t.transferSlices(A, _one(10), _one(1));
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, B, 10, 1));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, B, 10, 1));
         t.defragmentSlices(_one(10), _one(1));
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, B, 120, 10));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, B, 120, 10));
         t.defragmentSlices(_one(120), _one(10));
         vm.expectRevert();
         t.defragmentSlices(_one(55), _one(0));
@@ -973,10 +973,10 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
         assertEq(amt, 10);
         _assertTransferableForAnyTo(B, 20);
         vm.prank(B);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotTransferable.selector, B, A, 135, 1));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotTransferable.selector, B, A, 135, 1));
         t.transferSlices(A, _one(135), _one(1));
         vm.prank(B);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, B, 130, 10));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotConsolidatable.selector, B, 130, 10));
         t.defragmentSlices(_one(130), _one(10));
 
         // 7
@@ -1067,11 +1067,11 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
 
         // 2
         vm.startPrank(A);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 11, 5));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotConsolidatable.selector, A, 11, 5));
         t.defragmentSlices(_two(0, 11), _two(10, 5));
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 21, 5));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotConsolidatable.selector, A, 21, 5));
         t.defragmentSlices(_two(11, 21), _two(5, 5));
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 20, 2));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotConsolidatable.selector, A, 20, 2));
         t.defragmentSlices(_one(20), _one(2));
 
         // 3
@@ -1161,7 +1161,7 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
         assertTrue(t.transferSlices(R, _one(10), _one(1)));
         assertEq(_serialTransferCount(vm.getRecordedLogs(), A, R), 1, "step 2 ranges");
         vm.prank(A);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXTransferRefused.selector, A, R, 2));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527TransferRefused.selector, A, R, 2));
         t.transferSlices(R, _two(20, 22), _two(1, 1));
         vm.getRecordedLogs(); // vm.recordLogs also records the events emitted by the reverted call
         vm.expectEmit(address(t));
@@ -1193,7 +1193,7 @@ abstract contract DraftSequencesBase is Test, TokenTarget {
     }
 
     /// @dev The last paragraph of the sequence: a contract that does not support the acceptance check returns false
-    ///      for 0x29543499, and none of the calls above that transfer units to R or S is refused.
+    ///      for 0xde7278e5, and none of the calls above that transfer units to R or S is refused.
     ///      Also checks that such a contract does not query recipients at all.
     function test_sequenceAcceptance_unsupported() public {
         vm.skip(hasAccept);

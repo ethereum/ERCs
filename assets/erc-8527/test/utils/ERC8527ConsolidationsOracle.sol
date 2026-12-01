@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title SerialConsolidationsOracle
+/// @title ERC8527ConsolidationsOracle
 /// @notice For testing: the version of the consolidation record storage (a 256-ary bitmap tree) from before it was
 ///         changed to a different index structure, kept verbatim as the oracle that the library is compared
 ///         against.
@@ -26,7 +26,7 @@ pragma solidity ^0.8.24;
 ///        (lowest) bit, at most 2h reads; only one read when the candidate is in the same word.
 ///      - Finding all records that intersect a slice of serials [a, b): one floor lookup, then ceiling lookups
 ///        record by record; no record unrelated to [a, b) is read.
-library SerialConsolidationsOracle {
+library ERC8527ConsolidationsOracle {
     struct Records {
         uint256 height;
         mapping(uint256 oldStart => uint256 packed) runs;

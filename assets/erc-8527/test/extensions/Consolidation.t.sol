@@ -2,9 +2,9 @@
 pragma solidity ^0.8.24;
 
 import {Test, Vm} from "forge-std/Test.sol";
-import {IERCXXXX} from "../../contracts/spec/IERCXXXX.sol";
-import {ERCXXXX} from "../../contracts/ERCXXXX.sol";
-import {ERCXXXXConsolidation} from "../../contracts/extensions/ERCXXXXConsolidation.sol";
+import {IERC8527} from "../../contracts/spec/IERC8527.sol";
+import {ERC8527} from "../../contracts/ERC8527.sol";
+import {ERC8527Consolidation} from "../../contracts/extensions/ERC8527Consolidation.sol";
 import {
     Rule,
     PresetBothConsolTuned,
@@ -14,7 +14,7 @@ import {
 } from "../presets/Presets.sol";
 import "../presets/Targets.sol";
 
-/// @dev The consolidation module ERCXXXXConsolidation, checked clause by clause against "Consolidation" in the draft:
+/// @dev The consolidation module ERC8527Consolidation, checked clause by clause against "Consolidation" in the draft:
 ///      every revert of the argument checks, the assignment of new serials and the return value, the events,
 ///      consolidatedSpanAt, enumeration, and that balances, total supply and allowances do not change; the refusals
 ///      and the propagation in combination with the freezing extension ("Freezing and consolidation"); the refusals
@@ -224,8 +224,8 @@ abstract contract ConsolidationBase is Test, TokenTarget {
     /// @dev Consolidation belongs to the core interface: a token that opens consolidation still declares the id of the
     ///      core, and there is no separate id for consolidation.
     function test_supportsInterface() public view {
-        assertTrue(t.supportsInterface(type(IERCXXXX).interfaceId));
-        assertEq(type(IERCXXXX).interfaceId, bytes4(0x8fbd0cc8));
+        assertTrue(t.supportsInterface(type(IERC8527).interfaceId));
+        assertEq(type(IERC8527).interfaceId, bytes4(0x8fbd0cc8));
     }
 
     // ───────────────────────── Consolidation: argument checks (clause 4 of "Consolidation") ─────────────────────────
@@ -234,48 +234,48 @@ abstract contract ConsolidationBase is Test, TokenTarget {
         _scatter(A, 3); // A: 0, 2, 4; X: 1, 3, 5
         _mint(A, 4); // A: 6..9
         vm.startPrank(A);
-        vm.expectRevert(ERCXXXX.ERCXXXXInvalidRanges.selector);
+        vm.expectRevert(ERC8527.ERC8527InvalidRanges.selector);
         t.defragmentSlices(new uint256[](0), new uint256[](0));
-        vm.expectRevert(ERCXXXX.ERCXXXXInvalidRanges.selector);
+        vm.expectRevert(ERC8527.ERC8527InvalidRanges.selector);
         t.defragmentSlices(_arr(0, 2), _arr(1));
-        vm.expectRevert(ERCXXXX.ERCXXXXInvalidRanges.selector);
+        vm.expectRevert(ERC8527.ERC8527InvalidRanges.selector);
         t.defragmentSlices(_arr(0), _arr(1, 1));
-        vm.expectRevert(ERCXXXX.ERCXXXXInvalidRanges.selector);
+        vm.expectRevert(ERC8527.ERC8527InvalidRanges.selector);
         t.defragmentSlices(_arr(0, 2), _arr(1, 0));
         // overlapping
-        vm.expectRevert(ERCXXXX.ERCXXXXInvalidRanges.selector);
+        vm.expectRevert(ERC8527.ERC8527InvalidRanges.selector);
         t.defragmentSlices(_arr(6, 7), _arr(2, 2));
         // not in ascending order of start
-        vm.expectRevert(ERCXXXX.ERCXXXXInvalidRanges.selector);
+        vm.expectRevert(ERC8527.ERC8527InvalidRanges.selector);
         t.defragmentSlices(_arr(2, 0), _arr(1, 1));
         // not held by the caller: another account's, partly another account's, not yet issued, partly not yet
         // issued; the error names the first slice that contains such a serial
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 1, 1));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, A, 1, 1));
         t.defragmentSlices(_arr(0, 1), _arr(1, 1));
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 4, 3));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, A, 4, 3));
         t.defragmentSlices(_arr(0, 4), _arr(1, 3));
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 10, 1));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, A, 10, 1));
         t.defragmentSlices(_arr(0, 10), _arr(1, 1));
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 8, 5));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, A, 8, 5));
         t.defragmentSlices(_arr(8), _arr(5));
         // the error in the earlier slice is found before the form error in the arrays
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 20, 1));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, A, 20, 1));
         t.defragmentSlices(_arr(20, 30), _arr(1, 0));
         vm.stopPrank();
         // destroyed serials
         vm.prank(A);
         t.burnSlices(_arr(4), _arr(1));
         vm.prank(A);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 4, 1));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, A, 4, 1));
         t.defragmentSlices(_arr(0, 4), _arr(1, 1));
         // consolidated serials
         _consolidate(A, _arr(0), _arr(1));
         vm.prank(A);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 0, 1));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, A, 0, 1));
         t.defragmentSlices(_arr(0), _arr(1));
         // an account with no holdings at all
         vm.prank(B);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, B, 6, 1));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, B, 6, 1));
         t.defragmentSlices(_arr(6), _arr(1));
         // none of the failed calls above changed anything
         assertEq(t.balanceOf(A), 6);
@@ -323,7 +323,7 @@ abstract contract ConsolidationBase is Test, TokenTarget {
         _assertHeldExactly(X, 16, _arr(1, 3, 5), _arr(2, 4, 6));
         // the new serials can be transferred by serial, the old ones cannot (a consolidated serial is held by no one)
         vm.prank(A);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 6, 1));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, A, 6, 1));
         t.transferSlices(B, _arr(6), _arr(1));
         vm.prank(A);
         t.transferSlices(B, _arr(13), _arr(2));
@@ -488,7 +488,7 @@ abstract contract ConsolidationBase is Test, TokenTarget {
         uint256 s = type(uint128).max - 15;
         vm.prank(A);
         vm.expectRevert(
-            abi.encodeWithSelector(ERCXXXX.ERCXXXXIssuanceOverflow.selector, type(uint128).max - 5, 10)
+            abi.encodeWithSelector(ERC8527.ERC8527IssuanceOverflow.selector, type(uint128).max - 5, 10)
         );
         t.defragmentSlices(_arr(s), _arr(10));
         // a consolidation that fits still succeeds
@@ -509,17 +509,17 @@ abstract contract ConsolidationBase is Test, TokenTarget {
         _scatter(A, 4); // A: 0, 2, 4, 6
         _freeze(4, 1, R1);
         vm.startPrank(A);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 4, 1));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotConsolidatable.selector, A, 4, 1));
         t.defragmentSlices(_arr(0, 2, 4, 6), _arr(1, 1, 1, 1));
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 4, 1));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotConsolidatable.selector, A, 4, 1));
         t.defragmentSlices(_arr(4, 6), _arr(1, 1));
         // a frozen serial not held by the caller: not held is reported first
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 5, 1));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, A, 5, 1));
         t.defragmentSlices(_arr(0, 5), _arr(1, 1));
         vm.stopPrank();
         _freeze(5, 1, R1); // X's serial 5
         vm.prank(A);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotHeld.selector, A, 5, 1));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotHeld.selector, A, 5, 1));
         t.defragmentSlices(_arr(0, 5), _arr(1, 1));
         // the rest can be consolidated
         _consolidate(A, _arr(0, 2, 6), _arr(1, 1, 1));
@@ -565,7 +565,7 @@ abstract contract ConsolidationBase is Test, TokenTarget {
         // the successors reached by propagation cannot be transferred out
         assertEq(t.transferableBalanceOf(A, B), 3);
         vm.prank(A);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotTransferable.selector, A, B, 9, 1));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotTransferable.selector, A, B, 9, 1));
         t.transferSlices(B, _arr(9), _arr(1));
         vm.prank(A);
         vm.expectRevert();
@@ -815,14 +815,14 @@ abstract contract ConsolidationBase is Test, TokenTarget {
         // clause 1: reverts when the classes are not all the same; the error names the slice that contains a serial
         // whose class differs from that of starts[0]
         vm.startPrank(A);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 5, 2));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotConsolidatable.selector, A, 5, 2));
         t.defragmentSlices(_arr(0, 5), _arr(2, 2));
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 5, 2));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotConsolidatable.selector, A, 5, 2));
         t.defragmentSlices(_arr(3, 5), _arr(2, 2));
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 8, 1));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotConsolidatable.selector, A, 8, 1));
         t.defragmentSlices(_arr(0, 3, 8), _arr(2, 2, 1));
         // the classes already differ within one slice
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 3, 3));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotConsolidatable.selector, A, 3, 3));
         t.defragmentSlices(_arr(3), _arr(3));
         vm.stopPrank();
 
@@ -891,7 +891,7 @@ abstract contract ConsolidationBase is Test, TokenTarget {
         vm.prank(admin);
         t.setClass(0, 3, W); // 0 and 2 become W
         vm.prank(A);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 4, 1));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotConsolidatable.selector, A, 4, 1));
         t.defragmentSlices(_arr(0, 2, 4), _arr(1, 1, 1));
         uint256 n = _consolidate(A, _arr(0, 2), _arr(1, 1));
         (bytes32 cid, uint256 len) = t.classSpanAt(n);
@@ -909,7 +909,7 @@ abstract contract ConsolidationBase is Test, TokenTarget {
         _mintClass(A, 3, W); // 4..6
         _freeze(5, 1, R1);
         vm.prank(A);
-        vm.expectRevert(abi.encodeWithSelector(IERCXXXX.ERCXXXXNotConsolidatable.selector, A, 4, 3));
+        vm.expectRevert(abi.encodeWithSelector(IERC8527.ERC8527NotConsolidatable.selector, A, 4, 3));
         t.defragmentSlices(_arr(0, 4), _arr(3, 3));
         _unfreeze(5, 1, R1);
         uint256 n = _consolidate(A, _arr(0, 4), _arr(3, 3));
@@ -981,15 +981,15 @@ contract ConsolidationParams is Test {
         PresetBothConsolTunedStack t = _deploy(3, 0, false);
         vm.startPrank(A);
         vm.expectRevert(
-            abi.encodeWithSelector(ERCXXXXConsolidation.ERCXXXXConsolidationTooFewSlices.selector, 2, 3)
+            abi.encodeWithSelector(ERC8527Consolidation.ERC8527ConsolidationTooFewSlices.selector, 2, 3)
         );
         t.defragmentSlices(_arr(0, 2), _arr(1, 1));
         vm.expectRevert(
-            abi.encodeWithSelector(ERCXXXXConsolidation.ERCXXXXConsolidationTooFewSlices.selector, 1, 3)
+            abi.encodeWithSelector(ERC8527Consolidation.ERC8527ConsolidationTooFewSlices.selector, 1, 3)
         );
         t.defragmentSlices(_arr(10, 11, 12), _arr(1, 1, 1));
         vm.expectRevert(
-            abi.encodeWithSelector(ERCXXXXConsolidation.ERCXXXXConsolidationTooFewSlices.selector, 2, 3)
+            abi.encodeWithSelector(ERC8527Consolidation.ERC8527ConsolidationTooFewSlices.selector, 2, 3)
         );
         t.defragmentSlices(_arr(0, 10, 11), _arr(1, 1, 1));
         // several pieces of one slice that are not adjacent to one another are several groups
@@ -1005,7 +1005,7 @@ contract ConsolidationParams is Test {
         vm.prank(A);
         vm.expectRevert(
             abi.encodeWithSelector(
-                ERCXXXXConsolidation.ERCXXXXConsolidationNotFragmented.selector, A, uint256(6), uint256(6)
+                ERC8527Consolidation.ERC8527ConsolidationNotFragmented.selector, A, uint256(6), uint256(6)
             )
         );
         t.defragmentSlices(_arr(0, 2), _arr(1, 1));
@@ -1107,10 +1107,10 @@ contract ConsolidationClosed is Test {
     function test_coreStack() public {
         ITestToken t = ITestToken(address(new PresetBothStack("Serial", "SRL", 6, address(this))));
         _holdings(t);
-        _assertAlwaysReverts(t, ERCXXXX.ERCXXXXConsolidationClosed.selector);
+        _assertAlwaysReverts(t, ERC8527.ERC8527ConsolidationClosed.selector);
         _assertSpans(t);
         _assertFreezeDoesNotPropagate(t);
-        _assertAlwaysReverts(t, ERCXXXX.ERCXXXXConsolidationClosed.selector);
+        _assertAlwaysReverts(t, ERC8527.ERC8527ConsolidationClosed.selector);
     }
 
     function test_coreSorted() public {
@@ -1120,7 +1120,7 @@ contract ConsolidationClosed is Test {
         assertEq(succ, 0);
         assertEq(len, 0, "nothing issued yet");
         _holdings(t);
-        _assertAlwaysReverts(t, ERCXXXX.ERCXXXXConsolidationClosed.selector);
+        _assertAlwaysReverts(t, ERC8527.ERC8527ConsolidationClosed.selector);
         _assertSpans(t);
     }
 }
