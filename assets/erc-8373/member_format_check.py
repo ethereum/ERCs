@@ -70,7 +70,10 @@ def statements(o, path="$"):
     """Every object in a JSON document that is a binding or revocation statement."""
     if isinstance(o, dict):
         # an enforcement record (it carries binding_anchor_time) wraps statement facts; it is not a statement
-        if "schema" in o and ("pq_pubkey" in o or "revokes_content_address" in o) and "binding_anchor_time" not in o:
+        # a recovery leaf (erc8373.recovery_leaf.v1) names its identity by registry and agent id and carries no
+        # classical key; its member forms are checked by recovery_commitment.py, not here
+        if ("schema" in o and ("pq_pubkey" in o or "revokes_content_address" in o) and "binding_anchor_time" not in o
+                and o.get("schema") != "erc8373.recovery_leaf.v1"):
             yield path, o
         for k, v in o.items():
             yield from statements(v, f"{path}.{k}")
@@ -81,6 +84,7 @@ def statements(o, path="$"):
 def main(argv):
     vec = json.load(open(argv[0]))
     bad = 0
+    corpus_bad = 0
     for c in vec["cases"]:
         st = c["statement"] if "statement" in c else json.loads(bytes.fromhex(c["statement_hex"]))
         got = check(st)
@@ -96,10 +100,10 @@ def main(argv):
                 seen += 1
                 got = check(st)
                 if got != "admit":
-                    bad += 1; print(f"FAIL corpus {f} {path} -> {got}")
-        print(f"corpus: {seen} statements in {len(files)} files")
+                    corpus_bad += 1; print(f"FAIL corpus {f} {path} -> {got}")
+        print(f"corpus: {seen} statements in {len(files)} files, {seen - corpus_bad} conform")
     print("%d/%d" % (n - min(bad, n), n) if bad <= n else f"{bad} failures")
-    return 1 if bad else 0
+    return 1 if bad or corpus_bad else 0
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
