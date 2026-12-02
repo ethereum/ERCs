@@ -107,7 +107,7 @@ library ASFTypes {
         BindingState state;
         uint8 restrictions;        // bit set of RESTRICT_* of the current or last suspension; cleared by resume, kept through termination
         bytes32 responseRef;       // content hash of the response document of the account in suspendedBy (zero: none published); cleared by resume, kept through termination
-        address suspendedBy;       // whose suspension the record carries: the account that suspended it, or the intervener that widened the adopter's own suspension or one whose suspender's stop no longer stands; cleared by resume, kept through termination
+        address suspendedBy;       // whose suspension the record carries: the account that suspended it, the intervener that widened the adopter's own suspension, or the intervener that suspended the record after its owner's stop was lifted; cleared by resume, kept through termination
     }
 
     /// @notice A standing stop: an intervener's suspensions recorded against the adopter for the subject and the
@@ -131,6 +131,8 @@ library ASFTypes {
         mapping(address => address) stopLifters; // intervener -> the one account it named to lift its stops
         mapping(bytes32 => mapping(address => bytes32[])) bySubject; // (subjectKey, adopter) -> binding ids
         mapping(bytes32 => mapping(address => bytes32[])) byScope;   // (scopeKey, adopter) -> binding ids
+        mapping(bytes32 => uint64) stopEpochs;   // stopKey -> number of times that stop has been lifted
+        mapping(bytes32 => uint64) recordEpochs; // bindingId -> stopEpochs of its owner's stop when that intervener's suspension was recorded into it
     }
 
     /// @notice Key of a standing stop.
