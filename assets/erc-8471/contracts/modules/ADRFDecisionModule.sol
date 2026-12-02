@@ -183,15 +183,16 @@ contract ADRFDecisionModule is ADRFModule {
     }
 
     /// After a round decision: Provisional while a review is still possible, Final otherwise. A review can be
-    /// requested only while a review round still fits its whole resolution interval before the hard deadline,
-    /// so the review window closes that interval before the hard deadline at the latest.
+    /// requested only while a whole review round — the policy's evidence window and its decision window — still
+    /// fits before the hard deadline, so the review window closes one decision window before the hard deadline at
+    /// the latest. No party can shorten a review round by choosing when it decides or when it requests the review.
     function afterRound(bytes32 caseId, T.CaseHeader storage c, T.Track memory track) internal {
         T.CaseClock storage k = _s.clocks[caseId];
         T.RoundRecord storage r = _s.rounds[caseId][k.roundCount];
         uint64 until = 0;
         if (k.reviewsUsed < track.maxReviews) {
             until = S.now64() + track.reviewWindow;
-            uint64 latest = k.hardDeadline - (track.decisionWindow - track.evidenceWindow);
+            uint64 latest = k.hardDeadline - track.decisionWindow;
             if (until > latest) until = latest;
         }
         emit RoundDecided(caseId, k.roundCount, r.result, r.reason, r.bySilence, until);
