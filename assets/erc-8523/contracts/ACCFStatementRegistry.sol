@@ -16,6 +16,7 @@ contract ACCFStatementRegistry is IACCFStatements, ACCFErrors {
     uint256 private constant MAX_REFERENCES = 8;
     uint256 private constant MAX_ASSESSORS = 16;
     uint256 private constant MAX_METHODS = 16;
+    uint256 private constant MAX_WINDOW_LIMITS = 8;
     /// @dev Gas given to one adapter call, gas the evaluation keeps for itself, and the only answer size
     ///      accepted. An evaluation that cannot give a call its whole budget reverts; a call that fails or
     ///      answers otherwise is an adapter error.
@@ -209,6 +210,17 @@ contract ACCFStatementRegistry is IACCFStatements, ACCFErrors {
         for (uint256 i = 0; i < input.methods.length; ++i) {
             p.methods.push(input.methods[i]);
         }
+        uint256 limits = input.windowLimits.length;
+        if (limits > MAX_WINDOW_LIMITS) revert InvalidPolicy();
+        if (limits != 0) {
+            T.Profile memory pf = _profileRegistry.profileOf(input.profileId);
+            uint256 all = pf.axisMasks[0] | pf.axisMasks[1] | pf.axisMasks[2];
+            for (uint256 i = 0; i < limits; ++i) {
+                T.WindowLimit calldata w = input.windowLimits[i];
+                if (w.requirements == 0 || w.requirements & ~all != 0 || w.maxAge == 0) revert InvalidPolicy();
+                p.windowLimits.push(w);
+            }
+        }
         emit PolicyRegistered(policyId, msg.sender, input.profileId, input);
     }
 
@@ -282,6 +294,7 @@ contract ACCFStatementRegistry is IACCFStatements, ACCFErrors {
         uint8[][] memory results = new uint8[][](assessors);
         uint8[][] memory verified = new uint8[][](assessors);
         uint8[] memory accepted = new uint8[](assessors);
+        uint48[] memory windowAge = _windowAges(p.windowLimits, pf.count);
         uint256 supported;
         for (uint256 k = 0; k < assessors; ++k) {
             T.AssessorRule memory rule = p.assessors[k];
@@ -290,7 +303,7 @@ contract ACCFStatementRegistry is IACCFStatements, ACCFErrors {
             verified[k] = new uint8[](pf.count);
             for (uint256 i = 0; i < pf.count; ++i) {
                 if ((rule.axes >> _axisOf(pf.axisMasks, i)) & 1 == 0) continue;
-                (uint8 r, uint32 f) = _resultOf(c, k, rule.assessor, i);
+                (uint8 r, uint32 f) = _resultOf(c, k, rule.assessor, i, windowAge[i]);
                 flags |= f;
                 results[k][i] = r;
                 verified[k][i] = f & SNAPSHOT_ONLY != 0 ? R_UNDETERMINED : r;
@@ -416,9 +429,10 @@ contract ACCFStatementRegistry is IACCFStatements, ACCFErrors {
     }
 
     /// @dev Result of the assessor at position `k` for requirement `index`: the result of its latest statement
-    ///      when that statement is applicable, Undetermined otherwise, with the reason in the flags. A statement
-    ///      that is applicable as a snapshot only keeps its result and reports that it is a snapshot.
-    function _resultOf(Context memory c, uint256 k, address assessor, uint256 index)
+    ///      when that statement is applicable and its observation window ended within the policy's limit for the
+    ///      requirement, Undetermined otherwise, with the reason in the flags. A statement that is applicable as a
+    ///      snapshot only keeps its result and reports that it is a snapshot.
+    function _resultOf(Context memory c, uint256 k, address assessor, uint256 index, uint48 windowAge)
         private
         view
         returns (uint8 result, uint32 flags)
@@ -433,9 +447,23 @@ contract ACCFStatementRegistry is IACCFStatements, ACCFErrors {
                 c.lastId = statementId;
                 c.lastFlags = flags;
             }
+            // the policy bounds how long ago the observation window may have ended, for this requirement
+            if (windowAge != 0 && uint256(s.observedTo) + windowAge < c.timepoint) flags |= T.FLAG_STALE;
             result = flags & ~SNAPSHOT_ONLY != 0 ? R_UNDETERMINED : uint8(s.result);
         }
         c.receipt = keccak256(abi.encode(c.receipt, k, index, statementId, flags, result));
+    }
+
+    /// @dev For each requirement, the smallest window limit of the policy that names it; 0 if none does.
+    function _windowAges(T.WindowLimit[] storage limits, uint256 count) private view returns (uint48[] memory ages) {
+        ages = new uint48[](count);
+        for (uint256 j = 0; j < limits.length; ++j) {
+            uint256 requirements = limits[j].requirements;
+            uint48 age = limits[j].maxAge;
+            for (uint256 i = 0; i < count; ++i) {
+                if ((requirements >> i) & 1 == 1 && (ages[i] == 0 || age < ages[i])) ages[i] = age;
+            }
+        }
     }
 
     /// @dev Zero when the statement can support a current judgment; otherwise the reasons it cannot.

@@ -61,7 +61,7 @@
     }
   },
   "IACCFStatements": {
-    "interfaceId": "0xaa9326b9",
+    "interfaceId": "0x28e2abe3",
     "selectors": {
       "applicability(bytes32,bool)": "0x67d897d3",
       "evaluate(bytes32,bytes32)": "0xd6900c30",
@@ -72,7 +72,7 @@
       "latestOf(bytes32,bytes32,address,uint256)": "0xcd7b241a",
       "policyOf(bytes32)": "0x5483a0b5",
       "profiles()": "0x495057cf",
-      "registerPolicy((bytes32,(address,uint8)[],bytes32[],uint48,uint8,uint8,uint8,bool,bytes32,string))": "0x7de47c38",
+      "registerPolicy((bytes32,(address,uint8)[],bytes32[],uint48,(uint256,uint48)[],uint8,uint8,uint8,bool,bytes32,string))": "0xff95f162",
       "revoke(bytes32,bytes32)": "0xc2664610",
       "statementOf(bytes32)": "0x0aff3762",
       "units()": "0x976a8435"

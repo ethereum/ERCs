@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/ethereum/ERCs/blob/master/assets/erc-8523/schemas/policy.schema.json",
   "title": "ACCF evaluation policy",
-  "description": "What a consumer accepts when it reads the derived view: sources, methods, freshness, how assessors may be combined and how contradictions are resolved.",
+  "description": "What a consumer accepts when it reads the derived view: sources, methods, freshness of statements and of their observation windows, how assessors may be combined and how contradictions are resolved.",
   "type": "object",
   "required": [
     "accf",
@@ -76,6 +76,34 @@
     "maxAge": {
       "type": "integer",
       "minimum": 0
+    },
+    "windowLimits": {
+      "description": "For the requirements each entry names, by their index in the profile, the longest time in seconds since the end of a statement's observation window that the policy accepts. Where several entries name a requirement, the smallest applies.",
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "requirements",
+          "maxAge"
+        ],
+        "properties": {
+          "requirements": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            }
+          },
+          "maxAge": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
     },
     "mixing": {
       "enum": [
