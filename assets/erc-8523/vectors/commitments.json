@@ -19,6 +19,7 @@
   "documents": {
     "profile": "0x6049f78aa70e714ed6cb884c6fc4474e125b2df85f03ee0c462f9dc06f04edd5",
     "policy": "0xac92d1342916171caa2e72f113af28d1cf7f9d6544b85c6e94e11a59ab0a72be",
+    "policy-sustained": "0x633dc8df4feed14176ba43540f75058421ff231f22d3eb55534d88aab4c0e484",
     "case-a/descriptor": "0x4c6c98cc763833c63f18920c11c31f039606435d59eecb5df9fa932d45b44a6d",
     "case-a/manifest": "0x197bedf4bca41ee9dad17309e0ee3b874dbbeef26b257ae7b484749f64bf9299",
     "case-a/manifest-upgraded": "0xc6bf4df4294dabf77aace726c756c74b18dd929e62f339bc6fa8482113827fd2",

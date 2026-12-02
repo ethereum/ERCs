@@ -335,7 +335,8 @@ library ACCFTypes {
 
     struct WindowLimit {
         uint256 requirements; // bitmap of requirement indices of the policy's profile
-        uint48 maxAge; // longest accepted time since the end of a statement's observation window
+        uint48 maxAge; // longest accepted time since the end of a statement's observation window; 0: no bound
+        uint48 minDuration; // shortest accepted observation window; 0: no bound
     }
 
     struct PolicyInput {
@@ -343,7 +344,7 @@ library ACCFTypes {
         AssessorRule[] assessors; // in priority order
         bytes32[] methods; // accepted methods; empty accepts any
         uint48 maxAge; // 0: no bound besides the statement's own validity
-        WindowLimit[] windowLimits; // per requirement, a bound on the age of the observation window; may be empty
+        WindowLimit[] windowLimits; // per requirement, bounds on the observation window; may be empty
         uint8 mixing; // MIX_*
         uint8 conflictRule; // CONFLICT_*
         uint8 acceptedStates; // bit set over OperatingState values (1 << state)
@@ -368,8 +369,7 @@ library ACCFTypes {
 
     uint32 internal constant FLAG_CONFLICT = 1 << 0; // accepted assessors contradict each other
     uint32 internal constant FLAG_ADAPTER_ERROR = 1 << 1; // an adapter call failed
-    uint32 internal constant FLAG_STALE = 1 << 2; // a statement expired, is older than the policy accepts, or its
-    // observation window ended longer ago than the policy accepts for the requirement
+    uint32 internal constant FLAG_STALE = 1 << 2; // a statement expired or is older than the policy accepts
     uint32 internal constant FLAG_REVOKED = 1 << 3; // a statement was revoked
     uint32 internal constant FLAG_INAPPLICABLE = 1 << 4; // a statement's dependencies changed
     uint32 internal constant FLAG_EVIDENCE_LAPSED = 1 << 5; // a referenced record no longer supports its statement
@@ -380,6 +380,7 @@ library ACCFTypes {
     uint32 internal constant FLAG_PROFILE_DEPRECATED = 1 << 10; // the profile was deprecated by its publisher
     uint32 internal constant FLAG_AUTHORIZATION_LAPSED = 1 << 11; // a grant in force at issuance has expired since
     uint32 internal constant FLAG_EVIDENCE_UNVERIFIED = 1 << 12; // a dynamic reference was not verified by this evaluation
+    uint32 internal constant FLAG_WINDOW = 1 << 13; // an observation window does not meet the policy's window limit
 
     /// @notice Derived view of one unit under one policy at one timepoint. Nothing in it is stored.
     struct Evaluation {
