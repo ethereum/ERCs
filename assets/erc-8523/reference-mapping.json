@@ -1,14 +1,16 @@
 {
-  "note": "Informative. The twelve proposals below are one set of mechanisms that can fill the functions the Baseline Requirements ask for. Another mechanism that meets the same requirement can take the place of any of them. A row says what a record under the proposal supports and what it does not.",
+  "note": "Informative. The fifteen proposals below are one set of mechanisms that can fill the functions the Baseline Requirements ask for. Another mechanism that meets the same requirement can take the place of any of them. A row says what a record under the proposal supports and what it does not.",
   "functions": [
     "identity, authorization and verifiable claims",
     "supply and demand",
+    "economic accounting and valuation",
     "discovery and information",
+    "confidential computation and disclosure",
     "order",
     "composition",
     "self-maintenance"
   ],
-  "authorization": "Authorization is a required function of its own. In this mapping it is carried by account, delegation or execution-gating mechanisms of the deployment; none of the twelve proposals is by itself a source of authorization.",
+  "authorization": "Authorization is a required function of its own. In this mapping it is carried by account, delegation or execution-gating mechanisms of the deployment; none of the fifteen proposals is by itself a source of authorization.",
   "proposals": [
     {
       "erc": 8338,
@@ -35,6 +37,14 @@
       "adapter": true
     },
     {
+      "erc": 8434,
+      "title": "Agent Identity (AID)",
+      "function": "identity, authorization and verifiable claims",
+      "supports": "An identity anchored in an address: its one-to-one binding to a registered agent, liveness inside a window, retirement after which a successor anchor can bind the agent, and the facets its document lists with their provenance and access mode.",
+      "boundary": "An active identity grants no permission, and a facet is only as good as its provenance.",
+      "adapter": false
+    },
+    {
       "erc": 8436,
       "title": "Agent Collective Decision Framework",
       "function": "order",
@@ -56,6 +66,14 @@
       "function": "composition",
       "supports": "Group boundary, charter, members, collaboration structure and life cycle.",
       "boundary": "A swarm record does not make the swarm complete; the group is assessed on its own boundary.",
+      "adapter": false
+    },
+    {
+      "erc": 8454,
+      "title": "AIFi Unit Framework",
+      "function": "economic accounting and valuation",
+      "supports": "An economic object named and bounded as one whole, with observations of its stocks and transfers over a window and valuation receipts produced by identified methods.",
+      "boundary": "Observations and a valuation do not show a surplus or the ability to pay; a valuation is not income.",
       "adapter": false
     },
     {
@@ -105,11 +123,17 @@
       "supports": "Specification, metering, authorized consumption and settlement of entitlements to inference supply.",
       "boundary": "Fixes no price and no conversion between suppliers; an entitlement held is not a cost covered.",
       "adapter": false
+    },
+    {
+      "erc": 8525,
+      "title": "FHE Interaction Framework",
+      "function": "confidential computation and disclosure",
+      "supports": "Operations computed on encrypted objects by parties that cannot decrypt them, and disclosures of one object to a named audience on valid authority, each recorded with evidence.",
+      "boundary": "Confidentiality holds only as far as the declared crypto profile and trust conditions; a result computed on encrypted inputs is no more correct than its inputs.",
+      "adapter": false
     }
   ],
   "reserved": [
-    "an agent identity profile, when one is available as a published proposal",
-    "an economic unit framework for boundary, classification and valuation statements",
     "an allow and deny list framework for admission to scopes"
   ]
 }
