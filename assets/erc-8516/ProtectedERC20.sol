@@ -56,9 +56,9 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
     }
     /**
      * @notice Default `bytes32` protection level set when enabling via `setReceiveProtection(true)`.
-     * @dev Non-zero sentinel representing standard receive gating.
+     * @dev `bytes32(type(uint256).max)` sentinel representing standard full receive gating.
      */
-    bytes32 public constant DEFAULT_PROTECTION_LEVEL = bytes32(uint256(1));
+    bytes32 public constant DEFAULT_PROTECTION_LEVEL = bytes32(type(uint256).max);
 
     /**
      * @notice Protection level enabling denylist-only (default-allow) mode.
