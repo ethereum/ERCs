@@ -1,0 +1,63 @@
+{
+  "placementId": "0x8ded42aa1a865c65d456846571c63ef89263e0b741b861bf40332283dce4f938",
+  "task": {
+    "chainId": 11155111,
+    "target": "0xA62059A498E40C4Ae4aF926E2B00C1Ff122bDdb7",
+    "id": "53",
+    "version": 1,
+    "taskHash": "0x7f88af9c5949dac2096630a39e7b04d1bd6f285ac1ee2041f0cdde82cc06685e",
+    "live": {
+      "version": 1,
+      "taskHash": "0x7f88af9c5949dac2096630a39e7b04d1bd6f285ac1ee2041f0cdde82cc06685e",
+      "cancelled": false,
+      "matches": true
+    }
+  },
+  "mandate": {
+    "kind": "DELEGATED",
+    "recruiter": "0x9775b9739302A7591bfa57DBC047706624afc780",
+    "mandateId": "0xec64f53e9889a8a94a5ef01772eb80ab5a854c30a301ce7399c25351409ae5af",
+    "publisher": "0x7aef15A03b0dFE6992418Becd45C4DF693e10a37",
+    "revoked": false
+  },
+  "assent": {
+    "account": "0x11a2194EA8219C666602599F57Fb28ACd33130b2",
+    "roleId": "0x4d6df248c346f8e44caed1ae0425fc572afe51cc97c22054d85a5a492e3be35b",
+    "termsHash": "0x0a5be8c765193c4dfe35bc0e9529f9174c5e5e5e1bdcd34b8be7e3a72078af75",
+    "dataHash": "0xf734eabd0fa31482ccad1c3b8793ac5a2d129e4a7453ae6f011c7d778a3a0792",
+    "actionRoot": "0xb47461dc72a37cc82c98ac626d5ae9c406fb314d105fcb5d1b8386779e81ed11",
+    "bid": "0",
+    "assentedAt": 12271250,
+    "signed": true,
+    "termsVersion": 1
+  },
+  "selection": {
+    "status": "DELIVERABLE",
+    "ruleRef": "authority: the coordinator named by the round",
+    "selector": "0x9775b9739302A7591bfa57DBC047706624afc780",
+    "selectorKind": "ADDRESS",
+    "selectedAt": 12271279
+  },
+  "seat": {
+    "sink": "0xfbb7637E23e7570B68049FF23cb82DB555890B56",
+    "swarmId": "0x6b56ca6c81aec3a986fd0d60624c2b9e7dddf331c65e3cde7159ad66afe74875",
+    "kind": "SEATED",
+    "method": "SUBSTITUTE",
+    "seatEpoch": "0",
+    "phase": 0,
+    "deliveredAt": 12271280,
+    "previous": "0xa28443120511c6e0669cff1477935f274bd227439d3b5ec1e7953d351a4ca649"
+  },
+  "now": {
+    "seatHeld": true,
+    "charterCurrent": true,
+    "lapse": {
+      "standing": false
+    },
+    "callRetired": false
+  },
+  "x-evidence": {
+    "tx": "0x3a228712ffc6e7e3a958910d77321166ca2c3873fddc676f3ea3a747bd30659e",
+    "note": "Values are block numbers of the Sepolia evidence run; a live client reads the receipt from the registry at 0x4CE863b29b5ff467BE3A2008774c275d711A5604."
+  }
+}
