@@ -118,12 +118,56 @@ library ASFEvaluation {
         expired = b.validUntil != 0 && block.timestamp >= b.validUntil;
     }
 
+    /// @dev The set of a suspended record (Section 8.1). The adopter's own suspension: its set. A record an
+    ///      intervener's suspension started: while it is held, the union of the suspensions of the interveners that
+    ///      hold it (an intervener holds the record while its stop has not been lifted since its suspension was
+    ///      recorded into the record after the record's last start), `held` true; once none holds it, the set of the
+    ///      last one to withdraw, which stays until the record is resumed or started afresh.
+    function recordSet(T.Store storage s, bytes32 bindingId, T.Binding storage b)
+        internal view returns (uint8 set, bool held)
+    {
+        if (b.suspendedBy == b.adopter) return (b.restrictions, false);
+        uint256 start = s.recordStarts[bindingId];
+        T.Intervener[] storage list = s.interveners[bindingId];
+        uint64 lastSeq;
+        uint8 lastSet;
+        for (uint256 i = 0; i < list.length; i++) {
+            uint256 h = s.holds[bindingId][list[i].account];
+            if (h == 0 || h >> 72 != start) continue;
+            bytes32 key = T.stopKey(b.adopter, b.subjectKey, b.specRegistry, b.specId, list[i].account);
+            uint64 epoch = uint64(h >> 8);
+            if (s.stopEpochs[key] == epoch && s.stops[key].bindingId != bytes32(0)) {
+                set |= uint8(h);
+                held = true;
+            } else {
+                uint64 seq = s.liftSeqs[key][epoch];
+                if (seq > lastSeq) {
+                    lastSeq = seq;
+                    lastSet = uint8(h);
+                }
+            }
+        }
+        if (!held) set = lastSeq != 0 ? lastSet : b.restrictions;
+    }
+
+    /// @dev Whether `account` holds the suspended record, and the set of its suspensions of it since its last start.
+    function holdOf(T.Store storage s, bytes32 bindingId, T.Binding storage b, address account)
+        internal view returns (bool live, uint8 set)
+    {
+        uint256 h = s.holds[bindingId][account];
+        if (h == 0 || h >> 72 != s.recordStarts[bindingId]) return (false, 0);
+        bytes32 key = T.stopKey(b.adopter, b.subjectKey, b.specRegistry, b.specId, account);
+        live = s.stopEpochs[key] == uint64(h >> 8) && s.stops[key].bindingId != bytes32(0);
+        set = uint8(h);
+    }
+
     /// @dev The chain's part of the response set in force (Section 10.1): the union of the sets of every suspended
     ///      record among the binding and its ancestors. `broken` is true when some ancestor is not Active or outside
     ///      its window; `dead` is true when the binding or an ancestor is terminated or outside its window, and the
     ///      union is then empty (a chain that is not in force keeps no path open).
-    function chainSets(T.Store storage s, T.Binding storage b) internal view returns (uint8 union, bool broken, bool dead) {
-        if (b.state == T.BindingState.Suspended) union = b.restrictions;
+    function chainSets(T.Store storage s, bytes32 bindingId) internal view returns (uint8 union, bool broken, bool dead) {
+        T.Binding storage b = s.bindings[bindingId];
+        if (b.state == T.BindingState.Suspended) (union,) = recordSet(s, bindingId, b);
         if (b.state == T.BindingState.Terminated) dead = true;
         (bool notYet, bool expired) = inWindow(b);
         if (notYet || expired) dead = true;
@@ -131,7 +175,8 @@ library ASFEvaluation {
         while (pid != bytes32(0)) {
             T.Binding storage p = s.bindings[pid];
             if (p.state == T.BindingState.Suspended) {
-                union |= p.restrictions;
+                (uint8 ps,) = recordSet(s, pid, p);
+                union |= ps;
                 broken = true;
             } else if (p.state != T.BindingState.Active) {
                 dead = true;
@@ -165,8 +210,10 @@ library ASFEvaluation {
 
     /// @dev The response set in force for a clause's binding (Section 10.1): the chain's union and the named stops'
     ///      union together, or empty when the chain is not in force.
-    function inForce(T.Store storage s, T.Binding storage b, T.Clause memory clause) internal view returns (uint8) {
-        (uint8 chain,, bool dead) = chainSets(s, b);
+    function inForce(T.Store storage s, bytes32 bindingId, T.Binding storage b, T.Clause memory clause)
+        internal view returns (uint8)
+    {
+        (uint8 chain,, bool dead) = chainSets(s, bindingId);
         if (dead) return 0;
         (uint8 stops,) = namedStops(s, b, clause);
         return chain | stops;
@@ -197,7 +244,7 @@ library ASFEvaluation {
         if (b.state == T.BindingState.Suspended) {
             // the set in force includes the standing stops of the accounts the clause names, so that a record the
             // adopter suspended itself with a narrower set does not hide an intervener's wider stop (Section 10.1)
-            return (T.Verdict.NotSatisfied, T.Reason.Suspended, inForce(s, b, clause));
+            return (T.Verdict.NotSatisfied, T.Reason.Suspended, inForce(s, bindingId, b, clause));
         }
         (bool notYet, bool expired) = inWindow(b);
         if (notYet) return (T.Verdict.NotSatisfied, T.Reason.NotYetValid, 0);
@@ -239,11 +286,11 @@ library ASFEvaluation {
             // subject and the specification, through whichever binding it was recorded, so that holding a sibling
             // binding or terminating and adopting afresh does not escape it; the set returned is the set in force
             (, bool standing) = namedStops(s, b, clause);
-            if (standing) return (T.Verdict.NotSatisfied, T.Reason.StoppedByIntervener, inForce(s, b, clause));
+            if (standing) return (T.Verdict.NotSatisfied, T.Reason.StoppedByIntervener, inForce(s, bindingId, b, clause));
         }
         // ancestors: every binding this one is derived from must itself be satisfied now
-        (, bool broken,) = chainSets(s, b);
-        if (broken) return (T.Verdict.NotSatisfied, T.Reason.ParentNotSatisfied, inForce(s, b, clause));
+        (, bool broken,) = chainSets(s, bindingId);
+        if (broken) return (T.Verdict.NotSatisfied, T.Reason.ParentNotSatisfied, inForce(s, bindingId, b, clause));
         // the pinned specification registry must still be queryable; a dependency failure is Unknown, never a pass
         if (!supportsSpecRegistry(b.specRegistry)) {
             return (T.Verdict.Unknown, T.Reason.SpecRegistryUnavailable, 0);
