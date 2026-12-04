@@ -378,6 +378,83 @@
         "H": 500,
         "C_eff": 500
       }
+    },
+    {
+      "name": "7 a revoked binding's holder date stays applicable: genesis H=500 revoked at 300, successor (no H) governs; artifact at 600 -> H=500, refused",
+      "bindings": [
+        {
+          "name": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 100,
+          "content_address": "genesis-ca",
+          "holder_cutoff": 500
+        },
+        {
+          "name": "successor",
+          "pq_pubkey": "9a1f5b7c3e2d4a6b8c0d1e2f3a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c",
+          "binding_anchor_time": 300,
+          "content_address": "successor-ca"
+        }
+      ],
+      "revocations": [
+        {
+          "revokes_content_address": "genesis-ca",
+          "revocation_anchor_time": 300
+        }
+      ],
+      "artifact": {
+        "anchor_time": 600,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "expected": {
+        "resolved": "successor",
+        "resolution_reason": "resolved_at_anchor_time",
+        "rule": "post_cutoff_no_valid_companion",
+        "evidence": "refuted",
+        "decision": "REJECT",
+        "C": 1000,
+        "H": 500,
+        "C_eff": 500
+      }
+    },
+    {
+      "name": "7 control: the same revoked chain without a holder date admits the artifact at 600 classical-only (600 < C)",
+      "bindings": [
+        {
+          "name": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 100,
+          "content_address": "genesis-ca"
+        },
+        {
+          "name": "successor",
+          "pq_pubkey": "9a1f5b7c3e2d4a6b8c0d1e2f3a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c",
+          "binding_anchor_time": 300,
+          "content_address": "successor-ca"
+        }
+      ],
+      "revocations": [
+        {
+          "revokes_content_address": "genesis-ca",
+          "revocation_anchor_time": 300
+        }
+      ],
+      "artifact": {
+        "anchor_time": 600,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "expected": {
+        "resolved": "successor",
+        "resolution_reason": "resolved_at_anchor_time",
+        "rule": "anchored_before_cutoff",
+        "evidence": "verified",
+        "decision": "ADMIT",
+        "C": 1000,
+        "H": null,
+        "C_eff": 1000
+      }
     }
   ]
 }
