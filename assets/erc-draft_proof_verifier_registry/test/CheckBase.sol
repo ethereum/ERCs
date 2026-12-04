@@ -13,9 +13,9 @@ import {MockVerifier, ProofCheckHarness} from "./mocks/Mocks.sol";
 /// solo circuit (one lane) and a K=8 circuit (eight lanes), each with ten outputs per lane.
 ///
 /// The mocks stand in for EZKL-generated verifiers; tests on real proofs live in the reference
-/// implementation's repository. Each entry's allowance is sized as Test Cases recommends: 1.10
-/// times the gas the adapter uses on a valid proof as the first call in a transaction, rounded up
-/// to a thousand.
+/// implementation's repository. Each entry's floor is sized as the ERC recommends: 1.10 times the gas
+/// the adapter uses on a valid proof as the first call in a transaction, rounded up to a thousand.
+/// Checks supply exactly the floor unless a test says otherwise.
 abstract contract CheckBase is Test {
     uint32 internal constant OUTPUT_SIZE = 320; // 10 field elements per lane
     uint256 internal constant SOLO_WORK = 500_000; // gas a mock verifier spends before deciding
@@ -60,25 +60,27 @@ abstract contract CheckBase is Test {
 
         soloEntry = _entry(address(adapterV2), SOLO, 1, OUTPUT_SIZE, soloGas, SOLO_VK_HASH);
         k8Entry = _entry(address(adapterV2), K8, 8, OUTPUT_SIZE, k8Gas, K8_VK_HASH);
-        soloId = registry.register(soloEntry);
-        k8Id = registry.register(k8Entry);
+        soloId = registry.register(soloEntry, address(adapterV2), SOLO);
+        k8Id = registry.register(k8Entry, address(adapterV2), K8);
     }
 
     function _sized(uint256 firstCall) internal pure returns (uint32) {
         return uint32((firstCall * 110 / 100 + 999) / 1_000 * 1_000);
     }
 
-    function _entry(address adapter_, address target, uint32 lanes, uint32 outputSize, uint32 verifyGas, bytes32 vkHash)
-        internal
-        view
-        returns (VerifierEntry memory)
-    {
+    /// The entry for the code at `adapter_` and `target`. The addresses themselves are not in it.
+    function _entry(
+        address adapter_,
+        address target,
+        uint32 lanes,
+        uint32 outputSize,
+        uint32 minVerifyGas,
+        bytes32 vkHash
+    ) internal view returns (VerifierEntry memory) {
         return VerifierEntry({
-            adapter: adapter_,
             lanes: lanes,
             outputSize: outputSize,
-            verifyGas: verifyGas,
-            target: target,
+            minVerifyGas: minVerifyGas,
             adapterCodeHash: adapter_.codehash,
             targetCodeHash: target == address(0) ? bytes32(0) : target.codehash,
             vkHash: vkHash,
@@ -160,6 +162,21 @@ abstract contract CheckBase is Test {
         assembly ("memory-safe") {
             value := mload(add(add(data, 0x20), mul(index, 0x20)))
         }
+    }
+
+    /// Check through both entry points, which must agree; the common answer is returned.
+    function _check(
+        bytes32 id,
+        VerifierEntry memory e,
+        address adapter_,
+        address target,
+        uint256 verifyGas,
+        bytes32[] memory c,
+        bytes memory o,
+        bytes memory p
+    ) internal view returns (ProofStatus status) {
+        status = harness.checkWithEntry(id, e, adapter_, target, verifyGas, c, o, p);
+        _assertStatus(harness.checkById(id, adapter_, target, verifyGas, c, o, p), status);
     }
 
     function _assertStatus(ProofStatus actual, ProofStatus expected) internal pure {

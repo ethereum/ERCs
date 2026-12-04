@@ -16,27 +16,36 @@ enum ProofStatus {
 /// @title ProofCheck
 /// @notice The one place a proof is checked. Consumers call this and never see a proof system's
 /// own interface.
-/// @dev Rules a consumer can rely on:
-/// - `Valid` is returned only if the registered adapter, running the registered code against the
-///   registered target code, returned exactly one 32-byte word equal to 1.
-/// - `Invalid` is returned only for arguments that do not fit the entry, or if the adapter returned
-///   exactly one 32-byte word equal to 0 and left more than `verifyGas / 16` of its allowance unspent.
-/// - Everything else gives `Unverifiable`: an adapter that reverts, that runs out of gas, that
-///   returns anything else, or that returns 0 with `verifyGas / 16` or less unspent. A verifier
+/// @dev The caller names three things that are not part of the entry: `adapter` and `target`, live
+/// copies of the code the entry names, and `verifyGas`, the gas handed to the adapter. They normally
+/// come from whoever presents the proof.
+///
+/// Rules a consumer can rely on:
+/// - `Valid` is returned only if an adapter with the registered code, running against a target with
+///   the registered code, returned exactly one 32-byte word equal to 1.
+/// - `Invalid` is returned only for arguments that do not fit the entry, or if that adapter returned
+///   exactly one 32-byte word equal to 0 and left more than `verifyGas / 16` of its gas unspent.
+/// - Everything else gives `Unverifiable`: a copy that does not have the registered code, an adapter
+///   that reverts, that runs out of gas, that returns anything else, or that returns 0 with
+///   `verifyGas / 16` or less unspent. A verifier
 ///   may reject by reverting with no data, which looks the same as running out of gas. Exhaustion
 ///   below `d` nested calls that each forward all their gas leaves about
 ///   `verifyGas * (1 - (63/64)^d)` unspent (EIP-150): 1.1% at d = 1, 3.0% at 2, 4.5% at 3, 6.0% at
 ///   4, all under 1/16 (6.25%). A precompile given bad input also consumes all the gas it is given.
 ///   An entry whose verifier nests calls deeper than 4 below the adapter must therefore not be
-///   registered. None of these can make this function revert. A gas repricing can therefore never turn a valid proof into
-///   `Invalid`; an entry whose allowance has become too small answers `Unverifiable`.
-/// - The adapter is always given the full `verifyGas` of the entry. If the caller cannot spare
-///   that much, the call reverts with `InsufficientGasForVerifier` instead of running the check
-///   short of gas, so whoever submits the transaction cannot turn a valid proof into `Invalid`
-///   by under-funding it.
+///   registered. None of these can make this function revert. A gas repricing can therefore never
+///   turn a valid proof into `Invalid`: an amount that has become too small gives `Unverifiable`, and
+///   the same proof can be checked with more.
+/// - The adapter is always given `verifyGas` in full. If that is below the entry's `minVerifyGas`, the
+///   call reverts with `GasBelowMinimum`; if the transaction cannot spare it, with
+///   `InsufficientGasForVerifier`. The check never runs short of the gas it was told to use, so
+///   whoever submits the transaction cannot turn a valid proof into `Invalid` by under-funding it.
 library ProofCheck {
-    /// @notice The transaction did not carry enough gas to give the verifier its full allowance.
-    error InsufficientGasForVerifier(uint256 required, uint256 available);
+    /// @notice The transaction did not carry enough gas to give the adapter `verifyGas` in full.
+    error InsufficientGasForVerifier(uint256 verifyGas, uint256 available);
+
+    /// @notice The caller named less gas than the entry's floor.
+    error GasBelowMinimum(uint256 minVerifyGas, uint256 verifyGas);
 
     /// @dev Gas kept back on top of the 64/63 forwarding rule: the call itself and the few
     /// operations between the check and the call.
@@ -45,33 +54,42 @@ library ProofCheck {
     /// @notice Check a proof against a registered verifier, with the entry supplied by the caller.
     /// @dev The cheap path: one storage read in the registry authenticates `e`. An entry that does
     /// not hash to the registered one is treated like an unknown verifier.
-    /// @return `Unverifiable` if `verifierId` is unknown, `e` is not its entry, or the adapter or
-    /// target no longer has the registered code; otherwise as `_call` classifies the answer.
+    /// @param adapter   A live copy of the adapter.
+    /// @param target    A live copy of the verifier contract, or `address(0)` if the entry has none.
+    /// @param verifyGas Gas handed to the adapter; at least `e.minVerifyGas`.
+    /// @return `Unverifiable` if `verifierId` is unknown, `e` is not its entry, or `adapter` or
+    /// `target` does not have the registered code; otherwise as `_call` classifies the answer.
     function check(
         IVerifierRegistry registry,
         bytes32 verifierId,
         VerifierEntry calldata e,
+        address adapter,
+        address target,
+        uint256 verifyGas,
         bytes32[] calldata commitments,
         bytes calldata outputs,
         bytes calldata proof
     ) internal view returns (ProofStatus) {
         bytes32 registered = registry.entryHash(verifierId);
         if (registered == bytes32(0) || registered != keccak256(abi.encode(e))) return ProofStatus.Unverifiable;
-        return _run(e, commitments, outputs, proof);
+        return _run(e, adapter, target, verifyGas, commitments, outputs, proof);
     }
 
     /// @notice Check a proof against a registered verifier, loading the entry from the registry.
-    /// @dev Same result as the other overload; costs six more storage reads.
+    /// @dev Same result as the other overload; costs four more storage reads.
     function check(
         IVerifierRegistry registry,
         bytes32 verifierId,
+        address adapter,
+        address target,
+        uint256 verifyGas,
         bytes32[] calldata commitments,
         bytes calldata outputs,
         bytes calldata proof
     ) internal view returns (ProofStatus) {
         VerifierEntry memory e = registry.entry(verifierId);
-        if (e.adapter == address(0)) return ProofStatus.Unverifiable;
-        return _run(e, commitments, outputs, proof);
+        if (e.adapterCodeHash == bytes32(0)) return ProofStatus.Unverifiable;
+        return _run(e, adapter, target, verifyGas, commitments, outputs, proof);
     }
 
     /// @notice One-lane form of the cheap path, for a caller that holds its single commitment as a
@@ -82,17 +100,25 @@ library ProofCheck {
         IVerifierRegistry registry,
         bytes32 verifierId,
         VerifierEntry calldata e,
+        address adapter,
+        address target,
+        uint256 verifyGas,
         bytes32 commitment,
         bytes calldata output,
         bytes calldata proof
     ) internal view returns (ProofStatus) {
         bytes32 registered = registry.entryHash(verifierId);
         if (registered == bytes32(0) || registered != keccak256(abi.encode(e))) return ProofStatus.Unverifiable;
-        if (!_codeMatches(e)) return ProofStatus.Unverifiable;
+        if (!_codeMatches(e, adapter, target)) return ProofStatus.Unverifiable;
         if (e.lanes != 1 || output.length != e.outputSize) return ProofStatus.Invalid;
         bytes32[] memory commitments = new bytes32[](1);
         commitments[0] = commitment;
-        return _call(e, abi.encodeCall(IProofAdapter.verify, (e.target, e.outputSize, commitments, output, proof)));
+        return _call(
+            e,
+            adapter,
+            verifyGas,
+            abi.encodeCall(IProofAdapter.verify, (target, e.outputSize, commitments, output, proof))
+        );
     }
 
     /// @notice `checkOne` for arguments held in memory, for example an entry loaded from the
@@ -102,50 +128,74 @@ library ProofCheck {
         IVerifierRegistry registry,
         bytes32 verifierId,
         VerifierEntry memory e,
+        address adapter,
+        address target,
+        uint256 verifyGas,
         bytes32 commitment,
         bytes memory output,
         bytes memory proof
     ) internal view returns (ProofStatus) {
         bytes32 registered = registry.entryHash(verifierId);
         if (registered == bytes32(0) || registered != keccak256(abi.encode(e))) return ProofStatus.Unverifiable;
-        if (!_codeMatches(e)) return ProofStatus.Unverifiable;
+        if (!_codeMatches(e, adapter, target)) return ProofStatus.Unverifiable;
         if (e.lanes != 1 || output.length != e.outputSize) return ProofStatus.Invalid;
         bytes32[] memory commitments = new bytes32[](1);
         commitments[0] = commitment;
-        return _call(e, abi.encodeCall(IProofAdapter.verify, (e.target, e.outputSize, commitments, output, proof)));
+        return _call(
+            e,
+            adapter,
+            verifyGas,
+            abi.encodeCall(IProofAdapter.verify, (target, e.outputSize, commitments, output, proof))
+        );
     }
 
-    function _run(VerifierEntry memory e, bytes32[] calldata commitments, bytes calldata outputs, bytes calldata proof)
-        private
-        view
-        returns (ProofStatus)
-    {
-        if (!_codeMatches(e)) return ProofStatus.Unverifiable;
+    function _run(
+        VerifierEntry memory e,
+        address adapter,
+        address target,
+        uint256 verifyGas,
+        bytes32[] calldata commitments,
+        bytes calldata outputs,
+        bytes calldata proof
+    ) private view returns (ProofStatus) {
+        if (!_codeMatches(e, adapter, target)) return ProofStatus.Unverifiable;
 
         if (commitments.length != e.lanes || outputs.length != uint256(e.lanes) * e.outputSize) {
             return ProofStatus.Invalid;
         }
 
-        return _call(e, abi.encodeCall(IProofAdapter.verify, (e.target, e.outputSize, commitments, outputs, proof)));
+        return _call(
+            e,
+            adapter,
+            verifyGas,
+            abi.encodeCall(IProofAdapter.verify, (target, e.outputSize, commitments, outputs, proof))
+        );
     }
 
-    /// @dev The code that will run must be the code that was registered. Reading the hashes also
-    /// warms both accounts for the calls that follow.
-    function _codeMatches(VerifierEntry memory e) private view returns (bool) {
-        if (e.adapter.codehash != e.adapterCodeHash) return false;
-        return e.target == address(0) || e.target.codehash == e.targetCodeHash;
+    /// @dev The code that will run must be the registered code, at whatever addresses the caller
+    /// named. Reading the hashes also warms both accounts for the calls that follow.
+    function _codeMatches(VerifierEntry memory e, address adapter, address target) private view returns (bool) {
+        if (adapter.codehash != e.adapterCodeHash) return false;
+        // An entry without a target asks for address(0) itself: an account that does not exist also
+        // has code hash 0.
+        if (e.targetCodeHash == bytes32(0)) return target == address(0);
+        return target.codehash == e.targetCodeHash;
     }
 
-    /// @dev Call the adapter with exactly its allowance and classify its answer.
-    function _call(VerifierEntry memory e, bytes memory callData) private view returns (ProofStatus) {
-        // A call can pass on at most 63/64 of the gas that is left. Require enough that the
-        // adapter receives `verifyGas` in full.
-        uint256 allowance = e.verifyGas;
-        uint256 required = allowance + allowance / 63 + CALL_MARGIN;
+    /// @dev Call the adapter with exactly `verifyGas` and classify its answer against that amount.
+    function _call(VerifierEntry memory e, address adapter, uint256 verifyGas, bytes memory callData)
+        private
+        view
+        returns (ProofStatus)
+    {
+        if (verifyGas < e.minVerifyGas) revert GasBelowMinimum(e.minVerifyGas, verifyGas);
+        // A call can pass on at most 63/64 of the gas that is left. Require enough that the adapter
+        // receives `verifyGas` in full. Written so that no `verifyGas` can overflow.
         uint256 available = gasleft();
-        if (available < required) revert InsufficientGasForVerifier(required, available);
+        if (verifyGas > available || available - verifyGas < verifyGas / 63 + CALL_MARGIN) {
+            revert InsufficientGasForVerifier(verifyGas, available);
+        }
 
-        address adapter = e.adapter;
         bool answered;
         uint256 word;
         uint256 used;
@@ -154,7 +204,7 @@ library ProofCheck {
             // this word in full.
             mstore(0x00, 0)
             let before := gas()
-            let success := staticcall(allowance, adapter, add(callData, 0x20), mload(callData), 0x00, 0x20)
+            let success := staticcall(verifyGas, adapter, add(callData, 0x20), mload(callData), 0x00, 0x20)
             used := sub(before, gas())
             answered := and(success, eq(returndatasize(), 0x20))
             word := mload(0x00)
@@ -163,7 +213,7 @@ library ProofCheck {
         if (word == 1) return ProofStatus.Valid;
         // `used` also counts the few gas units of the call instruction itself, which errs towards
         // Unverifiable, never towards Invalid.
-        if (word == 0 && used < allowance - allowance / 16) return ProofStatus.Invalid;
+        if (word == 0 && used < verifyGas - verifyGas / 16) return ProofStatus.Invalid;
         return ProofStatus.Unverifiable;
     }
 }

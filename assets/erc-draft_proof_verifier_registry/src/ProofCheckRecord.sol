@@ -13,8 +13,11 @@ import {ProofCheck, ProofStatus} from "./ProofCheck.sol";
 ///   `Invalid` under `recordKey(verifierId, inputCommitment, keccak256(abi.encode(output, proof)))`.
 ///   An `Unverifiable` check stores nothing and emits nothing, so the same bytes can be presented
 ///   again once they can be checked.
-/// - A stored result never changes: an entry's code cannot change, so the check is deterministic,
-///   and a key that already holds a result is answered from storage without running the check.
+/// - The caller names the copies of the adapter and the verifier and the gas. None of them is in the
+///   key: no choice of copies or gas turns one definite answer into the other, and a poor choice
+///   reverts or gives `Unverifiable`, which is not stored.
+/// - A stored result never changes: a key that already holds a result is answered from storage
+///   without running the check.
 /// - A key with no record reads `Unverifiable`, the zero value of `ProofStatus`.
 /// - The input commitment is in the key in the clear, beside the verifier id. A consumer can tie a
 ///   record to a payment only through terms the payer signed; a key that hid the commitment inside
@@ -29,17 +32,24 @@ contract ProofCheckRecord is IProofCheckRecord {
     }
 
     /// @inheritdoc IProofCheckRecord
-    function recordCheck(bytes32 verifierId, bytes32 inputCommitment, bytes calldata output, bytes calldata proof)
-        external
-        returns (ProofStatus)
-    {
+    function recordCheck(
+        bytes32 verifierId,
+        address adapter,
+        address target,
+        uint256 verifyGas,
+        bytes32 inputCommitment,
+        bytes calldata output,
+        bytes calldata proof
+    ) external returns (ProofStatus) {
         bytes32 key = recordKey(verifierId, inputCommitment, keccak256(abi.encode(output, proof)));
         ProofStatus r = _recorded[key];
         if (r != ProofStatus.Unverifiable) return r;
 
         VerifierEntry memory e = registry.entry(verifierId);
-        if (e.adapter == address(0)) return ProofStatus.Unverifiable;
-        ProofStatus s = ProofCheck.checkOneInMemory(registry, verifierId, e, inputCommitment, output, proof);
+        if (e.adapterCodeHash == bytes32(0)) return ProofStatus.Unverifiable;
+        ProofStatus s = ProofCheck.checkOneInMemory(
+            registry, verifierId, e, adapter, target, verifyGas, inputCommitment, output, proof
+        );
         if (s == ProofStatus.Unverifiable) return s;
 
         _recorded[key] = s;

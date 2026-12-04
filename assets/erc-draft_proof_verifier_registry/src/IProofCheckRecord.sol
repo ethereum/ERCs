@@ -14,9 +14,18 @@ interface IProofCheckRecord {
     );
 
     /// @notice Check a one-lane proof and record Valid or Invalid. Anyone may call this.
-    function recordCheck(bytes32 verifierId, bytes32 inputCommitment, bytes calldata output, bytes calldata proof)
-        external
-        returns (ProofStatus);
+    /// @param adapter   A live copy of the adapter.
+    /// @param target    A live copy of the verifier contract, or `address(0)` if the entry has none.
+    /// @param verifyGas Gas handed to the adapter; at least the entry's `minVerifyGas`.
+    function recordCheck(
+        bytes32 verifierId,
+        address adapter,
+        address target,
+        uint256 verifyGas,
+        bytes32 inputCommitment,
+        bytes calldata output,
+        bytes calldata proof
+    ) external returns (ProofStatus);
 
     /// @notice The recorded outcome under `key`; Unverifiable (0) if none.
     function recorded(bytes32 key) external view returns (ProofStatus);

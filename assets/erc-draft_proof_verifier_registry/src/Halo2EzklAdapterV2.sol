@@ -13,7 +13,7 @@ import {IProofAdapter} from "./IProofAdapter.sol";
 /// adapter leaves about `(1 - (63/64)^d)` of the gas unspent: 1.1% at d = 1 (the verifier itself),
 /// 3.0% at 2 (the verifier calling a precompile), 4.5% at 3, 6.0% at 4, all under 1/16 (6.25%). A
 /// precompile given bad input also consumes all the gas it is given. A genuine rejection leaves
-/// more than 1/16 when the entry's allowance is at least 1.10 times the verifier's valid path.
+/// more than 1/16 when the gas supplied to the check is at least 1.10 times the verifier's valid path.
 /// Verifiers that nest calls deeper than 4 below this adapter must not be registered with it.
 ///
 /// @dev Everything that is specific to that proof system lives here and nowhere else:

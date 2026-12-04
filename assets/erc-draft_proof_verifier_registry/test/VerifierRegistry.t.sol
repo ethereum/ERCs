@@ -19,7 +19,14 @@ contract VerifierRegistryTest is CheckBase {
     function _id(bytes32 system, VerifierEntry memory e) internal pure returns (bytes32) {
         return keccak256(
             abi.encode(
-                system, e.vkHash, e.targetCodeHash, e.adapterCodeHash, e.lanes, e.outputSize, e.verifyGas, e.emptyLane
+                system,
+                e.vkHash,
+                e.targetCodeHash,
+                e.adapterCodeHash,
+                e.lanes,
+                e.outputSize,
+                e.minVerifyGas,
+                e.emptyLane
             )
         );
     }
@@ -39,8 +46,8 @@ contract VerifierRegistryTest is CheckBase {
             expectedId,
             SOLO_VK_HASH,
             SOLO,
-            soloEntry.adapter,
-            soloEntry.adapter.codehash,
+            address(adapterV2),
+            address(adapterV2).codehash,
             SOLO.codehash,
             EZKL,
             1,
@@ -48,7 +55,7 @@ contract VerifierRegistryTest is CheckBase {
             soloGas,
             bytes32(0)
         );
-        bytes32 id = fresh.register(soloEntry);
+        bytes32 id = fresh.register(soloEntry, address(adapterV2), SOLO);
 
         assertEq(id, expectedId);
         assertTrue(fresh.exists(id));
@@ -66,7 +73,7 @@ contract VerifierRegistryTest is CheckBase {
     function test_anyone_can_register() public {
         VerifierRegistry fresh = new VerifierRegistry();
         vm.prank(makeAddr("stranger"));
-        bytes32 id = fresh.register(k8Entry);
+        bytes32 id = fresh.register(k8Entry, address(adapterV2), K8);
         assertTrue(fresh.exists(id));
     }
 
@@ -75,7 +82,7 @@ contract VerifierRegistryTest is CheckBase {
         assertFalse(registry.exists(unknown));
         assertEq(registry.entryHash(unknown), bytes32(0));
         VerifierEntry memory e = registry.entry(unknown);
-        assertEq(e.adapter, address(0));
+        assertEq(e.adapterCodeHash, bytes32(0));
         assertEq(e.lanes, 0);
     }
 
@@ -83,25 +90,27 @@ contract VerifierRegistryTest is CheckBase {
 
     function test_registering_the_same_entry_again_reverts() public {
         vm.expectRevert(abi.encodeWithSelector(IVerifierRegistry.AlreadyRegistered.selector, soloId));
-        registry.register(soloEntry);
+        registry.register(soloEntry, address(adapterV2), SOLO);
 
         vm.prank(makeAddr("stranger"));
         vm.expectRevert(abi.encodeWithSelector(IVerifierRegistry.AlreadyRegistered.selector, soloId));
-        registry.register(soloEntry);
+        registry.register(soloEntry, address(adapterV2), SOLO);
     }
 
-    /// The same code at other addresses has the same id, so it cannot be registered a second time,
-    /// and the attempt leaves the first entry as it was.
-    function test_same_code_at_other_addresses_cannot_replace_an_entry() public {
+    /// The same code at other addresses is the same entry: one id, whichever copies are shown.
+    function test_same_code_at_other_addresses_is_the_same_entry() public {
         address otherTarget = makeAddr("second copy of the solo verifier");
         vm.etch(otherTarget, SOLO.code);
         Halo2EzklAdapterV2 otherAdapter = new Halo2EzklAdapterV2();
-        VerifierEntry memory copy =
-            _entry(address(otherAdapter), otherTarget, 1, OUTPUT_SIZE, soloGas, SOLO_VK_HASH);
-        assertEq(_id(EZKL, copy), soloId, "same content, same id");
+        VerifierEntry memory copy = _entry(address(otherAdapter), otherTarget, 1, OUTPUT_SIZE, soloGas, SOLO_VK_HASH);
+        _assertSame(copy, soloEntry);
+
+        VerifierRegistry fresh = new VerifierRegistry();
+        assertEq(fresh.register(copy, address(otherAdapter), otherTarget), soloId, "same content, same id");
+        assertEq(fresh.entryHash(soloId), registry.entryHash(soloId), "same entry");
 
         vm.expectRevert(abi.encodeWithSelector(IVerifierRegistry.AlreadyRegistered.selector, soloId));
-        registry.register(copy);
+        registry.register(copy, address(otherAdapter), otherTarget);
 
         _assertSame(registry.entry(soloId), soloEntry);
         assertEq(registry.entryHash(soloId), keccak256(abi.encode(soloEntry)));
@@ -117,18 +126,18 @@ contract VerifierRegistryTest is CheckBase {
         VerifierEntry memory a = _entry(yes, SOLO, 1, OUTPUT_SIZE, soloGas, SOLO_VK_HASH);
         VerifierEntry memory b = _entry(no, SOLO, 1, OUTPUT_SIZE, soloGas, SOLO_VK_HASH);
 
-        bytes32 idA = registry.register(a);
-        bytes32 idB = registry.register(b);
+        bytes32 idA = registry.register(a, yes, SOLO);
+        bytes32 idB = registry.register(b, no, SOLO);
 
         assertTrue(idA != idB, "adapters with different code share an id");
         assertTrue(idA != soloId && idB != soloId);
         assertEq(idA, _id(TEST_PROOF_SYSTEM, a));
         assertEq(idB, _id(TEST_PROOF_SYSTEM, b));
-        assertEq(registry.entry(idA).adapter, yes);
-        assertEq(registry.entry(idB).adapter, no);
+        assertEq(registry.entry(idA).adapterCodeHash, yes.codehash);
+        assertEq(registry.entry(idB).adapterCodeHash, no.codehash);
     }
 
-    function test_every_field_but_the_addresses_changes_the_id() public {
+    function test_every_field_changes_the_id() public {
         VerifierEntry memory e = soloEntry;
         bytes32 base = registry.computeId(EZKL, e);
 
@@ -141,8 +150,8 @@ contract VerifierRegistryTest is CheckBase {
         e.outputSize = 352;
         assertTrue(registry.computeId(EZKL, e) != base, "outputSize");
         e = soloEntry;
-        e.verifyGas = soloGas + 1;
-        assertTrue(registry.computeId(EZKL, e) != base, "verifyGas");
+        e.minVerifyGas = soloGas + 1;
+        assertTrue(registry.computeId(EZKL, e) != base, "minVerifyGas");
         e = soloEntry;
         e.emptyLane = bytes32(uint256(1));
         assertTrue(registry.computeId(EZKL, e) != base, "emptyLane");
@@ -153,22 +162,17 @@ contract VerifierRegistryTest is CheckBase {
         e.adapterCodeHash = keccak256("other adapter code");
         assertTrue(registry.computeId(EZKL, e) != base, "adapterCodeHash");
         assertTrue(registry.computeId(TEST_PROOF_SYSTEM, soloEntry) != base, "proofSystem");
-
-        e = soloEntry;
-        e.adapter = makeAddr("elsewhere");
-        e.target = makeAddr("elsewhere too");
-        assertEq(registry.computeId(EZKL, e), base, "addresses are not part of the id");
     }
 
-    /// An entry that differs only in the gas allowance is a different verifier. Nobody can spoil
-    /// an id for others by registering it first with an allowance that is too small or too large.
-    function test_gas_allowance_is_part_of_the_id() public {
+    /// An entry that differs only in the gas floor is a different verifier. Nobody can spoil an id for
+    /// others by registering it first with a floor that is too low or too high.
+    function test_gas_floor_is_part_of_the_id() public {
         VerifierEntry memory tooSmall = soloEntry;
-        tooSmall.verifyGas = 1;
-        bytes32 id = registry.register(tooSmall);
+        tooSmall.minVerifyGas = 1;
+        bytes32 id = registry.register(tooSmall, address(adapterV2), SOLO);
         assertTrue(id != soloId);
-        assertEq(registry.entry(soloId).verifyGas, soloGas);
-        assertEq(registry.entry(id).verifyGas, 1);
+        assertEq(registry.entry(soloId).minVerifyGas, soloGas);
+        assertEq(registry.entry(id).minVerifyGas, 1);
     }
 
     // ── Code must be what the entry declares ────────────────────────────────────────────────────
@@ -185,7 +189,7 @@ contract VerifierRegistryTest is CheckBase {
                 address(adapterV2).codehash
             )
         );
-        registry.register(e);
+        registry.register(e, address(adapterV2), SOLO);
     }
 
     function test_wrong_target_code_hash_reverts() public {
@@ -195,7 +199,7 @@ contract VerifierRegistryTest is CheckBase {
         vm.expectRevert(
             abi.encodeWithSelector(IVerifierRegistry.CodeHashMismatch.selector, SOLO, K8.codehash, SOLO.codehash)
         );
-        registry.register(e);
+        registry.register(e, address(adapterV2), SOLO);
     }
 
     function test_account_without_code_reverts() public {
@@ -204,17 +208,15 @@ contract VerifierRegistryTest is CheckBase {
 
         VerifierEntry memory e = soloEntry;
         e.vkHash = keccak256("fresh");
-        e.target = empty;
         e.targetCodeHash = empty.codehash;
         vm.expectRevert(abi.encodeWithSelector(IVerifierRegistry.NoCode.selector, empty));
-        registry.register(e);
+        registry.register(e, address(adapterV2), empty);
 
         e = soloEntry;
         e.vkHash = keccak256("fresh");
-        e.adapter = empty;
         e.adapterCodeHash = empty.codehash;
         vm.expectRevert(abi.encodeWithSelector(IVerifierRegistry.NoCode.selector, empty));
-        registry.register(e);
+        registry.register(e, empty, SOLO);
     }
 
     /// An account whose code is an EIP-7702 delegation designator keeps the same code hash while
@@ -225,43 +227,42 @@ contract VerifierRegistryTest is CheckBase {
 
         VerifierEntry memory e = soloEntry;
         e.vkHash = keccak256("fresh");
-        e.target = delegated;
         e.targetCodeHash = delegated.codehash;
         vm.expectRevert(abi.encodeWithSelector(IVerifierRegistry.DelegatedAccount.selector, delegated));
-        registry.register(e);
+        registry.register(e, address(adapterV2), delegated);
 
         e = soloEntry;
         e.vkHash = keccak256("fresh");
-        e.adapter = delegated;
         e.adapterCodeHash = delegated.codehash;
         vm.expectRevert(abi.encodeWithSelector(IVerifierRegistry.DelegatedAccount.selector, delegated));
-        registry.register(e);
+        registry.register(e, delegated, SOLO);
     }
 
     // ── Malformed entries ───────────────────────────────────────────────────────────────────────
 
     function test_target_hash_without_target_reverts() public {
-        VerifierEntry memory e = _entry(address(new AlwaysTrueAdapter()), address(0), 1, 32, 100_000, bytes32(0));
+        address a = address(new AlwaysTrueAdapter());
+        VerifierEntry memory e = _entry(a, address(0), 1, 32, 100_000, bytes32(0));
         e.targetCodeHash = keccak256("something");
         vm.expectRevert(IVerifierRegistry.TargetHashWithoutTarget.selector);
-        registry.register(e);
+        registry.register(e, a, address(0));
 
         e.targetCodeHash = bytes32(0);
-        bytes32 id = registry.register(e);
-        assertEq(registry.entry(id).target, address(0), "an adapter that needs no target can be registered");
+        bytes32 id = registry.register(e, a, address(0));
+        assertTrue(registry.exists(id), "an adapter that needs no target can be registered");
     }
 
     function test_zero_lanes_reverts() public {
         VerifierEntry memory e = soloEntry;
         e.lanes = 0;
         vm.expectRevert(IVerifierRegistry.ZeroLanes.selector);
-        registry.register(e);
+        registry.register(e, address(adapterV2), SOLO);
     }
 
     function test_zero_verify_gas_reverts() public {
         VerifierEntry memory e = soloEntry;
-        e.verifyGas = 0;
+        e.minVerifyGas = 0;
         vm.expectRevert(IVerifierRegistry.ZeroVerifyGas.selector);
-        registry.register(e);
+        registry.register(e, address(adapterV2), SOLO);
     }
 }

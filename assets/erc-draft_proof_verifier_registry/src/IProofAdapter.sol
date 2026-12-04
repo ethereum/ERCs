@@ -4,7 +4,8 @@ pragma solidity ^0.8.24;
 /// @title IProofAdapter
 /// @notice A proof-system adapter. One deployment serves every verifying key of its proof system.
 /// @dev An adapter holds no state and reads none: what it answers must depend on its code, its
-/// arguments and the code of `target` only. Consumers identify an adapter by its code hash.
+/// arguments and the code of `target` only. Consumers identify an adapter by its code hash, and
+/// whoever runs a check chooses which deployed copy of it is called.
 ///
 /// The statement checked is the same for every proof system. For each lane `i`:
 /// "the circuit behind `target` maps the input committed to by `commitments[i]` to
@@ -22,7 +23,7 @@ interface IProofAdapter {
     /// when it cannot tell a rejection from a failure of `target`, for example because `target`
     /// ran out of gas. `ProofCheck` reads a single 32-byte `1` as Valid, a `0` returned with gas to
     /// spare as Invalid, and anything else (a revert, running out of gas, any other answer, a `0`
-    /// after nearly the whole allowance was used) as Unverifiable.
+    /// after nearly all of the gas it was given was used) as Unverifiable.
     function verify(
         address target,
         uint32 outputSize,

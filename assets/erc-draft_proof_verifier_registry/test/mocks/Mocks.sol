@@ -94,6 +94,20 @@ contract ExactCalldataTarget {
     }
 }
 
+/// Accepts the proof whose first word is in its storage. A target must not read state; this one shows
+/// why.
+contract StatefulTarget {
+    bytes32 private key;
+
+    constructor(bytes32 key_) {
+        key = key_;
+    }
+
+    function verifyProof(bytes calldata proof, uint256[] calldata) external view returns (bool) {
+        return bytes32(proof) == key;
+    }
+}
+
 // ── Stand-ins for an adapter ────────────────────────────────────────────────────────────────────
 
 bytes32 constant TEST_PROOF_SYSTEM = keccak256("test/constant");
@@ -234,11 +248,13 @@ contract MockVerifier {
 /// `1`, even when the target ran out of gas. Only the check's step 6 stands between its exhaustion
 /// and `Invalid`.
 contract AnswersFalseAdapter is IProofAdapter {
-    function verify(address target, uint32, bytes32[] calldata commitments, bytes calldata outputs, bytes calldata proof)
-        external
-        view
-        returns (bool ok)
-    {
+    function verify(
+        address target,
+        uint32,
+        bytes32[] calldata commitments,
+        bytes calldata outputs,
+        bytes calldata proof
+    ) external view returns (bool ok) {
         uint256 n = outputs.length / 32;
         uint256[] memory instances = new uint256[](commitments.length + n);
         for (uint256 i = 0; i < commitments.length; i++) {
@@ -269,18 +285,25 @@ contract ProofCheckHarness {
     function checkWithEntry(
         bytes32 verifierId,
         VerifierEntry calldata e,
+        address adapter,
+        address target,
+        uint256 verifyGas,
         bytes32[] calldata commitments,
         bytes calldata outputs,
         bytes calldata proof
     ) external view returns (ProofStatus) {
-        return ProofCheck.check(registry, verifierId, e, commitments, outputs, proof);
+        return ProofCheck.check(registry, verifierId, e, adapter, target, verifyGas, commitments, outputs, proof);
     }
 
-    function checkById(bytes32 verifierId, bytes32[] calldata commitments, bytes calldata outputs, bytes calldata proof)
-        external
-        view
-        returns (ProofStatus)
-    {
-        return ProofCheck.check(registry, verifierId, commitments, outputs, proof);
+    function checkById(
+        bytes32 verifierId,
+        address adapter,
+        address target,
+        uint256 verifyGas,
+        bytes32[] calldata commitments,
+        bytes calldata outputs,
+        bytes calldata proof
+    ) external view returns (ProofStatus) {
+        return ProofCheck.check(registry, verifierId, adapter, target, verifyGas, commitments, outputs, proof);
     }
 }

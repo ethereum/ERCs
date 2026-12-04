@@ -11,7 +11,7 @@ import {AnswersFalseAdapter} from "./mocks/Mocks.sol";
 // A verifier that runs out of gas must never read as Invalid. The exhaustion chains below are the
 // probe's in the ERC's Test Cases:
 // `d` counts the nested calls that forward all their gas, starting with the adapter's call to its
-// target. Exhaustion at depth d leaves about allowance * (1 - (63/64)^d) unspent: 1.1%, 3.0%, 4.5%,
+// target. Exhaustion at depth d leaves about gas * (1 - (63/64)^d) unspent: 1.1%, 3.0%, 4.5%,
 // 6.0%, 7.5% for d = 1..5. The threshold is 1/16 (6.25%), so chains up to d = 4 read as
 // Unverifiable, and d = 5 is the depth that must not be registered.
 
@@ -59,7 +59,7 @@ contract PrecompileCaller {
             let ptr := mload(0x40)
             switch p
             case 0 {
-                // MODEXP, 1024-byte base, exponent and modulus, all bits set: far above any allowance.
+                // MODEXP, 1024-byte base, exponent and modulus, all bits set: far above any amount supplied here.
                 mstore(ptr, 1024)
                 mstore(add(ptr, 0x20), 1024)
                 mstore(add(ptr, 0x40), 1024)
@@ -120,7 +120,7 @@ contract LeaveGasTarget {
 }
 
 contract OutOfGasClassificationTest is CheckBase {
-    uint32 internal constant PROBE_ALLOWANCE = 600_000;
+    uint32 internal constant PROBE_GAS = 600_000;
 
     AnswersFalseAdapter internal answersFalse;
 
@@ -129,21 +129,12 @@ contract OutOfGasClassificationTest is CheckBase {
         answersFalse = new AnswersFalseAdapter();
     }
 
-    function _check(bytes32 id, VerifierEntry memory e, bytes32[] memory c, bytes memory o, bytes memory p)
-        internal
-        view
-        returns (ProofStatus status)
-    {
-        status = harness.checkWithEntry(id, e, c, o, p);
-        _assertStatus(harness.checkById(id, c, o, p), status);
-    }
-
-    /// Register `target` behind `adapter_` with the probe's allowance and check the solo statement.
+    /// Register `target` behind `adapter_` with the probe's gas and check the solo statement.
     function _checkTarget(address adapter_, address target) internal returns (ProofStatus) {
-        VerifierEntry memory e = _entry(adapter_, target, 1, OUTPUT_SIZE, PROBE_ALLOWANCE, bytes32(0));
-        bytes32 id = registry.register(e);
+        VerifierEntry memory e = _entry(adapter_, target, 1, OUTPUT_SIZE, PROBE_GAS, bytes32(0));
+        bytes32 id = registry.register(e, adapter_, target);
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
-        return _check(id, e, c, o, p);
+        return _check(id, e, adapter_, target, PROBE_GAS, c, o, p);
     }
 
     function _chains() internal returns (address[7] memory t, string[7] memory label) {
@@ -189,7 +180,7 @@ contract OutOfGasClassificationTest is CheckBase {
         bytes memory call;
         for (uint256 i = 0; i < 6; i++) {
             call = abi.encodeCall(IProofAdapter.verify, (t[i], OUTPUT_SIZE, c, o, p));
-            (bool ok, bytes memory ret) = address(adapterV2).staticcall{gas: PROBE_ALLOWANCE}(call);
+            (bool ok, bytes memory ret) = address(adapterV2).staticcall{gas: PROBE_GAS}(call);
             assertFalse(ok, label[i]);
             assertEq(bytes4(ret), Halo2EzklAdapterV2.TargetGasExhausted.selector, label[i]);
         }
@@ -205,18 +196,19 @@ contract OutOfGasClassificationTest is CheckBase {
 
     // ── The 1/16 boundary ───────────────────────────────────────────────────────────────────────
 
-    /// An adapter that answers `false` with `keep` gas left. Sweeping `keep` across allowance / 16,
+    /// An adapter that answers `false` with `keep` gas left. Sweeping `keep` across 1/16 of the supplied gas,
     /// the answer must turn from Unverifiable to Invalid exactly once, within a few hundred gas of
     /// the line: below it, a `false` cannot be told from exhaustion.
-    function test_check_boundary_is_one_sixteenth_of_the_allowance() public {
-        uint32 allowance = PROBE_ALLOWANCE;
-        uint256 line = allowance / 16;
+    function test_check_boundary_is_one_sixteenth_of_the_supplied_gas() public {
+        // The floor is a tenth of it: the line follows the supplied amount, not the floor.
+        uint256 supplied = PROBE_GAS;
+        uint256 line = supplied / 16;
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         uint256 flip;
         for (uint256 keep = line - 2_000; keep <= line + 2_000; keep += 25) {
-            VerifierEntry memory e =
-                _entry(address(new LeaveGasAdapter(keep)), address(0), 1, OUTPUT_SIZE, allowance, 0);
-            ProofStatus s = _check(registry.register(e), e, c, o, p);
+            address a = address(new LeaveGasAdapter(keep));
+            VerifierEntry memory e = _entry(a, address(0), 1, OUTPUT_SIZE, PROBE_GAS / 10, 0);
+            ProofStatus s = _check(registry.register(e, a, address(0)), e, a, address(0), supplied, c, o, p);
             if (flip == 0) {
                 if (s == ProofStatus.Invalid) flip = keep;
                 else _assertStatus(s, ProofStatus.Unverifiable);
@@ -224,7 +216,7 @@ contract OutOfGasClassificationTest is CheckBase {
                 _assertStatus(s, ProofStatus.Invalid);
             }
         }
-        emit log_named_uint("allowance / 16", line);
+        emit log_named_uint("supplied gas / 16", line);
         emit log_named_uint("least gas left at which a false reads as Invalid", flip);
         assertGt(flip, 0, "never Invalid");
         assertApproxEqAbs(flip, line, 300, "flip point");
@@ -232,16 +224,16 @@ contract OutOfGasClassificationTest is CheckBase {
 
     /// The same sweep one level down: a target that rejects with `keep` gas left behind adapter V2.
     /// The adapter keeps 1/64 of its gas back from the call, so its line sits lower by about that
-    /// much; what matters is that it flips once, from a revert to `false`, near allowance / 16.
+    /// much; what matters is that it flips once, from a revert to `false`, near 1/16 of its gas.
     function test_adapter_v2_boundary_is_one_sixteenth_of_its_gas() public {
-        uint256 allowance = PROBE_ALLOWANCE;
+        uint256 supplied = PROBE_GAS;
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         uint256 flip;
-        uint256 start = allowance / 16 - allowance / 64 - 2_000;
-        for (uint256 keep = start; keep <= allowance / 16 + 1_000; keep += 25) {
+        uint256 start = supplied / 16 - supplied / 64 - 2_000;
+        for (uint256 keep = start; keep <= supplied / 16 + 1_000; keep += 25) {
             bytes memory call =
                 abi.encodeCall(IProofAdapter.verify, (address(new LeaveGasTarget(keep)), OUTPUT_SIZE, c, o, p));
-            (bool ok, bytes memory ret) = address(adapterV2).staticcall{gas: allowance}(call);
+            (bool ok, bytes memory ret) = address(adapterV2).staticcall{gas: supplied}(call);
             if (flip == 0) {
                 if (ok) {
                     flip = keep;
@@ -254,33 +246,35 @@ contract OutOfGasClassificationTest is CheckBase {
                 assertFalse(abi.decode(ret, (bool)), "false, not true");
             }
         }
-        emit log_named_uint("allowance / 16", allowance / 16);
+        emit log_named_uint("supplied gas / 16", supplied / 16);
         emit log_named_uint("least gas the target leaves at which adapter v2 answers false", flip);
         assertGt(flip, start, "the sweep must start in the revert region");
-        assertGt(flip, allowance / 16 - allowance / 64 - 1_000, "flip point, low side");
-        assertLt(flip, allowance / 16, "flip point, high side");
+        assertGt(flip, supplied / 16 - supplied / 64 - 1_000, "flip point, low side");
+        assertLt(flip, supplied / 16, "flip point, high side");
     }
 
     // ── A verifier that rejects late ────────────────────────────────────────────────────────────
     // The mock verifiers spend most of their gas before they decide, as a generated verifier
     // reaches its final pairing, so a wrong statement leaves about as little gas as a valid one.
 
-    /// An allowance only 2% over the valid path: a valid proof is Valid and an early rejection is
-    /// Invalid, but a late rejection leaves less than 1/16 of the allowance and reads Unverifiable,
-    /// behind either adapter. Fail-safe, but the entry cannot report every rejection.
-    function test_a_late_rejection_under_a_tight_allowance_is_unverifiable() public {
+    /// Gas only 2% over the valid path: a valid proof is Valid and an early rejection is Invalid, but a
+    /// late rejection leaves less than 1/16 of it and reads Unverifiable, behind either adapter.
+    /// Fail-safe, and the same entry reports the rejection once the caller supplies 1.10 times.
+    function test_a_late_rejection_with_tight_gas_is_unverifiable_and_with_more_invalid() public {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         uint256 warm = _validPath(address(adapterV2), SOLO, c, o, p);
         uint32 tight = uint32(warm * 102 / 100);
         address[2] memory adapters = [address(adapterV2), address(answersFalse)];
         for (uint256 k = 0; k < 2; k++) {
             VerifierEntry memory e = _entry(adapters[k], SOLO, 1, OUTPUT_SIZE, tight, SOLO_VK_HASH);
-            bytes32 id = registry.register(e);
-            _assertStatus(_check(id, e, c, o, p), ProofStatus.Valid);
+            address a = adapters[k];
+            bytes32 id = registry.register(e, a, SOLO);
+            _assertStatus(_check(id, e, a, SOLO, tight, c, o, p), ProofStatus.Valid);
             bytes memory wrong = bytes.concat(o);
             _setWord(wrong, 9, _word(wrong, 9) + 1);
-            _assertStatus(_check(id, e, c, wrong, p), ProofStatus.Unverifiable);
-            _assertStatus(_check(id, e, c, o, bytes.concat(p, hex"00")), ProofStatus.Invalid);
+            _assertStatus(_check(id, e, a, SOLO, tight, c, wrong, p), ProofStatus.Unverifiable);
+            _assertStatus(_check(id, e, a, SOLO, tight, c, o, bytes.concat(p, hex"00")), ProofStatus.Invalid);
+            _assertStatus(_check(id, e, a, SOLO, warm * 110 / 100, c, wrong, p), ProofStatus.Invalid);
         }
     }
 
@@ -288,30 +282,35 @@ contract OutOfGasClassificationTest is CheckBase {
     /// rejection, late or early, reads Invalid.
     function test_at_1_10_times_the_valid_path_every_rejection_is_invalid() public view {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
-        _assertStatus(_check(soloId, soloEntry, c, o, p), ProofStatus.Valid);
+        _assertStatus(_check(soloId, soloEntry, address(adapterV2), SOLO, soloGas, c, o, p), ProofStatus.Valid);
         bytes memory wrong = bytes.concat(o);
         _setWord(wrong, 9, _word(wrong, 9) + 1);
-        _assertStatus(_check(soloId, soloEntry, c, wrong, p), ProofStatus.Invalid);
-        _assertStatus(_check(soloId, soloEntry, c, o, bytes.concat(p, hex"00")), ProofStatus.Invalid);
+        _assertStatus(_check(soloId, soloEntry, address(adapterV2), SOLO, soloGas, c, wrong, p), ProofStatus.Invalid);
+        _assertStatus(
+            _check(soloId, soloEntry, address(adapterV2), SOLO, soloGas, c, o, bytes.concat(p, hex"00")),
+            ProofStatus.Invalid
+        );
 
         (c, o, p) = _k8();
-        _assertStatus(_check(k8Id, k8Entry, c, o, p), ProofStatus.Valid);
+        _assertStatus(_check(k8Id, k8Entry, address(adapterV2), K8, k8Gas, c, o, p), ProofStatus.Valid);
         wrong = bytes.concat(o);
         _setWord(wrong, wrong.length / 32 - 1, _word(wrong, wrong.length / 32 - 1) + 1);
-        _assertStatus(_check(k8Id, k8Entry, c, wrong, p), ProofStatus.Invalid);
-        _assertStatus(_check(k8Id, k8Entry, c, o, bytes.concat(p, hex"00")), ProofStatus.Invalid);
+        _assertStatus(_check(k8Id, k8Entry, address(adapterV2), K8, k8Gas, c, wrong, p), ProofStatus.Invalid);
+        _assertStatus(
+            _check(k8Id, k8Entry, address(adapterV2), K8, k8Gas, c, o, bytes.concat(p, hex"00")), ProofStatus.Invalid
+        );
     }
 
-    /// A valid proof with an allowance too small for it, through both adapters: whatever the
-    /// shortfall, the check never answers Invalid.
-    function test_a_valid_proof_short_of_its_allowance_is_never_invalid() public {
+    /// A valid proof with too little gas supplied, through both adapters: whatever the shortfall, the
+    /// check never answers Invalid.
+    function test_a_valid_proof_short_of_gas_is_never_invalid() public {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         uint256 n;
         for (uint32 a = 300_000; a < SOLO_WORK; a += 7_500) {
             for (uint256 k = 0; k < 2; k++) {
                 address ad = k == 0 ? address(answersFalse) : address(adapterV2);
                 VerifierEntry memory e = _entry(ad, SOLO, 1, OUTPUT_SIZE, a, SOLO_VK_HASH);
-                ProofStatus s = _check(registry.register(e), e, c, o, p);
+                ProofStatus s = _check(registry.register(e, ad, SOLO), e, ad, SOLO, a, c, o, p);
                 assertTrue(s != ProofStatus.Invalid, "a valid proof read as Invalid");
                 if (s == ProofStatus.Unverifiable) n++;
             }
@@ -334,8 +333,8 @@ contract OutOfGasClassificationTest is CheckBase {
 
     /// The first call in a transaction costs 5,000 more than a repeat with the same arguments: the
     /// EIP-2929 surcharge for a cold account, 2,500 for the adapter and 2,500 for the target. A
-    /// check reads both code hashes before the call, so inside a check both are warm. Allowances
-    /// are sized at 1.10 times the cold first call.
+    /// check reads both code hashes before the call, so inside a check both are warm. Floors are sized
+    /// at 1.10 times the cold first call.
     function test_first_call_surcharge_is_eip2929_and_entries_are_sized_over_it() public view {
         // The adapter and the verifier were created in setUp, so they are cold here.
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
