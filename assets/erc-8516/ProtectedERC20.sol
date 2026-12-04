@@ -9,7 +9,7 @@ import {IERCProtectedReceive} from "./interfaces/IERCProtectedReceive.sol";
 import {IERCProtectedReceiveCore} from "./interfaces/IERCProtectedReceiveCore.sol";
 import {IERCProtectedReceiveOptIn} from "./interfaces/IERCProtectedReceiveOptIn.sol";
 import {IERCProtectedReceiveLevel} from "./interfaces/IERCProtectedReceiveLevel.sol";
-import {IERCProtectedReceiveSig} from "./interfaces/IERCProtectedReceiveSig.sol";
+import {IERCProtectedReceiveSignature} from "./interfaces/IERCProtectedReceiveSignature.sol";
 import {IERCProtectedReceiveAllowlist} from "./interfaces/IERCProtectedReceiveAllowlist.sol";
 import {IERCProtectedReceiveDenylist} from "./interfaces/IERCProtectedReceiveDenylist.sol";
 import {IERCProtectedReceivePermit} from "./interfaces/IERCProtectedReceivePermit.sol";
@@ -29,7 +29,7 @@ import {IReceivePolicy} from "./interfaces/IReceivePolicy.sol";
 abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedReceive {
     /**
      * @notice Reverted when a zero address is passed where a non-zero account is required.
-     * @dev Used by `setReceiveProtectionWithSig` and `permitReceive`.
+     * @dev Used by `setReceiveProtectionWithSignature` and `permitReceive`.
      */
     error ZeroAddress();
 
@@ -51,7 +51,7 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
     struct ReceivePermit {
         uint256 maxAmount;
         uint256 nonce;
-        uint256 deadline;
+        uint256 submissionDeadline;
         bytes signature;
     }
     /**
@@ -68,17 +68,18 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
 
     /**
      * @notice EIP-712 typehash for `permitReceive`.
-     * @dev Binds `from`, `to`, `maxAmount`, `nonce`, and `deadline`.
+     * @dev Binds `from`, `to`, `maxAmount`, `nonce`, and `submissionDeadline`.
      */
     bytes32 public constant RECEIVE_PERMIT_TYPEHASH =
-        keccak256("PermitReceive(address from,address to,uint256 maxAmount,uint256 nonce,uint256 deadline)");
+        keccak256("PermitReceive(address from,address to,uint256 maxAmount,uint256 nonce,uint256 submissionDeadline)");
 
     /**
-     * @notice EIP-712 typehash for `setReceiveProtectionWithSig`.
-     * @dev Binds `account`, `protectionLevel`, `nonce`, and `deadline` using `receiveProtectionSetupNonces`.
+     * @notice EIP-712 typehash for `setReceiveProtectionWithSignature`.
+     * @dev Binds `account`, `protectionLevel`, `nonce`, and `submissionDeadline` using `receiveProtectionSetupNonces`.
      */
-    bytes32 public constant SET_PROTECTION_TYPEHASH =
-        keccak256("SetReceiveProtection(address account,bytes32 protectionLevel,uint256 nonce,uint256 deadline)");
+    bytes32 public constant SET_PROTECTION_TYPEHASH = keccak256(
+        "SetReceiveProtection(address account,bytes32 protectionLevel,uint256 nonce,uint256 submissionDeadline)"
+    );
 
     mapping(address account => bytes32) private _protectionLevels;
     mapping(address account => mapping(address sender => uint40)) private _receiveSenderAllowlistedUntil;
@@ -100,7 +101,7 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
     /**
      * @inheritdoc ERC165
      * @dev Declares support for `IERCProtectedReceiveCore`, `IERCProtectedReceiveOptIn`,
-     *      `IERCProtectedReceiveLevel`, `IERCProtectedReceiveSig`, `IERCProtectedReceiveAllowlist`,
+     *      `IERCProtectedReceiveLevel`, `IERCProtectedReceiveSignature`, `IERCProtectedReceiveAllowlist`,
      *      `IERCProtectedReceiveDenylist`, `IERCProtectedReceivePermit`,
      *      `IERCProtectedReceivePermitSignerDelegate`, `IERCProtectedReceivePolicy`, and `IERC165`.
      */
@@ -108,7 +109,7 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
         return interfaceId == type(IERCProtectedReceiveCore).interfaceId
             || interfaceId == type(IERCProtectedReceiveOptIn).interfaceId
             || interfaceId == type(IERCProtectedReceiveLevel).interfaceId
-            || interfaceId == type(IERCProtectedReceiveSig).interfaceId
+            || interfaceId == type(IERCProtectedReceiveSignature).interfaceId
             || interfaceId == type(IERCProtectedReceiveAllowlist).interfaceId
             || interfaceId == type(IERCProtectedReceiveDenylist).interfaceId
             || interfaceId == type(IERCProtectedReceivePermit).interfaceId
@@ -173,12 +174,9 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
     }
 
     /**
-     * @notice Returns the sequential EIP-712 nonce for `setReceiveProtectionWithSig` for `account`.
-     * @dev Incremented on each valid `setReceiveProtectionWithSig` call.
-     * @param account The account to query.
-     * @return The next expected protection-setup nonce.
+     * @inheritdoc IERCProtectedReceiveSignature
      */
-    function receiveProtectionSetupNonces(address account) public view virtual returns (uint256) {
+    function receiveProtectionSetupNonces(address account) public view virtual override returns (uint256) {
         return _protectionSetupNonces[account];
     }
 
@@ -225,19 +223,20 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
     }
 
     /**
-     * @inheritdoc IERCProtectedReceiveSig
+     * @inheritdoc IERCProtectedReceiveSignature
      */
-    function setReceiveProtectionWithSig(
+    function setReceiveProtectionWithSignature(
         address account,
         bytes32 protectionLevel,
-        uint256 deadline,
+        uint256 submissionDeadline,
         bytes calldata signature
     ) external virtual override {
         if (account == address(0)) revert ZeroAddress();
-        if (block.timestamp > deadline) revert ExpiredReceiveProtectionSetupSignature(deadline);
+        if (block.timestamp > submissionDeadline) revert ExpiredReceiveProtectionSetupSignature(submissionDeadline);
 
         uint256 nonce = _protectionSetupNonces[account];
-        bytes32 structHash = keccak256(abi.encode(SET_PROTECTION_TYPEHASH, account, protectionLevel, nonce, deadline));
+        bytes32 structHash =
+            keccak256(abi.encode(SET_PROTECTION_TYPEHASH, account, protectionLevel, nonce, submissionDeadline));
         bytes32 digest = _hashTypedDataV4(structHash);
 
         if (!SignatureChecker.isValidSignatureNow(account, digest, signature)) {
@@ -328,11 +327,11 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
         address to,
         uint256 maxAmount,
         uint256 nonce,
-        uint256 deadline,
+        uint256 submissionDeadline,
         bytes calldata signature
     ) public virtual override {
         if (to == address(0)) revert ZeroAddress();
-        if (block.timestamp > deadline) revert ExpiredReceivePermit(deadline);
+        if (block.timestamp > submissionDeadline) revert ExpiredReceivePermit(submissionDeadline);
 
         uint248 wordPos = uint248(nonce >> 8);
         uint256 bit = 1 << uint8(nonce);
@@ -340,7 +339,8 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
             revert InvalidReceiveNonce(to, nonce);
         }
 
-        bytes32 structHash = keccak256(abi.encode(RECEIVE_PERMIT_TYPEHASH, from, to, maxAmount, nonce, deadline));
+        bytes32 structHash =
+            keccak256(abi.encode(RECEIVE_PERMIT_TYPEHASH, from, to, maxAmount, nonce, submissionDeadline));
         bytes32 digest = _hashTypedDataV4(structHash);
 
         if (!SignatureChecker.isValidSignatureNow(to, digest, signature)) {
@@ -353,7 +353,7 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
         _receiveNonceBitmap[to][wordPos] |= bit;
         _oneTimeReceiveLimits[to][from] = maxAmount;
 
-        emit OneTimeReceivePermitted(from, to, nonce, maxAmount, deadline);
+        emit OneTimeReceivePermitted(from, to, nonce, maxAmount, submissionDeadline);
     }
 
     /**
@@ -363,7 +363,7 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
      * @param amount The token amount to transfer.
      * @param maxAmount The maximum amount signed in the receive permit.
      * @param nonce The unordered bitmap nonce signed in the receive permit.
-     * @param deadline The expiration timestamp of the receive permit.
+     * @param submissionDeadline The submission deadline timestamp of the receive permit.
      * @param receiveSignature The recipient's EIP-712 signature.
      * @return True if the transfer succeeded.
      */
@@ -372,10 +372,10 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
         uint256 amount,
         uint256 maxAmount,
         uint256 nonce,
-        uint256 deadline,
+        uint256 submissionDeadline,
         bytes calldata receiveSignature
     ) external virtual returns (bool) {
-        permitReceive(msg.sender, to, maxAmount, nonce, deadline, receiveSignature);
+        permitReceive(msg.sender, to, maxAmount, nonce, submissionDeadline, receiveSignature);
         return transfer(to, amount);
     }
 
@@ -398,7 +398,12 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
     ) external virtual returns (bool) {
         permit(from, msg.sender, amount, spendPermit.deadline, spendPermit.v, spendPermit.r, spendPermit.s);
         permitReceive(
-            from, to, receivePermit.maxAmount, receivePermit.nonce, receivePermit.deadline, receivePermit.signature
+            from,
+            to,
+            receivePermit.maxAmount,
+            receivePermit.nonce,
+            receivePermit.submissionDeadline,
+            receivePermit.signature
         );
         return transferFrom(from, to, amount);
     }

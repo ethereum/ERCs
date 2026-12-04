@@ -16,18 +16,18 @@ interface IERCProtectedReceivePermit {
      * @param to The protected recipient that signed the permit.
      * @param nonce The unordered bitmap nonce consumed by this registration.
      * @param maxAmount The maximum amount permitted for the next incoming transfer.
-     * @param deadline The timestamp after which the signature is no longer valid.
+     * @param submissionDeadline The timestamp after which the signature is no longer valid.
      */
     event OneTimeReceivePermitted(
-        address indexed from, address indexed to, uint256 indexed nonce, uint256 maxAmount, uint256 deadline
+        address indexed from, address indexed to, uint256 indexed nonce, uint256 maxAmount, uint256 submissionDeadline
     );
 
     /**
-     * @notice Reverted when `permitReceive` is called after the signature deadline.
-     * @dev Checked against `block.timestamp > deadline`.
-     * @param deadline The expired signature deadline timestamp.
+     * @notice Reverted when `permitReceive` is called after the signature submission deadline.
+     * @dev Checked against `block.timestamp > submissionDeadline`.
+     * @param submissionDeadline The expired signature submission deadline timestamp.
      */
-    error ExpiredReceivePermit(uint256 deadline);
+    error ExpiredReceivePermit(uint256 submissionDeadline);
 
     /**
      * @notice Reverted when a `permitReceive` signature does not validate for `to`.
@@ -71,7 +71,7 @@ interface IERCProtectedReceivePermit {
      * @param to The protected recipient signing the permit.
      * @param maxAmount Maximum amount allowed for the next transfer (`type(uint256).max` for unlimited).
      * @param nonce Unordered single-use nonce scoped to `to`.
-     * @param deadline Unix timestamp after which the signature is invalid.
+     * @param submissionDeadline Unix timestamp after which the signature is invalid.
      * @param signature EIP-712 signature bytes (65-byte ECDSA or arbitrary-length ERC-1271).
      */
     function permitReceive(
@@ -79,7 +79,7 @@ interface IERCProtectedReceivePermit {
         address to,
         uint256 maxAmount,
         uint256 nonce,
-        uint256 deadline,
+        uint256 submissionDeadline,
         bytes calldata signature
     ) external;
 }
