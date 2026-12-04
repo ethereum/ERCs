@@ -1,8 +1,8 @@
 # ERC-8128 test vectors
 
-The fixed private key is public and MUST NOT hold assets:
+The fixed private key is public and must not hold assets:
 
-| Role | Private key | Account ID |
+| Role | Private key | `keyid` |
 | --- | --- | --- |
 | Signer | `0x0000000000000000000000000000000000000000000000000000000000000001` | `eip155:1:0x7e5f4552091a69125d5dfcb7b8c2659029395bdf` |
 
@@ -90,7 +90,7 @@ The verifier accepts Replayable signatures valid for up to 300 seconds and serve
 | `{"not_before": 1700000032}` | 400; the value is later than the verifier clock plus skew; no state change |
 | `{"message_hash": "0x3116bc69551ce120ee93875d4f6f36ab8bf5469a5bc84ba996347b24609abd84"}` where per-signature invalidation is implemented | 200; the 61-second signature then yields `signature_invalidated`; a signature over any other signature base is unaffected |
 | The same `message_hash` request where only not-before is implemented | 422; no state change |
-| `{}`, a JSON array, both members in one object, or a `message_hash` with uppercase digits | 400; no state change |
+| `{}`, a JSON array, both members in one object, a member other than these two, `{"not_before": -1}`, `{"not_before": 1.5}`, or a `message_hash` with uppercase digits | 400; no state change |
 | Either request authenticated with a signature that omits `content-digest` or another Request-Bound component | `insufficient_coverage`; no state change |
 | `{"not_before": 1700000001}` authenticated by another Account that Principal policy accepts | 200; the fixture Account's 61-second signature still authenticates |
 
@@ -105,7 +105,7 @@ Each mutation starts from the positive vector with a nonce unless stated, leaves
 | Remove the correlated `Signature` member from a well-formed first candidate and append the positive candidate | first candidate yields `signature_input_invalid`; later candidate wins |
 | Exceed a field, decoded member, component, parameter, or candidate limit | `signature_too_large` with 400 before cryptography |
 | Replace the only `tag` with an unknown extension tag | `no_acceptable_signature` |
-| Replace `keyid` with a non-canonical CAIP-10 value | `invalid_keyid` |
+| Replace the `keyid` address with its checksummed (mixed-case) form | `invalid_keyid` |
 | Use a valid `keyid` on a chain the verifier does not serve | `unsupported_chain` before RPC |
 | Add `mode="eoa"`, re-sign, and make account-state RPC unavailable | authenticates; no account code is obtained |
 | Give the Account ERC-1271 code, add `mode="eoa"`, and use a signature that only its implementation accepts | local recovery fails; ERC-1271 is called and its result applies |
@@ -114,7 +114,7 @@ Each mutation starts from the positive vector with a nonce unless stated, leaves
 | Remove `created`, make it a String, or set `expires <= created` | `invalid_time` |
 | With `now=1699999969`, keep the displayed times and skew | `request_not_yet_valid` |
 | With `now=1700000091`, keep the displayed times and skew | `request_expired` |
-| Configure a 60-second route maximum and re-sign with `expires=1700000061` | `request_validity_too_long` before cryptography; a challenge that includes `max_validity` carries `60` |
+| Configure a 60-second route maximum and re-sign with `expires=1700000061` | `request_validity_too_long` before cryptography; a challenge that includes `max_validity_sec` carries `60` |
 | Make `nonce` a Token or 129 ASCII bytes | `invalid_nonce` |
 | Remove `@query` from coverage | `insufficient_coverage` |
 | Keep non-empty content but remove `Content-Digest` | `content_digest_required` |
@@ -125,7 +125,7 @@ Each mutation starts from the positive vector with a nonce unless stated, leaves
 | Put the positive candidate before the candidate without a nonce, under distinct labels, on a route that does not accept Non-Replayable signatures | first candidate yields `nonce_not_supported`; later candidate wins |
 | Remove `nonce` where Principal policy accepts only Non-Replayable signatures | `nonce_required` |
 | Accept Replayable signatures with no early invalidation and submit the vector without a nonce twice | both authenticate; no replay or invalidation state is read or written |
-| Accept Replayable signatures with no early invalidation and re-sign without `nonce` with `expires=1700000061` | `request_validity_too_long` before cryptography; a challenge that includes `max_validity` carries `60` |
+| Accept Replayable signatures with no early invalidation and re-sign without `nonce` with `expires=1700000061` | `request_validity_too_long` before cryptography; a challenge that includes `max_validity_sec` carries `60` |
 | Accept Replayable signatures with early invalidation, invalidate the vector without a nonce, and submit it | authenticates; the 60-second window is not checked against invalidation state |
 | Accept Replayable signatures with early invalidation, re-sign without `nonce` with `expires=1700000061`, invalidate that signature, and submit it | `signature_invalidated` |
 | Add `alg` to `Signature-Input` | `unsupported_algorithm` |
