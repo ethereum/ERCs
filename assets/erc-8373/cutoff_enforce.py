@@ -245,11 +245,13 @@ def holder_date(bindings, at_time):
     return min(vals) if vals else None
 
 
-def decide(bindings, consumer_cutoff, artifact):
+def decide(bindings, consumer_cutoff, artifact, profile="pq_key_binding.v2"):
     """The verification procedure with a fixed consumer cutoff C (from configuration, the same for every artifact) and the effective
     cutoff C_eff = min(C, H), or C when H is absent. admit() is unchanged; it receives C_eff wherever it compared against C. The decision
-    states the C it applied, and H when one was applicable."""
-    H = holder_date(bindings, artifact["anchor_time"]) if artifact.get("anchored") is True else None
+    states the C it applied, and H when one was applicable. The holder date belongs to the v2 profile: under pq_key_binding.v1 (frozen as
+    published) holder_cutoff stays opaque to enforcement, H is never applied and C_eff = C."""
+    v2 = str(profile).startswith("pq_key_binding.v2")
+    H = holder_date(bindings, artifact["anchor_time"]) if v2 and artifact.get("anchored") is True else None
     c_eff = consumer_cutoff if H is None else min(consumer_cutoff, H)
     return {**admit(bindings, c_eff, artifact), "C": consumer_cutoff, "H": H, "C_eff": c_eff}
 
@@ -260,7 +262,7 @@ def run(path):
     fails = 0
     for c in fx["cases"]:
         bindings = apply_revocations(c.get("bindings", baseB), c.get("revocations", baseR))
-        got, exp = decide(bindings, c.get("consumer_cutoff", baseC), c["artifact"]), c["expected"]
+        got, exp = decide(bindings, c.get("consumer_cutoff", baseC), c["artifact"], fx.get("profile", "pq_key_binding.v1")), c["expected"]
         keys = ("decision", "rule", "resolved", "resolution_reason", "evidence", "C", "H", "C_eff")
         ok = all(got.get(k) == exp.get(k) for k in keys if k in exp)
         fails += not ok
