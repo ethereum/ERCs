@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 /**
  * @title IERCProtectedReceiveSignature
  * @notice Optional EIP-712 signature-based protection management extension for `IERCProtectedReceiveCore`.
- * @dev Enables 0-ETH accounts (such as recipient-derived one-off addresses, counterfactual wallets,
+ * @dev Enables 0-ETH accounts (such as recipient-derived one-off addresses, deployed smart contract wallets,
  *      or cold storage) to enable, update, or disable receive protection via a relayer or atomically
  *      within the same transaction as an initial deposit (`1. transfer` -> `2. setReceiveProtectionWithSignature`).
  */
