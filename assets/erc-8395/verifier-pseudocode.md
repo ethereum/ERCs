@@ -2,7 +2,7 @@
 
 Reference pseudocode for [ERC-8395](../../ERCS/erc-8395.md).
 
-A signer selects a supported profile, supplies its public key when required, obtains a grant from the Ethereum root or an authorized delegate, and signs each RFC 9421 signature base using that profile. For example, a WebCrypto P-256 key uses `delegateProfile="ecdsa-p256-sha256"`; the grant carries its public JWK in `delegate`, from which the signer derives its SHA-256 JWK Thumbprint URI. An existing Ethereum wallet uses an Ethereum profile and its Account ID in `delegate`.
+A signer selects a supported profile, supplies its public key when required, obtains a grant from the Ethereum root or an authorized delegate, and signs each RFC 9421 signature base using that profile. For example, a WebCrypto P-256 key uses `delegateProfile="ecdsa-p256-sha256"`; the grant carries its public JWK in `delegate`, from which the signer derives its SHA-256 JWK Thumbprint URI. An existing Ethereum wallet uses an Ethereum profile and its Account identifier, in ERC-8128 `keyid` form, in `delegate`.
 
 ```ts
 async function verifyDelegated(req: Request, candidate: Candidate, policy: Policy) {

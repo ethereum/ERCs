@@ -2,9 +2,9 @@
 
 Section references refer to [ERC-8395](../../ERCS/erc-8395.md).
 
-The fixed private keys are public and MUST NOT hold assets:
+The fixed private keys are public and must not hold assets:
 
-| Role | Private key | Account ID |
+| Role | Private key | `keyid` |
 | --- | --- | --- |
 | Root | `0x0000000000000000000000000000000000000000000000000000000000000002` | `eip155:1:0x2b5ad5c4795c026514f8317c7a215e218dccd6cf` |
 | Delegate A | `0x0000000000000000000000000000000000000000000000000000000000000003` | `eip155:1:0x6813eb9362372eef6200f3b1dbc3f819671cba69` |
@@ -62,7 +62,7 @@ The `g0` Byte Sequence is 337 bytes. Its exact uninterrupted base64 value is:
 jHgzZWlwMTU1OjE6MHgyYjVhZDVjNDc5NWMwMjY1MTRmODMxN2M3YTIxNWUyMThkY2NkNmNmeDNlaXAxNTU6MToweDY4MTNlYjkzNjIzNzJlZWY2MjAwZjNiMWRiYzNmODE5NjcxY2JhNjmCgnNodHRwczovL2FwaS5leGFtcGxlgm1yZXNvdXJjZTpyZWFkbnJlc291cmNlOndyaXRlgnZodHRwczovL2JhY2t1cC5leGFtcGxlgW1yZXNvdXJjZTpyZWFkWCAREREREREREREREREREREREREREREREREREREREREREQcaZVPtGBplU/8QGDwCa2VyYzgxMjgtZW9hgWpAYXV0aG9yaXR5WEEl9EOi8l8FSQdSSbPvzM3Tud1iMQN66iujhBKT8IJrh0FFNe+g/6w/y9fijiD0AEozSOBXwu8R6TxPeGU5LPO/HA==
 ```
 
-For readability, `<G0>` in the following HTTP and signature-base blocks means the exact base64 bytes above. It MUST be substituted before parsing, transmission, hashing, or signing; the angle brackets are not part of the vector.
+For readability, `<G0>` in the following HTTP and signature-base blocks means the exact base64 bytes above. It must be substituted before parsing, transmission, hashing, or signing; the angle brackets are not part of the vector.
 
 The complete request is:
 
@@ -101,7 +101,7 @@ The `g1` Byte Sequence is 261 bytes. Its exact uninterrupted base64 value is:
 jHgzZWlwMTU1OjE6MHgxZWZmNDdiYzNhMTBhNDVkNGIyMzBiNWQxMGUzNzc1MWZlNmFhNzE4gYJzaHR0cHM6Ly9hcGkuZXhhbXBsZYFtcmVzb3VyY2U6cmVhZFggIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIDGmVT7wwaZVP4CBg8AWtlcmM4MTI4LWVvYYFnQG1ldGhvZFggv8ag+oQ+rdtEE/a930KIEeBDb6m/16NNRNhbJAemN2hYQcBhQR253BTXeUvRojd2eSpnr9DJSC27YV7elP2rj4z6BLh9NLDbQew+OmaCu54jbY/TY2eGdupN86i1qeLNlbkc
 ```
 
-This vector uses the exact `g0` Byte Sequence above, followed by `g1`. In the following blocks, `<G0>` and `<G1>` MUST be substituted with their exact displayed base64 bytes before processing.
+This vector uses the exact `g0` Byte Sequence above, followed by `g1`. In the following blocks, `<G0>` and `<G1>` must be substituted with their exact displayed base64 bytes before processing.
 
 ```http
 GET /resource?x=1 HTTP/1.1
@@ -157,7 +157,7 @@ digest_p0 = 0xfd3e5af8cb32feee064272b1b69423b5f82dea019996e588f6902edb7fdd6051
 signature_p0 = 0xb3b8a850aa12693204519cf0f5392a8723743e525d8d194c03c677e7fc7a5b345f51631df1c61704a6e7aa6a0f49bc47237bc1fde3bb597f8d30f49390c68f9d1c
 ```
 
-Its 364-byte CBOR link has this exact base64 encoding; `<P0>` below MUST be replaced with this value:
+Its 364-byte CBOR link has this exact base64 encoding; `<P0>` below must be replaced with this value:
 
 ```text
 jHgzZWlwMTU1OjE6MHgyYjVhZDVjNDc5NWMwMjY1MTRmODMxN2M3YTIxNWUyMThkY2NkNmNmeH57ImNydiI6IlAtMjU2Iiwia3R5IjoiRUMiLCJ4Ijoic0JvWEtuYWtZQ3lTMHlRc3VKZmQ0d0pNZEEzcnNoVzB4ckNxNlR3aWthayIsInkiOiI2RndRZERJMzJ0VnY3QTR0LTZjRGVSd0E5M0FjZmhhOV9YeElVNF9IZi1JIn2BgnNodHRwczovL2FwaS5leGFtcGxlgW1yZXNvdXJjZTpyZWFkWCAzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMwcaZVPtGBplU/8QGDwCcWVjZHNhLXAyNTYtc2hhMjU2gWpAYXV0aG9yaXR5WEGzuKhQqhJpMgRRnPD1OSqHI3Q+Ul2NGUwDxnfn/HpbNF9RYx3xxhcEpueqag9JvEcje8H947tZf40w9JOQxo+dHA==
@@ -326,7 +326,7 @@ Start from the single-link request vector at a verifier that caches grant proofs
 The following authority challenge metadata is valid; `future` is ignored:
 
 ```http
-WWW-Authenticate: ERC8128 error="insufficient_scope", scope="orders:create resource:read", audience="https://merchant.example", max_grant_validity="3600", max_depth="2", future="ignored"
+WWW-Authenticate: ERC8128 error="insufficient_scope", scope="orders:create resource:read", audience="https://merchant.example", max_grant_validity_sec="3600", max_depth="2", future="ignored"
 Accept-Signature: delegated=("@scheme" "@authority" "@method" "@path" "@query" "content-digest" "content-type" "erc-8128-delegation";sf);keyid;created;expires;tag="erc8128-delegated";nonce
 ```
 
@@ -334,10 +334,10 @@ Accept-Signature: delegated=("@scheme" "@authority" "@method" "@path" "@query" "
 | --- | --- |
 | Set `scope` to an empty value, include more than 32 values, repeat a value, make a value longer than 256 bytes, use invalid separators, or include a value that is not an RFC 9651 Token | Ignore all ERC-8395 authority metadata in the challenge |
 | Set `audience` to `http://merchant.example`, `https://merchant.example/`, a wildcard, or another non-canonical origin | Ignore all ERC-8395 authority metadata in the challenge |
-| Set `max_grant_validity` or `max_depth` to `0`, `01`, `-1`, `+1`, `1.0`, `9007199254740992`, or an unquoted token value | Ignore all ERC-8395 authority metadata in the challenge |
+| Set `max_grant_validity_sec` or `max_depth` to `0`, `01`, `-1`, `+1`, `1.0`, `9007199254740992`, or an unquoted token value | Ignore all ERC-8395 authority metadata in the challenge |
 | Repeat any recognized ERC-8395 auth-param | Ignore all ERC-8395 authority metadata in the challenge |
 | Add an unrecognized auth-param with a valid quoted-string value | Ignore only that parameter and retain the valid ERC-8395 authority metadata |
-| Add ERC-8128's `max_validity="60"` | It bounds the request's validity window under ERC-8128; the ERC-8395 authority metadata is unchanged |
+| Add ERC-8128's `max_validity_sec="60"` | It bounds the request's validity window under ERC-8128; the ERC-8395 authority metadata is unchanged |
 | Include a delegated `Accept-Signature` member with `alg="ecdsa-p256-sha256"` or `alg="ed25519"` | Advertise the named registered algorithm; an existing grant authorizing another profile cannot be reused |
 | Retain `max_depth` but remove every `Accept-Signature` member that covers the delegation field | Do not infer runtime Delegated Request Signature support |
 
@@ -363,7 +363,7 @@ For the three-link rows, implementers extend the depth-two chain with a valid at
 | Send the single-link field as `g0=:<G0>:, g0=:AAAA:` | `bad_delegation_field`; the surviving last `g0` is not a Delegation Link |
 | Sign the single-link request for `https://backup.example/resource?x=1` instead | Accepted; Effective Scopes at `https://backup.example` contain `resource:read` |
 | Sign the single-link request for `https://backup.example/resource?x=1` on a route that requires `resource:write` | authenticated `insufficient_scope`; `g0` grants `resource:write` only at `https://api.example` |
-| Exceed an extension field, link, entry, token, or text-string limit | `delegation_too_large` with 400 before cryptography |
+| Exceed an extension entry, token, or text-string limit | `delegation_too_large` with 400 before cryptography |
 | Remove or alter `;sf` on delegation coverage | `delegation_not_covered` |
 | Change request `keyid` to differ from the Leaf Delegate's Delegate ID | `delegate_mismatch` |
 | Configure maximum depth one and use the depth-two vector | `delegation_chain_too_long` with 400 |

@@ -39,7 +39,7 @@ precompile probe; otherwise the result is `grant_verification_unavailable`.
 
 No transaction is required: helper execution can use `eth_call`, including the
 reverted simulation needed for ERC-6492 counterfactual verification. Equivalent
-offchain verification uses the same domain and proof rules; Universal Account
+off-chain verification uses the same domain and proof rules; Universal Account
 verification can still require access to Account state on the Revocation
 Account's chain.
 
