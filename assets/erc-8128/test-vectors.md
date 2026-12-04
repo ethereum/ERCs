@@ -103,7 +103,7 @@ Each mutation starts from the positive vector with a nonce unless stated, leaves
 | Remove `Signature` or `Signature-Input` | `signature_missing` |
 | Make either signature field invalid RFC 9651 syntax | `signature_input_invalid` with 400; no candidate evaluation |
 | Remove the correlated `Signature` member from a well-formed first candidate and append the positive candidate | first candidate yields `signature_input_invalid`; later candidate wins |
-| Exceed a field, decoded member, component, parameter, or candidate limit | `signature_too_large` with 400 before cryptography |
+| Exceed a component, parameter, or candidate limit | `signature_too_large` with 400 before cryptography |
 | Replace the only `tag` with an unknown extension tag | `no_acceptable_signature` |
 | Replace the `keyid` address with its checksummed (mixed-case) form | `invalid_keyid` |
 | Use a valid `keyid` on a chain the verifier does not serve | `unsupported_chain` before RPC |
