@@ -134,14 +134,11 @@ contract ADRFResolutionModule is ADRFModule {
 
         k.reviewsUsed += 1;
         k.roundCount += 1;
-        uint64 deadline = S.now64() + track.decisionWindow;
-        if (deadline > k.hardDeadline) deadline = k.hardDeadline;
-        k.decisionDeadline = deadline;
-        // The round keeps the policy's whole resolution interval: a round cut by the hard deadline shortens its
-        // evidence window instead (the review window closed early enough for the interval to fit).
-        uint64 evidenceClose = S.now64() + track.evidenceWindow;
-        uint64 latestClose = deadline - (track.decisionWindow - track.evidenceWindow);
-        k.evidenceCloseAt = evidenceClose > latestClose ? latestClose : evidenceClose;
+        // A review round has the policy's whole evidence window and decision window: the review window closed
+        // while a whole round still fitted before the hard deadline (decision module), so the party requesting
+        // the review chooses when the round starts, never how long its evidence window or its interval is.
+        k.evidenceCloseAt = S.now64() + track.evidenceWindow;
+        k.decisionDeadline = S.now64() + track.decisionWindow;
         k.reviewOpenUntil = 0;
         c.state = T.ProcedureState.Admitted;
         emit ReviewRequested(caseId, k.roundCount, reviewType, msg.sender);
