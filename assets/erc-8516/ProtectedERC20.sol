@@ -13,6 +13,7 @@ import {IERCProtectedReceiveSig} from "./interfaces/IERCProtectedReceiveSig.sol"
 import {IERCProtectedReceiveAllowlist} from "./interfaces/IERCProtectedReceiveAllowlist.sol";
 import {IERCProtectedReceiveDenylist} from "./interfaces/IERCProtectedReceiveDenylist.sol";
 import {IERCProtectedReceivePermit} from "./interfaces/IERCProtectedReceivePermit.sol";
+import {IERCProtectedReceivePermitSignerDelegate} from "./interfaces/IERCProtectedReceivePermitSignerDelegate.sol";
 import {IERCProtectedReceivePolicy} from "./interfaces/IERCProtectedReceivePolicy.sol";
 import {IReceivePolicy} from "./interfaces/IReceivePolicy.sol";
 
@@ -84,6 +85,7 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
     mapping(address account => mapping(address sender => uint40)) private _receiveSenderDenylistedUntil;
     mapping(address account => address) private _policies;
     mapping(address recipient => mapping(address sender => uint256)) private _oneTimeReceiveLimits;
+    mapping(address account => address signer) private _receivePermitSigners;
     mapping(address account => mapping(uint248 wordPos => uint256)) private _receiveNonceBitmap;
     mapping(address account => uint256) private _protectionSetupNonces;
 
@@ -99,8 +101,8 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
      * @inheritdoc ERC165
      * @dev Declares support for `IERCProtectedReceiveCore`, `IERCProtectedReceiveOptIn`,
      *      `IERCProtectedReceiveLevel`, `IERCProtectedReceiveSig`, `IERCProtectedReceiveAllowlist`,
-     *      `IERCProtectedReceiveDenylist`, `IERCProtectedReceivePermit`, `IERCProtectedReceivePolicy`,
-     *      and `IERC165`.
+     *      `IERCProtectedReceiveDenylist`, `IERCProtectedReceivePermit`,
+     *      `IERCProtectedReceivePermitSignerDelegate`, `IERCProtectedReceivePolicy`, and `IERC165`.
      */
     function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
         return interfaceId == type(IERCProtectedReceiveCore).interfaceId
@@ -110,6 +112,7 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
             || interfaceId == type(IERCProtectedReceiveAllowlist).interfaceId
             || interfaceId == type(IERCProtectedReceiveDenylist).interfaceId
             || interfaceId == type(IERCProtectedReceivePermit).interfaceId
+            || interfaceId == type(IERCProtectedReceivePermitSignerDelegate).interfaceId
             || interfaceId == type(IERCProtectedReceivePolicy).interfaceId || super.supportsInterface(interfaceId);
     }
 
@@ -156,6 +159,13 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
     }
 
     /**
+     * @inheritdoc IERCProtectedReceivePermitSignerDelegate
+     */
+    function receivePermitSigner(address account) public view virtual override returns (address) {
+        return _receivePermitSigners[account];
+    }
+
+    /**
      * @inheritdoc IERCProtectedReceivePermit
      */
     function isReceiveNonceUsed(address account, uint256 nonce) public view virtual override returns (bool) {
@@ -180,14 +190,14 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
         if (to == address(0) || from == to || level == bytes32(0)) {
             return true;
         }
+        uint256 oneTimeLimit = _oneTimeReceiveLimits[to][from];
+        if (oneTimeLimit > 0 && amount <= oneTimeLimit) {
+            return true;
+        }
         if (_receiveSenderDenylistedUntil[to][from] > block.timestamp) {
             return false;
         }
         if (level == DENYLIST_PROTECTION_LEVEL) {
-            return true;
-        }
-        uint256 oneTimeLimit = _oneTimeReceiveLimits[to][from];
-        if (oneTimeLimit > 0 && amount <= oneTimeLimit) {
             return true;
         }
         if (_receiveSenderAllowlistedUntil[to][from] > block.timestamp) {
@@ -303,6 +313,14 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
     }
 
     /**
+     * @inheritdoc IERCProtectedReceivePermitSignerDelegate
+     */
+    function setReceivePermitSigner(address signer) external virtual override {
+        _receivePermitSigners[msg.sender] = signer;
+        emit ReceivePermitSignerUpdated(msg.sender, signer);
+    }
+
+    /**
      * @inheritdoc IERCProtectedReceivePermit
      */
     function permitReceive(
@@ -326,7 +344,10 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
         bytes32 digest = _hashTypedDataV4(structHash);
 
         if (!SignatureChecker.isValidSignatureNow(to, digest, signature)) {
-            revert InvalidReceivePermitSignature(to);
+            address delegate = _receivePermitSigners[to];
+            if (delegate == address(0) || !SignatureChecker.isValidSignatureNow(delegate, digest, signature)) {
+                revert InvalidReceivePermitSignature(to);
+            }
         }
 
         _receiveNonceBitmap[to][wordPos] |= bit;
@@ -419,23 +440,23 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
 
     /**
      * @notice Verifies incoming transfer authorization for a protected `to` and consumes one-time permits.
-     * @dev Precedence: (0) embedded denylist hard veto, (0b) `DENYLIST_PROTECTION_LEVEL` default-allow,
-     *      (1) embedded one-time permit, (2) embedded persistent allowlist, (3) external policy.
-     *      Reverts with {RecipientTransferNotAllowed} if denied or unauthorized.
+     * @dev Precedence: (1) embedded one-time permit, (2) embedded denylist hard veto,
+     *      (2b) `DENYLIST_PROTECTION_LEVEL` default-allow, (3) embedded persistent allowlist,
+     *      (4) external policy. Reverts with {RecipientTransferNotAllowed} if denied or unauthorized.
      * @param from The economic sender (`address(0)` for mints).
      * @param to The protected recipient.
      * @param amount The token amount being transferred.
      */
     function _enforceAndConsumeReceivePermission(address from, address to, uint256 amount) internal virtual {
+        uint256 oneTimeLimit = _oneTimeReceiveLimits[to][from];
+        if (oneTimeLimit > 0 && amount <= oneTimeLimit) {
+            _oneTimeReceiveLimits[to][from] = 0;
+            return;
+        }
         if (_receiveSenderDenylistedUntil[to][from] > block.timestamp) {
             revert RecipientTransferNotAllowed(from, to, amount);
         }
         if (_protectionLevels[to] == DENYLIST_PROTECTION_LEVEL) {
-            return;
-        }
-        uint256 oneTimeLimit = _oneTimeReceiveLimits[to][from];
-        if (oneTimeLimit > 0 && amount <= oneTimeLimit) {
-            _oneTimeReceiveLimits[to][from] = 0;
             return;
         }
         if (_receiveSenderAllowlistedUntil[to][from] > block.timestamp) {
