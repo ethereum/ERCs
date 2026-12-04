@@ -64,7 +64,7 @@ contract TaskTokenTest is Test {
     }
 
     function mintDefault() internal returns (uint256 id) {
-        id = t.mintTask(owner, publisher, judge, TD, TH, "ipfs://task-v1", terms());
+        id = t.mintTask(owner, publisher, judge, TD, TH, "ipfs://task-v1", terms(), address(0));
     }
 
     // ---------------- ERC-165: interface ids discoverable
@@ -101,33 +101,33 @@ contract TaskTokenTest is Test {
     function test_mint_rejects_placeholders() public {
         ITaskTender.TenderTerms memory tt = terms();
         vm.expectRevert();
-        t.mintTask(owner, publisher, judge, bytes32(0), TH, "u", tt);
+        t.mintTask(owner, publisher, judge, bytes32(0), TH, "u", tt, address(0));
         vm.expectRevert();
-        t.mintTask(owner, publisher, judge, TD, bytes32(0), "u", tt);
+        t.mintTask(owner, publisher, judge, TD, bytes32(0), "u", tt, address(0));
         vm.expectRevert();
-        t.mintTask(owner, address(0), judge, TD, TH, "u", tt);
+        t.mintTask(owner, address(0), judge, TD, TH, "u", tt, address(0));
         vm.expectRevert();
-        t.mintTask(owner, publisher, address(0), TD, TH, "u", tt);
+        t.mintTask(owner, publisher, address(0), TD, TH, "u", tt, address(0));
         vm.expectRevert();
-        t.mintTask(owner, publisher, judge, TD, TH, "", tt);
+        t.mintTask(owner, publisher, judge, TD, TH, "", tt, address(0));
         tt.rewardPerCompletion = 0;
         vm.expectRevert();
-        t.mintTask(owner, publisher, judge, TD, TH, "u", tt);
+        t.mintTask(owner, publisher, judge, TD, TH, "u", tt, address(0));
         // settleBy < submitBy (both nonzero) forbidden
         vm.expectRevert();
         t.mintTask(owner, publisher, judge, TD, TH, "u",
-                   ITaskTender.TenderTerms(address(0), 1 ether, 0, 100, 50, 0, 0, 7 days));
+                   ITaskTender.TenderTerms(address(0), 1 ether, 0, 100, 50, 0, 0, 7 days), address(0));
         // judgment must have a deadline
         vm.expectRevert();
         t.mintTask(owner, publisher, judge, TD, TH, "u",
-                   ITaskTender.TenderTerms(address(0), 1 ether, 0, 0, 0, 0, 0, 0));
+                   ITaskTender.TenderTerms(address(0), 1 ether, 0, 0, 0, 0, 0, 0), address(0));
         // epoch fields must be both zero or both set
         vm.expectRevert();
         t.mintTask(owner, publisher, judge, TD, TH, "u",
-                   ITaskTender.TenderTerms(address(0), 1 ether, 0, 0, 0, 1 days, 0, 7 days));
+                   ITaskTender.TenderTerms(address(0), 1 ether, 0, 0, 0, 1 days, 0, 7 days), address(0));
         vm.expectRevert();
         t.mintTask(owner, publisher, judge, TD, TH, "u",
-                   ITaskTender.TenderTerms(address(0), 1 ether, 0, 0, 0, 0, 1, 7 days));
+                   ITaskTender.TenderTerms(address(0), 1 ether, 0, 0, 0, 0, 1, 7 days), address(0));
     }
 
     // ---------------- nonexistent tokenId MUST revert on all views
@@ -316,7 +316,7 @@ contract TaskTokenTest is Test {
         // EXIST (so we can prove it cannot settle), which under v3.0 reservation
         // means the tender has to have room and money for it.
         uint256 id = t.mintTask(owner, publisher, address(hashlock), TD, TH, "u",
-                                ITaskTender.TenderTerms(address(0), 1 ether, 2, 0, 0, 0, 0, 7 days));
+                                ITaskTender.TenderTerms(address(0), 1 ether, 2, 0, 0, 0, 0, 7 days), address(0));
         bytes32 _h1 = sha256(answer);
         vm.prank(rando);
         vm.expectRevert(); // only update authority commits the answer
@@ -368,7 +368,7 @@ contract TaskTokenTest is Test {
     // ---------------- epoch pacing: standing tender
     function test_epoch_pacing() public {
         uint256 id = t.mintTask(owner, publisher, judge, TD, TH, "u",
-                                ITaskTender.TenderTerms(address(0), 1 ether, 0, 0, 0, 1 days, 1, 7 days));
+                                ITaskTender.TenderTerms(address(0), 1 ether, 0, 0, 0, 1 days, 1, 7 days), address(0));
         vm.prank(funder);
         t.fundTask{value: 10 ether}(id, 10 ether);
         bytes32 _h4 = sha256("day1");
@@ -395,7 +395,7 @@ contract TaskTokenTest is Test {
         address[] memory jurors = new address[](3);
         jurors[0] = address(0x101); jurors[1] = address(0x102); jurors[2] = address(0x103);
         JuryPanel panel = new JuryPanel(jurors, 2, 3 days);
-        uint256 id = t.mintTask(owner, publisher, address(panel), TD, TH, "u", terms());
+        uint256 id = t.mintTask(owner, publisher, address(panel), TD, TH, "u", terms(), address(0));
         vm.prank(funder);
         t.fundTask{value: 2 ether}(id, 2 ether);
         vm.prank(worker);
@@ -431,7 +431,7 @@ contract TaskTokenTest is Test {
     // ---------------- ERC-20 tender: fund into vault, settle in the asset
     function test_fund_erc20() public {
         uint256 id = t.mintTask(owner, publisher, judge, TD, TH, "u",
-                                ITaskTender.TenderTerms(address(usd), 100e18, 1, 0, 0, 0, 0, 7 days));
+                                ITaskTender.TenderTerms(address(usd), 100e18, 1, 0, 0, 0, 0, 7 days), address(0));
         usd.mint(funder, 500e18);
         vm.prank(funder);
         usd.approve(address(t), 500e18);
@@ -473,7 +473,7 @@ contract TaskTokenTest is Test {
 
     function test_submitBy_deadline() public {
         uint256 id = t.mintTask(owner, publisher, judge, TD, TH, "u",
-            ITaskTender.TenderTerms(address(0), 1 ether, 0, uint64(block.timestamp + 100), 0, 0, 0, 7 days));
+            ITaskTender.TenderTerms(address(0), 1 ether, 0, uint64(block.timestamp + 100), 0, 0, 0, 7 days), address(0));
         vm.warp(block.timestamp + 101);
         vm.prank(worker);
         vm.expectRevert();
@@ -483,7 +483,7 @@ contract TaskTokenTest is Test {
     function test_settleBy_deadline() public {
         uint256 id = t.mintTask(owner, publisher, judge, TD, TH, "u",
             ITaskTender.TenderTerms(address(0), 1 ether, 0,
-                uint64(block.timestamp + 50), uint64(block.timestamp + 100), 0, 0, 7 days));
+                uint64(block.timestamp + 50), uint64(block.timestamp + 100), 0, 0, 7 days), address(0));
         vm.prank(funder);
         t.fundTask{value: 2 ether}(id, 2 ether);
         vm.prank(worker);
@@ -634,7 +634,7 @@ contract TaskTokenTest is Test {
     function test_onchain_document() public {
         bytes memory doc = "# Build the verifier\nExact spec follows.";
         bytes32 docHash = sha256(doc);
-        uint256 id = t.mintTask(owner, publisher, judge, docHash, TH, "u", terms());
+        uint256 id = t.mintTask(owner, publisher, judge, docHash, TH, "u", terms(), address(0));
         assertFalse(t.hasOnchainTaskDocument(id));
         vm.expectRevert();
         t.taskDocument(id);

@@ -190,7 +190,7 @@ contract TaskTokenCoverageTest is Test {
     }
 
     function mintDefault() internal returns (uint256) {
-        return t.mintTask(owner, publisher, judge, TD, TH, "ipfs://task-v1", terms());
+        return t.mintTask(owner, publisher, judge, TD, TH, "ipfs://task-v1", terms(), address(0));
     }
 
     // ---------------- every MUST-emit clause in the specification
@@ -265,7 +265,7 @@ contract TaskTokenCoverageTest is Test {
 
     function test_document_and_residual_events() public {
         bytes memory doc = "# doc";
-        uint256 id = t.mintTask(owner, publisher, judge, sha256(doc), TH, "u", terms());
+        uint256 id = t.mintTask(owner, publisher, judge, sha256(doc), TH, "u", terms(), address(0));
         vm.expectEmit(true, true, true, true);
         emit IOnchainTaskDocument.TaskDocumentPublished(id, sha256(doc));
         vm.prank(publisher);
@@ -358,7 +358,7 @@ contract TaskTokenCoverageTest is Test {
     function test_unjudged_claim_respects_epoch_pacing() public {
         // a standing tender: five periods of budget, at most one settlement per period
         uint256 id = t.mintTask(owner, publisher, judge, TD, TH, "u",
-            ITaskTender.TenderTerms(address(0), 1 ether, 5, 0, 0, 1 days, 1, 1 hours));
+            ITaskTender.TenderTerms(address(0), 1 ether, 5, 0, 0, 1 days, 1, 1 hours), address(0));
         vm.prank(funder);
         t.fundTask{value: 5 ether}(id, 5 ether);
         // pacing bounds settlement, not submission: all five may be delivered at once
@@ -461,7 +461,7 @@ contract TaskTokenCoverageTest is Test {
     // ---------------- an extreme but legal judgment window must not panic
     function test_maximal_judgment_window_does_not_overflow() public {
         uint256 id = t.mintTask(owner, publisher, judge, TD, TH, "u",
-            ITaskTender.TenderTerms(address(0), 1 ether, 1, 0, 0, 0, 0, type(uint64).max));
+            ITaskTender.TenderTerms(address(0), 1 ether, 1, 0, 0, 0, 0, type(uint64).max), address(0));
         vm.prank(funder);
         t.fundTask{value: 1 ether}(id, 1 ether);
         vm.prank(worker);
@@ -481,7 +481,7 @@ contract TaskTokenCoverageTest is Test {
         uint256[2] memory paidFirst;
         for (uint256 k = 0; k < 2; k++) {
             uint256 id = t.mintTask(owner, publisher, judge, TD, TH, "u",
-                ITaskTender.TenderTerms(address(0), 1 ether, 1, 0, 0, 0, 0, 7 days));
+                ITaskTender.TenderTerms(address(0), 1 ether, 1, 0, 0, 0, 0, 7 days), address(0));
             vm.prank(funder);
             t.fundTask{value: 2 ether}(id, 2 ether);
             vm.prank(funder2);
@@ -513,7 +513,7 @@ contract TaskTokenCoverageTest is Test {
     // ---------------- machine tenders cannot be bricked by junk submissions
     function test_release_expired_frees_a_squatted_slot() public {
         uint256 id = t.mintTask(owner, publisher, address(hashlock), TD, TH, "u",
-                                ITaskTender.TenderTerms(address(0), 1 ether, 1, 0, 0, 0, 0, 7 days));
+                                ITaskTender.TenderTerms(address(0), 1 ether, 1, 0, 0, 0, 0, 7 days), address(0));
         vm.prank(funder);
         t.fundTask{value: 1 ether}(id, 1 ether);
         bytes32 _h4 = sha256("junk");
@@ -556,7 +556,7 @@ contract TaskTokenCoverageTest is Test {
 
     // ---------------- the default belongs to the judged path only
     function test_unjudged_claim_blocked_on_machine_path() public {
-        uint256 id = t.mintTask(owner, publisher, address(hashlock), TD, TH, "u", terms());
+        uint256 id = t.mintTask(owner, publisher, address(hashlock), TD, TH, "u", terms(), address(0));
         vm.prank(funder);
         t.fundTask{value: 2 ether}(id, 2 ether);
         bytes32 _h6 = sha256("garbage");
@@ -689,7 +689,7 @@ contract TaskTokenCoverageTest is Test {
     function test_rejection_terminal_across_paths() public {
         bytes memory answer = "42";
         uint256 id = t.mintTask(owner, publisher, judge, TD, TH, "u",
-                                ITaskTender.TenderTerms(address(0), 1 ether, 3, 0, 0, 0, 0, 7 days));
+                                ITaskTender.TenderTerms(address(0), 1 ether, 3, 0, 0, 0, 0, 7 days), address(0));
         vm.prank(funder);
         t.fundTask{value: 3 ether}(id, 3 ether);
         bytes32 commitment = sha256(abi.encodePacked(answer, worker));
@@ -723,7 +723,7 @@ contract TaskTokenCoverageTest is Test {
     function test_reclaim_on_expiry_without_cancellation() public {
         uint256 id = t.mintTask(owner, publisher, judge, TD, TH, "u",
             ITaskTender.TenderTerms(address(0), 1 ether, 0,
-                uint64(block.timestamp + 100), uint64(block.timestamp + 200), 0, 0, 7 days));
+                uint64(block.timestamp + 100), uint64(block.timestamp + 200), 0, 0, 7 days), address(0));
         vm.prank(funder);
         t.fundTask{value: 2 ether}(id, 2 ether);
         vm.prank(funder2);
@@ -747,7 +747,7 @@ contract TaskTokenCoverageTest is Test {
     // ---------------- maxCompletions == 0 is unbounded
     function test_unbounded_completions() public {
         uint256 id = t.mintTask(owner, publisher, judge, TD, TH, "u",
-                                ITaskTender.TenderTerms(address(0), 1 ether, 0, 0, 0, 0, 0, 7 days));
+                                ITaskTender.TenderTerms(address(0), 1 ether, 0, 0, 0, 0, 0, 7 days), address(0));
         vm.prank(funder);
         t.fundTask{value: 5 ether}(id, 5 ether);
         for (uint256 i = 0; i < 4; i++) {
@@ -821,7 +821,7 @@ contract TaskTokenCoverageTest is Test {
     function test_fee_on_transfer_erc20() public {
         FeeERC20 fee = new FeeERC20();
         uint256 id = t.mintTask(owner, publisher, judge, TD, TH, "u",
-                                ITaskTender.TenderTerms(address(fee), 50e18, 1, 0, 0, 0, 0, 7 days));
+                                ITaskTender.TenderTerms(address(fee), 50e18, 1, 0, 0, 0, 0, 7 days), address(0));
         fee.mint(funder, 500e18);
         vm.prank(funder);
         fee.approve(address(t), 500e18);
@@ -842,7 +842,7 @@ contract TaskTokenCoverageTest is Test {
     function test_erc20_refund_and_residual() public {
         MinimalERC20 usd = new MinimalERC20();
         uint256 id = t.mintTask(owner, publisher, judge, TD, TH, "u",
-                                ITaskTender.TenderTerms(address(usd), 10e18, 5, 0, 0, 0, 0, 7 days));
+                                ITaskTender.TenderTerms(address(usd), 10e18, 5, 0, 0, 0, 0, 7 days), address(0));
         usd.mint(funder, 100e18);
         usd.mint(funder2, 100e18);
         vm.prank(funder);
@@ -880,7 +880,7 @@ contract TaskTokenCoverageTest is Test {
     // ---------------- the last funder out releases the pool; the dust reaches the owner
     function test_refund_dust_is_not_stranded() public {
         uint256 id = t.mintTask(owner, publisher, judge, TD, TH, "u",
-                                ITaskTender.TenderTerms(address(0), 1, 1, 0, 0, 0, 0, 7 days));
+                                ITaskTender.TenderTerms(address(0), 1, 1, 0, 0, 0, 0, 7 days), address(0));
         vm.deal(funder, 10); vm.deal(funder2, 10);
         vm.prank(funder);
         t.fundTask{value: 2}(id, 2);
@@ -912,7 +912,7 @@ contract TaskTokenCoverageTest is Test {
     function test_no_funding_after_refunds_open() public {
         uint64 settleBy = uint64(block.timestamp + 30 days);
         uint256 id = t.mintTask(owner, publisher, judge, TD, TH, "u",
-                                ITaskTender.TenderTerms(address(0), 1 ether, 2, 0, settleBy, 0, 0, 7 days));
+                                ITaskTender.TenderTerms(address(0), 1 ether, 2, 0, settleBy, 0, 0, 7 days), address(0));
         vm.prank(funder); t.fundTask{value: 3 ether}(id, 3 ether);
         vm.prank(worker); uint256 sid = t.submitFulfillment(id, RES, "");
         vm.prank(judge);  t.acceptFulfillment(id, sid);  // 1 ether spent, 2 remain
@@ -952,7 +952,7 @@ contract TaskTokenCoverageTest is Test {
     function test_malformed_erc20_reply_does_not_revert() public {
         MalformedERC20 m = new MalformedERC20();
         uint256 id = t.mintTask(owner, publisher, judge, TD, TH, "u",
-                                ITaskTender.TenderTerms(address(m), 50e18, 1, 0, 0, 0, 0, 7 days));
+                                ITaskTender.TenderTerms(address(m), 50e18, 1, 0, 0, 0, 0, 7 days), address(0));
         m.mint(funder, 500e18);
         vm.prank(funder); m.approve(address(t), 500e18);
         vm.prank(funder); t.fundTask(id, 100e18);
@@ -970,7 +970,7 @@ contract TaskTokenCoverageTest is Test {
     function test_short_erc20_reply_is_credited_not_thrown() public {
         ShortReplyERC20 m = new ShortReplyERC20();
         uint256 id = t.mintTask(owner, publisher, judge, TD, TH, "u",
-                                ITaskTender.TenderTerms(address(m), 50e18, 1, 0, 0, 0, 0, 7 days));
+                                ITaskTender.TenderTerms(address(m), 50e18, 1, 0, 0, 0, 0, 7 days), address(0));
         m.mint(funder, 500e18);
         vm.prank(funder); m.approve(address(t), 500e18);
         vm.prank(funder); t.fundTask(id, 100e18);
@@ -992,7 +992,7 @@ contract TaskTokenCoverageTest is Test {
     function test_claim_unjudged_leaves_credit_backed() public {
         HeavyFulfiller h = new HeavyFulfiller(address(t));
         uint256 id = t.mintTask(owner, publisher, judge, TD, TH, "u",
-                                ITaskTender.TenderTerms(address(0), 1 ether, 3, 0, 0, 0, 0, 7 days));
+                                ITaskTender.TenderTerms(address(0), 1 ether, 3, 0, 0, 0, 0, 7 days), address(0));
         vm.deal(funder, 10 ether);
         vm.prank(funder);
         t.fundTask{value: 2 ether}(id, 2 ether);
