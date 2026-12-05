@@ -1141,8 +1141,9 @@ support for `0x2b020308`, and its profile is read from `trustProfile()`.
 
 Each case below gives an input or a mutation of a valid request and the result
 that an endpoint following the Specification section produces. The conformance
-vectors in the reference package are generated from the machine-readable
-kernel definition. For one fixture covering all six actions and three
+vectors in
+[`conformance-v2.json`](../assets/eip-draft_typed_regulatory_actions/vectors/conformance-v2.json)
+are generated from the machine-readable kernel definition. For one fixture covering all six actions and three
 reversals, they fix the identifiers, command hashes, binding hash, dependency
 root, receipt hashes of both kinds, calldata lengths, and the kernel interface
 identifier with its nine function selectors. They cover seven of the cases
@@ -1179,6 +1180,10 @@ case, replay, and receipt kind.
 A reference package accompanies the discussion of this proposal: an immutable
 native token, an ERC-3643 Partial adapter with the governor that seals it, a
 development hook adapter for fresh ERC-3643 deployments, and a TypeScript SDK.
+Its Solidity contracts are in this proposal's assets under the BSD 3-Clause
+License, with the native token in
+[`TrustToken.sol`](../assets/eip-draft_typed_regulatory_actions/contracts/TrustToken.sol)
+and the ERC-3643 adapters and governor under `contracts/profiles/`.
 The interface, the ABI, the SDK types, and the conformance vectors are
 generated from one machine-readable definition of the kernel. These materials
 are non-normative: passing their tests or proofs does not establish the
