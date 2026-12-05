@@ -272,14 +272,15 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
             // skipped rather than treated as absent, because whether ANY anchored binding remains
             // is what separates "unreadable anchor" from "no bindings at all".
             if (!b.anchored) continue;
-            // A binding revoked before its own activation boundary (R < B) is malformed too, from R
-            // on. The in-force states assume R >= B: with R < B an artifact in [R, B) would be
+            // A binding revoked before its own activation boundary (R < B) is malformed too, from the
+            // later of R and the binding's own anchor on (a revocation anchored before its target
+            // cannot reach back past the target). The in-force states assume R >= B: with R < B an artifact in [R, B) would be
             // pre-baseline and admitted classical-only after the owner revoked the key. An artifact
             // anchored before R resolves as if the revocation did not exist, so revoking a scheduled
             // successor cannot void the predecessor's history. R == B is allowed, an empty in-force
             // interval. Checked here rather than at revocation, so the order in which the binding and
             // its revocations arrive does not matter.
-            if (b.revokedAt != 0 && b.revokedAt <= anchorTime && b.revokedAt < b.activatedAt) {
+            if (b.revokedAt != 0 && b.revokedAt <= anchorTime && b.anchorTime <= anchorTime && b.revokedAt < b.activatedAt) {
                 return (bytes32(0), PQReason.ChainMalformed);
             }
             anchoredCount++;

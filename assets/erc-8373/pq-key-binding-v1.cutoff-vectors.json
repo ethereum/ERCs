@@ -1222,6 +1222,69 @@
     "evidence": "refuted",
     "decision": "REJECT"
    }
+  },
+  {
+   "name": "revocation anchored before its own target (genesis 10; rotation anchored 20, revoked at 15): artifact at 17, before the rotation existed, is governed by genesis",
+   "consumer_cutoff": 100,
+   "bindings": [
+    {
+     "name": "genesis",
+     "content_address": "genesis",
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 10
+    },
+    {
+     "name": "rotation",
+     "content_address": "rotation",
+     "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 20,
+     "revoked_at": 15
+    }
+   ],
+   "artifact": {
+    "anchor_time": 17,
+    "anchored": true,
+    "pq_companion": null
+   },
+   "expected": {
+    "resolved": "genesis",
+    "resolution_reason": "resolved_at_anchor_time",
+    "rule": "anchored_before_cutoff",
+    "evidence": "verified",
+    "decision": "ADMIT"
+   },
+   "note": "R < anchor <= B: the malformation starts at the later of R and the target's anchor. Raised by Federico Blanco in the trustless-ai WG on 5 Dec 2026."
+  },
+  {
+   "name": "revocation anchored before its own target: the same chain, artifact at 20, once the rotation is anchored, is unverifiable",
+   "consumer_cutoff": 100,
+   "bindings": [
+    {
+     "name": "genesis",
+     "content_address": "genesis",
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 10
+    },
+    {
+     "name": "rotation",
+     "content_address": "rotation",
+     "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 20,
+     "revoked_at": 15
+    }
+   ],
+   "artifact": {
+    "anchor_time": 20,
+    "anchored": true,
+    "pq_companion": null
+   },
+   "expected": {
+    "resolved": null,
+    "resolution_reason": "chain_malformed",
+    "rule": "chain_malformed",
+    "evidence": "unverifiable",
+    "decision": "REJECT"
+   }
   }
  ]
 }

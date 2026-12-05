@@ -271,7 +271,7 @@ contract CutoffVectorsTest is Test {
     function test_v1_vector_file_is_the_published_one() public view {
         assertEq(consumerCutoff, 1790000000);
         assertEq(uint64(vm.parseJsonUint(json, ".bindings[0].binding_anchor_time")), 1785423299);
-        assertEq(caseCount, 51, "the published v1 set has 51 cases; a different count means a stale copy");
+        assertEq(caseCount, 53, "the published v1 set has 53 cases; a different count means a stale copy");
     }
 
     /// The reason is the field ERC-8373 makes REQUIRED for an unverifiable and requires to be a

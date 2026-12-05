@@ -160,13 +160,15 @@ def admit(bindings, consumer_cutoff, artifact):
     # MALFORMED chain, third shape: a binding revoked before its own activation boundary (R < B).
     # The in-force states assume R >= B. With R < B an artifact in [R, B) would be both pre_baseline
     # (t < B) and authority_revoked (t >= R), and pre_baseline would admit it classical-only after the
-    # owner had revoked the key. The malformation exists only once the revocation is anchored, so it
-    # reaches artifacts anchored at or after R; an earlier artifact resolves as if the revocation did
-    # not exist (a revocation never changes an earlier result). Otherwise a scheduled successor revoked
+    # owner had revoked the key. The malformation exists only once both the revocation and its target
+    # are anchored, so it reaches artifacts anchored at or after max(R, target anchor); an earlier
+    # artifact resolves as if the revocation did not exist (a revocation never changes an earlier
+    # result, and a revocation anchored before its target cannot reach back past the target). Otherwise a scheduled successor revoked
     # before activation, which its own key may authorize, would void the predecessor's whole history.
     # R == B is allowed: the binding has an empty in-force interval.
     if any(b.get("binding_anchor_time") is not None and b.get("revoked_at") is not None
-           and b["revoked_at"] <= at and b["revoked_at"] < activation_of(bindings, b) for b in bindings):
+           and b["revoked_at"] <= at and b["binding_anchor_time"] <= at
+           and b["revoked_at"] < activation_of(bindings, b) for b in bindings):
         return {"resolved": None, "resolved_pq_pubkey": None, "resolution_reason": "chain_malformed",
                 "evidence": "unverifiable", "unverifiable_reason": "revocation_before_activation",
                 "decision": project("unverifiable"), "rule": "chain_malformed"}
