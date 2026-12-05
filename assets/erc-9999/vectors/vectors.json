@@ -1,10 +1,9 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "solidity": "0.8.28",
   "interfaceIds": {
     "IAgentCoevolution": "0xeab0a16a",
-    "IERC165": "0x01ffc9a7",
-    "IERC6372": "0xda287a1d"
+    "IERC165": "0x01ffc9a7"
   },
   "selectors": {
     "addFact(uint256,bytes32,bytes32)": "0xa3764f53",

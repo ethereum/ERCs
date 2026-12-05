@@ -5,7 +5,6 @@ import {CoevolutionBase} from "./Base.t.sol";
 import {AgentCoevolutionRegistry} from "../contracts/AgentCoevolutionRegistry.sol";
 import {IAgentCoevolution, CoevolutionRoles, CoevolutionCodes} from "../contracts/IAgentCoevolution.sol";
 import {IERC165} from "../contracts/interfaces/IERC165.sol";
-import {IERC6372} from "../contracts/interfaces/IERC6372.sol";
 
 contract RegistryTest is CoevolutionBase {
     // ---------------- introspection ----------------
@@ -14,7 +13,6 @@ contract RegistryTest is CoevolutionBase {
         // assets/erc-9999/vectors/vectors.json: interfaceIds.IAgentCoevolution
         assertEq(type(IAgentCoevolution).interfaceId, bytes4(0xeab0a16a));
         assertEq(type(IERC165).interfaceId, bytes4(0x01ffc9a7));
-        assertEq(type(IERC6372).interfaceId, bytes4(0xda287a1d));
     }
 
     function test_commitmentVector() public pure {
@@ -25,11 +23,8 @@ contract RegistryTest is CoevolutionBase {
 
     function test_supportsInterface() public view {
         assertTrue(reg.supportsInterface(type(IERC165).interfaceId));
-        assertTrue(reg.supportsInterface(type(IERC6372).interfaceId));
         assertTrue(reg.supportsInterface(type(IAgentCoevolution).interfaceId));
         assertFalse(reg.supportsInterface(0xffffffff));
-        assertEq(reg.CLOCK_MODE(), "mode=timestamp");
-        assertEq(reg.clock(), uint48(vm.getBlockTimestamp()));
     }
 
     // ---------------- sessions and roles ----------------

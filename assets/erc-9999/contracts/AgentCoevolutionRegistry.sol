@@ -3,7 +3,6 @@ pragma solidity ^0.8.28;
 
 import {IAgentCoevolution, CoevolutionRoles, CoevolutionCodes} from "./IAgentCoevolution.sol";
 import {IERC165} from "./interfaces/IERC165.sol";
-import {IERC6372} from "./interfaces/IERC6372.sol";
 
 /// @title Agent Coevolution reference registry
 /// @notice Reference implementation of IAgentCoevolution. One registry hosts many sessions.
@@ -12,7 +11,7 @@ import {IERC6372} from "./interfaces/IERC6372.sol";
 /// @dev    The registry holds no funds, executes no effects and contains no selection
 ///         logic: it records who proposed, objected, responded, reviewed and selected what,
 ///         and answers the lineage and closure queries that consumers rely on.
-contract AgentCoevolutionRegistry is IAgentCoevolution, IERC165, IERC6372 {
+contract AgentCoevolutionRegistry is IAgentCoevolution, IERC165 {
     // ------------------------------------------------------------------
     // Errors
     // ------------------------------------------------------------------
@@ -89,22 +88,16 @@ contract AgentCoevolutionRegistry is IAgentCoevolution, IERC165, IERC6372 {
     mapping(uint256 => Statement) internal _statements;
 
     // ------------------------------------------------------------------
-    // ERC-165 / ERC-6372
+    // ERC-165
     // ------------------------------------------------------------------
 
     function supportsInterface(bytes4 interfaceId) public pure virtual returns (bool) {
-        return interfaceId == type(IERC165).interfaceId
-            || interfaceId == type(IERC6372).interfaceId
-            || interfaceId == type(IAgentCoevolution).interfaceId;
+        return interfaceId == type(IERC165).interfaceId || interfaceId == type(IAgentCoevolution).interfaceId;
     }
 
-    function clock() public view virtual returns (uint48) {
+    /// @dev Every timepoint recorded or compared by the registry: the block timestamp as uint48.
+    function _now() internal view virtual returns (uint48) {
         return uint48(block.timestamp);
-    }
-
-    // solhint-disable-next-line func-name-mixedcase
-    function CLOCK_MODE() public pure virtual returns (string memory) {
-        return "mode=timestamp";
     }
 
     // ------------------------------------------------------------------
@@ -114,7 +107,7 @@ contract AgentCoevolutionRegistry is IAgentCoevolution, IERC165, IERC6372 {
     function openSession(SessionConfig calldata config) external returns (uint256 sessionId) {
         if (config.objectiveHash == bytes32(0)) revert AC_InvalidConfig();
         if (config.blindFirstRound) {
-            if (config.commitDeadline <= clock() || config.revealDeadline <= config.commitDeadline) revert AC_InvalidConfig();
+            if (config.commitDeadline <= _now() || config.revealDeadline <= config.commitDeadline) revert AC_InvalidConfig();
         }
         sessionId = ++sessionCount;
         SessionInfo storage s = _sessions[sessionId];
@@ -123,7 +116,7 @@ contract AgentCoevolutionRegistry is IAgentCoevolution, IERC165, IERC6372 {
         s.host = msg.sender;
         s.round = 0;
         s.objectiveVersion = 1;
-        s.openedAt = clock();
+        s.openedAt = _now();
         _objectives[sessionId][1] = config.objectiveHash;
         _roles[sessionId][msg.sender] = CoevolutionRoles.ALL;
         emit SessionOpened(sessionId, msg.sender, config.charterHash, config.objectiveHash);
@@ -168,7 +161,7 @@ contract AgentCoevolutionRegistry is IAgentCoevolution, IERC165, IERC6372 {
         SessionInfo storage s = _openSession(sessionId);
         _requireRole(sessionId, CoevolutionRoles.HOST);
         if (s.config.blindFirstRound && s.round == 0) {
-            if (clock() < s.config.commitDeadline || _unrevealed[sessionId] != 0) revert AC_RevealsPending();
+            if (_now() < s.config.commitDeadline || _unrevealed[sessionId] != 0) revert AC_RevealsPending();
         }
         if (s.config.maxRounds != 0 && s.round + 1 >= s.config.maxRounds) revert AC_RoundLimit();
         s.round += 1;
@@ -181,7 +174,7 @@ contract AgentCoevolutionRegistry is IAgentCoevolution, IERC165, IERC6372 {
         if (state == SessionState.OPEN) revert AC_InvalidCode();
         if (state == SessionState.CONVERGED && _activeSelections[sessionId] == 0) revert AC_NothingSelected();
         s.state = state;
-        s.closedAt = clock();
+        s.closedAt = _now();
         statementId = _file(sessionId, Kind.CLOSURE, uint8(state), address(0), 0, 0, summaryHash, bytes32(0), bytes32(0), bytes32(0));
         emit SessionClosed(sessionId, state, summaryHash);
     }
@@ -194,7 +187,7 @@ contract AgentCoevolutionRegistry is IAgentCoevolution, IERC165, IERC6372 {
         SessionInfo storage s = _openSession(sessionId);
         if (!s.config.blindFirstRound || s.round != 0) revert AC_BlindRoundActive();
         _requireProposer(s, sessionId);
-        if (clock() >= s.config.commitDeadline) revert AC_CommitWindowClosed();
+        if (_now() >= s.config.commitDeadline) revert AC_CommitWindowClosed();
         Commitment storage c = _commitments[sessionId][msg.sender];
         if (c.state != CommitState.NONE) revert AC_AlreadyCommitted();
         if (commitment == bytes32(0)) revert AC_InvalidConfig();
@@ -210,8 +203,8 @@ contract AgentCoevolutionRegistry is IAgentCoevolution, IERC165, IERC6372 {
     {
         SessionInfo storage s = _openSession(sessionId);
         if (!s.config.blindFirstRound || s.round != 0) revert AC_BlindRoundActive();
-        if (clock() < s.config.commitDeadline) revert AC_CommitWindowClosed();
-        if (clock() >= s.config.revealDeadline) revert AC_RevealWindowClosed();
+        if (_now() < s.config.commitDeadline) revert AC_CommitWindowClosed();
+        if (_now() >= s.config.revealDeadline) revert AC_RevealWindowClosed();
         Commitment storage c = _commitments[sessionId][msg.sender];
         if (c.state != CommitState.COMMITTED) revert AC_NothingToReveal();
         if (keccak256(abi.encode(sessionId, msg.sender, contentHash, salt)) != c.commitment) revert AC_CommitmentMismatch();
@@ -222,7 +215,7 @@ contract AgentCoevolutionRegistry is IAgentCoevolution, IERC165, IERC6372 {
 
     function forfeitCommitment(uint256 sessionId, address participant) external {
         SessionInfo storage s = _session(sessionId);
-        if (clock() < s.config.revealDeadline) revert AC_RevealWindowClosed();
+        if (_now() < s.config.revealDeadline) revert AC_RevealWindowClosed();
         Commitment storage c = _commitments[sessionId][participant];
         if (c.state != CommitState.COMMITTED) revert AC_NothingToReveal();
         c.state = CommitState.FORFEITED;
@@ -312,7 +305,7 @@ contract AgentCoevolutionRegistry is IAgentCoevolution, IERC165, IERC6372 {
         c.generation = generation;
         c.round = s.round;
         c.objectiveVersion = s.objectiveVersion;
-        c.submittedAt = clock();
+        c.submittedAt = _now();
         c.contentHash = contentHash;
         c.noteHash = noteHash;
         emit CandidateSubmitted(sessionId, candidateId, msg.sender, derivation, generation, s.round, contentHash);
@@ -440,8 +433,8 @@ contract AgentCoevolutionRegistry is IAgentCoevolution, IERC165, IERC6372 {
         if ((_roles[sessionId][msg.sender] & (CoevolutionRoles.HOST | CoevolutionRoles.INTAKE)) == 0) revert AC_NotAuthorised(CoevolutionRoles.INTAKE);
         _candidateIn(sessionId, candidateId);
         if (!_intakeOpen(s, candidateId)) revert AC_IntakeClosed();
-        _intakeClosedAt[candidateId] = clock();
-        emit IntakeClosed(sessionId, candidateId, clock());
+        _intakeClosedAt[candidateId] = _now();
+        emit IntakeClosed(sessionId, candidateId, _now());
     }
 
     function postIntakeDigest(uint256 sessionId, uint256 candidateId, uint32 count, bytes32 root) external returns (uint256 statementId) {
@@ -633,7 +626,7 @@ contract AgentCoevolutionRegistry is IAgentCoevolution, IERC165, IERC6372 {
         if (_intakeClosedAt[candidateId] != 0) return false;
         uint48 window = s.config.intakeWindow;
         if (window == 0) return true;
-        return clock() < _candidates[candidateId].submittedAt + window;
+        return _now() < _candidates[candidateId].submittedAt + window;
     }
 
     function _statusFromReview(uint256 candidateId, uint256 feedbackId) internal view returns (ObjectionStatus) {
@@ -714,7 +707,7 @@ contract AgentCoevolutionRegistry is IAgentCoevolution, IERC165, IERC6372 {
         st.auxHash = auxHash;
         st.purpose = purpose;
         st.objectiveVersion = _sessions[sessionId].objectiveVersion;
-        st.filedAt = clock();
+        st.filedAt = _now();
         emit StatementFiled(sessionId, statementId, kind, code, msg.sender, candidateId, targetStatementId);
     }
 }

@@ -8,8 +8,8 @@ pragma solidity ^0.8.28;
 ///         objections are still open on it, and who selected it for what purpose under
 ///         which objective version.
 /// @dev    ERC-165 interface id: 0xeab0a16a (XOR of all function selectors below). The
-///         registry also implements ERC-165 and ERC-6372 (timestamp clock), which are
-///         not part of this interface id.
+///         registry also implements ERC-165, which is not part of this interface id.
+///         All timepoints are block timestamps as uint48.
 interface IAgentCoevolution {
     // ------------------------------------------------------------------
     // Enumerations
