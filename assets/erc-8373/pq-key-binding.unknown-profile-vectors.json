@@ -1,6 +1,6 @@
 {
  "profile": "pq_key_binding.v3/cutoff-enforcement (not implemented by this enforcer)",
- "description": "Fail closed on the profile (WG 2026-12-05, Pavlo Tvardovskyi): an enforcer that does not implement the profile named by the consumer REFUSES, with rule unknown_enforcement_profile, and never falls back to v1. The profile NAME is matched exactly (\"pq_key_binding.v20\" is not v2). This enforcer implements pq_key_binding.v1 and pq_key_binding.v2; v0 is the frozen base v1 refines and is not decided here. Same chain and artifact in every case: under v1 or v2 it would be admitted, so only the profile decides. Expected outputs were written from the rule text.",
+ "description": "Fail closed on the profile (WG 2026-12-05, Pavlo Tvardovskyi): an enforcer that does not implement the profile named by the consumer REFUSES (evidence unverifiable, unverifiable_reason unknown_enforcement_profile), and never falls back to v1. A string that names no profile (whitespace or '/' only) is refused the same way, never raised as an error. The profile NAME is matched exactly (\"pq_key_binding.v20\" is not v2). This enforcer implements pq_key_binding.v1 and pq_key_binding.v2; v0 is the frozen base v1 refines and is not decided here. Same chain and artifact in every case: under v1 or v2 it would be admitted, so only the profile decides. Expected outputs were written from the rule text.",
  "consumer_cutoff": 1000,
  "bindings": [
   {
@@ -24,7 +24,8 @@
     "rule": "unknown_enforcement_profile",
     "resolved": null,
     "resolution_reason": null,
-    "evidence": "not_checked",
+    "evidence": "unverifiable",
+    "unverifiable_reason": "unknown_enforcement_profile",
     "profile": "pq_key_binding.v3",
     "C": 1000,
     "H": null,
@@ -44,7 +45,8 @@
     "rule": "unknown_enforcement_profile",
     "resolved": null,
     "resolution_reason": null,
-    "evidence": "not_checked",
+    "evidence": "unverifiable",
+    "unverifiable_reason": "unknown_enforcement_profile",
     "profile": "pq_key_binding.v20",
     "C": 1000,
     "H": null,
@@ -64,7 +66,8 @@
     "rule": "unknown_enforcement_profile",
     "resolved": null,
     "resolution_reason": null,
-    "evidence": "not_checked",
+    "evidence": "unverifiable",
+    "unverifiable_reason": "unknown_enforcement_profile",
     "profile": "pq_key_binding.v0",
     "C": 1000,
     "H": null,
@@ -84,8 +87,51 @@
     "rule": "unknown_enforcement_profile",
     "resolved": null,
     "resolution_reason": null,
-    "evidence": "not_checked",
+    "evidence": "unverifiable",
+    "unverifiable_reason": "unknown_enforcement_profile",
     "profile": "pq_key_binding",
+    "C": 1000,
+    "H": null,
+    "C_eff": null
+   }
+  },
+  {
+   "name": "profile string whitespace only ('   ') names no profile: refused, not an error",
+   "profile": "   ",
+   "artifact": {
+    "anchor_time": 400,
+    "anchored": true,
+    "pq_companion": null
+   },
+   "expected": {
+    "decision": "REJECT",
+    "rule": "unknown_enforcement_profile",
+    "resolved": null,
+    "resolution_reason": null,
+    "evidence": "unverifiable",
+    "unverifiable_reason": "unknown_enforcement_profile",
+    "profile": null,
+    "C": 1000,
+    "H": null,
+    "C_eff": null
+   }
+  },
+  {
+   "name": "profile string slash only ('/') names no profile: refused, not an error",
+   "profile": "/",
+   "artifact": {
+    "anchor_time": 400,
+    "anchored": true,
+    "pq_companion": null
+   },
+   "expected": {
+    "decision": "REJECT",
+    "rule": "unknown_enforcement_profile",
+    "resolved": null,
+    "resolution_reason": null,
+    "evidence": "unverifiable",
+    "unverifiable_reason": "unknown_enforcement_profile",
+    "profile": null,
     "C": 1000,
     "H": null,
     "C_eff": null
