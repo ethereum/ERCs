@@ -1,10 +1,13 @@
 """asof_candidate.py -- CANDIDATE rule for the ERC-8373 R < B question (trustless-ai WG, 2026-12-05), not the published rule.
 
-Rule: a revocation anchored after the artifact (R > t) never changes the decision for that artifact. R < B is created by the
-revocation, so the malformation reaches only artifacts anchored at or after R: those are unverifiable, fail-closed, with no new in-force
-state and no fallback to a predecessor. An artifact anchored before R is decided by the chain as it then stood, exactly as today (an
-unrevoked chain). Bindings are NOT filtered by anchor time: the pre_baseline classification needs the baseline, as published. Same
-non-retroactivity as the v2 holder date (only statements anchored before the artifact are read).
+Rule (generalised 12-05 22:4xZ after Echo's and CryptoGeekPT's questions): an artifact anchored at t is decided against the chain as it
+stood at t -- the bindings and revocations anchored at or before t. A malformation therefore begins when the chain first contains it,
+at the anchor time of the LATER of the statements that create it, and reaches only artifacts anchored at or after that time: R < B from
+R; a revocation anchored before its own target (R < anchor) from the target's anchor; a later binding with activated_at before its anchor,
+or activating before its predecessor's B, from that binding's anchor. Fail-closed from there, no new in-force state, no predecessor
+fallback. Before it, the chain decides as it then stood. One exception keeps the published semantics: an artifact anchored before ANY
+binding is pre_baseline (the baseline is read for that classification only, unrevoked and with its own anchor as B).
+Same non-retroactivity as the v2 holder date (only statements anchored before the artifact are read).
 
 Prints, for each case, the published whole-chain rule (cutoff_enforce.decide on the full chain) next to the candidate.
 usage: python3 asof_candidate.py [pq-key-binding-v2.revocation-asof-vectors.json]"""
@@ -17,9 +20,13 @@ def as_of(bindings, t):
     if bindings is None: return None
     out = []
     for b in bindings:
+        if b.get("binding_anchor_time") is not None and b["binding_anchor_time"] > t: continue   # not yet on record at t
         b = dict(b)
         if b.get("revoked_at") is not None and b["revoked_at"] > t: b.pop("revoked_at")       # revocation not yet anchored at t
         out.append(b)
+    if not out and bindings:   # before any binding: pre_baseline as published -- the baseline only, unrevoked, B = its anchor
+        g = {k: v for k, v in bindings[0].items() if k not in ("revoked_at", "activated_at")}
+        out = [g]
     return out
 
 
