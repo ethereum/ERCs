@@ -5,7 +5,8 @@ import {CoevolutionBase} from "./Base.t.sol";
 import {ICoevolutionErrors} from "../contracts/ICoevolutionErrors.sol";
 import {IAgentCoevolution, CoevolutionRoles, CoevolutionCodes} from "../contracts/IAgentCoevolution.sol";
 
-/// @dev The three acceptance cases fixed before the interface was converged.
+/// @dev The acceptance cases: the three fixed before the interface was converged, and
+///      case 4 (an execution failure prompting a new element), added in v0.2.0.
 ///      Two independent implementations reading the same records must reach the
 ///      same answers; these tests pin the answers for the reference registry.
 contract AcceptanceCasesTest is CoevolutionBase {
@@ -304,6 +305,93 @@ contract AcceptanceCasesTest is CoevolutionBase {
         // the set-aside record in session 1 is intact
         assertEq(reg.statementOf(reg.selectionsOf(b1)[0]).code, CoevolutionCodes.SELECTION_NOT_SELECTED);
         vm.stopPrank();
+    }
+
+    // ------------------------------------------------------------------
+    // Case 4: an execution failure prompts a new element, retested
+    // ------------------------------------------------------------------
+
+    function test_case4_failurePromptsNewElement_retestedUnderSameObjective() public {
+        address operator = makeAddr("operator"); // runs the pilot; holds no role
+        uint256 sid = openStandardSession();
+        uint256 a0 = seed(sid, agentA, "A0 manual with a recovery procedure");
+        uint256 b0 = seed(sid, agentB, "B0 manual with a per-step acceptance checklist");
+        vm.prank(host);
+        reg.advanceRound(sid);
+
+        // generation 1: crossover of the two parents' methods
+        vm.prank(agentA);
+        uint256 c = reg.submitCandidate(
+            sid, keccak256("C: recovery procedure + checklist"), keccak256("note C: recovery from A0, checklist from B0"),
+            IAgentCoevolution.Derivation.RECOMBINATION, two(sid, a0, sid, b0), noInfluences
+        );
+        // selection sends C to a pilot run; the run fails
+        uint256 selC = selectFor(sid, reviewer, c, PURPOSE_PILOT, CoevolutionCodes.SELECTION_SELECTED, bytes32(0));
+        vm.prank(operator);
+        uint256 failure = reg.reportOutcome(sid, c, selC, CoevolutionCodes.OUTCOME_FAILURE, keccak256("power cut at step 7: step 7 reported finished"), bytes32(0));
+        vm.prank(reviewer);
+        reg.withdrawSelection(sid, selC, keccak256("pilot failed"));
+
+        // the host routes the failure to the author and proposes an element neither parent has
+        vm.startPrank(host);
+        uint256 relayId = reg.relay(sid, failure, c, agentA, bytes32(0));
+        uint256 suggestion = reg.fileFeedback(sid, c, CoevolutionCodes.SEVERITY_SUGGESTION, keccak256("write a verified completion receipt per step"), bytes32(0));
+        vm.stopPrank();
+        vm.prank(agentA);
+        reg.respond(sid, suggestion, CoevolutionCodes.RESPONSE_ADOPTED, bytes32(0), bytes32(0));
+
+        // generation 2: a revision that keeps C's inheritance and adds the new element
+        vm.prank(agentA);
+        uint256 d = reg.submitCandidate(
+            sid, keccak256("D: C + per-step completion receipts"), keccak256("note D: from C kept; receipts from new, prompted by failure and suggestion"),
+            IAgentCoevolution.Derivation.REVISION, one(sid, c), arr2(failure, suggestion)
+        );
+        // retest under the same objective version passes; D is selected
+        vm.prank(operator);
+        uint256 success = reg.reportOutcome(sid, d, 0, CoevolutionCodes.OUTCOME_SUCCESS, keccak256("power cut at step 7: report correct"), bytes32(0));
+        uint256 selD = selectFor(sid, reviewer, d, PURPOSE_PILOT, CoevolutionCodes.SELECTION_SELECTED, bytes32(0));
+
+        // a reader with no role recovers the path from the records
+        vm.startPrank(stranger);
+        IAgentCoevolution.Parent[] memory pd = reg.parentsOf(d);
+        assertEq(pd.length, 1);
+        assertEq(pd[0].candidateId, c);
+        assertEq(reg.parentsOf(c).length, 2);
+        assertEq(uint8(reg.candidateOf(c).derivation), uint8(IAgentCoevolution.Derivation.RECOMBINATION));
+        assertEq(reg.candidateOf(c).generation, 1);
+        assertEq(uint8(reg.candidateOf(d).derivation), uint8(IAgentCoevolution.Derivation.REVISION));
+        assertEq(reg.candidateOf(d).generation, 2);
+        assertTrue(reg.candidateOf(d).noteHash != bytes32(0)); // the note marks the receipts as new
+
+        uint256[] memory infl = reg.influencesOf(d);
+        assertEq(infl.length, 2);
+        IAgentCoevolution.Statement memory f = reg.statementOf(infl[0]);
+        assertEq(uint8(f.kind), uint8(IAgentCoevolution.Kind.OUTCOME));
+        assertEq(f.code, CoevolutionCodes.OUTCOME_FAILURE);
+        assertEq(f.candidateId, c); // the failure was on the parent
+        assertEq(f.targetStatementId, selC);
+        IAgentCoevolution.Statement memory sg = reg.statementOf(infl[1]);
+        assertEq(uint8(sg.kind), uint8(IAgentCoevolution.Kind.FEEDBACK));
+        assertEq(sg.code, CoevolutionCodes.SEVERITY_SUGGESTION);
+        assertEq(sg.filer, host); // the new element originated with the host
+
+        IAgentCoevolution.Statement memory r = reg.statementOf(relayId);
+        assertEq(r.subject, agentA);
+        assertEq(r.targetStatementId, failure);
+
+        IAgentCoevolution.Statement memory s = reg.statementOf(success);
+        assertEq(s.code, CoevolutionCodes.OUTCOME_SUCCESS);
+        assertEq(s.candidateId, d);
+        assertEq(s.objectiveVersion, f.objectiveVersion); // same objective, same evaluation basis
+
+        uint256[] memory pilot = reg.selectionsFor(sid, PURPOSE_PILOT);
+        assertEq(pilot.length, 3); // C selected, C withdrawn, D selected
+        assertEq(reg.statementOf(pilot[1]).code, CoevolutionCodes.SELECTION_WITHDRAWN);
+        assertEq(pilot[2], selD);
+        vm.stopPrank();
+
+        vm.prank(host);
+        reg.closeSession(sid, IAgentCoevolution.SessionState.CONVERGED, keccak256("D adopted for pilot"));
     }
 
     // ------------------------------------------------------------------

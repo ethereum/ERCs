@@ -73,14 +73,16 @@
         "type": { "const": "coevolution/derivation-note/v1" },
         "parts": {
           "type": "array",
-          "description": "Which parts came from which parent and why.",
+          "description": "Which parts came from which parent, which parts are new, and why.",
           "items": {
             "type": "object",
             "required": ["from", "what"],
             "properties": {
-              "from": { "type": "string", "description": "Parent reference as session:candidate, or 'external:<contentHash>', or 'new'." },
+              "from": { "type": "string", "description": "Parent reference as session:candidate, or 'external:<contentHash>', or 'new' for an element that no declared parent supplied." },
               "what": { "type": "string" },
-              "why": { "type": "string" }
+              "why": { "type": "string" },
+              "origin": { "type": "string", "description": "For a part from 'new': who originated the element, as an address or a role label such as 'host'." },
+              "promptedBy": { "type": "array", "items": { "type": "integer" }, "description": "For a part from 'new': identifiers of the statements that prompted it, normally also listed in the candidate's influences." }
             }
           }
         },

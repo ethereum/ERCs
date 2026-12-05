@@ -10,9 +10,9 @@ Reference material for ERC-8537, Agent Coevolution.
 | `contracts/CoevolutionStorage.sol` | Storage layout and internal logic shared by the modules; block timestamps as the time base. |
 | `contracts/ICoevolutionErrors.sol` | Custom errors. |
 | `contracts/interfaces/` | Minimal ERC-165 interface. |
-| `test/` | Foundry-compatible Solidity tests (49): registry behaviour, the router, the three acceptance cases, the blind first round profile, a fuzz test of the commitment binding. |
-| `vectors/vectors.json` | Interface identifiers, selectors, event topics, error selectors, enumeration orders, commitment vectors. |
-| `schemas/coevolution-material.schema.json` | Envelopes for the off-chain material referenced by hash. |
+| `test/` | Foundry-compatible Solidity tests (51): registry behaviour, the router, the four acceptance cases, the blind first round profile, a fuzz test of the commitment binding. |
+| `vectors/vectors.json` | Interface identifiers, selectors, event topics, error selectors, enumeration orders, commitment vectors, a material hash. |
+| `schemas/coevolution-material.schema.json` | Envelopes for the off-chain material referenced by hash, including derivation notes that mark each part as inherited from a parent or new. |
 
 ## Running the tests
 

@@ -252,6 +252,44 @@ contract RegistryTest is CoevolutionBase {
         reg.submitCandidate(sid, keccak256("x"), bytes32(0), IAgentCoevolution.Derivation.IMPORT, ext, noInfluences);
     }
 
+    function test_parentsMustBeDistinct() public {
+        uint256 sid = openStandardSession();
+        uint256 a0 = seed(sid, agentA, "A0");
+        uint256 b0 = seed(sid, agentB, "B0");
+
+        // the same candidate twice is not a recombination
+        vm.prank(agentA);
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_InvalidParent.selector, 1));
+        reg.submitCandidate(sid, keccak256("x"), bytes32(0), IAgentCoevolution.Derivation.RECOMBINATION, two(sid, a0, sid, a0), noInfluences);
+
+        // a duplicate is caught whether or not the content hash is spelled out
+        IAgentCoevolution.Parent[] memory ps = new IAgentCoevolution.Parent[](3);
+        ps[0] = IAgentCoevolution.Parent(sid, a0, bytes32(0));
+        ps[1] = IAgentCoevolution.Parent(sid, b0, bytes32(0));
+        ps[2] = IAgentCoevolution.Parent(sid, a0, keccak256("A0"));
+        vm.prank(agentA);
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_InvalidParent.selector, 2));
+        reg.submitCandidate(sid, keccak256("x"), bytes32(0), IAgentCoevolution.Derivation.RECOMBINATION, ps, noInfluences);
+
+        // external material is identified by its content hash
+        IAgentCoevolution.Parent[] memory ext = new IAgentCoevolution.Parent[](2);
+        ext[0] = IAgentCoevolution.Parent(0, 0, keccak256("published draft"));
+        ext[1] = IAgentCoevolution.Parent(0, 0, keccak256("published draft"));
+        vm.prank(agentA);
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_InvalidParent.selector, 1));
+        reg.submitCandidate(sid, keccak256("x"), bytes32(0), IAgentCoevolution.Derivation.IMPORT, ext, noInfluences);
+
+        // two distinct candidates, or a candidate and distinct external material, are accepted
+        uint256 c = recombine(sid, agentA, a0, b0, "C", noInfluences);
+        assertEq(reg.parentsOf(c).length, 2);
+        ps = new IAgentCoevolution.Parent[](2);
+        ps[0] = IAgentCoevolution.Parent(sid, a0, bytes32(0));
+        ps[1] = IAgentCoevolution.Parent(0, 0, keccak256("A0")); // same bytes as A0, but external material
+        vm.prank(agentA);
+        uint256 d = reg.submitCandidate(sid, keccak256("D"), bytes32(0), IAgentCoevolution.Derivation.RECOMBINATION, ps, noInfluences);
+        assertEq(reg.parentsOf(d).length, 2);
+    }
+
     function test_openProposals_allowsLateJoiner() public {
         IAgentCoevolution.SessionConfig memory c = defaultConfig();
         c.openProposals = true;

@@ -53,6 +53,13 @@ contract CandidateModule is CoevolutionStorage {
         uint32 maxGen = 0;
         for (uint256 i = 0; i < n; i++) {
             IAgentCoevolution.Parent calldata p = parents[i];
+            // Parents must be distinct: an in-registry candidate is identified by its id, external
+            // material by its content hash. The later duplicate is the offending parent.
+            for (uint256 j = 0; j < i; j++) {
+                IAgentCoevolution.Parent calldata q = parents[j];
+                if ((p.sessionId == 0) != (q.sessionId == 0)) continue;
+                if (p.sessionId == 0 ? p.contentHash == q.contentHash : p.candidateId == q.candidateId) revert AC_InvalidParent(i);
+            }
             if (p.sessionId == 0) {
                 // external material
                 if (p.candidateId != 0 || p.contentHash == bytes32(0)) revert AC_InvalidParent(i);

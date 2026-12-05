@@ -1,5 +1,5 @@
 {
-  "version": "0.1.3",
+  "version": "0.2.0",
   "solidity": "0.8.28",
   "interfaceIds": {
     "IAgentCoevolution": "0xeab0a16a",
@@ -216,5 +216,38 @@
   "purposes": {
     "pilot": "0x593dbe4024f85a945929a148c02fc359a254c528b561b15eaeeb8af9458161a8",
     "production": "0x572d9d34c2795f4a414e0f89c184fecb9a4bfb275d84b3d40628cbb425b45476"
-  }
+  },
+  "materialHashes": [
+    {
+      "scheme": "keccak256-jcs",
+      "envelope": {
+        "type": "coevolution/derivation-note/v1",
+        "parts": [
+          {
+            "from": "1:3",
+            "what": "recovery path"
+          },
+          {
+            "from": "1:4",
+            "what": "per-step progress report"
+          },
+          {
+            "from": "new",
+            "what": "verified completion receipts",
+            "origin": "host",
+            "promptedBy": [
+              7,
+              9
+            ]
+          }
+        ],
+        "answers": [
+          7,
+          9
+        ]
+      },
+      "canonical": "{\"answers\":[7,9],\"parts\":[{\"from\":\"1:3\",\"what\":\"recovery path\"},{\"from\":\"1:4\",\"what\":\"per-step progress report\"},{\"from\":\"new\",\"origin\":\"host\",\"promptedBy\":[7,9],\"what\":\"verified completion receipts\"}],\"type\":\"coevolution/derivation-note/v1\"}",
+      "hash": "0xa907a32facbbcdc45c54855b8615094e47432be3579881151f9a6c4cabb2f2f0"
+    }
+  ]
 }
