@@ -234,14 +234,14 @@ def admit(bindings, consumer_cutoff, artifact):
 
 
 def holder_date(bindings, at_time):
-    """H, the holder date for an artifact anchored at at_time (ERC-8373, The cutoff rule): the EARLIEST applicable holder_cutoff in
-    the binding chain, or None. A declared value is applicable only if (1) its statement is in the chain and ANCHORED BEFORE the
-    artifact (binding_anchor_time < at_time), and (2) the value is no earlier than that statement's own anchor time. A value failing
-    (2) is ignored, so a holder date can never reach back and refuse an artifact anchored before it was declared. Taking the earliest
-    applicable value means a later statement can move H earlier, never later."""
-    vals = [b["holder_cutoff"] for b in (bindings or [])
+    """H, the holder date for an artifact anchored at at_time (ERC-8373, The cutoff rule; candidate after the WG thread of 2026-12-05,
+    Jimmy Shi's max(S, A) with Pavlo's conditions): a statement in the chain with a declared holder_cutoff S and verified anchor time A
+    applies to the artifact only if it is ANCHORED STRICTLY BEFORE it (A < T), and then takes effect at D = max(S, A): a date declared
+    before the statement could be anchored counts from the anchor, never earlier, so no artifact anchored before the statement is
+    affected. H is the EARLIEST such D in the chain, so a later statement can move H earlier, never later."""
+    vals = [max(b["holder_cutoff"], b["binding_anchor_time"]) for b in (bindings or [])
             if isinstance(b.get("holder_cutoff"), int) and b.get("binding_anchor_time") is not None
-            and b["binding_anchor_time"] < at_time and b["holder_cutoff"] >= b["binding_anchor_time"]]
+            and b["binding_anchor_time"] < at_time]
     return min(vals) if vals else None
 
 
