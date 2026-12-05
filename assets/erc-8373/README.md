@@ -23,7 +23,7 @@ them.
 forge test
 ```
 
-Reproduces all 41 published v1 cutoff cases on four fields: `decision`, `evidence`,
+Reproduces all 47 published v1 cutoff cases on four fields: `decision`, `evidence`,
 `resolution_reason` and `rule`. The runner builds each case's own chain, including the ones that
 declare an unavailable chain, an empty chain, an un-anchored binding, a delayed activation, their own consumer cutoff or further revocations. A
 declared state the enforcer cannot be driven into fails the suite rather than being skipped.
@@ -112,7 +112,7 @@ The ERC's Test Cases section lists the normative file per facet and governs. For
 | Recovery classes | `recovery-classes-vectors.json` | Current |
 | Recovery D5 evidence precedence | `recovery-d5-precedence-vectors.json` | Draft: P1, P2 and the original 25 cases |
 | Recovery D5 transitions | `recovery-d5-transition-vectors.json` | 46 cases by chugarchugarr, byte-identical to [erc8373-d5-recovery@be8125c](https://github.com/chugarchugarr/erc8373-d5-recovery/tree/be8125cfa354d95f783ed026aea4ba31b9fb89ce) (unchanged since `101dc73`), CC0-1.0, git blob `03a20af6`, SHA-256 `81e202b1…d1dd` |
-| Recovery commitment | `recovery-commitment-vectors.json` | Draft: 27 cases, Python and Node checkers |
+| Recovery commitment | `recovery-commitment-vectors.json` | Draft: 32 cases, Python and Node checkers; `mutants_recovery_commitment.py` (23 mutants) |
 
 The Python checkers for the normative facets:
 
