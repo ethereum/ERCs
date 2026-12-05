@@ -1,0 +1,220 @@
+{
+  "version": "0.1.3",
+  "solidity": "0.8.28",
+  "interfaceIds": {
+    "IAgentCoevolution": "0xeab0a16a",
+    "IERC165": "0x01ffc9a7"
+  },
+  "selectors": {
+    "addFact(uint256,bytes32,bytes32)": "0xa3764f53",
+    "advanceRound(uint256)": "0xc781bd7a",
+    "candidateOf(uint256)": "0x04393ecc",
+    "closeIntake(uint256,uint256)": "0xbee40345",
+    "closeSession(uint256,uint8,bytes32)": "0xa640988e",
+    "commitmentOf(uint256,address)": "0x466907f9",
+    "commitSeed(uint256,bytes32)": "0x5645a30d",
+    "declareProvenance(uint256,address,uint8,bytes32)": "0x411cf338",
+    "fileFeedback(uint256,uint256,uint8,bytes32,bytes32)": "0x3c7ffeb1",
+    "forfeitCommitment(uint256,address)": "0x6e27630e",
+    "grantRoles(uint256,address,uint32)": "0xbb9cc0b5",
+    "influencesOf(uint256)": "0xb7dfb94d",
+    "intakeStatus(uint256)": "0x100bb58f",
+    "isDescendant(uint256,uint256)": "0xd7d4a3ae",
+    "latestReviewOf(uint256,uint256)": "0x66e961ac",
+    "objectionsOn(uint256)": "0x6dc99e47",
+    "objectionStatus(uint256,uint256)": "0x7be1761a",
+    "objectiveAt(uint256,uint32)": "0x9a3a7e00",
+    "openSession((bytes32,bytes32,uint8,uint8,uint32,uint48,bool,bool,bool,bool,uint48,uint48))": "0xbdc5c391",
+    "parentsOf(uint256)": "0x26de059d",
+    "postIntakeDigest(uint256,uint256,uint32,bytes32)": "0x9abdb00b",
+    "provenanceOf(uint256,address,address)": "0x832388b4",
+    "relay(uint256,uint256,uint256,address,bytes32)": "0xd464612b",
+    "reportOutcome(uint256,uint256,uint256,uint8,bytes32,bytes32)": "0xb924a015",
+    "respond(uint256,uint256,uint8,bytes32,bytes32)": "0xb10374aa",
+    "revealSeed(uint256,bytes32,bytes32,bytes32)": "0x30435224",
+    "review(uint256,uint256,uint256,uint8,bytes32,bytes32)": "0x37330c13",
+    "reviewClosureCheck(uint256)": "0xb94c20ea",
+    "revokeRoles(uint256,address,uint32)": "0x9412e319",
+    "rolesOf(uint256,address)": "0xf9b8d07e",
+    "select(uint256,uint256,bytes32,uint8,bytes32,bytes32,bytes32)": "0xb410fd1b",
+    "selectionsFor(uint256,bytes32)": "0x7eeb955b",
+    "selectionsOf(uint256)": "0x6a0f9afc",
+    "sessionOf(uint256)": "0xbb2c9ef6",
+    "setObjective(uint256,bytes32,bytes32)": "0x4ee86dfb",
+    "statementOf(uint256)": "0x17ce0370",
+    "submitCandidate(uint256,bytes32,bytes32,uint8,(uint256,uint256,bytes32)[],uint256[])": "0x29b54f28",
+    "withdrawSelection(uint256,uint256,bytes32)": "0x56ceef6b"
+  },
+  "eventTopics": {
+    "CandidateSubmitted(uint256,uint256,address,uint8,uint32,uint32,bytes32)": "0xadeff6dda6ecaf4f39868e84644cdd6f9b3c2ac530a1ea51f84d5b2ba2634585",
+    "CommitmentForfeited(uint256,address)": "0xdf3c38ca4212c83698905136788fc9674d1c4dfa6422829fb1f35017426d82e2",
+    "IntakeClosed(uint256,uint256,uint48)": "0x1071cb95c7e3b8f2dcf30fc9f3811fc77651a7bd7a2029dce6be6517a5ec5fcc",
+    "ObjectiveChanged(uint256,uint32,bytes32)": "0x705fac3218b45050caf656102235bbe04763443a5fe3e21b520758eab0345c1f",
+    "ProvenanceDeclared(uint256,address,address,uint8,bytes32)": "0x24d3efaa6415fc402f46a097e79d2623ac3d186f10e18048533bced33af8815b",
+    "RolesChanged(uint256,address,uint32)": "0x8ab831769b07591d141e9973ca5370c65985488e0b0cbf6df423f31a28114633",
+    "RoundAdvanced(uint256,uint32)": "0xfcd99d5ab88703530e641fc9e4a7fa63f0410fc39a3776a4b4c0cdbdb30e3729",
+    "SeedCommitted(uint256,address,bytes32)": "0x4f94d2024a29c7eeba6c19b068849be3cab6e90a3ccea6697406dd2f3a9ba1d6",
+    "SessionClosed(uint256,uint8,bytes32)": "0xf11e891c6f0c430166f13b0728883cd0cdea9438b19da4d0e66f11c7a9903c30",
+    "SessionOpened(uint256,address,bytes32,bytes32)": "0xc35230f334bb2d2f076188bbce820a6bb2de2d103ac46d6b7356f4f4dc59f9e9",
+    "StatementFiled(uint256,uint256,uint8,uint8,address,uint256,uint256)": "0xed1823dbbf81704df017bdf0d2d5b3ed02dd3ec579867bda186c3ec767c513f4"
+  },
+  "errorSelectors": {
+    "AC_AlreadyClosed()": "0x1b9e93d0",
+    "AC_AlreadyCommitted()": "0x3bb527b9",
+    "AC_AuthorMayNotSelect()": "0xbe3d34f9",
+    "AC_BlindRoundActive()": "0x8cd803c8",
+    "AC_CarryNotAllowed()": "0x6e2b3220",
+    "AC_CommitmentMismatch()": "0x71173df0",
+    "AC_CommitWindowClosed()": "0x0f80940a",
+    "AC_ConditionsRequired()": "0x4c77e650",
+    "AC_IntakeClosed()": "0xf89c244e",
+    "AC_IntakeOpen()": "0x766f36bc",
+    "AC_InvalidCode()": "0x7a636d6f",
+    "AC_InvalidConfig()": "0xd041063a",
+    "AC_InvalidDerivation()": "0x3b1c7af1",
+    "AC_InvalidInfluence(uint256)": "0x575844a0",
+    "AC_InvalidParent(uint256)": "0x7f8483ca",
+    "AC_NoModuleCode()": "0x8ed62389",
+    "AC_NotAuthor()": "0xa4920b0a",
+    "AC_NotAuthorised(uint32)": "0x997a7657",
+    "AC_NothingSelected()": "0xb1c9dfcf",
+    "AC_NothingToReveal()": "0x530250a4",
+    "AC_NotInScope()": "0xacc8ef8e",
+    "AC_NotSelector()": "0x4101bbfb",
+    "AC_RevealsPending()": "0xbd03b3bf",
+    "AC_RevealWindowClosed()": "0x2971d140",
+    "AC_RoundLimit()": "0xa517235e",
+    "AC_SessionNotOpen()": "0xc6e044ec",
+    "AC_UnknownCandidate()": "0x4d05d76a",
+    "AC_UnknownFunction(bytes4)": "0xc030ee13",
+    "AC_UnknownSession()": "0xb3fa87bc",
+    "AC_UnknownStatement()": "0x798ece83",
+    "AC_WrongKind()": "0xae71f041",
+    "AC_WrongSession()": "0xb0ee76f4"
+  },
+  "roles": {
+    "HOST": 1,
+    "PROPOSE": 2,
+    "REVIEW": 4,
+    "SELECT": 8,
+    "INTAKE": 16,
+    "OBJECTIVE": 32,
+    "RELAY": 64,
+    "ALL": 127
+  },
+  "codes": {
+    "FEEDBACK": {
+      "MATERIAL": 1,
+      "MINOR": 2,
+      "SUGGESTION": 3
+    },
+    "RESPONSE": {
+      "ADOPTED": 1,
+      "PARTIAL": 2,
+      "REJECTED": 3,
+      "DEFERRED": 4
+    },
+    "REVIEW": {
+      "CLOSED": 1,
+      "OPEN": 2,
+      "UNDETERMINABLE": 3,
+      "CARRIED": 4
+    },
+    "SELECTION": {
+      "SELECTED": 1,
+      "CONDITIONAL": 2,
+      "DEFERRED": 3,
+      "NOT_SELECTED": 4,
+      "WITHDRAWN": 5
+    },
+    "OUTCOME": {
+      "SUCCESS": 1,
+      "FAILURE": 2,
+      "INCONCLUSIVE": 3
+    },
+    "INTAKE": {
+      "DIGEST": 1
+    },
+    "PROVENANCE": {
+      "SELF": 1,
+      "THIRD_PARTY": 2,
+      "RESTRICTED": 3,
+      "UNKNOWN": 4
+    }
+  },
+  "enums": {
+    "Derivation": [
+      "SEED",
+      "REVISION",
+      "RECOMBINATION",
+      "IMPORT"
+    ],
+    "IntakeMode": [
+      "NONE",
+      "ONCHAIN",
+      "DIGEST"
+    ],
+    "CarryMode": [
+      "NONE",
+      "EXPLICIT"
+    ],
+    "SessionState": [
+      "OPEN",
+      "CONVERGED",
+      "NO_CONVERGENCE",
+      "ABORTED"
+    ],
+    "Kind": [
+      "NONE",
+      "FACT",
+      "OBJECTIVE",
+      "FEEDBACK",
+      "RESPONSE",
+      "REVIEW",
+      "SELECTION",
+      "OUTCOME",
+      "RELAY",
+      "INTAKE",
+      "CLOSURE"
+    ],
+    "Check": [
+      "UNDETERMINABLE",
+      "SATISFIED",
+      "UNSATISFIED",
+      "NOT_APPLICABLE"
+    ],
+    "ObjectionStatus": [
+      "NOT_APPLICABLE",
+      "OPEN",
+      "CLOSED",
+      "CARRIED",
+      "UNDETERMINED"
+    ],
+    "CommitState": [
+      "NONE",
+      "COMMITTED",
+      "REVEALED",
+      "FORFEITED"
+    ]
+  },
+  "commitments": [
+    {
+      "sessionId": 1,
+      "participant": "0x00000000000000000000000000000000000000A1",
+      "contentHash": "0xb3f055ad6d2a4f152fb71efde6ed70b6808649b1067a8d719de4419398d841b8",
+      "salt": "0x6d5cdcc52f049a675e40bab59d82a741599f07477ebe1ac44a756a860c0c4ebf",
+      "commitment": "0x6143d5bbd499dd6c610c8c9821bb93c8afc10faa021dab6a7ae9cc750dae3e17"
+    },
+    {
+      "sessionId": 7,
+      "participant": "0x1111111111111111111111111111111111111111",
+      "contentHash": "0xabababababababababababababababababababababababababababababababab",
+      "salt": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "commitment": "0x8aeab2ca7bd6e2ed18eb77358b895b536e332ecf337a94988b0a6e508ff7c24d"
+    }
+  ],
+  "purposes": {
+    "pilot": "0x593dbe4024f85a945929a148c02fc359a254c528b561b15eaeeb8af9458161a8",
+    "production": "0x572d9d34c2795f4a414e0f89c184fecb9a4bfb275d84b3d40628cbb425b45476"
+  }
+}
