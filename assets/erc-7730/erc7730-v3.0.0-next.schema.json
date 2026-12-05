@@ -304,7 +304,7 @@
         "maps": {
             "title": "Maps",
             "type": "object",
-            "description": "A set of maps that are used to manage context dependant constants. Maps can be used in place of constants, and the correpsonding constant is based on the map key resolved value. Each key is a map name that can be used as a reference.",
+            "description": "A set of maps that are used to manage context dependant constants. Maps can be used in place of constants, and the corresponding constant is based on the map key resolved value. Each key is a map name that can be used as a reference. Keys are matched against the canonical form of the resolved key, ignoring case for hexadecimal keys only.",
 
             "additionalProperties": {
                 "type": "object",
@@ -701,15 +701,16 @@
         },
         "mapReference": {
             "title": "Map Reference",
+            "description": "A reference to a map declared in metadata.maps, used in place of a constant parameter value. The value pointed to by keyPath is converted to its canonical string form and matched against the keys of the map's values object, ignoring case for hexadecimal keys only.",
             "type": "object",
             "properties": {
                 "map": { 
                     "type": "string",
-                    "description": "The path to the referenced map."
+                    "description": "The path to the referenced map, starting from the root node (i.e. $.metadata.maps.MAP_NAME)."
                 },
                 "keyPath": {
                     "type": "string",
-                    "description": "The path to the key used to resolve a value using the referenced map."
+                    "description": "The path to the value used as the map key. Resolved in the same way as any other path parameter, including container paths such as @.to or @.chainId."
                 }
             }
         },
