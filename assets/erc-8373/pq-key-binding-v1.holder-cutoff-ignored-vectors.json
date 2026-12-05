@@ -1,60 +1,87 @@
 {
-  "profile": "pq_key_binding.v1/cutoff-enforcement (frozen: holder_cutoff is opaque to enforcement)",
-  "description": "v1 stays frozen as published: an enforcer applying the v1 profile decides on the consumer cutoff C alone, whatever holder_cutoff a binding declares. Same chains as the v2 holder-date vectors 1 and 2; under v1 H is never applied, so C_eff = C and no H is stated.",
-  "consumer_cutoff": 1000,
-  "bindings": [],
-  "cases": [
+ "profile": "pq_key_binding.v1/cutoff-enforcement (frozen: holder_cutoff is opaque to enforcement)",
+ "description": "v1 stays frozen as published: an enforcer applying the v1 profile decides on the consumer cutoff C alone, whatever holder_cutoff a binding declares. Same chains as the v2 holder-date vectors 1 and 2; under v1 H is never applied, so C_eff = C and no H is stated.",
+ "consumer_cutoff": 1000,
+ "bindings": [],
+ "cases": [
+  {
+   "name": "v1 frozen: H=500 declared, artifact at 600 is ADMITTED classical-only (600 < C); under v2 the same chain refuses it",
+   "bindings": [
     {
-      "name": "v1 frozen: H=500 declared, artifact at 600 is ADMITTED classical-only (600 < C); under v2 the same chain refuses it",
-      "bindings": [
-        {
-          "name": "genesis",
-          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
-          "binding_anchor_time": 100,
-          "holder_cutoff": 500
-        }
-      ],
-      "artifact": {
-        "anchor_time": 600,
-        "anchored": true,
-        "pq_companion": null
-      },
-      "expected": {
-        "resolved": "genesis",
-        "resolution_reason": "resolved_at_anchor_time",
-        "rule": "anchored_before_cutoff",
-        "evidence": "verified",
-        "decision": "ADMIT",
-        "C": 1000,
-        "H": null,
-        "C_eff": 1000
-      }
-    },
-    {
-      "name": "v1 frozen: H=500 declared, artifact at 1500 is refused by C itself (1500 >= C), H not stated",
-      "bindings": [
-        {
-          "name": "genesis",
-          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
-          "binding_anchor_time": 100,
-          "holder_cutoff": 500
-        }
-      ],
-      "artifact": {
-        "anchor_time": 1500,
-        "anchored": true,
-        "pq_companion": null
-      },
-      "expected": {
-        "resolved": "genesis",
-        "resolution_reason": "resolved_at_anchor_time",
-        "rule": "post_cutoff_no_valid_companion",
-        "evidence": "refuted",
-        "decision": "REJECT",
-        "C": 1000,
-        "H": null,
-        "C_eff": 1000
-      }
+     "name": "genesis",
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 100,
+     "holder_cutoff": 500
     }
-  ]
+   ],
+   "artifact": {
+    "anchor_time": 600,
+    "anchored": true,
+    "pq_companion": null
+   },
+   "expected": {
+    "resolved": "genesis",
+    "resolution_reason": "resolved_at_anchor_time",
+    "rule": "anchored_before_cutoff",
+    "evidence": "verified",
+    "decision": "ADMIT",
+    "C": 1000,
+    "H": null,
+    "C_eff": 1000
+   }
+  },
+  {
+   "name": "v1 frozen: H=500 declared, artifact at 1500 is refused by C itself (1500 >= C), H not stated",
+   "bindings": [
+    {
+     "name": "genesis",
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 100,
+     "holder_cutoff": 500
+    }
+   ],
+   "artifact": {
+    "anchor_time": 1500,
+    "anchored": true,
+    "pq_companion": null
+   },
+   "expected": {
+    "resolved": "genesis",
+    "resolution_reason": "resolved_at_anchor_time",
+    "rule": "post_cutoff_no_valid_companion",
+    "evidence": "refuted",
+    "decision": "REJECT",
+    "C": 1000,
+    "H": null,
+    "C_eff": 1000
+   }
+  },
+  {
+   "name": "v1 frozen: holder_cutoff true is opaque under v1 too; the artifact at 600 is ADMITTED classical-only (600 < C); under v2 the same chain is refused as malformed",
+   "bindings": [
+    {
+     "name": "genesis",
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 100,
+     "holder_cutoff": true
+    }
+   ],
+   "artifact": {
+    "anchor_time": 600,
+    "anchored": true,
+    "pq_companion": null
+   },
+   "expected": {
+    "resolved": "genesis",
+    "resolution_reason": "resolved_at_anchor_time",
+    "rule": "anchored_before_cutoff",
+    "evidence": "verified",
+    "decision": "ADMIT",
+    "profile": "pq_key_binding.v1",
+    "C": 1000,
+    "H": null,
+    "C_eff": 1000
+   }
+  }
+ ]
 }

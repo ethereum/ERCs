@@ -240,9 +240,18 @@ def holder_date(bindings, at_time):
     before the statement could be anchored counts from the anchor, never earlier, so no artifact anchored before the statement is
     affected. H is the EARLIEST such D in the chain, so a later statement can move H earlier, never later."""
     vals = [max(b["holder_cutoff"], b["binding_anchor_time"]) for b in (bindings or [])
-            if isinstance(b.get("holder_cutoff"), int) and b.get("binding_anchor_time") is not None
+            if strict_int(b.get("holder_cutoff")) and b.get("binding_anchor_time") is not None
             and b["binding_anchor_time"] < at_time]
     return min(vals) if vals else None
+
+
+def strict_int(x):
+    """An integer and nothing else: Python's bool is a subclass of int (True == 1), so isinstance(x, int) would read a JSON true as the
+    date 1. Under v2 a holder_cutoff is a date or absent; true/false, floats and strings are malformed, never coerced."""
+    return type(x) is int
+
+
+KNOWN_PROFILES = ("pq_key_binding.v1", "pq_key_binding.v2")
 
 
 def profile_name(profile):
@@ -255,11 +264,22 @@ def decide(bindings, consumer_cutoff, artifact, profile):
     cutoff C_eff = min(C, H), or C when H is absent. admit() is unchanged; it receives C_eff wherever it compared against C. The decision
     states the C it applied, and H when one was applicable. The holder date belongs to the v2 profile only, matched EXACTLY on the profile
     name (so "pq_key_binding.v20" is not v2). The profile is required: under pq_key_binding.v1 (frozen as published) holder_cutoff stays
-    opaque to enforcement, H is never applied and C_eff = C, and a caller cannot reach v2 by omitting the argument."""
-    v2 = profile_name(profile) == "pq_key_binding.v2"
+    opaque to enforcement, H is never applied and C_eff = C, and a caller cannot reach v2 by omitting the argument.
+    Fail closed (Pavlo Tvardovskyi, WG 2026-12-05): a profile name this enforcer does not implement is REFUSED, never decided as v1
+    (rule unknown_enforcement_profile); under v2 a holder_cutoff that is present but not a strict integer (true/false, 1.5, "500")
+    refuses the artifact (rule malformed_holder_cutoff) instead of being coerced or skipped; under v1 holder_cutoff stays opaque, so the
+    same value changes nothing there. Every decision states the profile it applied."""
+    name = profile_name(profile)
+    if name not in KNOWN_PROFILES:
+        return {"decision": "REJECT", "rule": "unknown_enforcement_profile", "resolved": None, "resolution_reason": None,
+                "evidence": "not_checked", "profile": name or None, "C": consumer_cutoff, "H": None, "C_eff": None}
+    v2 = name == "pq_key_binding.v2"
+    if v2 and any("holder_cutoff" in b and b["holder_cutoff"] is not None and not strict_int(b["holder_cutoff"]) for b in (bindings or [])):
+        return {"decision": "REJECT", "rule": "malformed_holder_cutoff", "resolved": None, "resolution_reason": None,
+                "evidence": "not_checked", "profile": name, "C": consumer_cutoff, "H": None, "C_eff": None}
     H = holder_date(bindings, artifact["anchor_time"]) if v2 and artifact.get("anchored") is True else None
     c_eff = consumer_cutoff if H is None else min(consumer_cutoff, H)
-    return {**admit(bindings, c_eff, artifact), "C": consumer_cutoff, "H": H, "C_eff": c_eff}
+    return {**admit(bindings, c_eff, artifact), "profile": name, "C": consumer_cutoff, "H": H, "C_eff": c_eff}
 
 
 def run(path):
@@ -270,8 +290,8 @@ def run(path):
     fails = 0
     for c in fx["cases"]:
         bindings = apply_revocations(c.get("bindings", baseB), c.get("revocations", baseR))
-        got, exp = decide(bindings, c.get("consumer_cutoff", baseC), c["artifact"], fx["profile"]), c["expected"]
-        keys = ("decision", "rule", "resolved", "resolution_reason", "evidence", "C", "H", "C_eff")
+        got, exp = decide(bindings, c.get("consumer_cutoff", baseC), c["artifact"], c.get("profile", fx["profile"])), c["expected"]
+        keys = ("decision", "rule", "resolved", "resolution_reason", "evidence", "profile", "C", "H", "C_eff")
         ok = all(got.get(k) == exp.get(k) for k in keys if k in exp)
         fails += not ok
         print(f"{'OK ' if ok else 'BAD'} {c['name']:<52} {got['evidence']:<12} {got['rule']:<34} -> {got['decision']}")
