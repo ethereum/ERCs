@@ -1,5 +1,5 @@
 ---
-title: Typed Regulatory Actions for Security Tokens
+title: TRUST - Typed Regulatory Uniformity
 description: Runs the ERC-8319 regulatory actions and their reversals as typed commands with cases, failure classes, and recomputable receipts.
 author: Jinwook Kim (@jay-oraclizer)
 discussions-to: https://ethereum-magicians.org/t/erc-tba-typed-regulatory-uniformity-for-security-tokens/30634
