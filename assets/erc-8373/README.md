@@ -110,6 +110,7 @@ The ERC's Test Cases section lists the normative file per facet and governs. For
 | Profile fail-closed | `pq-key-binding.unknown-profile-vectors.json` | A profile the enforcer does not implement, or a string that names none (whitespace or `/` only), is refused with evidence `unverifiable` (`unknown_enforcement_profile`), never decided as v1; names match exactly. Under v2 a `holder_cutoff` that is present in a statement anchored before the artifact and is not a strict integer (`true`, `false`, a float, a string, `null`) makes the evidence `unverifiable` (`malformed_holder_cutoff`, v2 vectors 8); a malformed value in a later statement changes nothing for an earlier artifact (v2 vectors 9, non-retroactivity); v1 keeps it opaque. Evidence stays in the tri-state. |
 | Rotation | `pq-key-binding-v1.rotation-vectors.json` (+ `pq-key-binding-v0.rotation.json`) | Supersedes `pq-key-binding-v0.rotation-vectors.json`, kept unchanged |
 | Revocation | `pq-key-binding-v1.revocation-vectors.json` (+ `pq-key-binding-v0.revocation.json`) | Supersedes `pq-key-binding-v0.revocation-vectors.json`, kept unchanged |
+| Revocation order (v2 profile) | `pq-key-binding-v2.revocation-order-vectors.json` | A revocation anchored before the binding's activation boundary (R < B) makes the chain malformed (unverifiable, `revocation_before_activation`), like `activation_before_anchor`; R = B and R > B are controls |
 | Canonicalization | `pq-key-binding-v1.canonicalization-vectors.json` (+ `.canonicalization.json`) | Current |
 | Recovery classes | `recovery-classes-vectors.json` | Current |
 | Recovery D5 evidence precedence | `recovery-d5-precedence-vectors.json` | Draft: P1, P2 and the original 25 cases |
@@ -122,6 +123,7 @@ The Python checkers for the normative facets:
 python3 cutoff_enforce.py pq-key-binding-v1.cutoff-vectors.json
 python3 cutoff_enforce.py pq-key-binding-v1.rotation-vectors.json
 python3 cutoff_enforce.py pq-key-binding-v1.revocation-vectors.json
+python3 cutoff_enforce.py pq-key-binding-v2.revocation-order-vectors.json
 python3 cutoff_enforce.py pq-key-binding-v2.holder-cutoff-vectors.json
 python3 cutoff_enforce.py pq-key-binding-v1.holder-cutoff-ignored-vectors.json
 python3 cutoff_enforce.py pq-key-binding.unknown-profile-vectors.json
