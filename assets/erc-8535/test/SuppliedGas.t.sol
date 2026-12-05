@@ -123,11 +123,11 @@ contract SuppliedGasTest is CheckBase {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         uint256 floor = soloGas;
         vm.expectRevert(abi.encodeWithSelector(ProofCheck.GasBelowMinimum.selector, floor, floor - 1));
-        harness.checkWithEntry(soloId, soloEntry, address(adapterV2), SOLO, floor - 1, c, o, p);
+        harness.checkWithEntry(soloId, soloEntry, address(adapterV3), SOLO, floor - 1, c, o, p);
         vm.expectRevert(abi.encodeWithSelector(ProofCheck.GasBelowMinimum.selector, floor, 0));
-        harness.checkById(soloId, address(adapterV2), SOLO, 0, c, o, p);
-        _assertStatus(_check(soloId, soloEntry, address(adapterV2), SOLO, floor, c, o, p), ProofStatus.Valid);
-        _assertStatus(_check(soloId, soloEntry, address(adapterV2), SOLO, 5 * floor, c, o, p), ProofStatus.Valid);
+        harness.checkById(soloId, address(adapterV3), SOLO, 0, c, o, p);
+        _assertStatus(_check(soloId, soloEntry, address(adapterV3), SOLO, floor, c, o, p), ProofStatus.Valid);
+        _assertStatus(_check(soloId, soloEntry, address(adapterV3), SOLO, 5 * floor, c, o, p), ProofStatus.Valid);
     }
 
     function test_gas_that_cannot_be_forwarded_reverts_up_to_the_largest_value() public view {
@@ -136,7 +136,7 @@ contract SuppliedGasTest is CheckBase {
         for (uint256 i = 0; i < g.length; i++) {
             (bool ok, bytes memory ret) = address(harness).staticcall{gas: 2_000_000}(
                 abi.encodeCall(
-                    ProofCheckHarness.checkWithEntry, (soloId, soloEntry, address(adapterV2), SOLO, g[i], c, o, p)
+                    ProofCheckHarness.checkWithEntry, (soloId, soloEntry, address(adapterV3), SOLO, g[i], c, o, p)
                 )
             );
             assertFalse(ok);
@@ -149,7 +149,7 @@ contract SuppliedGasTest is CheckBase {
     /// A floor of 1 lets the sweep starve the verifier at every amount.
     function test_no_supplied_amount_turns_a_valid_proof_invalid() public {
         for (uint256 i = 0; i < 2; i++) {
-            Case memory k = _register(i == 0 ? address(adapterV2) : answersFalse, SOLO, 1);
+            Case memory k = _register(i == 0 ? address(adapterV3) : answersFalse, SOLO, 1);
             Tally memory y;
             for (uint256 g = 20_000; g < 900_000; g += 1_013) {
                 _try(k, g, 3_000_000, y);
@@ -163,7 +163,7 @@ contract SuppliedGasTest is CheckBase {
     function test_no_supplied_amount_and_gas_limit_turn_a_valid_proof_invalid() public {
         uint256[4] memory g = [uint256(60_000), 450_000, 550_000, 900_000];
         for (uint256 i = 0; i < 2; i++) {
-            Case memory k = _register(i == 0 ? address(adapterV2) : answersFalse, SOLO, 1);
+            Case memory k = _register(i == 0 ? address(adapterV3) : answersFalse, SOLO, 1);
             Tally memory y;
             for (uint256 j = 0; j < g.length; j++) {
                 for (uint256 limit = 1_000; limit < 1_000_000; limit += 9_973) {
@@ -181,7 +181,7 @@ contract SuppliedGasTest is CheckBase {
     }
 
     function testFuzz_a_valid_proof_is_never_invalid(uint256 verifyGas, uint256 limit, bool plain) public {
-        Case memory k = _register(plain ? answersFalse : address(adapterV2), SOLO, 1);
+        Case memory k = _register(plain ? answersFalse : address(adapterV3), SOLO, 1);
         Tally memory y;
         _try(k, bound(verifyGas, 1, 2_000_000), bound(limit, 1_000, 3_000_000), y);
         assertEq(y.invalid, 0);
@@ -191,7 +191,7 @@ contract SuppliedGasTest is CheckBase {
     /// every larger amount.
     function test_a_real_rejection_is_invalid_with_enough_gas() public {
         for (uint256 i = 0; i < 2; i++) {
-            Case memory k = _register(i == 0 ? address(adapterV2) : answersFalse, SOLO, 1);
+            Case memory k = _register(i == 0 ? address(adapterV3) : answersFalse, SOLO, 1);
             uint256 cost = _validPath(k.a, k.t, k.c, k.o, k.p);
             _setWord(k.o, 9, _word(k.o, 9) + 1);
             Tally memory y;
@@ -214,7 +214,7 @@ contract SuppliedGasTest is CheckBase {
         address toll = makeAddr("toll");
         vm.etch(toll, address(new Toll(0)).code);
         address t = address(new TolledVerifier(toll, SOLO));
-        address[2] memory adapters = [address(adapterV2), answersFalse];
+        address[2] memory adapters = [address(adapterV3), answersFalse];
         uint256[2] memory costs;
         Case[2] memory k;
         for (uint256 i = 0; i < 2; i++) {

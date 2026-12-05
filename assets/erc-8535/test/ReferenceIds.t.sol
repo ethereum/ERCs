@@ -4,11 +4,11 @@ pragma solidity ^0.8.24;
 import {Test} from "forge-std/Test.sol";
 import {VerifierEntry} from "../src/IVerifierRegistry.sol";
 import {VerifierRegistry} from "../src/VerifierRegistry.sol";
-import {Halo2EzklAdapterV2} from "../src/Halo2EzklAdapterV2.sol";
+import {Halo2EzklAdapterV3} from "../src/Halo2EzklAdapterV3.sol";
 
 /// The two reference entries of the ERC's Test Cases, as test vectors for `computeId`.
 ///
-/// The adapter's code hash is that of `Halo2EzklAdapterV2` compiled with this folder's
+/// The adapter's code hash is that of `Halo2EzklAdapterV3` compiled with this folder's
 /// `foundry.toml`; the compiler settings are part of the vector. The verifiers are EZKL-generated
 /// and live in the reference implementation's repository; here they appear only as the code
 /// hashes and verifying-key hashes the entries declare.
@@ -22,8 +22,8 @@ contract ReferenceIdsTest is Test {
     bytes32 internal constant SOLO_VK_HASH = 0x13cff0426abe00c941934bdd6bb7757f2e703fb9f6862bf08a783eeca08b4ff2;
     bytes32 internal constant K8_VK_HASH = 0xdd03fb0c69e96cc02cbcc6bed8ef51665f934c01cddaf2a855bd1c7fce94675f;
 
-    bytes32 internal constant SOLO_ID = 0x660e857f27694c13851bfd3b8558b8a8e7e76d5fc48b3b31f60f8fa3f086c1e1;
-    bytes32 internal constant K8_ID = 0x81e1e6281df75ff6da92568a8f6448aa11150fed22cbf5396465a764cc83c286;
+    bytes32 internal constant SOLO_ID = 0xb169f3c0f20d9e73de01a8d8a780842720bd33a6149682053a1a6756f309d6cc;
+    bytes32 internal constant K8_ID = 0x430ad89f504217d4c76b6862ab5f2db6bf41d48b6c8c86b4163a270c00f1eed8;
 
     function _entry(uint32 lanes, uint32 minVerifyGas, bytes32 adapterCodeHash, bytes32 targetCodeHash, bytes32 vkHash)
         internal
@@ -43,7 +43,7 @@ contract ReferenceIdsTest is Test {
 
     function test_reference_ids() public {
         VerifierRegistry registry = new VerifierRegistry();
-        Halo2EzklAdapterV2 adapter = new Halo2EzklAdapterV2();
+        Halo2EzklAdapterV3 adapter = new Halo2EzklAdapterV3();
         assertEq(adapter.proofSystem(), PROOF_SYSTEM);
         bytes32 adapterCodeHash = address(adapter).codehash;
 

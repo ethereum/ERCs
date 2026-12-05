@@ -8,7 +8,7 @@ Unaudited. Every file here is dedicated to the public domain under CC0-1.0.
 | `src/IVerifierRegistry.sol` | `VerifierEntry` and the registry interface. |
 | `src/VerifierRegistry.sol` | The registry. Its entries hold code hashes and no addresses. |
 | `src/ProofCheck.sol` | `ProofStatus` and the check, steps 1 to 6, as an internal library. The caller names the copies of the code and the gas. |
-| `src/Halo2EzklAdapterV2.sol` | An adapter for EZKL-generated Halo2 verifiers (KZG, BN254). |
+| `src/Halo2EzklAdapterV3.sol` | An adapter for EZKL-generated Halo2 verifiers (KZG, BN254). It reverts if a precompile the verifier calls is missing. |
 | `src/IProofCheckRecord.sol`, `src/ProofCheckRecord.sol` | The optional two-step record. |
 | `test/` | Foundry tests. They run against mock verifiers (`test/mocks/Mocks.sol`). |
 
@@ -30,7 +30,7 @@ The verifiers behind the tests are `MockVerifier` contracts, not EZKL-generated 
 - They fail the same way, rejecting by reverting with no data.
 - They spend a fixed amount of gas before deciding, as a generated verifier does before its final pairing.
 
-The registry, the check, the exhaustion rule, the gas reservation and the record are therefore tested here in full. Two files cover what an entry leaves to the presenter:
+The registry, the check, the exhaustion rule, the gas reservation and the record are therefore tested here in full. Forge cannot remove a precompile, so `test/MissingPrecompile.t.sol` runs the adapter's code with an account that has no code in place of each precompile it probes. Two files cover what an entry leaves to the presenter:
 - `test/DestroyedCopy.t.sol`: a copy is created, registered and destroyed in one transaction, in five ways. In two of them the copied code has no `SELFDESTRUCT` or `DELEGATECALL`, and only its init code does. The attack runs in `setUp`, because Forge commits that as a transaction of its own.
 - `test/SuppliedGas.t.sol`: the gas comes from the caller. It sweeps supplied amounts and gas limits, and raises a verifier's cost by half without changing any registered code.
 

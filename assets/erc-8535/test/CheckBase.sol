@@ -5,7 +5,7 @@ import {Test} from "forge-std/Test.sol";
 import {IProofAdapter} from "../src/IProofAdapter.sol";
 import {VerifierEntry} from "../src/IVerifierRegistry.sol";
 import {VerifierRegistry} from "../src/VerifierRegistry.sol";
-import {Halo2EzklAdapterV2} from "../src/Halo2EzklAdapterV2.sol";
+import {Halo2EzklAdapterV3} from "../src/Halo2EzklAdapterV3.sol";
 import {ProofStatus} from "../src/ProofCheck.sol";
 import {MockVerifier, ProofCheckHarness} from "./mocks/Mocks.sol";
 
@@ -28,7 +28,7 @@ abstract contract CheckBase is Test {
     bytes32 internal constant K8_VK_HASH = keccak256("mock K=8 verifying key");
 
     VerifierRegistry internal registry;
-    Halo2EzklAdapterV2 internal adapterV2;
+    Halo2EzklAdapterV3 internal adapterV3;
     ProofCheckHarness internal harness;
     MockVerifier internal soloVerifier;
     MockVerifier internal k8Verifier;
@@ -44,7 +44,7 @@ abstract contract CheckBase is Test {
 
     function setUp() public virtual {
         registry = new VerifierRegistry();
-        adapterV2 = new Halo2EzklAdapterV2();
+        adapterV3 = new Halo2EzklAdapterV3();
         harness = new ProofCheckHarness(registry);
         soloVerifier = new MockVerifier(SOLO_KEY, SOLO_WORK);
         k8Verifier = new MockVerifier(K8_KEY, K8_WORK);
@@ -54,14 +54,14 @@ abstract contract CheckBase is Test {
         // Everything was just touched, so these are warm calls; a first call costs 5,000 more
         // (2,500 for each cold account, EIP-2929).
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
-        soloGas = _sized(_validPath(address(adapterV2), SOLO, c, o, p) + 5_000);
+        soloGas = _sized(_validPath(address(adapterV3), SOLO, c, o, p) + 5_000);
         (c, o, p) = _k8();
-        k8Gas = _sized(_validPath(address(adapterV2), K8, c, o, p) + 5_000);
+        k8Gas = _sized(_validPath(address(adapterV3), K8, c, o, p) + 5_000);
 
-        soloEntry = _entry(address(adapterV2), SOLO, 1, OUTPUT_SIZE, soloGas, SOLO_VK_HASH);
-        k8Entry = _entry(address(adapterV2), K8, 8, OUTPUT_SIZE, k8Gas, K8_VK_HASH);
-        soloId = registry.register(soloEntry, address(adapterV2), SOLO);
-        k8Id = registry.register(k8Entry, address(adapterV2), K8);
+        soloEntry = _entry(address(adapterV3), SOLO, 1, OUTPUT_SIZE, soloGas, SOLO_VK_HASH);
+        k8Entry = _entry(address(adapterV3), K8, 8, OUTPUT_SIZE, k8Gas, K8_VK_HASH);
+        soloId = registry.register(soloEntry, address(adapterV3), SOLO);
+        k8Id = registry.register(k8Entry, address(adapterV3), K8);
     }
 
     function _sized(uint256 firstCall) internal pure returns (uint32) {

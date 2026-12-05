@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 import {Vm} from "forge-std/Vm.sol";
 import {CheckBase} from "./CheckBase.sol";
 import {IVerifierRegistry, VerifierEntry} from "../src/IVerifierRegistry.sol";
-import {Halo2EzklAdapterV2} from "../src/Halo2EzklAdapterV2.sol";
+import {Halo2EzklAdapterV3} from "../src/Halo2EzklAdapterV3.sol";
 import {ProofStatus} from "../src/ProofCheck.sol";
 import {MockVerifier} from "./mocks/Mocks.sol";
 
@@ -39,7 +39,7 @@ contract DelegatingVerifier is MockVerifier {
     }
 }
 
-contract KillableAdapter is Halo2EzklAdapterV2 {
+contract KillableAdapter is Halo2EzklAdapterV3 {
     function kill() external {
         selfdestruct(payable(msg.sender));
     }
@@ -97,7 +97,7 @@ abstract contract DestroyedCopyCase is CheckBase {
         (address a, address t) = _pair(live);
         // Another key hash, so that the id is not one CheckBase has registered.
         e = _entry(a, t, 1, OUTPUT_SIZE, soloGas + 10_000, keccak256("attacked"));
-        id = registry.computeId(Halo2EzklAdapterV2(a).proofSystem(), e);
+        id = registry.computeId(Halo2EzklAdapterV3(a).proofSystem(), e);
 
         (a, t) = _pair(copy);
         vm.recordLogs();
@@ -111,7 +111,7 @@ abstract contract DestroyedCopyCase is CheckBase {
 
     /// The adapter and target of a check that uses `x` as the copied contract.
     function _pair(address x) internal view returns (address, address) {
-        return isAdapter ? (x, SOLO) : (address(adapterV2), x);
+        return isAdapter ? (x, SOLO) : (address(adapterV3), x);
     }
 
     function _checkCopy(address x, bytes memory o) internal view returns (ProofStatus) {
@@ -224,8 +224,8 @@ contract TargetDestroyedByInitCodeTest is DestroyedByInitCodeCase {
 contract AdapterDestroyedByInitCodeTest is DestroyedByInitCodeCase {
     function _case() internal override returns (bytes memory) {
         isAdapter = true;
-        live = address(adapterV2);
-        init = _destroyingInit(address(adapterV2).code);
+        live = address(adapterV3);
+        init = _destroyingInit(address(adapterV3).code);
         return "";
     }
 }

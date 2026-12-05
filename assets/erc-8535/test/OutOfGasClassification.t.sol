@@ -5,7 +5,7 @@ import {CheckBase} from "./CheckBase.sol";
 import {VerifierEntry} from "../src/IVerifierRegistry.sol";
 import {IProofAdapter} from "../src/IProofAdapter.sol";
 import {ProofStatus} from "../src/ProofCheck.sol";
-import {Halo2EzklAdapterV2} from "../src/Halo2EzklAdapterV2.sol";
+import {Halo2EzklAdapterV3} from "../src/Halo2EzklAdapterV3.sol";
 import {AnswersFalseAdapter} from "./mocks/Mocks.sol";
 
 // A verifier that runs out of gas must never read as Invalid. The exhaustion chains below are the
@@ -166,23 +166,23 @@ contract OutOfGasClassificationTest is CheckBase {
         }
     }
 
-    function test_exhaustion_to_depth_4_is_unverifiable_behind_adapter_v2() public {
+    function test_exhaustion_to_depth_4_is_unverifiable_behind_adapter_v3() public {
         (address[7] memory t, string[7] memory label) = _chains();
         for (uint256 i = 0; i < 6; i++) {
-            assertEq(uint8(_checkTarget(address(adapterV2), t[i])), uint8(ProofStatus.Unverifiable), label[i]);
+            assertEq(uint8(_checkTarget(address(adapterV3), t[i])), uint8(ProofStatus.Unverifiable), label[i]);
         }
     }
 
-    /// Adapter V2 itself reverts for every chain up to d = 4 instead of answering `false`.
-    function test_adapter_v2_reverts_on_exhaustion_to_depth_4() public {
+    /// Adapter V3 itself reverts for every chain up to d = 4 instead of answering `false`.
+    function test_adapter_v3_reverts_on_exhaustion_to_depth_4() public {
         (address[7] memory t, string[7] memory label) = _chains();
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         bytes memory call;
         for (uint256 i = 0; i < 6; i++) {
             call = abi.encodeCall(IProofAdapter.verify, (t[i], OUTPUT_SIZE, c, o, p));
-            (bool ok, bytes memory ret) = address(adapterV2).staticcall{gas: PROBE_GAS}(call);
+            (bool ok, bytes memory ret) = address(adapterV3).staticcall{gas: PROBE_GAS}(call);
             assertFalse(ok, label[i]);
-            assertEq(bytes4(ret), Halo2EzklAdapterV2.TargetGasExhausted.selector, label[i]);
+            assertEq(bytes4(ret), Halo2EzklAdapterV3.TargetGasExhausted.selector, label[i]);
         }
     }
 
@@ -191,7 +191,7 @@ contract OutOfGasClassificationTest is CheckBase {
     function test_depth_5_reads_as_a_rejection_which_is_why_it_must_not_be_registered() public {
         (address[7] memory t,) = _chains();
         _assertStatus(_checkTarget(address(answersFalse), t[6]), ProofStatus.Invalid);
-        _assertStatus(_checkTarget(address(adapterV2), t[6]), ProofStatus.Invalid);
+        _assertStatus(_checkTarget(address(adapterV3), t[6]), ProofStatus.Invalid);
     }
 
     // ── The 1/16 boundary ───────────────────────────────────────────────────────────────────────
@@ -222,10 +222,10 @@ contract OutOfGasClassificationTest is CheckBase {
         assertApproxEqAbs(flip, line, 300, "flip point");
     }
 
-    /// The same sweep one level down: a target that rejects with `keep` gas left behind adapter V2.
+    /// The same sweep one level down: a target that rejects with `keep` gas left behind adapter V3.
     /// The adapter keeps 1/64 of its gas back from the call, so its line sits lower by about that
     /// much; what matters is that it flips once, from a revert to `false`, near 1/16 of its gas.
-    function test_adapter_v2_boundary_is_one_sixteenth_of_its_gas() public {
+    function test_adapter_v3_boundary_is_one_sixteenth_of_its_gas() public {
         uint256 supplied = PROBE_GAS;
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         uint256 flip;
@@ -233,13 +233,13 @@ contract OutOfGasClassificationTest is CheckBase {
         for (uint256 keep = start; keep <= supplied / 16 + 1_000; keep += 25) {
             bytes memory call =
                 abi.encodeCall(IProofAdapter.verify, (address(new LeaveGasTarget(keep)), OUTPUT_SIZE, c, o, p));
-            (bool ok, bytes memory ret) = address(adapterV2).staticcall{gas: supplied}(call);
+            (bool ok, bytes memory ret) = address(adapterV3).staticcall{gas: supplied}(call);
             if (flip == 0) {
                 if (ok) {
                     flip = keep;
                     assertFalse(abi.decode(ret, (bool)), "false, not true");
                 } else {
-                    assertEq(bytes4(ret), Halo2EzklAdapterV2.TargetGasExhausted.selector, "typed revert");
+                    assertEq(bytes4(ret), Halo2EzklAdapterV3.TargetGasExhausted.selector, "typed revert");
                 }
             } else {
                 assertTrue(ok, "once false, always false above");
@@ -247,7 +247,7 @@ contract OutOfGasClassificationTest is CheckBase {
             }
         }
         emit log_named_uint("supplied gas / 16", supplied / 16);
-        emit log_named_uint("least gas the target leaves at which adapter v2 answers false", flip);
+        emit log_named_uint("least gas the target leaves at which adapter v3 answers false", flip);
         assertGt(flip, start, "the sweep must start in the revert region");
         assertGt(flip, supplied / 16 - supplied / 64 - 1_000, "flip point, low side");
         assertLt(flip, supplied / 16, "flip point, high side");
@@ -262,9 +262,9 @@ contract OutOfGasClassificationTest is CheckBase {
     /// Fail-safe, and the same entry reports the rejection once the caller supplies 1.10 times.
     function test_a_late_rejection_with_tight_gas_is_unverifiable_and_with_more_invalid() public {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
-        uint256 warm = _validPath(address(adapterV2), SOLO, c, o, p);
+        uint256 warm = _validPath(address(adapterV3), SOLO, c, o, p);
         uint32 tight = uint32(warm * 102 / 100);
-        address[2] memory adapters = [address(adapterV2), address(answersFalse)];
+        address[2] memory adapters = [address(adapterV3), address(answersFalse)];
         for (uint256 k = 0; k < 2; k++) {
             VerifierEntry memory e = _entry(adapters[k], SOLO, 1, OUTPUT_SIZE, tight, SOLO_VK_HASH);
             address a = adapters[k];
@@ -282,22 +282,22 @@ contract OutOfGasClassificationTest is CheckBase {
     /// rejection, late or early, reads Invalid.
     function test_at_1_10_times_the_valid_path_every_rejection_is_invalid() public view {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
-        _assertStatus(_check(soloId, soloEntry, address(adapterV2), SOLO, soloGas, c, o, p), ProofStatus.Valid);
+        _assertStatus(_check(soloId, soloEntry, address(adapterV3), SOLO, soloGas, c, o, p), ProofStatus.Valid);
         bytes memory wrong = bytes.concat(o);
         _setWord(wrong, 9, _word(wrong, 9) + 1);
-        _assertStatus(_check(soloId, soloEntry, address(adapterV2), SOLO, soloGas, c, wrong, p), ProofStatus.Invalid);
+        _assertStatus(_check(soloId, soloEntry, address(adapterV3), SOLO, soloGas, c, wrong, p), ProofStatus.Invalid);
         _assertStatus(
-            _check(soloId, soloEntry, address(adapterV2), SOLO, soloGas, c, o, bytes.concat(p, hex"00")),
+            _check(soloId, soloEntry, address(adapterV3), SOLO, soloGas, c, o, bytes.concat(p, hex"00")),
             ProofStatus.Invalid
         );
 
         (c, o, p) = _k8();
-        _assertStatus(_check(k8Id, k8Entry, address(adapterV2), K8, k8Gas, c, o, p), ProofStatus.Valid);
+        _assertStatus(_check(k8Id, k8Entry, address(adapterV3), K8, k8Gas, c, o, p), ProofStatus.Valid);
         wrong = bytes.concat(o);
         _setWord(wrong, wrong.length / 32 - 1, _word(wrong, wrong.length / 32 - 1) + 1);
-        _assertStatus(_check(k8Id, k8Entry, address(adapterV2), K8, k8Gas, c, wrong, p), ProofStatus.Invalid);
+        _assertStatus(_check(k8Id, k8Entry, address(adapterV3), K8, k8Gas, c, wrong, p), ProofStatus.Invalid);
         _assertStatus(
-            _check(k8Id, k8Entry, address(adapterV2), K8, k8Gas, c, o, bytes.concat(p, hex"00")), ProofStatus.Invalid
+            _check(k8Id, k8Entry, address(adapterV3), K8, k8Gas, c, o, bytes.concat(p, hex"00")), ProofStatus.Invalid
         );
     }
 
@@ -308,7 +308,7 @@ contract OutOfGasClassificationTest is CheckBase {
         uint256 n;
         for (uint32 a = 300_000; a < SOLO_WORK; a += 7_500) {
             for (uint256 k = 0; k < 2; k++) {
-                address ad = k == 0 ? address(answersFalse) : address(adapterV2);
+                address ad = k == 0 ? address(answersFalse) : address(adapterV3);
                 VerifierEntry memory e = _entry(ad, SOLO, 1, OUTPUT_SIZE, a, SOLO_VK_HASH);
                 ProofStatus s = _check(registry.register(e, ad, SOLO), e, ad, SOLO, a, c, o, p);
                 assertTrue(s != ProofStatus.Invalid, "a valid proof read as Invalid");
@@ -318,14 +318,14 @@ contract OutOfGasClassificationTest is CheckBase {
         assertGt(n, 50, "the sweep must reach exhaustion");
     }
 
-    /// When the verifier runs out of gas inside it, adapter V2 reverts with a typed error, where
+    /// When the verifier runs out of gas inside it, adapter V3 reverts with a typed error, where
     /// an adapter that answers `false` does just that.
-    function test_adapter_v2_reverts_when_the_verifier_runs_out_of_gas() public view {
+    function test_adapter_v3_reverts_when_the_verifier_runs_out_of_gas() public view {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         bytes memory call = abi.encodeCall(IProofAdapter.verify, (SOLO, OUTPUT_SIZE, c, o, p));
-        (bool ok, bytes memory ret) = address(adapterV2).staticcall{gas: 400_000}(call);
+        (bool ok, bytes memory ret) = address(adapterV3).staticcall{gas: 400_000}(call);
         assertFalse(ok);
-        assertEq(bytes4(ret), Halo2EzklAdapterV2.TargetGasExhausted.selector);
+        assertEq(bytes4(ret), Halo2EzklAdapterV3.TargetGasExhausted.selector);
         assertFalse(answersFalse.verify{gas: 400_000}(SOLO, OUTPUT_SIZE, c, o, p), "the other adapter: false");
     }
 
@@ -338,8 +338,8 @@ contract OutOfGasClassificationTest is CheckBase {
     function test_first_call_surcharge_is_eip2929_and_entries_are_sized_over_it() public view {
         // The adapter and the verifier were created in setUp, so they are cold here.
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
-        uint256 cold = _validPath(address(adapterV2), SOLO, c, o, p);
-        uint256 warm = _validPath(address(adapterV2), SOLO, c, o, p);
+        uint256 cold = _validPath(address(adapterV3), SOLO, c, o, p);
+        uint256 warm = _validPath(address(adapterV3), SOLO, c, o, p);
         assertEq(cold - warm, 5_000, "adapter and target cold");
         assertGe(uint256(soloGas) * 100, cold * 110, "entry >= 1.10 x first call");
     }
@@ -347,9 +347,9 @@ contract OutOfGasClassificationTest is CheckBase {
     /// Warming the two accounts with EXTCODEHASH, as the check does, removes the surcharge.
     function test_extcodehash_removes_the_first_call_surcharge() public view {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
-        assertTrue(address(adapterV2).codehash != bytes32(0) && SOLO.codehash != bytes32(0));
-        uint256 first = _validPath(address(adapterV2), SOLO, c, o, p);
-        uint256 repeat = _validPath(address(adapterV2), SOLO, c, o, p);
+        assertTrue(address(adapterV3).codehash != bytes32(0) && SOLO.codehash != bytes32(0));
+        uint256 first = _validPath(address(adapterV3), SOLO, c, o, p);
+        uint256 repeat = _validPath(address(adapterV3), SOLO, c, o, p);
         assertEq(first, repeat);
     }
 }
