@@ -4,11 +4,11 @@ Unaudited. Every file here is dedicated to the public domain under CC0-1.0.
 
 | Path | What it is |
 |---|---|
-| `src/IProofAdapter.sol` | The adapter interface. |
+| `src/IProofAdapter.sol` | The adapter interface. The check passes it the entry's `vkHash`. |
 | `src/IVerifierRegistry.sol` | `VerifierEntry` and the registry interface. |
 | `src/VerifierRegistry.sol` | The registry. Its entries hold code hashes and no addresses. |
 | `src/ProofCheck.sol` | `ProofStatus` and the check, steps 1 to 6, as an internal library. The caller names the copies of the code and the gas. |
-| `src/Halo2EzklAdapterV3.sol` | An adapter for EZKL-generated Halo2 verifiers (KZG, BN254). It reverts if a precompile the verifier calls is missing. |
+| `src/Halo2EzklAdapterV4.sol` | An adapter for EZKL-generated Halo2 verifiers (KZG, BN254). It reverts if a precompile the verifier calls is missing. It accepts `vkHash` and does not read it, because the verifier embeds its own key. |
 | `src/IProofCheckRecord.sol`, `src/ProofCheckRecord.sol` | The optional two-step record. |
 | `test/` | Foundry tests. They run against mock verifiers (`test/mocks/Mocks.sol`). |
 

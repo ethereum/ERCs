@@ -117,7 +117,7 @@ library ProofCheck {
             e,
             adapter,
             verifyGas,
-            abi.encodeCall(IProofAdapter.verify, (target, e.outputSize, commitments, output, proof))
+            abi.encodeCall(IProofAdapter.verify, (target, e.vkHash, e.outputSize, commitments, output, proof))
         );
     }
 
@@ -145,7 +145,7 @@ library ProofCheck {
             e,
             adapter,
             verifyGas,
-            abi.encodeCall(IProofAdapter.verify, (target, e.outputSize, commitments, output, proof))
+            abi.encodeCall(IProofAdapter.verify, (target, e.vkHash, e.outputSize, commitments, output, proof))
         );
     }
 
@@ -168,7 +168,7 @@ library ProofCheck {
             e,
             adapter,
             verifyGas,
-            abi.encodeCall(IProofAdapter.verify, (target, e.outputSize, commitments, outputs, proof))
+            abi.encodeCall(IProofAdapter.verify, (target, e.vkHash, e.outputSize, commitments, outputs, proof))
         );
     }
 

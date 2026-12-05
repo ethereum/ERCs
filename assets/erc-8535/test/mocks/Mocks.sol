@@ -113,7 +113,11 @@ contract StatefulTarget {
 bytes32 constant TEST_PROOF_SYSTEM = keccak256("test/constant");
 
 contract AlwaysTrueAdapter is IProofAdapter {
-    function verify(address, uint32, bytes32[] calldata, bytes calldata, bytes calldata) external pure returns (bool) {
+    function verify(address, bytes32, uint32, bytes32[] calldata, bytes calldata, bytes calldata)
+        external
+        pure
+        returns (bool)
+    {
         return true;
     }
 
@@ -123,7 +127,11 @@ contract AlwaysTrueAdapter is IProofAdapter {
 }
 
 contract AlwaysFalseAdapter is IProofAdapter {
-    function verify(address, uint32, bytes32[] calldata, bytes calldata, bytes calldata) external pure returns (bool) {
+    function verify(address, bytes32, uint32, bytes32[] calldata, bytes calldata, bytes calldata)
+        external
+        pure
+        returns (bool)
+    {
         return false;
     }
 
@@ -250,6 +258,7 @@ contract MockVerifier {
 contract AnswersFalseAdapter is IProofAdapter {
     function verify(
         address target,
+        bytes32,
         uint32,
         bytes32[] calldata commitments,
         bytes calldata outputs,
@@ -305,5 +314,21 @@ contract ProofCheckHarness {
         bytes calldata proof
     ) external view returns (ProofStatus) {
         return ProofCheck.check(registry, verifierId, adapter, target, verifyGas, commitments, outputs, proof);
+    }
+}
+
+/// Answers whether the first word of the proof equals the `vkHash` it was given, so a test can see
+/// which `vkHash` the check passed.
+contract VkHashEchoAdapter is IProofAdapter {
+    function verify(address, bytes32 vkHash, uint32, bytes32[] calldata, bytes calldata, bytes calldata proof)
+        external
+        pure
+        returns (bool)
+    {
+        return proof.length >= 32 && bytes32(proof[:32]) == vkHash;
+    }
+
+    function proofSystem() external pure returns (bytes32) {
+        return TEST_PROOF_SYSTEM;
     }
 }

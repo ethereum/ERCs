@@ -2,7 +2,8 @@
 pragma solidity ^0.8.24;
 
 /// @title IProofAdapter
-/// @notice A proof-system adapter. One deployment serves every verifying key of its proof system.
+/// @notice A proof-system adapter. One deployment serves every verifying key of its proof system:
+/// the key is either embedded in `target`'s code or passed in as `vkHash`.
 /// @dev An adapter holds no state and reads none: what it answers must depend on its code, its
 /// arguments and the code of `target` only. Consumers identify an adapter by its code hash, and
 /// whoever runs a check chooses which deployed copy of it is called.
@@ -13,6 +14,10 @@ pragma solidity ^0.8.24;
 interface IProofAdapter {
     /// @param target      System-specific verifier contract (for EZKL: the generated Halo2 verifier).
     ///                    `address(0)` if the adapter needs none.
+    /// @param vkHash      The entry's `vkHash`, as the check passes it. What it holds is defined per
+    ///                    proof system: an adapter whose verifier serves many keys passes it to the
+    ///                    verifier as the key, so that the entry's identifier binds the key; an adapter
+    ///                    whose verifier embeds its key may ignore it.
     /// @param outputSize  Bytes of output per lane.
     /// @param commitments One input commitment per lane, in lane order.
     /// @param outputs     `commitments.length * outputSize` bytes, lane after lane.
@@ -26,6 +31,7 @@ interface IProofAdapter {
     /// after nearly all of the gas it was given was used) as Unverifiable.
     function verify(
         address target,
+        bytes32 vkHash,
         uint32 outputSize,
         bytes32[] calldata commitments,
         bytes calldata outputs,

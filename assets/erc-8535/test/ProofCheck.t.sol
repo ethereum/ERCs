@@ -3,7 +3,7 @@ pragma solidity ^0.8.24;
 
 import {CheckBase} from "./CheckBase.sol";
 import {VerifierEntry} from "../src/IVerifierRegistry.sol";
-import {Halo2EzklAdapterV3} from "../src/Halo2EzklAdapterV3.sol";
+import {Halo2EzklAdapterV4} from "../src/Halo2EzklAdapterV4.sol";
 import {ProofCheck, ProofStatus} from "../src/ProofCheck.sol";
 import {
     AcceptAllTarget,
@@ -15,6 +15,7 @@ import {
     ReturnsNothingTarget,
     StatefulTarget,
     AlwaysTrueAdapter,
+    VkHashEchoAdapter,
     AlwaysFalseAdapter,
     RevertingAdapter,
     RevertsWithTrueAdapter,
@@ -43,45 +44,45 @@ contract ProofCheckTest is CheckBase {
     function test_valid_solo_proof_is_valid() public view {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         _assertStatus(
-            harness.checkWithEntry(soloId, soloEntry, address(adapterV3), SOLO, soloGas, c, o, p), ProofStatus.Valid
+            harness.checkWithEntry(soloId, soloEntry, address(adapterV4), SOLO, soloGas, c, o, p), ProofStatus.Valid
         );
-        _assertStatus(harness.checkById(soloId, address(adapterV3), SOLO, soloGas, c, o, p), ProofStatus.Valid);
+        _assertStatus(harness.checkById(soloId, address(adapterV4), SOLO, soloGas, c, o, p), ProofStatus.Valid);
     }
 
     function test_valid_k8_proof_is_valid() public view {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _k8();
-        _assertStatus(harness.checkWithEntry(k8Id, k8Entry, address(adapterV3), K8, k8Gas, c, o, p), ProofStatus.Valid);
-        _assertStatus(harness.checkById(k8Id, address(adapterV3), K8, k8Gas, c, o, p), ProofStatus.Valid);
+        _assertStatus(harness.checkWithEntry(k8Id, k8Entry, address(adapterV4), K8, k8Gas, c, o, p), ProofStatus.Valid);
+        _assertStatus(harness.checkById(k8Id, address(adapterV4), K8, k8Gas, c, o, p), ProofStatus.Valid);
     }
 
     function test_wrong_output_is_invalid_and_does_not_revert() public view {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         _setWord(o, 0, _word(o, 0) + 1);
         _assertStatus(
-            harness.checkWithEntry(soloId, soloEntry, address(adapterV3), SOLO, soloGas, c, o, p), ProofStatus.Invalid
+            harness.checkWithEntry(soloId, soloEntry, address(adapterV4), SOLO, soloGas, c, o, p), ProofStatus.Invalid
         );
-        _assertStatus(harness.checkById(soloId, address(adapterV3), SOLO, soloGas, c, o, p), ProofStatus.Invalid);
+        _assertStatus(harness.checkById(soloId, address(adapterV4), SOLO, soloGas, c, o, p), ProofStatus.Invalid);
     }
 
     function test_tampered_proof_is_invalid_and_does_not_revert() public view {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _k8();
         p[7] = bytes1(uint8(p[7]) ^ 0x80);
         _assertStatus(
-            harness.checkWithEntry(k8Id, k8Entry, address(adapterV3), K8, k8Gas, c, o, p), ProofStatus.Invalid
+            harness.checkWithEntry(k8Id, k8Entry, address(adapterV4), K8, k8Gas, c, o, p), ProofStatus.Invalid
         );
-        _assertStatus(harness.checkById(k8Id, address(adapterV3), K8, k8Gas, c, o, p), ProofStatus.Invalid);
+        _assertStatus(harness.checkById(k8Id, address(adapterV4), K8, k8Gas, c, o, p), ProofStatus.Invalid);
     }
 
     function test_proof_checked_against_the_other_circuit_is_invalid() public view {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         (,, bytes memory k8Proof) = _k8();
         _assertStatus(
-            harness.checkWithEntry(soloId, soloEntry, address(adapterV3), SOLO, soloGas, c, o, k8Proof),
+            harness.checkWithEntry(soloId, soloEntry, address(adapterV4), SOLO, soloGas, c, o, k8Proof),
             ProofStatus.Invalid
         );
         (c, o,) = _k8();
         _assertStatus(
-            harness.checkWithEntry(k8Id, k8Entry, address(adapterV3), K8, k8Gas, c, o, p), ProofStatus.Invalid
+            harness.checkWithEntry(k8Id, k8Entry, address(adapterV4), K8, k8Gas, c, o, p), ProofStatus.Invalid
         );
     }
 
@@ -101,10 +102,10 @@ contract ProofCheckTest is CheckBase {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         bytes32 unknown = keccak256("unknown");
         _assertStatus(
-            harness.checkWithEntry(unknown, soloEntry, address(adapterV3), SOLO, soloGas, c, o, p),
+            harness.checkWithEntry(unknown, soloEntry, address(adapterV4), SOLO, soloGas, c, o, p),
             ProofStatus.Unverifiable
         );
-        _assertStatus(harness.checkById(unknown, address(adapterV3), SOLO, soloGas, c, o, p), ProofStatus.Unverifiable);
+        _assertStatus(harness.checkById(unknown, address(adapterV4), SOLO, soloGas, c, o, p), ProofStatus.Unverifiable);
     }
 
     /// The caller supplies the entry on the cheap path. Anything other than the registered entry
@@ -122,20 +123,20 @@ contract ProofCheckTest is CheckBase {
         address acceptAll = address(new AcceptAllTarget());
         forged.targetCodeHash = acceptAll.codehash;
         _assertStatus(
-            harness.checkWithEntry(soloId, forged, address(adapterV3), acceptAll, soloGas, c, o, p),
+            harness.checkWithEntry(soloId, forged, address(adapterV4), acceptAll, soloGas, c, o, p),
             ProofStatus.Unverifiable
         );
 
         forged = soloEntry;
         forged.minVerifyGas = 1;
         _assertStatus(
-            harness.checkWithEntry(soloId, forged, address(adapterV3), SOLO, 1, c, o, p), ProofStatus.Unverifiable
+            harness.checkWithEntry(soloId, forged, address(adapterV4), SOLO, 1, c, o, p), ProofStatus.Unverifiable
         );
 
         // A registered entry presented under another registered id.
         (c, o, p) = _solo();
         _assertStatus(
-            harness.checkWithEntry(k8Id, soloEntry, address(adapterV3), SOLO, soloGas, c, o, p),
+            harness.checkWithEntry(k8Id, soloEntry, address(adapterV4), SOLO, soloGas, c, o, p),
             ProofStatus.Unverifiable
         );
     }
@@ -145,31 +146,31 @@ contract ProofCheckTest is CheckBase {
         _setWord(o, 0, _word(o, 0) + 1); // a statement the verifier rejects
         vm.etch(SOLO, address(new AcceptAllTarget()).code);
         _assertStatus(
-            harness.checkWithEntry(soloId, soloEntry, address(adapterV3), SOLO, soloGas, c, o, p),
+            harness.checkWithEntry(soloId, soloEntry, address(adapterV4), SOLO, soloGas, c, o, p),
             ProofStatus.Unverifiable
         );
-        _assertStatus(harness.checkById(soloId, address(adapterV3), SOLO, soloGas, c, o, p), ProofStatus.Unverifiable);
+        _assertStatus(harness.checkById(soloId, address(adapterV4), SOLO, soloGas, c, o, p), ProofStatus.Unverifiable);
     }
 
     function test_adapter_whose_code_changed_is_unverifiable() public {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         _setWord(o, 0, _word(o, 0) + 1);
-        vm.etch(address(adapterV3), address(new AlwaysTrueAdapter()).code);
+        vm.etch(address(adapterV4), address(new AlwaysTrueAdapter()).code);
         _assertStatus(
-            harness.checkWithEntry(soloId, soloEntry, address(adapterV3), SOLO, soloGas, c, o, p),
+            harness.checkWithEntry(soloId, soloEntry, address(adapterV4), SOLO, soloGas, c, o, p),
             ProofStatus.Unverifiable
         );
-        _assertStatus(harness.checkById(soloId, address(adapterV3), SOLO, soloGas, c, o, p), ProofStatus.Unverifiable);
+        _assertStatus(harness.checkById(soloId, address(adapterV4), SOLO, soloGas, c, o, p), ProofStatus.Unverifiable);
     }
 
     function test_target_whose_code_was_removed_is_unverifiable() public {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         vm.etch(SOLO, "");
         _assertStatus(
-            harness.checkWithEntry(soloId, soloEntry, address(adapterV3), SOLO, soloGas, c, o, p),
+            harness.checkWithEntry(soloId, soloEntry, address(adapterV4), SOLO, soloGas, c, o, p),
             ProofStatus.Unverifiable
         );
-        _assertStatus(harness.checkById(soloId, address(adapterV3), SOLO, soloGas, c, o, p), ProofStatus.Unverifiable);
+        _assertStatus(harness.checkById(soloId, address(adapterV4), SOLO, soloGas, c, o, p), ProofStatus.Unverifiable);
     }
 
     // ── The copies come from the caller ─────────────────────────────────────────────────────────
@@ -178,7 +179,7 @@ contract ProofCheckTest is CheckBase {
     function test_any_copy_of_the_registered_code_gives_the_same_answer() public {
         address otherTarget = makeAddr("second copy of the solo verifier");
         vm.etch(otherTarget, SOLO.code);
-        address otherAdapter = address(new Halo2EzklAdapterV3());
+        address otherAdapter = address(new Halo2EzklAdapterV4());
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         _assertStatus(_check(soloId, soloEntry, otherAdapter, otherTarget, soloGas, c, o, p), ProofStatus.Valid);
         _setWord(o, 0, _word(o, 0) + 1);
@@ -188,7 +189,7 @@ contract ProofCheckTest is CheckBase {
     /// Anything but a live copy of the registered code says nothing about the proof: never Valid, never
     /// Invalid, and decided before the gas rules.
     function test_addresses_without_the_registered_code_are_unverifiable() public {
-        address a = address(adapterV3);
+        address a = address(adapterV4);
         address none = makeAddr("no account");
         address empty = makeAddr("account without code");
         vm.deal(empty, 1);
@@ -235,10 +236,25 @@ contract ProofCheckTest is CheckBase {
         _assertStatus(_check(id, e, a, SOLO, 100_000, c, o, p), ProofStatus.Unverifiable);
     }
 
+    /// The check hands the adapter the entry's `vkHash`, so an adapter whose verifier serves many keys
+    /// can pass it on as the key, and the identifier binds that key.
+    function test_the_adapter_receives_the_entry_vk_hash() public {
+        address a = address(new VkHashEchoAdapter());
+        bytes32 key = keccak256("a program key");
+        VerifierEntry memory e = _entry(a, address(0), 1, OUTPUT_SIZE, 100_000, key);
+        bytes32 id = registry.register(e, a, address(0));
+        VerifierEntry memory other = _entry(a, address(0), 1, OUTPUT_SIZE, 100_000, keccak256("another program key"));
+        bytes32 otherId = registry.register(other, a, address(0));
+        assertTrue(id != otherId);
+        (bytes32[] memory c, bytes memory o,) = _solo();
+        _assertStatus(_check(id, e, a, address(0), 100_000, c, o, abi.encode(key)), ProofStatus.Valid);
+        _assertStatus(_check(otherId, other, a, address(0), 100_000, c, o, abi.encode(key)), ProofStatus.Invalid);
+    }
+
     /// Why a target must read no state. The presenter chooses the copy, so it can deploy one whose
     /// storage accepts anything: same code hash, forged Valid.
     function test_a_target_that_reads_storage_can_be_forged_which_is_why_it_must_not_be_registered() public {
-        address a = address(adapterV3);
+        address a = address(adapterV4);
         address honest = address(new StatefulTarget(keccak256("honest key")));
         VerifierEntry memory e = _entry(a, honest, 1, OUTPUT_SIZE, 100_000, bytes32(0));
         bytes32 id = registry.register(e, a, honest);
@@ -294,7 +310,7 @@ contract ProofCheckTest is CheckBase {
         }
     }
 
-    /// Adapter V3 turns each cheap failure into `false`, which leaves gas to spare and is a
+    /// Adapter V4 turns each cheap failure into `false`, which leaves gas to spare and is a
     /// rejection; the burner exhausts the gas, the adapter reverts, and the check answers
     /// Unverifiable.
     function test_misbehaving_targets_behind_the_ezkl_adapter_never_give_valid() public {
@@ -308,7 +324,7 @@ contract ProofCheckTest is CheckBase {
         ];
         for (uint256 i = 0; i < bad.length; i++) {
             _assertStatus(
-                _registerAndCheck(address(adapterV3), bad[i], 100_000, bytes32(uint256(i))),
+                _registerAndCheck(address(adapterV4), bad[i], 100_000, bytes32(uint256(i))),
                 i == 2 ? ProofStatus.Unverifiable : ProofStatus.Invalid
             );
         }
@@ -334,7 +350,7 @@ contract ProofCheckTest is CheckBase {
     function test_insufficient_gas_reverts_with_a_typed_error() public view {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         bytes memory call = abi.encodeCall(
-            ProofCheckHarness.checkWithEntry, (soloId, soloEntry, address(adapterV3), SOLO, soloGas, c, o, p)
+            ProofCheckHarness.checkWithEntry, (soloId, soloEntry, address(adapterV4), SOLO, soloGas, c, o, p)
         );
 
         // Enough to reach the check, not enough to hand over the supplied amount in full.
@@ -342,7 +358,7 @@ contract ProofCheckTest is CheckBase {
         assertFalse(ok, "ran the verifier short of gas");
         assertEq(bytes4(ret), ProofCheck.InsufficientGasForVerifier.selector);
 
-        call = abi.encodeCall(ProofCheckHarness.checkById, (soloId, address(adapterV3), SOLO, soloGas, c, o, p));
+        call = abi.encodeCall(ProofCheckHarness.checkById, (soloId, address(adapterV4), SOLO, soloGas, c, o, p));
         (ok, ret) = address(harness).staticcall{gas: soloGas}(call);
         assertFalse(ok, "ran the verifier short of gas");
         assertEq(bytes4(ret), ProofCheck.InsufficientGasForVerifier.selector);
@@ -353,7 +369,7 @@ contract ProofCheckTest is CheckBase {
     function test_no_gas_amount_turns_a_valid_proof_invalid() public view {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         bytes memory call = abi.encodeCall(
-            ProofCheckHarness.checkWithEntry, (soloId, soloEntry, address(adapterV3), SOLO, soloGas, c, o, p)
+            ProofCheckHarness.checkWithEntry, (soloId, soloEntry, address(adapterV4), SOLO, soloGas, c, o, p)
         );
         uint256 valid;
         uint256 typedReverts;

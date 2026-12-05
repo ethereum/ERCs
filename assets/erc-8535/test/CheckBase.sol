@@ -5,7 +5,7 @@ import {Test} from "forge-std/Test.sol";
 import {IProofAdapter} from "../src/IProofAdapter.sol";
 import {VerifierEntry} from "../src/IVerifierRegistry.sol";
 import {VerifierRegistry} from "../src/VerifierRegistry.sol";
-import {Halo2EzklAdapterV3} from "../src/Halo2EzklAdapterV3.sol";
+import {Halo2EzklAdapterV4} from "../src/Halo2EzklAdapterV4.sol";
 import {ProofStatus} from "../src/ProofCheck.sol";
 import {MockVerifier, ProofCheckHarness} from "./mocks/Mocks.sol";
 
@@ -28,7 +28,7 @@ abstract contract CheckBase is Test {
     bytes32 internal constant K8_VK_HASH = keccak256("mock K=8 verifying key");
 
     VerifierRegistry internal registry;
-    Halo2EzklAdapterV3 internal adapterV3;
+    Halo2EzklAdapterV4 internal adapterV4;
     ProofCheckHarness internal harness;
     MockVerifier internal soloVerifier;
     MockVerifier internal k8Verifier;
@@ -44,7 +44,7 @@ abstract contract CheckBase is Test {
 
     function setUp() public virtual {
         registry = new VerifierRegistry();
-        adapterV3 = new Halo2EzklAdapterV3();
+        adapterV4 = new Halo2EzklAdapterV4();
         harness = new ProofCheckHarness(registry);
         soloVerifier = new MockVerifier(SOLO_KEY, SOLO_WORK);
         k8Verifier = new MockVerifier(K8_KEY, K8_WORK);
@@ -54,14 +54,14 @@ abstract contract CheckBase is Test {
         // Everything was just touched, so these are warm calls; a first call costs 5,000 more
         // (2,500 for each cold account, EIP-2929).
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
-        soloGas = _sized(_validPath(address(adapterV3), SOLO, c, o, p) + 5_000);
+        soloGas = _sized(_validPath(address(adapterV4), SOLO, c, o, p) + 5_000);
         (c, o, p) = _k8();
-        k8Gas = _sized(_validPath(address(adapterV3), K8, c, o, p) + 5_000);
+        k8Gas = _sized(_validPath(address(adapterV4), K8, c, o, p) + 5_000);
 
-        soloEntry = _entry(address(adapterV3), SOLO, 1, OUTPUT_SIZE, soloGas, SOLO_VK_HASH);
-        k8Entry = _entry(address(adapterV3), K8, 8, OUTPUT_SIZE, k8Gas, K8_VK_HASH);
-        soloId = registry.register(soloEntry, address(adapterV3), SOLO);
-        k8Id = registry.register(k8Entry, address(adapterV3), K8);
+        soloEntry = _entry(address(adapterV4), SOLO, 1, OUTPUT_SIZE, soloGas, SOLO_VK_HASH);
+        k8Entry = _entry(address(adapterV4), K8, 8, OUTPUT_SIZE, k8Gas, K8_VK_HASH);
+        soloId = registry.register(soloEntry, address(adapterV4), SOLO);
+        k8Id = registry.register(k8Entry, address(adapterV4), K8);
     }
 
     function _sized(uint256 firstCall) internal pure returns (uint32) {
@@ -130,13 +130,18 @@ abstract contract CheckBase is Test {
         assertEq(word, 1, "valid proof accepted");
     }
 
+    /// The `vkHash` a check passes with target `t`: that of the entry that names it.
+    function _vkHash(address t) internal view returns (bytes32) {
+        return t == K8 ? K8_VK_HASH : SOLO_VK_HASH;
+    }
+
     /// Gas used by one adapter call, and the word it answered.
     function _usedAny(address a, address t, bytes32[] memory c, bytes memory o, bytes memory p)
         internal
         view
         returns (uint256 used, uint256 word)
     {
-        bytes memory cd = abi.encodeCall(IProofAdapter.verify, (t, OUTPUT_SIZE, c, o, p));
+        bytes memory cd = abi.encodeCall(IProofAdapter.verify, (t, _vkHash(t), OUTPUT_SIZE, c, o, p));
         uint256 before;
         uint256 afterCall;
         bool ok;

@@ -37,7 +37,7 @@ contract ProofCheckRecordTest is CheckBase {
         bytes32 key = _key(soloId, c[0], o, p);
         vm.expectEmit(true, true, true, true, address(record));
         emit IProofCheckRecord.CheckRecorded(key, soloId, c[0], true, o);
-        _assertStatus(record.recordCheck(soloId, address(adapterV3), SOLO, soloGas, c[0], o, p), ProofStatus.Valid);
+        _assertStatus(record.recordCheck(soloId, address(adapterV4), SOLO, soloGas, c[0], o, p), ProofStatus.Valid);
         _assertStatus(record.recorded(key), ProofStatus.Valid);
 
         bytes memory wrong = bytes.concat(o);
@@ -46,7 +46,7 @@ contract ProofCheckRecordTest is CheckBase {
         vm.expectEmit(true, true, true, true, address(record));
         emit IProofCheckRecord.CheckRecorded(wrongKey, soloId, c[0], false, wrong);
         _assertStatus(
-            record.recordCheck(soloId, address(adapterV3), SOLO, soloGas, c[0], wrong, p), ProofStatus.Invalid
+            record.recordCheck(soloId, address(adapterV4), SOLO, soloGas, c[0], wrong, p), ProofStatus.Invalid
         );
         _assertStatus(record.recorded(wrongKey), ProofStatus.Invalid);
     }
@@ -60,7 +60,7 @@ contract ProofCheckRecordTest is CheckBase {
         bytes32 unknown = keccak256("unknown verifier");
         vm.recordLogs();
         _assertStatus(
-            record.recordCheck(unknown, address(adapterV3), SOLO, soloGas, c[0], o, p), ProofStatus.Unverifiable
+            record.recordCheck(unknown, address(adapterV4), SOLO, soloGas, c[0], o, p), ProofStatus.Unverifiable
         );
         assertEq(vm.getRecordedLogs().length, 0, "nothing emitted");
         _assertStatus(record.recorded(_key(unknown, c[0], o, p)), ProofStatus.Unverifiable);
@@ -76,13 +76,13 @@ contract ProofCheckRecordTest is CheckBase {
         vm.etch(SOLO, address(new AcceptAllTarget()).code); // not the registered code
         vm.recordLogs();
         _assertStatus(
-            record.recordCheck(soloId, address(adapterV3), SOLO, soloGas, c[0], o, p), ProofStatus.Unverifiable
+            record.recordCheck(soloId, address(adapterV4), SOLO, soloGas, c[0], o, p), ProofStatus.Unverifiable
         );
         assertEq(vm.getRecordedLogs().length, 0, "nothing emitted");
         _assertStatus(record.recorded(key), ProofStatus.Unverifiable);
 
         vm.etch(SOLO, code);
-        _assertStatus(record.recordCheck(soloId, address(adapterV3), SOLO, soloGas, c[0], o, p), ProofStatus.Valid);
+        _assertStatus(record.recordCheck(soloId, address(adapterV4), SOLO, soloGas, c[0], o, p), ProofStatus.Valid);
         _assertStatus(record.recorded(key), ProofStatus.Valid);
     }
 
@@ -90,10 +90,10 @@ contract ProofCheckRecordTest is CheckBase {
     /// another, even with the same output and proof.
     function test_a_valid_record_for_another_commitment_has_another_key() public {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
-        _assertStatus(record.recordCheck(soloId, address(adapterV3), SOLO, soloGas, c[0], o, p), ProofStatus.Valid);
+        _assertStatus(record.recordCheck(soloId, address(adapterV4), SOLO, soloGas, c[0], o, p), ProofStatus.Valid);
         bytes32 other = bytes32(uint256(c[0]) + 1);
         _assertStatus(record.recorded(_key(soloId, other, o, p)), ProofStatus.Unverifiable);
-        _assertStatus(record.recordCheck(soloId, address(adapterV3), SOLO, soloGas, other, o, p), ProofStatus.Invalid);
+        _assertStatus(record.recordCheck(soloId, address(adapterV4), SOLO, soloGas, other, o, p), ProofStatus.Invalid);
         _assertStatus(record.recorded(_key(soloId, c[0], o, p)), ProofStatus.Valid);
     }
 
@@ -102,17 +102,17 @@ contract ProofCheckRecordTest is CheckBase {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         bytes memory wrong = bytes.concat(o);
         _setWord(wrong, 0, _word(wrong, 0) + 1);
-        _assertStatus(record.recordCheck(soloId, address(adapterV3), SOLO, soloGas, c[0], o, p), ProofStatus.Valid);
+        _assertStatus(record.recordCheck(soloId, address(adapterV4), SOLO, soloGas, c[0], o, p), ProofStatus.Valid);
         _assertStatus(
-            record.recordCheck(soloId, address(adapterV3), SOLO, soloGas, c[0], wrong, p), ProofStatus.Invalid
+            record.recordCheck(soloId, address(adapterV4), SOLO, soloGas, c[0], wrong, p), ProofStatus.Invalid
         );
 
         // The verifier now accepts everything, and the check would be Unverifiable anyway.
         vm.etch(SOLO, address(new AcceptAllTarget()).code);
         vm.recordLogs();
-        _assertStatus(record.recordCheck(soloId, address(adapterV3), SOLO, soloGas, c[0], o, p), ProofStatus.Valid);
+        _assertStatus(record.recordCheck(soloId, address(adapterV4), SOLO, soloGas, c[0], o, p), ProofStatus.Valid);
         _assertStatus(
-            record.recordCheck(soloId, address(adapterV3), SOLO, soloGas, c[0], wrong, p), ProofStatus.Invalid
+            record.recordCheck(soloId, address(adapterV4), SOLO, soloGas, c[0], wrong, p), ProofStatus.Invalid
         );
         assertEq(vm.getRecordedLogs().length, 0, "answered from storage");
     }
@@ -122,7 +122,7 @@ contract ProofCheckRecordTest is CheckBase {
     function test_the_choice_of_copies_and_gas_cannot_spoil_a_record() public {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         bytes32 key = _key(soloId, c[0], o, p);
-        address a = address(adapterV3);
+        address a = address(adapterV4);
 
         _assertStatus(record.recordCheck(soloId, a, K8, soloGas, c[0], o, p), ProofStatus.Unverifiable);
         _assertStatus(record.recordCheck(soloId, a, address(0), soloGas, c[0], o, p), ProofStatus.Unverifiable);
@@ -147,6 +147,6 @@ contract ProofCheckRecordTest is CheckBase {
         for (uint256 j = 0; j < OUTPUT_SIZE / 32; j++) {
             _setWord(firstLane, j, _word(o, j));
         }
-        _assertStatus(record.recordCheck(k8Id, address(adapterV3), K8, k8Gas, c[0], firstLane, p), ProofStatus.Invalid);
+        _assertStatus(record.recordCheck(k8Id, address(adapterV4), K8, k8Gas, c[0], firstLane, p), ProofStatus.Invalid);
     }
 }
