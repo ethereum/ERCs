@@ -150,10 +150,13 @@ library ASFLifecycle {
             b.suspendedBy = msg.sender;
             b.stateChangedAt = uint64(block.timestamp);
             uint64 start = ++s.recordStarts[bindingId];
-            // an intervener's suspension is also recorded into its standing stop against the adopter for the
-            // subject and the specification: it is not escaped by holding or creating another binding (Section 8.5);
-            // the intervener holds the record until that stop is next lifted (Section 8.1)
-            if (msg.sender != b.adopter) {
+            // the adopter's own suspension is its share of the record (Section 8.1); an intervener's suspension is
+            // also recorded into its standing stop against the adopter for the subject and the specification: it is
+            // not escaped by holding or creating another binding (Section 8.5); the intervener holds the record until
+            // that stop is next lifted (Section 8.1)
+            if (msg.sender == b.adopter) {
+                s.adopterShares[bindingId] = restrictions;
+            } else {
                 writeHold(s, bindingId, b, start, restrictions);
                 recordStop(s, b, bindingId, restrictions, responseRef);
             }
@@ -163,9 +166,9 @@ library ASFLifecycle {
             return;
         }
         // An intervener's suspension is never blocked, neither by an existing suspension nor by termination
-        // (Section 8.1). The adopter's own suspension of a record that is not Active stays an invalid transition.
-        if (msg.sender == b.adopter) revert ASFErrors.InvalidState();
+        // (Section 8.1). The adopter's own suspension of a Terminated record stays an invalid transition.
         if (b.state == T.BindingState.Terminated) {
+            if (msg.sender == b.adopter) revert ASFErrors.InvalidState();
             // Terminated is terminal and the record does not change; the intervener's stop is recorded through it,
             // so that terminating a binding before an intervener's suspension lands does not escape the stop
             recordStop(s, b, bindingId, restrictions, responseRef);
@@ -174,27 +177,33 @@ library ASFLifecycle {
             );
             return;
         }
-        // Suspended -> Suspended. A record that interveners hold widens: the intervener becomes one of its holders
-        // (its earlier suspensions of the record since its last start, if it still holds it, and this one), the
-        // record's set is the union of its holders' suspensions and is never narrowed by another intervener, and its
-        // document stays the one of the account whose suspension started it (`suspendedBy`), which replaces it when
-        // it supplies a non-zero one. A record that no intervener holds (the adopter's own suspension, or a record
-        // whose holders have all withdrawn) starts afresh from this suspension, with the intervener's set and
-        // document, as a resumption by the adopter followed by this suspension would leave it.
+        // Suspended -> Suspended. A suspension never narrows what the adopter or an intervener holds the record with.
+        // The adopter's adds to its share, which only a resumption clears. On a record that interveners hold, an
+        // intervener's makes it one of the holders (its earlier suspensions of the record since its last start, if
+        // it still holds it, and this one), and the record's set is the adopter's share and its holders' sets.
+        // Either way the record keeps its holders and the document of the account whose suspension started it
+        // (`suspendedBy`), which replaces it when it supplies a non-zero one. A record that no intervener holds (one
+        // carrying the adopter's own suspension, or one whose holders have all withdrawn) starts afresh from an
+        // intervener's suspension, with the intervener's set and document and the adopter's share; the set its last
+        // holder left, which no account holds it with any more, is not kept.
         (uint8 live, bool held) = ASFEvaluation.recordSet(s, bindingId, b);
-        if (held) {
-            (bool holding, uint8 own) = ASFEvaluation.holdOf(s, bindingId, b, msg.sender);
-            writeHold(s, bindingId, b, s.recordStarts[bindingId], holding ? own | restrictions : restrictions);
+        if (msg.sender == b.adopter || held) {
+            if (msg.sender == b.adopter) {
+                s.adopterShares[bindingId] |= restrictions;
+            } else {
+                (bool holding, uint8 own) = ASFEvaluation.holdOf(s, bindingId, b, msg.sender);
+                writeHold(s, bindingId, b, s.recordStarts[bindingId], holding ? own | restrictions : restrictions);
+            }
             b.restrictions = live | restrictions;
             if (b.suspendedBy == msg.sender && responseRef != bytes32(0)) b.responseRef = responseRef;
         } else {
             writeHold(s, bindingId, b, ++s.recordStarts[bindingId], restrictions);
-            b.restrictions = restrictions;
+            b.restrictions = s.adopterShares[bindingId] | restrictions;
             b.suspendedBy = msg.sender;
             b.responseRef = responseRef;
         }
         b.stateChangedAt = uint64(block.timestamp);
-        recordStop(s, b, bindingId, restrictions, responseRef);
+        if (msg.sender != b.adopter) recordStop(s, b, bindingId, restrictions, responseRef);
         emit IASFBindingRegistry.BindingStateChanged(
             bindingId, T.BindingState.Suspended, T.BindingState.Suspended, b.restrictions, b.responseRef, msg.sender, reasonRef
         );
@@ -223,9 +232,21 @@ library ASFLifecycle {
         T.Binding storage b = existing(s, bindingId);
         if (b.state != T.BindingState.Suspended) revert ASFErrors.InvalidState();
         if (rightsOf(s, bindingId, msg.sender) & T.RIGHT_RESUME == 0) revert ASFErrors.NotAuthorized();
-        // an intervener's suspension is not the adopter's to lift while that intervener holds the record (Section 8.1)
+        // an intervener's suspension is not the adopter's to lift while that intervener holds the record: the
+        // adopter's resumption then withdraws its own share and leaves the record suspended at its holders' sets,
+        // and there is nothing for it to withdraw when its share is empty (Section 8.1)
         (, bool held) = ASFEvaluation.recordSet(s, bindingId, b);
-        if (msg.sender == b.adopter && held) revert ASFErrors.NotAuthorized();
+        if (msg.sender == b.adopter && held) {
+            if (s.adopterShares[bindingId] == 0) revert ASFErrors.NotAuthorized();
+            delete s.adopterShares[bindingId];
+            (uint8 rest,) = ASFEvaluation.recordSet(s, bindingId, b);
+            b.restrictions = rest;
+            b.stateChangedAt = uint64(block.timestamp);
+            emit IASFBindingRegistry.BindingStateChanged(
+                bindingId, T.BindingState.Suspended, T.BindingState.Suspended, rest, b.responseRef, msg.sender, reasonRef
+            );
+            return;
+        }
         // the stop is the intervener's: a resumption lifts the stop of the intervener whose suspension started the
         // record only while that intervener holds it and when that intervener, or the lifter it named, is the one
         // resuming; another holder of the resume right reopens the record and nothing more
@@ -234,6 +255,7 @@ library ASFLifecycle {
             (bool holding,) = ASFEvaluation.holdOf(s, bindingId, b, by);
             if (holding) lift(s, stopKeyOf(b, by), b, by, reasonRef);
         }
+        delete s.adopterShares[bindingId];
         b.state = T.BindingState.Active;
         b.restrictions = 0;
         b.responseRef = bytes32(0);
