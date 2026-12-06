@@ -105,7 +105,7 @@ library ASFTypes {
         uint64 createdAt;
         uint64 stateChangedAt;
         BindingState state;
-        uint8 restrictions;        // bit set of RESTRICT_* of the record's suspension as of its last change: the adopter's own set, or the union of the suspensions of the interveners holding the record (Section 8.1); cleared by resume, kept through termination
+        uint8 restrictions;        // bit set of RESTRICT_* of the record's suspension as of its last change: the adopter's share together with the union of the suspensions of the interveners holding the record, or with the set of the last of them to withdraw (Section 8.1); cleared when the record becomes Active, kept through termination
         bytes32 responseRef;       // content hash of the response document of the account in suspendedBy (zero: none published); cleared by resume, kept through termination
         address suspendedBy;       // whose suspension started the record: the account that suspended it while Active, or the intervener whose suspension started it afresh (a record carrying the adopter's own suspension, or a released one); cleared by resume, kept through termination
     }
@@ -136,6 +136,7 @@ library ASFTypes {
         uint64 liftCount;                        // number of lifts so far, the sequence of liftSeqs
         mapping(bytes32 => uint64) recordStarts; // bindingId -> number of times the record's suspension has started
         mapping(bytes32 => mapping(address => uint256)) holds; // bindingId -> intervener -> start << 72 | stop epoch << 8 | set of its suspensions of the record since that start
+        mapping(bytes32 => uint8) adopterShares; // bindingId -> the adopter's share: the union of the adopter's own suspensions of the record since it was last Active
     }
 
     /// @notice Key of a standing stop.
