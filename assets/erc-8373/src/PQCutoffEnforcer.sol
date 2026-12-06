@@ -39,7 +39,7 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
     /// @notice The classical address whose transactions anchor this identity's bindings.
     address public immutable classicalAddress;
 
-    Binding[] private _chain;
+    Binding[] internal _chain;
     mapping(bytes32 => uint256) private _indexPlusOne;
 
     /// @notice Whether a chain has been loaded at all.
