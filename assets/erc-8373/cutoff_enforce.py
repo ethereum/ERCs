@@ -233,14 +233,35 @@ def admit(bindings, consumer_cutoff, artifact):
             "rule": "post_cutoff_no_valid_companion"}
 
 
+def holder_date(bindings, at_time):
+    """H, the holder date for an artifact anchored at at_time (ERC-8373, The cutoff rule): the EARLIEST applicable holder_cutoff in
+    the binding chain, or None. A declared value is applicable only if (1) its statement is in the chain and ANCHORED BEFORE the
+    artifact (binding_anchor_time < at_time), and (2) the value is no earlier than that statement's own anchor time. A value failing
+    (2) is ignored, so a holder date can never reach back and refuse an artifact anchored before it was declared. Taking the earliest
+    applicable value means a later statement can move H earlier, never later."""
+    vals = [b["holder_cutoff"] for b in (bindings or [])
+            if isinstance(b.get("holder_cutoff"), int) and b.get("binding_anchor_time") is not None
+            and b["binding_anchor_time"] < at_time and b["holder_cutoff"] >= b["binding_anchor_time"]]
+    return min(vals) if vals else None
+
+
+def decide(bindings, consumer_cutoff, artifact):
+    """The verification procedure with a fixed consumer cutoff C (from configuration, the same for every artifact) and the effective
+    cutoff C_eff = min(C, H), or C when H is absent. admit() is unchanged; it receives C_eff wherever it compared against C. The decision
+    states the C it applied, and H when one was applicable."""
+    H = holder_date(bindings, artifact["anchor_time"]) if artifact.get("anchored") is True else None
+    c_eff = consumer_cutoff if H is None else min(consumer_cutoff, H)
+    return {**admit(bindings, c_eff, artifact), "C": consumer_cutoff, "H": H, "C_eff": c_eff}
+
+
 def run(path):
     fx = json.load(open(path))
     baseB, baseR, baseC = fx.get("bindings", []), fx.get("revocations", []), fx["consumer_cutoff"]
     fails = 0
     for c in fx["cases"]:
         bindings = apply_revocations(c.get("bindings", baseB), c.get("revocations", baseR))
-        got, exp = admit(bindings, c.get("consumer_cutoff", baseC), c["artifact"]), c["expected"]
-        keys = ("decision", "rule", "resolved", "resolution_reason", "evidence")
+        got, exp = decide(bindings, c.get("consumer_cutoff", baseC), c["artifact"]), c["expected"]
+        keys = ("decision", "rule", "resolved", "resolution_reason", "evidence", "C", "H", "C_eff")
         ok = all(got.get(k) == exp.get(k) for k in keys if k in exp)
         fails += not ok
         print(f"{'OK ' if ok else 'BAD'} {c['name']:<52} {got['evidence']:<12} {got['rule']:<34} -> {got['decision']}")

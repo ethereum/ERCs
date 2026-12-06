@@ -106,6 +106,7 @@ The ERC's Test Cases section lists the normative file per facet and governs. For
 |---|---|---|
 | Binding statement | `pq-key-binding-v0.vectors.json` | No v1 exists. The v0 prefix is the profile it was published under, not a superseded set |
 | Cutoff enforcement | `pq-key-binding-v1.cutoff-vectors.json` | Supersedes `pq-key-binding-v0.cutoff-vectors.json`, which is kept unchanged as the frozen base the v1 profile refines and is not a second target |
+| Holder date | `pq-key-binding-v1.holder-cutoff-vectors.json` | The fixed consumer cutoff `C` and the optional `holder_cutoff`: `C_eff = min(C, H)` with both applicability guards, a rotation that tries to move the date later, and route independence; each vector has a control. Expected outputs were written from the text, and each guard has a vector that fails if it is removed. |
 | Rotation | `pq-key-binding-v1.rotation-vectors.json` (+ `pq-key-binding-v0.rotation.json`) | Supersedes `pq-key-binding-v0.rotation-vectors.json`, kept unchanged |
 | Revocation | `pq-key-binding-v1.revocation-vectors.json` (+ `pq-key-binding-v0.revocation.json`) | Supersedes `pq-key-binding-v0.revocation-vectors.json`, kept unchanged |
 | Canonicalization | `pq-key-binding-v1.canonicalization-vectors.json` (+ `.canonicalization.json`) | Current |
@@ -120,6 +121,7 @@ The Python checkers for the normative facets:
 python3 cutoff_enforce.py pq-key-binding-v1.cutoff-vectors.json
 python3 cutoff_enforce.py pq-key-binding-v1.rotation-vectors.json
 python3 cutoff_enforce.py pq-key-binding-v1.revocation-vectors.json
+python3 cutoff_enforce.py pq-key-binding-v1.holder-cutoff-vectors.json
 python3 canonicalization_check.py pq-key-binding-v1.canonicalization.json pq-key-binding-v1.canonicalization-vectors.json
 python3 recovery_check.py recovery-classes-vectors.json recovery-d5-precedence-vectors.json recovery-d5-transition-vectors.json
 ```
