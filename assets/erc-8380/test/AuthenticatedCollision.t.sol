@@ -31,7 +31,7 @@ contract AuthenticatedCollisionTest {
     function _cap(bytes32 salt, uint256 index)
         internal view returns (IUnclonableCredential.Capability memory c)
     {
-        bytes32 action = keccak256(abi.encode(address(target), _callData()));
+        bytes32 action = CapabilityCommitment.computeActionCommitment(address(target), _callData());
         c = IUnclonableCredential.Capability({
             nullifier: CapabilityCommitment.computeNullifier(salt),
             capabilityCommitment: CapabilityCommitment.computeCapabilityCommitment(

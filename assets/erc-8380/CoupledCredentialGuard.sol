@@ -4,6 +4,7 @@ pragma solidity ^0.8.0;
 import {IUnclonableCredential} from "./IUnclonableCredential.sol";
 import {IVerifier} from "./IVerifier.sol";
 import {DomainRegistry} from "./DomainRegistry.sol";
+import {CapabilityCommitment} from "./CapabilityCommitment.sol";
 
 /// @title CoupledCredentialGuard
 /// @notice The normative core. Answers the adversarial vectors on
@@ -115,7 +116,7 @@ contract CoupledCredentialGuard is IUnclonableCredential {
         if (!issued[cap.capabilityCommitment]) revert CommitmentNotIssued(cap.capabilityCommitment);
 
         // The action performed must be the one the proof is bound to.
-        bytes32 action = keccak256(abi.encode(target, callData));
+        bytes32 action = CapabilityCommitment.computeActionCommitment(target, callData);
         if (action != cap.actionCommitment) revert ActionMismatch(cap.actionCommitment, action);
 
         bytes32[] memory publicInputs = _buildPublicInputs(cap);

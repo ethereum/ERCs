@@ -41,7 +41,7 @@ contract ERC8380Test {
     function _cap(bytes32 salt, uint256 domainId, uint256 index, address executor, uint256 expiry)
         internal view returns (IUnclonableCredential.Capability memory c)
     {
-        bytes32 action = keccak256(abi.encode(address(target), _callData()));
+        bytes32 action = CapabilityCommitment.computeActionCommitment(address(target), _callData());
         c = IUnclonableCredential.Capability({
             nullifier: CapabilityCommitment.computeNullifier(salt),
             capabilityCommitment: CapabilityCommitment.computeCapabilityCommitment(
@@ -166,7 +166,7 @@ contract ERC8380Test {
         IUnclonableCredential.Capability memory c = _cap(bytes32(uint256(8)), DOMAIN, INDEX, address(this), EXPIRY);
         _arm(c, "p8");
         IUnclonableCredential.Capability memory sub = c;
-        sub.nullifier = keccak256("unrelated");
+        sub.nullifier = CapabilityCommitment.truncate(keccak256("unrelated"));
         _expectRevert(sub, "p8", "a proof must not verify against a substituted nullifier");
     }
 
@@ -197,18 +197,18 @@ contract ERC8380Test {
     // ── 11. Commitment parity ────────────────────────────────────────────────
     // The specification publishes the inputs and the formula but no expected digest, so a
     // circuit author has nothing to check against. These are the values the reference
-    // Solidity produces for the published vector.
+    // Solidity produces for the published vector, each the keccak256 digest shifted right by 8 bits.
     function test_11_CommitmentParity() public pure {
         bytes32 salt = bytes32(uint256(7));
         require(
             CapabilityCommitment.computeNullifier(salt)
-                == 0x387e1b17665773c440b8c1e1091763c9b9c2d2733eeaeaf1fdac1d17aa957338,
+                == 0x00387e1b17665773c440b8c1e1091763c9b9c2d2733eeaeaf1fdac1d17aa9573,
             "nullifier vector"
         );
         require(
             CapabilityCommitment.computeCapabilityCommitment(
                 salt, 5, 11155111, 1, 3, bytes32(uint256(0x63)), address(1), 1900000000
-            ) == 0x0ca20742a17fa240d3abf6146f61981ee649b937a992f87bb599c1c1899f88cf,
+            ) == 0x000ca20742a17fa240d3abf6146f61981ee649b937a992f87bb599c1c1899f88,
             "capabilityCommitment vector"
         );
     }
@@ -243,7 +243,7 @@ contract ERC8380Test {
     function test_14_BurnImpliesExecution() public {
         setUp();
         bytes memory bad = abi.encodeWithSignature("boom()");
-        bytes32 action = keccak256(abi.encode(address(target), bad));
+        bytes32 action = CapabilityCommitment.computeActionCommitment(address(target), bad);
         bytes32 salt = bytes32(uint256(15));
         IUnclonableCredential.Capability memory c = IUnclonableCredential.Capability({
             nullifier: CapabilityCommitment.computeNullifier(salt),
