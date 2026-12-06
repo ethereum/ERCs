@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 pragma solidity ^0.8.24;
 
+import {Vm} from "forge-std/Vm.sol";
 import {CheckBase} from "./CheckBase.sol";
 import {IProofCheckRecord} from "../src/IProofCheckRecord.sol";
 import {ProofCheckRecord} from "../src/ProofCheckRecord.sol";
@@ -36,7 +37,7 @@ contract ProofCheckRecordTest is CheckBase {
         (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
         bytes32 key = _key(soloId, c[0], o, p);
         vm.expectEmit(true, true, true, true, address(record));
-        emit IProofCheckRecord.CheckRecorded(key, soloId, c[0], true, o);
+        emit IProofCheckRecord.CheckRecorded(key, soloId, c[0], keccak256(abi.encode(o, p)), true, o);
         _assertStatus(record.recordCheck(soloId, address(adapterV4), SOLO, soloGas, c[0], o, p), ProofStatus.Valid);
         _assertStatus(record.recorded(key), ProofStatus.Valid);
 
@@ -44,11 +45,35 @@ contract ProofCheckRecordTest is CheckBase {
         _setWord(wrong, 0, _word(wrong, 0) + 1);
         bytes32 wrongKey = _key(soloId, c[0], wrong, p);
         vm.expectEmit(true, true, true, true, address(record));
-        emit IProofCheckRecord.CheckRecorded(wrongKey, soloId, c[0], false, wrong);
+        emit IProofCheckRecord.CheckRecorded(wrongKey, soloId, c[0], keccak256(abi.encode(wrong, p)), false, wrong);
         _assertStatus(
             record.recordCheck(soloId, address(adapterV4), SOLO, soloGas, c[0], wrong, p), ProofStatus.Invalid
         );
         _assertStatus(record.recorded(wrongKey), ProofStatus.Invalid);
+    }
+
+    /// A relayer that has only the log can rebuild the key, read the record under it, and check
+    /// that the output it was given is the one recorded.
+    function test_the_key_can_be_rebuilt_from_the_log_alone() public {
+        (bytes32[] memory c, bytes memory o, bytes memory p) = _solo();
+        bytes memory wrong = bytes.concat(o);
+        _setWord(wrong, 0, _word(wrong, 0) + 1);
+        vm.recordLogs();
+        record.recordCheck(soloId, address(adapterV4), SOLO, soloGas, c[0], o, p);
+        record.recordCheck(soloId, address(adapterV4), SOLO, soloGas, c[0], wrong, p);
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        assertEq(logs.length, 2, "two records");
+        for (uint256 i; i < 2; ++i) {
+            Vm.Log memory l = logs[i];
+            assertEq(l.emitter, address(record));
+            assertEq(l.topics[0], IProofCheckRecord.CheckRecorded.selector);
+            (bytes32 proofHash, bool valid, bytes memory output) = abi.decode(l.data, (bytes32, bool, bytes));
+            // The key from the log alone: verifierId and inputCommitment from the topics, proofHash from the data.
+            bytes32 rebuilt = record.recordKey(l.topics[2], l.topics[3], proofHash);
+            assertEq(rebuilt, l.topics[1], "the log rebuilds its key");
+            _assertStatus(record.recorded(rebuilt), valid ? ProofStatus.Valid : ProofStatus.Invalid);
+            assertEq(proofHash, keccak256(abi.encode(output, p)), "the logged output is the recorded one");
+        }
     }
 
     /// No record reads Unverifiable, the storage default, never Invalid. An unknown verifier

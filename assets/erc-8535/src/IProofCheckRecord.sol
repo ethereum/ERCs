@@ -8,9 +8,16 @@ import {ProofStatus} from "./ProofCheck.sol";
 /// @notice The optional two-step record: anyone checks a one-lane proof once, and a later
 /// transaction acts on the recorded result without carrying the proof.
 interface IProofCheckRecord {
-    /// @notice A check produced a definite answer. The output travels here.
+    /// @notice A check produced a definite answer. The output travels here. `proofHash` is
+    /// `keccak256(abi.encode(output, proof))`, so the log alone rebuilds the key:
+    /// `keccak256(abi.encode(verifierId, inputCommitment, proofHash))`.
     event CheckRecorded(
-        bytes32 indexed key, bytes32 indexed verifierId, bytes32 indexed inputCommitment, bool valid, bytes output
+        bytes32 indexed key,
+        bytes32 indexed verifierId,
+        bytes32 indexed inputCommitment,
+        bytes32 proofHash,
+        bool valid,
+        bytes output
     );
 
     /// @notice Check a one-lane proof and record Valid or Invalid. Anyone may call this.

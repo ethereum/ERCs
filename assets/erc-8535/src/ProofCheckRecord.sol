@@ -41,7 +41,8 @@ contract ProofCheckRecord is IProofCheckRecord {
         bytes calldata output,
         bytes calldata proof
     ) external returns (ProofStatus) {
-        bytes32 key = recordKey(verifierId, inputCommitment, keccak256(abi.encode(output, proof)));
+        bytes32 proofHash = keccak256(abi.encode(output, proof));
+        bytes32 key = recordKey(verifierId, inputCommitment, proofHash);
         ProofStatus r = _recorded[key];
         if (r != ProofStatus.Unverifiable) return r;
 
@@ -53,7 +54,7 @@ contract ProofCheckRecord is IProofCheckRecord {
         if (s == ProofStatus.Unverifiable) return s;
 
         _recorded[key] = s;
-        emit CheckRecorded(key, verifierId, inputCommitment, s == ProofStatus.Valid, output);
+        emit CheckRecorded(key, verifierId, inputCommitment, proofHash, s == ProofStatus.Valid, output);
         return s;
     }
 
