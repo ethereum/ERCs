@@ -231,8 +231,9 @@ contract OutOfGasClassificationTest is CheckBase {
         uint256 flip;
         uint256 start = supplied / 16 - supplied / 64 - 2_000;
         for (uint256 keep = start; keep <= supplied / 16 + 1_000; keep += 25) {
-            bytes memory call =
-                abi.encodeCall(IProofAdapter.verify, (address(new LeaveGasTarget(keep)), SOLO_VK_HASH, OUTPUT_SIZE, c, o, p));
+            bytes memory call = abi.encodeCall(
+                IProofAdapter.verify, (address(new LeaveGasTarget(keep)), SOLO_VK_HASH, OUTPUT_SIZE, c, o, p)
+            );
             (bool ok, bytes memory ret) = address(adapterV4).staticcall{gas: supplied}(call);
             if (flip == 0) {
                 if (ok) {
@@ -326,7 +327,9 @@ contract OutOfGasClassificationTest is CheckBase {
         (bool ok, bytes memory ret) = address(adapterV4).staticcall{gas: 400_000}(call);
         assertFalse(ok);
         assertEq(bytes4(ret), Halo2EzklAdapterV4.TargetGasExhausted.selector);
-        assertFalse(answersFalse.verify{gas: 400_000}(SOLO, SOLO_VK_HASH, OUTPUT_SIZE, c, o, p), "the other adapter: false");
+        assertFalse(
+            answersFalse.verify{gas: 400_000}(SOLO, SOLO_VK_HASH, OUTPUT_SIZE, c, o, p), "the other adapter: false"
+        );
     }
 
     // ── Sizing an entry ─────────────────────────────────────────────────────────────────────────
