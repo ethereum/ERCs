@@ -29,12 +29,12 @@ contract HolderDateVectorsTest is Test {
     function test_v2_file_is_the_one_python_runs() public {
         json = vm.readFile(V2);
         assertTrue(_startsWith(vm.parseJsonString(json, ".profile"), "pq_key_binding.v2"), "not the v2 file");
-        assertEq(_caseCount(), 23, "a different count means a stale copy");
+        assertEq(_caseCount(), 25, "a different count means a stale copy");
     }
 
     function test_v2_enforcer_reproduces_the_holder_date_vectors() public {
         _runFile(V2, true);
-        assertEq(ran, 17, "every representable case runs");
+        assertEq(ran, 19, "every representable case runs");
         assertEq(skipped, 6, "only the non-integer holder_cutoff cases are skipped");
         assertEq(malformedOutOfScope, 1, "a malformed date anchored after the artifact still runs");
     }
@@ -86,7 +86,7 @@ contract HolderDateVectorsTest is Test {
         sub.anchor(artifact, t, CLASSICAL);
         string memory tag = string.concat("case ", vm.toString(i), " ");
         _checkVerdict(enf, artifact, _companion(i, ver), i, tag);
-        assertEq(enf.inForceBindingAt(t), _caOfName(i, _expectedString(i, "resolved")), string.concat(tag, "resolved"));
+        assertEq(enf.inForceBindingAt(t), _expectedResolved(i), string.concat(tag, "resolved"));
         _checkCutoffs(enf, i, t, tag);
     }
 
@@ -167,6 +167,13 @@ contract HolderDateVectorsTest is Test {
     function _ca(string memory base) internal view returns (bytes32) {
         string memory p = string.concat(base, ".content_address");
         return keccak256(bytes(vm.parseJsonString(json, vm.keyExistsJson(json, p) ? p : string.concat(base, ".name"))));
+    }
+
+    /// `resolved: null` is no governing binding, which the enforcer reports as zero.
+    function _expectedResolved(uint256 i) internal view returns (bytes32) {
+        bytes memory raw = vm.parseJson(json, string.concat(_case(i), ".expected.resolved"));
+        if (raw.length == 32 && bytes32(raw) == bytes32(0)) return bytes32(0);
+        return _caOfName(i, _expectedString(i, "resolved"));
     }
 
     function _caOfName(uint256 i, string memory name) internal view returns (bytes32) {
