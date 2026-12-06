@@ -1,0 +1,27 @@
+{
+  "atb": "1.0",
+  "kind": "journal",
+  "case": "case-4b-exchange-other-cost-lot",
+  "title": "Acceptance case 4b: the same swap by an agent whose ETH cost lot is 1,400 USD",
+  "description": "Same on-chain transaction shape, same exchange ratio, same trade-time value of 1,500 USD; the gain is 100 because the agent's own cost record differs.",
+  "stream": {
+    "streamId": 7,
+    "unit": {"registry": "0x0000000000000000000000000000000000008454", "unitId": 7, "version": 1, "boundaryHash": "unit:agent-y"},
+    "basis": "self",
+    "authorization": {"kind": "definition-controller", "document": "atb:authorization:example:agent-y"},
+    "measurement": "financial", "unitOfAccount": "USD", "amountDecimals": 2, "openedFrom": "2026-11-01T00:00:00Z"
+  },
+  "series": {"ETH": "eip155:11155111/slip44:60", "LICENSE": "atb:series:x:finchtech.ai:license:skill-42"},
+  "postings": [
+    {"ref": "c4b-p1", "period": 1, "occurredAt": "2026-11-01T00:00:00Z", "kind": "carry-over",
+     "amounts": [{"account": "1400", "amount": "1400.00"}, {"account": "3000", "amount": "-1400.00"}],
+     "quantities": [{"account": "1400", "series": "ETH", "quantity": "1000000000000000000", "crossing": "in"}],
+     "measurement": {"basis": "cost-lot", "source": "lot ETH-2026-10-15, cost 1,400.00 USD"}},
+    {"ref": "c4b-p2", "period": 1, "occurredAt": "2026-11-08T00:00:00Z", "kind": "normal",
+     "amounts": [{"account": "1300", "amount": "1500.00"}, {"account": "1400", "amount": "-1400.00"}, {"account": "4200", "amount": "-100.00"}],
+     "quantities": [{"account": "1400", "series": "ETH", "quantity": "-1000000000000000000", "crossing": "out"}, {"account": "1300", "series": "LICENSE", "quantity": "1", "crossing": "in"}],
+     "measurement": {"basis": "fair-value-of-consideration", "source": "the same valuation receipt, 1,500.00 USD", "lot": "ETH-2026-10-15"}}
+  ],
+  "closes": [{"period": 1, "periodEnd": "2026-12-01T00:00:00Z", "cutoff": 2, "activity": "active"}],
+  "expected": {"result": {"income": "100.00", "netResult": "100.00"}, "trialBalance": {"1300": {"closing": "1500.00"}}}
+}

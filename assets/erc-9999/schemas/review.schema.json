@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finchtech.ai/schemas/atb/review.schema.json",
+  "title": "ATB review report (Section 7)",
+  "type": "object",
+  "required": ["atb", "kind", "closeHash", "reviewer", "reviewKind", "conclusion", "scope", "procedures", "findings"],
+  "properties": {
+    "atb": {"const": "1.0"},
+    "kind": {"const": "review"},
+    "closeHash": {"$ref": "common.schema.json#/$defs/bytes32"},
+    "closeVersion": {"type": "integer"},
+    "reviewer": {"type": "string"},
+    "reviewKind": {"type": "string", "enum": ["commitment-check", "recomputation", "source-check", "assurance", "dissent"]},
+    "conclusion": {"type": "string", "enum": ["consistent", "exceptions-noted", "inconsistent", "unable-to-conclude"]},
+    "scope": {"type": "object", "properties": {"claims": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/claim"}}, "periods": {"type": "array"}, "sources": {"type": "array"}, "notCovered": {"type": "array"}}},
+    "procedures": {"type": "array", "items": {"type": "string"}},
+    "findings": {"type": "array", "items": {"type": "object", "required": ["claim", "result"], "properties": {"claim": {"$ref": "common.schema.json#/$defs/claim"}, "posting": {"type": "string"}, "result": {"type": "string"}, "note": {"type": "string"}}}},
+    "evidence": {"type": "array"}
+  }
+}
