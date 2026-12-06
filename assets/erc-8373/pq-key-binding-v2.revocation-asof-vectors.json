@@ -1108,6 +1108,32 @@
         "rule": "binding_anchor_unavailable",
         "evidence": "unverifiable"
       }
+    },
+    {
+      "name": "empty chain: artifact at 10, no binding at all -> refused (no_bindings_in_chain). Control for case 1 (a genesis anchored at 20 makes the same artifact pre_baseline): the one place a statement anchored after t is read (CryptoGeekPT, WG 2026-12-06)",
+      "bindings": [],
+      "artifact": {
+        "anchor_time": 10,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "no_bindings_in_chain",
+        "evidence": "refuted",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "no_bindings_in_chain",
+        "rule": "no_bindings_in_chain",
+        "evidence": "refuted",
+        "decision": "REJECT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "no_bindings_in_chain",
+        "evidence": "refuted"
+      }
     }
   ]
 }
