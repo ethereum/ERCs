@@ -14,6 +14,7 @@
   "verdicts": [
     "admit",
     "reject:size_exceeded",
+    "reject:unsupported_shape",
     "reject:name_too_long",
     "reject:not_canonical"
   ]
