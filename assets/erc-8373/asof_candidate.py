@@ -1,4 +1,7 @@
-"""asof_candidate.py -- CANDIDATE rule for the ERC-8373 R < B question (trustless-ai WG, 2026-12-05), not the published rule.
+"""asof_candidate.py -- side-by-side record of the ERC-8373 as-of rule (trustless-ai WG 2026-12-05) against the v1 whole-chain rule.
+
+12-06: adopted for v2 (WG option 2). The rule now lives in cutoff_enforce.as_of() and decide() applies it under pq_key_binding.v2;
+v1 stays frozen as published. This script prints both readings per case.
 
 Rule (generalised 12-05 22:4xZ after Echo's and CryptoGeekPT's questions): an artifact anchored at t is decided against the chain as it
 stood at t -- the bindings and revocations anchored at or before t. A malformation therefore begins when the chain first contains it,
@@ -16,18 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import cutoff_enforce as ce
 
 
-def as_of(bindings, t):
-    if bindings is None: return None
-    out = []
-    for b in bindings:
-        if b.get("binding_anchor_time") is not None and b["binding_anchor_time"] > t: continue   # not yet on record at t
-        b = dict(b)
-        if b.get("revoked_at") is not None and b["revoked_at"] > t: b.pop("revoked_at")       # revocation not yet anchored at t
-        out.append(b)
-    if not out and bindings:   # before any binding: pre_baseline as published -- the baseline only, unrevoked, B = its anchor
-        g = {k: v for k, v in bindings[0].items() if k not in ("revoked_at", "activated_at")}
-        out = [g]
-    return out
+as_of = ce.as_of
 
 
 def decide_asof(bindings, consumer_cutoff, artifact, profile):
@@ -39,9 +31,9 @@ if __name__ == "__main__":
     bad = 0
     for c in fx["cases"]:
         b = ce.apply_revocations(c["bindings"], c.get("revocations", []))
-        whole = ce.decide(b, fx["consumer_cutoff"], c["artifact"], fx["profile"])
-        cand = decide_asof(b, fx["consumer_cutoff"], c["artifact"], fx["profile"])
-        ok = all(cand.get(k) == v for k, v in c["expected_asof"].items())
+        whole = ce.decide(b, fx["consumer_cutoff"], c["artifact"], "pq_key_binding.v1")
+        cand = decide_asof(b, fx["consumer_cutoff"], c["artifact"], "pq_key_binding.v1")
+        ok = all(cand.get(k) == v for k, v in c["expected"].items())
         bad += not ok
         print(f"{'OK ' if ok else 'BAD'} t={c['artifact']['anchor_time']:<3} whole-chain {whole['rule']:<26} as-of {cand['rule']:<26} {c['name']}")
-    print(f"{len(fx['cases']) - bad}/{len(fx['cases'])} candidate expectations reproduced"); sys.exit(1 if bad else 0)
+    print(f"{len(fx['cases']) - bad}/{len(fx['cases'])} as-of expectations reproduced"); sys.exit(1 if bad else 0)

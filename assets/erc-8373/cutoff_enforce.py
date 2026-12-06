@@ -260,6 +260,29 @@ def profile_name(profile):
     return parts[0] if parts else ""     # 12-05 (Pavlo): whitespace-only or slash-only strings name no profile -> "" -> refused, never IndexError
 
 
+def as_of(bindings, t):
+    """v2 resolution AS OF the artifact's anchor time t (ERC-8373 v2, WG 2026-12-05/06; option 2 in the trustless-ai thread): the
+    artifact is decided against the chain as it stood at t -- the bindings anchored at or before t, and only the revocations anchored
+    at or before t. A malformation therefore begins when the chain first contains it, at the anchor of the LATER statement that creates
+    it, and reaches only artifacts anchored at or after that time (fail-closed from there, no new in-force state, no predecessor
+    fallback). One exception keeps the published semantics: an artifact anchored before ANY binding is pre_baseline (the baseline is
+    read for that classification only, unrevoked, with its own anchor as B). pre_baseline is not PQ authority (resolved stays null),
+    and this is scoped non-retroactivity over the statements supplied, not proof that the supplied history is complete."""
+    if bindings is None:
+        return None
+    out = []
+    for b in bindings:
+        if b.get("binding_anchor_time") is not None and b["binding_anchor_time"] > t:
+            continue                                                  # not yet on record at t
+        b = dict(b)
+        if b.get("revoked_at") is not None and b["revoked_at"] > t:
+            b.pop("revoked_at")                                       # revocation not yet anchored at t
+        out.append(b)
+    if not out and bindings:   # before any binding: pre_baseline as published -- the baseline only, unrevoked, B = its anchor
+        out = [{k: v for k, v in bindings[0].items() if k not in ("revoked_at", "activated_at")}]
+    return out
+
+
 def decide(bindings, consumer_cutoff, artifact, profile):
     """The verification procedure with a fixed consumer cutoff C (from configuration, the same for every artifact) and the effective
     cutoff C_eff = min(C, H), or C when H is absent. admit() is unchanged; it receives C_eff wherever it compared against C. The decision
@@ -287,7 +310,9 @@ def decide(bindings, consumer_cutoff, artifact, profile):
                     "C": consumer_cutoff, "H": None, "C_eff": None}
     H = holder_date(bindings, artifact["anchor_time"]) if v2 and artifact.get("anchored") is True else None
     c_eff = consumer_cutoff if H is None else min(consumer_cutoff, H)
-    return {**admit(bindings, c_eff, artifact), "profile": name, "C": consumer_cutoff, "H": H, "C_eff": c_eff}
+    # v2 resolves the chain AS OF the artifact's anchor time (as_of above); v1 stays frozen as published (whole chain).
+    chain = as_of(bindings, artifact["anchor_time"]) if v2 and artifact.get("anchored") is True else bindings
+    return {**admit(chain, c_eff, artifact), "profile": name, "C": consumer_cutoff, "H": H, "C_eff": c_eff}
 
 
 def run(path):
