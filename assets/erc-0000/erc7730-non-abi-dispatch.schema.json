@@ -1876,6 +1876,18 @@
                             }
                         ]
                     }
+                },
+                "amount": {
+                    "$ref": "#/$format/calldataParameters/properties/amount"
+                },
+                "amountPath": {
+                    "$ref": "#/$format/calldataParameters/properties/amountPath"
+                },
+                "spender": {
+                    "$ref": "#/$format/calldataParameters/properties/spender"
+                },
+                "spenderPath": {
+                    "$ref": "#/$format/calldataParameters/properties/spenderPath"
                 }
             },
             "required": [
@@ -1883,6 +1895,22 @@
                 "signature",
                 "args"
             ],
+            "not": {
+                "anyOf": [
+                    {
+                        "required": [
+                            "amount",
+                            "amountPath"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "spender",
+                            "spenderPath"
+                        ]
+                    }
+                ]
+            },
             "additionalProperties": false
         },
         "operationParam": {
