@@ -105,9 +105,9 @@ library ASFTypes {
         uint64 createdAt;
         uint64 stateChangedAt;
         BindingState state;
-        uint8 restrictions;        // bit set of RESTRICT_* of the current or last suspension; cleared by resume, kept through termination
+        uint8 restrictions;        // bit set of RESTRICT_* of the record's suspension as of its last change: the adopter's own set, or the union of the suspensions of the interveners holding the record (Section 8.1); cleared by resume, kept through termination
         bytes32 responseRef;       // content hash of the response document of the account in suspendedBy (zero: none published); cleared by resume, kept through termination
-        address suspendedBy;       // whose suspension the record carries: the account that suspended it, the intervener that widened the adopter's own suspension, or the intervener that suspended the record after its owner's stop was lifted; cleared by resume, kept through termination
+        address suspendedBy;       // whose suspension started the record: the account that suspended it while Active, or the intervener whose suspension started it afresh (a record carrying the adopter's own suspension, or a released one); cleared by resume, kept through termination
     }
 
     /// @notice A standing stop: an intervener's suspensions recorded against the adopter for the subject and the
@@ -132,7 +132,10 @@ library ASFTypes {
         mapping(bytes32 => mapping(address => bytes32[])) bySubject; // (subjectKey, adopter) -> binding ids
         mapping(bytes32 => mapping(address => bytes32[])) byScope;   // (scopeKey, adopter) -> binding ids
         mapping(bytes32 => uint64) stopEpochs;   // stopKey -> number of times that stop has been lifted
-        mapping(bytes32 => uint64) recordEpochs; // bindingId -> stopEpochs of its owner's stop when that intervener's suspension was recorded into it
+        mapping(bytes32 => mapping(uint64 => uint64)) liftSeqs; // stopKey -> epoch -> sequence number of the lift that ended it
+        uint64 liftCount;                        // number of lifts so far, the sequence of liftSeqs
+        mapping(bytes32 => uint64) recordStarts; // bindingId -> number of times the record's suspension has started
+        mapping(bytes32 => mapping(address => uint256)) holds; // bindingId -> intervener -> start << 72 | stop epoch << 8 | set of its suspensions of the record since that start
     }
 
     /// @notice Key of a standing stop.
