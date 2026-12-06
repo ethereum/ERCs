@@ -30,7 +30,8 @@
         "resolution_reason": "pre_baseline",
         "rule": "pre_baseline_legacy_admit",
         "evidence": "verified",
-        "decision": "ADMIT"
+        "decision": "ADMIT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -65,7 +66,8 @@
         "resolution_reason": "pre_baseline",
         "rule": "pre_baseline_legacy_admit",
         "evidence": "verified",
-        "decision": "ADMIT"
+        "decision": "ADMIT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -101,7 +103,8 @@
         "rule": "chain_malformed",
         "evidence": "unverifiable",
         "unverifiable_reason": "revocation_before_activation",
-        "decision": "REJECT"
+        "decision": "REJECT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -137,7 +140,8 @@
         "rule": "chain_malformed",
         "evidence": "unverifiable",
         "unverifiable_reason": "revocation_before_activation",
-        "decision": "REJECT"
+        "decision": "REJECT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -178,7 +182,8 @@
         "resolution_reason": "resolved_at_anchor_time",
         "rule": "anchored_before_cutoff",
         "evidence": "verified",
-        "decision": "ADMIT"
+        "decision": "ADMIT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -219,7 +224,8 @@
         "resolution_reason": "resolved_at_anchor_time",
         "rule": "anchored_before_cutoff",
         "evidence": "verified",
-        "decision": "ADMIT"
+        "decision": "ADMIT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -261,7 +267,8 @@
         "rule": "chain_malformed",
         "evidence": "unverifiable",
         "unverifiable_reason": "revocation_before_activation",
-        "decision": "REJECT"
+        "decision": "REJECT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -303,7 +310,8 @@
         "rule": "chain_malformed",
         "evidence": "unverifiable",
         "unverifiable_reason": "revocation_before_activation",
-        "decision": "REJECT"
+        "decision": "REJECT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -345,7 +353,8 @@
         "rule": "chain_malformed",
         "evidence": "unverifiable",
         "unverifiable_reason": "revocation_before_activation",
-        "decision": "REJECT"
+        "decision": "REJECT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -386,7 +395,8 @@
         "resolution_reason": "resolved_at_anchor_time",
         "rule": "anchored_before_cutoff",
         "evidence": "verified",
-        "decision": "ADMIT"
+        "decision": "ADMIT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "ADMIT",
@@ -427,7 +437,8 @@
         "resolution_reason": "no_in_force_binding",
         "rule": "no_in_force_binding",
         "evidence": "refuted",
-        "decision": "REJECT"
+        "decision": "REJECT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -467,7 +478,8 @@
         "resolution_reason": "resolved_at_anchor_time",
         "rule": "anchored_before_cutoff",
         "evidence": "verified",
-        "decision": "ADMIT"
+        "decision": "ADMIT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -507,7 +519,8 @@
         "resolution_reason": "resolved_at_anchor_time",
         "rule": "anchored_before_cutoff",
         "evidence": "verified",
-        "decision": "ADMIT"
+        "decision": "ADMIT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -548,7 +561,8 @@
         "rule": "chain_malformed",
         "evidence": "unverifiable",
         "unverifiable_reason": "activation_before_anchor",
-        "decision": "REJECT"
+        "decision": "REJECT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -589,7 +603,8 @@
         "rule": "chain_malformed",
         "evidence": "unverifiable",
         "unverifiable_reason": "activation_before_anchor",
-        "decision": "REJECT"
+        "decision": "REJECT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -630,7 +645,8 @@
         "resolution_reason": "pre_baseline",
         "rule": "pre_baseline_legacy_admit",
         "evidence": "verified",
-        "decision": "ADMIT"
+        "decision": "ADMIT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -671,7 +687,8 @@
         "resolution_reason": "pre_baseline",
         "rule": "pre_baseline_legacy_admit",
         "evidence": "verified",
-        "decision": "ADMIT"
+        "decision": "ADMIT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -713,7 +730,8 @@
         "rule": "chain_malformed",
         "evidence": "unverifiable",
         "unverifiable_reason": "activation_not_forward",
-        "decision": "REJECT"
+        "decision": "REJECT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -755,7 +773,8 @@
         "rule": "chain_malformed",
         "evidence": "unverifiable",
         "unverifiable_reason": "activation_not_forward",
-        "decision": "REJECT"
+        "decision": "REJECT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -795,7 +814,8 @@
         "resolution_reason": "resolved_at_anchor_time",
         "rule": "anchored_before_cutoff",
         "evidence": "verified",
-        "decision": "ADMIT"
+        "decision": "ADMIT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -835,7 +855,8 @@
         "resolution_reason": "resolved_at_anchor_time",
         "rule": "anchored_before_cutoff",
         "evidence": "verified",
-        "decision": "ADMIT"
+        "decision": "ADMIT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -876,7 +897,8 @@
         "rule": "chain_malformed",
         "evidence": "unverifiable",
         "unverifiable_reason": "revocation_before_activation",
-        "decision": "REJECT"
+        "decision": "REJECT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -917,7 +939,8 @@
         "rule": "chain_malformed",
         "evidence": "unverifiable",
         "unverifiable_reason": "revocation_before_activation",
-        "decision": "REJECT"
+        "decision": "REJECT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -946,7 +969,8 @@
         "resolution_reason": "pre_baseline",
         "rule": "pre_baseline_legacy_admit",
         "evidence": "verified",
-        "decision": "ADMIT"
+        "decision": "ADMIT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -975,7 +999,8 @@
         "resolution_reason": "chain_malformed",
         "rule": "chain_malformed",
         "evidence": "unverifiable",
-        "decision": "REJECT"
+        "decision": "REJECT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -1004,7 +1029,8 @@
         "resolution_reason": "chain_malformed",
         "rule": "chain_malformed",
         "evidence": "unverifiable",
-        "decision": "REJECT"
+        "decision": "REJECT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -1038,7 +1064,8 @@
         "resolution_reason": "pre_baseline",
         "rule": "pre_baseline_legacy_admit",
         "evidence": "verified",
-        "decision": "ADMIT"
+        "decision": "ADMIT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "ADMIT",
@@ -1072,7 +1099,8 @@
         "resolution_reason": "resolved_at_anchor_time",
         "rule": "anchored_before_cutoff",
         "evidence": "verified",
-        "decision": "ADMIT"
+        "decision": "ADMIT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "ADMIT",
@@ -1101,7 +1129,8 @@
         "rule": "binding_anchor_unavailable",
         "evidence": "unverifiable",
         "decision": "REJECT",
-        "unverifiable_reason": "binding_anchor_unavailable"
+        "unverifiable_reason": "binding_anchor_unavailable",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",
@@ -1127,7 +1156,8 @@
         "resolution_reason": "no_bindings_in_chain",
         "rule": "no_bindings_in_chain",
         "evidence": "refuted",
-        "decision": "REJECT"
+        "decision": "REJECT",
+        "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
         "decision": "REJECT",

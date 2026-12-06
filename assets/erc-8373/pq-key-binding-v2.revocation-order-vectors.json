@@ -31,7 +31,8 @@
         "rule": "chain_malformed",
         "evidence": "unverifiable",
         "unverifiable_reason": "revocation_before_activation",
-        "decision": "REJECT"
+        "decision": "REJECT",
+        "profile": "pq_key_binding.v2"
       }
     },
     {
@@ -61,7 +62,8 @@
         "resolution_reason": "pre_baseline",
         "rule": "pre_baseline_legacy_admit",
         "evidence": "verified",
-        "decision": "ADMIT"
+        "decision": "ADMIT",
+        "profile": "pq_key_binding.v2"
       }
     },
     {
@@ -92,7 +94,8 @@
         "rule": "chain_malformed",
         "evidence": "unverifiable",
         "unverifiable_reason": "revocation_before_activation",
-        "decision": "REJECT"
+        "decision": "REJECT",
+        "profile": "pq_key_binding.v2"
       }
     },
     {
@@ -122,7 +125,8 @@
         "resolution_reason": "pre_baseline",
         "rule": "pre_baseline_legacy_admit",
         "evidence": "verified",
-        "decision": "ADMIT"
+        "decision": "ADMIT",
+        "profile": "pq_key_binding.v2"
       }
     },
     {
@@ -152,7 +156,8 @@
         "resolution_reason": "no_in_force_binding",
         "rule": "no_in_force_binding",
         "evidence": "refuted",
-        "decision": "REJECT"
+        "decision": "REJECT",
+        "profile": "pq_key_binding.v2"
       }
     },
     {
@@ -182,7 +187,8 @@
         "resolution_reason": "resolved_at_anchor_time",
         "rule": "anchored_before_cutoff",
         "evidence": "verified",
-        "decision": "ADMIT"
+        "decision": "ADMIT",
+        "profile": "pq_key_binding.v2"
       }
     }
   ]

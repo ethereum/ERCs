@@ -33,7 +33,7 @@ if __name__ == "__main__":
         b = ce.apply_revocations(c["bindings"], c.get("revocations", []))
         whole = ce.decide(b, fx["consumer_cutoff"], c["artifact"], "pq_key_binding.v1")
         cand = decide_asof(b, fx["consumer_cutoff"], c["artifact"], "pq_key_binding.v1")
-        ok = all(cand.get(k) == v for k, v in c["expected"].items())
+        ok = all(cand.get(k) == v for k, v in c["expected"].items() if k != "profile")   # the as-of reading runs through the v1 path; profile is pinned by cutoff_enforce.py under v2
         bad += not ok
         print(f"{'OK ' if ok else 'BAD'} t={c['artifact']['anchor_time']:<3} whole-chain {whole['rule']:<26} as-of {cand['rule']:<26} {c['name']}")
     print(f"{len(fx['cases']) - bad}/{len(fx['cases'])} as-of expectations reproduced"); sys.exit(1 if bad else 0)
