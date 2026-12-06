@@ -41,7 +41,7 @@
                                             { "path": "amount", "label": "Amount", "format": "tokenAmount", "params": { "tokenPath": "asset" } },
                                             {
                                                 "interaction": {
-                                                    "to": "comet",
+                                                    "calleePath": "comet",
                                                     "signature": "supplyFrom(address,address,address,uint256)",
                                                     "args": [
                                                         { "path": "@.from" },
@@ -63,7 +63,7 @@
                                             { "path": "amount", "label": "Amount", "format": "tokenAmount", "params": { "tokenPath": "asset" } },
                                             {
                                                 "interaction": {
-                                                    "to": "comet",
+                                                    "calleePath": "comet",
                                                     "signature": "transferAssetFrom(address,address,address,uint256)",
                                                     "args": [
                                                         { "path": "@.from" },
@@ -85,7 +85,7 @@
                                             { "path": "amount", "label": "Amount", "format": "tokenAmount", "params": { "tokenPath": "asset" } },
                                             {
                                                 "interaction": {
-                                                    "to": "comet",
+                                                    "calleePath": "comet",
                                                     "signature": "withdrawFrom(address,address,address,uint256)",
                                                     "args": [
                                                         { "path": "@.from" },
@@ -106,7 +106,7 @@
                                             { "path": "shouldAccrue", "label": "Accrue first", "format": "raw" },
                                             {
                                                 "interaction": {
-                                                    "to": "rewards",
+                                                    "calleePath": "rewards",
                                                     "signature": "claim(address,address,bool)",
                                                     "args": [
                                                         { "path": "comet" },

@@ -32,7 +32,7 @@
                     "cases": {
                         "1": {
                             "interaction": {
-                                "to": "target",
+                                "calleePath": "target",
                                 "signature": "grantReward(address,uint256)",
                                 "args": [
                                     {
@@ -46,7 +46,7 @@
                         },
                         "2": {
                             "interaction": {
-                                "to": "target",
+                                "calleePath": "target",
                                 "signature": "creditAccount(uint256,address)",
                                 "args": [
                                     {

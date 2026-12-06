@@ -1842,8 +1842,11 @@
             "title": "interaction: a call synthesized from already-decoded pieces",
             "type": "object",
             "properties": {
-                "to": {
-                    "type": "string"
+                "callee": {
+                    "$ref": "#/$format/calldataParameters/properties/callee"
+                },
+                "calleePath": {
+                    "$ref": "#/$format/calldataParameters/properties/calleePath"
                 },
                 "signature": {
                     "type": "string"
@@ -1891,9 +1894,20 @@
                 }
             },
             "required": [
-                "to",
                 "signature",
                 "args"
+            ],
+            "oneOf": [
+                {
+                    "required": [
+                        "callee"
+                    ]
+                },
+                {
+                    "required": [
+                        "calleePath"
+                    ]
+                }
             ],
             "not": {
                 "anyOf": [
