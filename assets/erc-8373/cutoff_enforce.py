@@ -278,8 +278,15 @@ def as_of(bindings, t):
         if b.get("revoked_at") is not None and b["revoked_at"] > t:
             b.pop("revoked_at")                                       # revocation not yet anchored at t
         out.append(b)
-    if not out and bindings:   # before any binding: pre_baseline as published -- the baseline only, unrevoked, B = its anchor
-        out = [{k: v for k, v in bindings[0].items() if k not in ("revoked_at", "activated_at")}]
+    # Before any ANCHORED binding is on record at t: pre_baseline as published -- the earliest-anchored binding only, unrevoked,
+    # B = its anchor. Un-anchored bindings take no part in resolution, so they neither block this exception nor stand in for the
+    # baseline (12-06, Echo: [un-anchored, genesis@20] at t=10 must be pre_baseline under v2 as under v1). With no anchored binding
+    # in the chain at all, the chain is passed through and admit() reports binding_anchor_unavailable, as under v1.
+    if bindings and not any(b.get("binding_anchor_time") is not None for b in out):
+        anchored = [b for b in bindings if b.get("binding_anchor_time") is not None]
+        if anchored:
+            g = min(anchored, key=lambda b: b["binding_anchor_time"])
+            out = [{k: v for k, v in g.items() if k not in ("revoked_at", "activated_at")}]
     return out
 
 

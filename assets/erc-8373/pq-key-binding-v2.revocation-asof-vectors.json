@@ -1011,6 +1011,103 @@
         "rule": "chain_malformed",
         "evidence": "unverifiable"
       }
+    },
+    {
+      "name": "un-anchored binding listed first, genesis anchored 20; artifact at t=10 -> pre_baseline: un-anchored bindings take no part in resolution (Echo, 12-06)",
+      "bindings": [
+        {
+          "name": "unanchored",
+          "content_address": "u1",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": null
+        },
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 20
+        }
+      ],
+      "artifact": {
+        "anchor_time": 10,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "pre_baseline",
+        "rule": "pre_baseline_legacy_admit",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      },
+      "whole_chain_v1": {
+        "decision": "ADMIT",
+        "rule": "pre_baseline_legacy_admit",
+        "evidence": "verified"
+      }
+    },
+    {
+      "name": "un-anchored binding listed first, genesis anchored 20; artifact at t=25 -> governed by genesis (control)",
+      "bindings": [
+        {
+          "name": "unanchored",
+          "content_address": "u1",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": null
+        },
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 20
+        }
+      ],
+      "artifact": {
+        "anchor_time": 25,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "expected": {
+        "resolved": "genesis",
+        "resolution_reason": "resolved_at_anchor_time",
+        "rule": "anchored_before_cutoff",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      },
+      "whole_chain_v1": {
+        "decision": "ADMIT",
+        "rule": "anchored_before_cutoff",
+        "evidence": "verified"
+      }
+    },
+    {
+      "name": "only an un-anchored binding; artifact at t=10 -> unverifiable binding_anchor_unavailable, as under v1 (control)",
+      "bindings": [
+        {
+          "name": "unanchored",
+          "content_address": "u1",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": null
+        }
+      ],
+      "artifact": {
+        "anchor_time": 10,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "binding_anchor_unavailable",
+        "rule": "binding_anchor_unavailable",
+        "evidence": "unverifiable",
+        "decision": "REJECT",
+        "unverifiable_reason": "binding_anchor_unavailable"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "binding_anchor_unavailable",
+        "evidence": "unverifiable"
+      }
     }
   ]
 }
