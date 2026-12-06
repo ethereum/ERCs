@@ -1,0 +1,1139 @@
+{
+  "profile": "pq_key_binding.v2/revocation-asof",
+  "description": "pq_key_binding.v2 resolution as of the artifact's anchor time (decide() under v2; WG option 2, 2026-12-06): a malformation begins at the anchor of the later statement that creates it and reaches only artifacts anchored at or after it. Each case also keeps 'whole_chain_v1', the published v1 (whole-chain) result for the same input, for comparison. v1 is frozen as published.",
+  "consumer_cutoff": 100,
+  "cases": [
+    {
+      "name": "single binding anchored 20, activated_at 30, revoked 25 (eth-mag #45): artifact at 10, before the binding is anchored -> pre_baseline",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 20,
+          "activated_at": 30,
+          "revoked_at": 25
+        }
+      ],
+      "artifact": {
+        "anchor_time": 10,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "pre_baseline",
+        "rule": "pre_baseline_legacy_admit",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "same: artifact at 24, binding anchored, revocation not yet (R=25 > t) -> pre_baseline, as an unrevoked chain",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 20,
+          "activated_at": 30,
+          "revoked_at": 25
+        }
+      ],
+      "artifact": {
+        "anchor_time": 24,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "pre_baseline",
+        "rule": "pre_baseline_legacy_admit",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "same: artifact at 25 = R, the malformed chain is on record -> unverifiable",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 20,
+          "activated_at": 30,
+          "revoked_at": 25
+        }
+      ],
+      "artifact": {
+        "anchor_time": 25,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "chain_malformed",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "unverifiable_reason": "revocation_before_activation",
+        "decision": "REJECT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "same: artifact at 35, after B -> unverifiable, never the revoked binding",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 20,
+          "activated_at": 30,
+          "revoked_at": 25
+        }
+      ],
+      "artifact": {
+        "anchor_time": 35,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "chain_malformed",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "unverifiable_reason": "revocation_before_activation",
+        "decision": "REJECT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "#2317 case 45 chain (genesis 10; rotation anchored 20, activating 40, revoked 30): artifact at 15 -> genesis governs",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 10
+        },
+        {
+          "name": "rotation",
+          "content_address": "rotation",
+          "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 20,
+          "activated_at": 40,
+          "revoked_at": 30
+        }
+      ],
+      "artifact": {
+        "anchor_time": 15,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": "genesis",
+        "resolution_reason": "resolved_at_anchor_time",
+        "rule": "anchored_before_cutoff",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "same: artifact at 25, rotation anchored but not active, revocation not yet anchored -> genesis governs (CryptoGeekPT's boundary case)",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 10
+        },
+        {
+          "name": "rotation",
+          "content_address": "rotation",
+          "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 20,
+          "activated_at": 40,
+          "revoked_at": 30
+        }
+      ],
+      "artifact": {
+        "anchor_time": 25,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": "genesis",
+        "resolution_reason": "resolved_at_anchor_time",
+        "rule": "anchored_before_cutoff",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "same: artifact at 30 = R -> unverifiable, no fallback to genesis",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 10
+        },
+        {
+          "name": "rotation",
+          "content_address": "rotation",
+          "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 20,
+          "activated_at": 40,
+          "revoked_at": 30
+        }
+      ],
+      "artifact": {
+        "anchor_time": 30,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "chain_malformed",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "unverifiable_reason": "revocation_before_activation",
+        "decision": "REJECT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "same: artifact at 35, between R and B -> unverifiable",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 10
+        },
+        {
+          "name": "rotation",
+          "content_address": "rotation",
+          "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 20,
+          "activated_at": 40,
+          "revoked_at": 30
+        }
+      ],
+      "artifact": {
+        "anchor_time": 35,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "chain_malformed",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "unverifiable_reason": "revocation_before_activation",
+        "decision": "REJECT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "same: artifact at 45, after B -> unverifiable, the revoked rotation never governs",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 10
+        },
+        {
+          "name": "rotation",
+          "content_address": "rotation",
+          "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 20,
+          "activated_at": 40,
+          "revoked_at": 30
+        }
+      ],
+      "artifact": {
+        "anchor_time": 45,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "chain_malformed",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "unverifiable_reason": "revocation_before_activation",
+        "decision": "REJECT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "control R > B: rotation revoked at 50; artifact at 45 -> rotation governs",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 10
+        },
+        {
+          "name": "rotation",
+          "content_address": "rotation",
+          "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 20,
+          "activated_at": 40,
+          "revoked_at": 50
+        }
+      ],
+      "artifact": {
+        "anchor_time": 45,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "anchored_before_cutoff",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      },
+      "expected": {
+        "resolved": "rotation",
+        "resolution_reason": "resolved_at_anchor_time",
+        "rule": "anchored_before_cutoff",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      },
+      "whole_chain_v1": {
+        "decision": "ADMIT",
+        "rule": "anchored_before_cutoff",
+        "evidence": "verified"
+      }
+    },
+    {
+      "name": "control R > B: artifact at 55 -> authority revoked, refused",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 10
+        },
+        {
+          "name": "rotation",
+          "content_address": "rotation",
+          "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 20,
+          "activated_at": 40,
+          "revoked_at": 50
+        }
+      ],
+      "artifact": {
+        "anchor_time": 55,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "no_in_force_binding",
+        "evidence": "refuted",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "no_in_force_binding",
+        "rule": "no_in_force_binding",
+        "evidence": "refuted",
+        "decision": "REJECT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "no_in_force_binding",
+        "evidence": "refuted"
+      }
+    },
+    {
+      "name": "later successor anchored 50 with activated_at 45 (before its own anchor; Echo's example): artifact at 15",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 10
+        },
+        {
+          "name": "rotation",
+          "content_address": "rotation",
+          "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 50,
+          "activated_at": 45
+        }
+      ],
+      "artifact": {
+        "anchor_time": 15,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": "genesis",
+        "resolution_reason": "resolved_at_anchor_time",
+        "rule": "anchored_before_cutoff",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "later successor anchored 50 with activated_at 45 (before its own anchor; Echo's example): artifact at 49",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 10
+        },
+        {
+          "name": "rotation",
+          "content_address": "rotation",
+          "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 50,
+          "activated_at": 45
+        }
+      ],
+      "artifact": {
+        "anchor_time": 49,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": "genesis",
+        "resolution_reason": "resolved_at_anchor_time",
+        "rule": "anchored_before_cutoff",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "later successor anchored 50 with activated_at 45 (before its own anchor; Echo's example): artifact at 50",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 10
+        },
+        {
+          "name": "rotation",
+          "content_address": "rotation",
+          "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 50,
+          "activated_at": 45
+        }
+      ],
+      "artifact": {
+        "anchor_time": 50,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "chain_malformed",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "unverifiable_reason": "activation_before_anchor",
+        "decision": "REJECT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "later successor anchored 50 with activated_at 45 (before its own anchor; Echo's example): artifact at 51",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 10
+        },
+        {
+          "name": "rotation",
+          "content_address": "rotation",
+          "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 50,
+          "activated_at": 45
+        }
+      ],
+      "artifact": {
+        "anchor_time": 51,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "chain_malformed",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "unverifiable_reason": "activation_before_anchor",
+        "decision": "REJECT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "later successor anchored 50 activating at 55, before its predecessor's B = 60: artifact at 15",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 10,
+          "activated_at": 60
+        },
+        {
+          "name": "rotation",
+          "content_address": "rotation",
+          "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 50,
+          "activated_at": 55
+        }
+      ],
+      "artifact": {
+        "anchor_time": 15,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "pre_baseline",
+        "rule": "pre_baseline_legacy_admit",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "later successor anchored 50 activating at 55, before its predecessor's B = 60: artifact at 49",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 10,
+          "activated_at": 60
+        },
+        {
+          "name": "rotation",
+          "content_address": "rotation",
+          "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 50,
+          "activated_at": 55
+        }
+      ],
+      "artifact": {
+        "anchor_time": 49,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "pre_baseline",
+        "rule": "pre_baseline_legacy_admit",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "later successor anchored 50 activating at 55, before its predecessor's B = 60: artifact at 50",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 10,
+          "activated_at": 60
+        },
+        {
+          "name": "rotation",
+          "content_address": "rotation",
+          "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 50,
+          "activated_at": 55
+        }
+      ],
+      "artifact": {
+        "anchor_time": 50,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "chain_malformed",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "unverifiable_reason": "activation_not_forward",
+        "decision": "REJECT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "later successor anchored 50 activating at 55, before its predecessor's B = 60: artifact at 51",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 10,
+          "activated_at": 60
+        },
+        {
+          "name": "rotation",
+          "content_address": "rotation",
+          "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 50,
+          "activated_at": 55
+        }
+      ],
+      "artifact": {
+        "anchor_time": 51,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "chain_malformed",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "unverifiable_reason": "activation_not_forward",
+        "decision": "REJECT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "revocation anchored before its own target (R = 15 < rotation anchor 20; CryptoGeekPT): artifact at 12",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 10
+        },
+        {
+          "name": "rotation",
+          "content_address": "rotation",
+          "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 20,
+          "revoked_at": 15
+        }
+      ],
+      "artifact": {
+        "anchor_time": 12,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": "genesis",
+        "resolution_reason": "resolved_at_anchor_time",
+        "rule": "anchored_before_cutoff",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "revocation anchored before its own target (R = 15 < rotation anchor 20; CryptoGeekPT): artifact at 17",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 10
+        },
+        {
+          "name": "rotation",
+          "content_address": "rotation",
+          "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 20,
+          "revoked_at": 15
+        }
+      ],
+      "artifact": {
+        "anchor_time": 17,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": "genesis",
+        "resolution_reason": "resolved_at_anchor_time",
+        "rule": "anchored_before_cutoff",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "revocation anchored before its own target (R = 15 < rotation anchor 20; CryptoGeekPT): artifact at 20",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 10
+        },
+        {
+          "name": "rotation",
+          "content_address": "rotation",
+          "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 20,
+          "revoked_at": 15
+        }
+      ],
+      "artifact": {
+        "anchor_time": 20,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "chain_malformed",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "unverifiable_reason": "revocation_before_activation",
+        "decision": "REJECT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "revocation anchored before its own target (R = 15 < rotation anchor 20; CryptoGeekPT): artifact at 25",
+      "bindings": [
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 10
+        },
+        {
+          "name": "rotation",
+          "content_address": "rotation",
+          "pq_pubkey": "5e8c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 20,
+          "revoked_at": 15
+        }
+      ],
+      "artifact": {
+        "anchor_time": 25,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "chain_malformed",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "unverifiable_reason": "revocation_before_activation",
+        "decision": "REJECT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "v2 counterpart of v1 cutoff case 18: single binding anchored 100 with activated_at 0 (malformed), artifact at 50 -> pre_baseline: the binding is not on record at t, so no authority is claimed or restored (resolved stays null)",
+      "bindings": [
+        {
+          "name": "kya-l4-genesis",
+          "secp256k1_pubkey": "0xFf9a176577Fb42b6bc9c19fd05a241e8fCd0ca14",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 100,
+          "activated_at": 0
+        }
+      ],
+      "artifact": {
+        "anchor_time": 50,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "pre_baseline",
+        "rule": "pre_baseline_legacy_admit",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "v2 counterpart of v1 cutoff case 18: single binding anchored 100 with activated_at 0 (malformed), artifact at 100 -> malformed from the binding's own anchor: unverifiable, fail-closed",
+      "bindings": [
+        {
+          "name": "kya-l4-genesis",
+          "secp256k1_pubkey": "0xFf9a176577Fb42b6bc9c19fd05a241e8fCd0ca14",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 100,
+          "activated_at": 0
+        }
+      ],
+      "artifact": {
+        "anchor_time": 100,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "chain_malformed",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "v2 counterpart of v1 cutoff case 18: single binding anchored 100 with activated_at 0 (malformed), artifact at 150 -> malformed from the binding's own anchor: unverifiable, fail-closed",
+      "bindings": [
+        {
+          "name": "kya-l4-genesis",
+          "secp256k1_pubkey": "0xFf9a176577Fb42b6bc9c19fd05a241e8fCd0ca14",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 100,
+          "activated_at": 0
+        }
+      ],
+      "artifact": {
+        "anchor_time": 150,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "chain_malformed",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "decision": "REJECT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "un-anchored binding listed first, genesis anchored 20; artifact at t=10 -> pre_baseline: un-anchored bindings take no part in resolution (Echo, 12-06)",
+      "bindings": [
+        {
+          "name": "unanchored",
+          "content_address": "u1",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": null
+        },
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 20
+        }
+      ],
+      "artifact": {
+        "anchor_time": 10,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "pre_baseline",
+        "rule": "pre_baseline_legacy_admit",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      },
+      "whole_chain_v1": {
+        "decision": "ADMIT",
+        "rule": "pre_baseline_legacy_admit",
+        "evidence": "verified"
+      }
+    },
+    {
+      "name": "un-anchored binding listed first, genesis anchored 20; artifact at t=25 -> governed by genesis (control)",
+      "bindings": [
+        {
+          "name": "unanchored",
+          "content_address": "u1",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": null
+        },
+        {
+          "name": "genesis",
+          "content_address": "genesis",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": 20
+        }
+      ],
+      "artifact": {
+        "anchor_time": 25,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "expected": {
+        "resolved": "genesis",
+        "resolution_reason": "resolved_at_anchor_time",
+        "rule": "anchored_before_cutoff",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      },
+      "whole_chain_v1": {
+        "decision": "ADMIT",
+        "rule": "anchored_before_cutoff",
+        "evidence": "verified"
+      }
+    },
+    {
+      "name": "only an un-anchored binding; artifact at t=10 -> unverifiable binding_anchor_unavailable, as under v1 (control)",
+      "bindings": [
+        {
+          "name": "unanchored",
+          "content_address": "u1",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "binding_anchor_time": null
+        }
+      ],
+      "artifact": {
+        "anchor_time": 10,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "binding_anchor_unavailable",
+        "rule": "binding_anchor_unavailable",
+        "evidence": "unverifiable",
+        "decision": "REJECT",
+        "unverifiable_reason": "binding_anchor_unavailable"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "binding_anchor_unavailable",
+        "evidence": "unverifiable"
+      }
+    },
+    {
+      "name": "empty chain: artifact at 10, no binding at all -> refused (no_bindings_in_chain). Control for case 1 (a genesis anchored at 20 makes the same artifact pre_baseline): the one place a statement anchored after t is read (CryptoGeekPT, WG 2026-12-06)",
+      "bindings": [],
+      "artifact": {
+        "anchor_time": 10,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "whole_chain_rule_gives": {
+        "rule": "no_bindings_in_chain",
+        "evidence": "refuted",
+        "decision": "REJECT"
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "no_bindings_in_chain",
+        "rule": "no_bindings_in_chain",
+        "evidence": "refuted",
+        "decision": "REJECT"
+      },
+      "whole_chain_v1": {
+        "decision": "REJECT",
+        "rule": "no_bindings_in_chain",
+        "evidence": "refuted"
+      }
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "profile": "pq_key_binding.v2/revocation-order (ERC-8373 PR #2304)",
+  "description": "Revocation anchored before the binding's activation boundary (R < B), raised by CryptoGeekPT on ethereum-magicians (t/29225/45) against b9ec119: the text requires R >= B, but no rule rejected the other order and no vector covered it. cutoff_enforce.py rejects R < B as a malformed chain (unverifiable_reason revocation_before_activation), the same disposition as activation_before_anchor. R = B (an empty in-force interval) and R > B are controls. Consumer cutoff C = 100 throughout. Run: python3 cutoff_enforce.py pq-key-binding-v2.revocation-order-vectors.json",
+  "consumer_cutoff": 100,
+  "cases": [
+    {
+      "name": "R<B: anchor 20, activated_at 30, revoked at 25; artifact at t=25 (the eth-magicians #45 example) -> malformed, unverifiable",
+      "bindings": [
+        {
+          "name": "baseline",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "content_address": "cc01",
+          "binding_anchor_time": 20,
+          "activated_at": 30
+        }
+      ],
+      "revocations": [
+        {
+          "revokes_content_address": "cc01",
+          "revocation_anchor_time": 25
+        }
+      ],
+      "artifact": {
+        "anchor_time": 25,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "chain_malformed",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "unverifiable_reason": "revocation_before_activation",
+        "decision": "REJECT"
+      }
+    },
+    {
+      "name": "R<B: same chain; artifact at t=10, before the binding is anchored -> pre_baseline under v2 as-of resolution: the malformation begins at R=25 and does not reach back (WG option 2, 2026-12-06; whole-chain v1 reading gave chain_malformed)",
+      "bindings": [
+        {
+          "name": "baseline",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "content_address": "cc01",
+          "binding_anchor_time": 20,
+          "activated_at": 30
+        }
+      ],
+      "revocations": [
+        {
+          "revokes_content_address": "cc01",
+          "revocation_anchor_time": 25
+        }
+      ],
+      "artifact": {
+        "anchor_time": 10,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "pre_baseline",
+        "rule": "pre_baseline_legacy_admit",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      }
+    },
+    {
+      "name": "R<B: same chain; artifact at t=30 = B -> malformed, never the revoked binding",
+      "bindings": [
+        {
+          "name": "baseline",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "content_address": "cc01",
+          "binding_anchor_time": 20,
+          "activated_at": 30
+        }
+      ],
+      "revocations": [
+        {
+          "revokes_content_address": "cc01",
+          "revocation_anchor_time": 25
+        }
+      ],
+      "artifact": {
+        "anchor_time": 30,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "chain_malformed",
+        "rule": "chain_malformed",
+        "evidence": "unverifiable",
+        "unverifiable_reason": "revocation_before_activation",
+        "decision": "REJECT"
+      }
+    },
+    {
+      "name": "R=B control: revoked exactly at activation (empty in-force interval); artifact at t=25 < B -> pre_baseline, admitted",
+      "bindings": [
+        {
+          "name": "baseline",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "content_address": "cc01",
+          "binding_anchor_time": 20,
+          "activated_at": 30
+        }
+      ],
+      "revocations": [
+        {
+          "revokes_content_address": "cc01",
+          "revocation_anchor_time": 30
+        }
+      ],
+      "artifact": {
+        "anchor_time": 25,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "pre_baseline",
+        "rule": "pre_baseline_legacy_admit",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      }
+    },
+    {
+      "name": "R=B control: artifact at t=30 = R = B -> authority ended, refused",
+      "bindings": [
+        {
+          "name": "baseline",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "content_address": "cc01",
+          "binding_anchor_time": 20,
+          "activated_at": 30
+        }
+      ],
+      "revocations": [
+        {
+          "revokes_content_address": "cc01",
+          "revocation_anchor_time": 30
+        }
+      ],
+      "artifact": {
+        "anchor_time": 30,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "expected": {
+        "resolved": null,
+        "resolution_reason": "no_in_force_binding",
+        "rule": "no_in_force_binding",
+        "evidence": "refuted",
+        "decision": "REJECT"
+      }
+    },
+    {
+      "name": "R>B control: revoked at 40; artifact at t=35 in [B, R) -> governed by the baseline",
+      "bindings": [
+        {
+          "name": "baseline",
+          "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+          "content_address": "cc01",
+          "binding_anchor_time": 20,
+          "activated_at": 30
+        }
+      ],
+      "revocations": [
+        {
+          "revokes_content_address": "cc01",
+          "revocation_anchor_time": 40
+        }
+      ],
+      "artifact": {
+        "anchor_time": 35,
+        "anchored": true,
+        "pq_companion": null
+      },
+      "expected": {
+        "resolved": "baseline",
+        "resolution_reason": "resolved_at_anchor_time",
+        "rule": "anchored_before_cutoff",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      }
+    }
+  ]
+}
