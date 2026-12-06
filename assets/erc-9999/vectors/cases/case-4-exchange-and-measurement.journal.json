@@ -1,0 +1,55 @@
+{
+  "atb": "1.0",
+  "kind": "journal",
+  "case": "case-4-exchange-and-measurement",
+  "title": "Acceptance case 4: a swap of 1 ETH for a software license, and prepaid inference capacity consumed and written down",
+  "description": "The agent holds 1 ETH in a cost lot of 1,000 USD. It swaps the ETH for a license measured at 1,500 USD under the policy (fair value of the consideration at the trade time): disposal gain 500. It then buys 1,000 inference units for 100 USD, consumes 400 units (expense 40) and writes the remaining 600 units down by 20 (carrying 40). Expected: quantities ETH 0 / license 1 / units 600; result +500 - 40 - 20 = +440; operating cash flow -100 (the prepayment); no cash flow from the swap.",
+  "stream": {
+    "streamId": 6,
+    "unit": {"registry": "0x0000000000000000000000000000000000008454", "unitId": 6, "version": 1, "boundaryHash": "unit:agent-x"},
+    "basis": "self",
+    "authorization": {"kind": "definition-controller", "document": "atb:authorization:example:agent-x"},
+    "measurement": "financial", "unitOfAccount": "USD", "amountDecimals": 2, "openedFrom": "2026-11-01T00:00:00Z"
+  },
+  "series": {
+    "USDC": "eip155:11155111/erc20:0x1c7d4b196cb0c7b01d743fbc6116a902379c7238",
+    "ETH": "eip155:11155111/slip44:60",
+    "LICENSE": "atb:series:x:finchtech.ai:license:skill-42",
+    "UNITS": "atb:series:erc8506:eip155:11155111:0x0000000000000000000000000000000000008506:0x0000000000000000000000000000000000000000000000000000000000000001"
+  },
+  "postings": [
+    {"ref": "c4-p1", "period": 1, "occurredAt": "2026-11-01T00:00:00Z", "kind": "carry-over", "memo": "Opening: 200 USDC and 1 ETH held at a cost of 1,000 USD",
+     "amounts": [{"account": "1000", "amount": "200.00"}, {"account": "1400", "amount": "1000.00"}, {"account": "3000", "amount": "-1200.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "200000000", "crossing": "in"}, {"account": "1400", "series": "ETH", "quantity": "1000000000000000000", "crossing": "in"}],
+     "measurement": {"basis": "cost-lot", "source": "lot ETH-2026-09-01, cost 1,000.00 USD"}},
+    {"ref": "c4-p2", "period": 1, "occurredAt": "2026-11-08T00:00:00Z", "kind": "normal", "memo": "1 ETH swapped for a software license; policy fair value of the consideration 1,500 USD at the trade time",
+     "amounts": [{"account": "1300", "amount": "1500.00"}, {"account": "1400", "amount": "-1000.00"}, {"account": "4200", "amount": "-500.00"}],
+     "quantities": [{"account": "1400", "series": "ETH", "quantity": "-1000000000000000000", "crossing": "out"}, {"account": "1300", "series": "LICENSE", "quantity": "1", "crossing": "in"}],
+     "measurement": {"basis": "fair-value-of-consideration", "source": "ERC-8454 valuation receipt for 1 ETH at the trade time, 1,500.00 USD", "lot": "ETH-2026-09-01"},
+     "evidence": [{"claim": "occurrence", "source": "onchain", "ref": "swap transaction"}, {"claim": "amount", "source": "counterparty", "ref": "valuation receipt"}]},
+    {"ref": "c4-p3", "period": 1, "occurredAt": "2026-11-10T00:00:00Z", "kind": "normal", "cashActivity": "operating", "memo": "1,000 inference units bought for 100 USD (prepaid capacity for the coming month)",
+     "amounts": [{"account": "1200", "amount": "100.00"}, {"account": "1000", "amount": "-100.00"}],
+     "quantities": [{"account": "1200", "series": "UNITS", "quantity": "1000", "crossing": "in"}, {"account": "1000", "series": "USDC", "quantity": "-100000000", "crossing": "out"}],
+     "measurement": {"basis": "trade", "source": "ERC-8506 instrument issued to the agent, 1,000 units"},
+     "evidence": [{"claim": "occurrence", "source": "onchain", "ref": "AITO issuance and USDC transfer"}]},
+    {"ref": "c4-p4", "period": 1, "occurredAt": "2026-11-20T00:00:00Z", "kind": "normal", "memo": "400 units consumed; cost released pro rata",
+     "amounts": [{"account": "5000", "amount": "40.00"}, {"account": "1200", "amount": "-40.00"}],
+     "quantities": [{"account": "1200", "series": "UNITS", "quantity": "-400", "crossing": "burn"}],
+     "measurement": {"basis": "policy", "source": "pro rata: 400/1000 of 100.00"},
+     "evidence": [{"claim": "amount", "source": "onchain", "ref": "ERC-8506 settlement receipts, 400 units"}]},
+    {"ref": "c4-p5", "period": 1, "occurredAt": "2026-11-30T00:00:00Z", "kind": "normal", "memo": "Remaining 600 units written down to 40.00 (recoverable amount)",
+     "amounts": [{"account": "5100", "amount": "20.00"}, {"account": "1200", "amount": "-20.00"}],
+     "measurement": {"basis": "policy", "source": "recoverable amount 40.00 for 600 units at the period end"},
+     "evidence": [{"claim": "amount", "source": "self", "ref": "list price of the series at the period end"}]}
+  ],
+  "closes": [
+    {"period": 1, "periodEnd": "2026-12-01T00:00:00Z", "cutoff": 5, "activity": "active"}
+  ],
+  "expected": {
+    "trialBalance": {"1000": {"closing": "100.00"}, "1400": {"closing": "0.00"}, "1300": {"closing": "1500.00"}, "1200": {"closing": "40.00"}, "4200": {"closing": "-500.00"}, "5000": {"closing": "40.00"}, "5100": {"closing": "20.00"}},
+    "quantity": {"ETH": "0", "LICENSE": "1", "UNITS": "600"},
+    "result": {"income": "500.00", "expenses": "60.00", "netResult": "440.00"},
+    "flows": {"carriedIn": "200.00", "operating": "-100.00", "investing": "0.00", "closing": "100.00"},
+    "capacity": {"UNITS": {"acquired": "1000", "consumed": "400", "closing": "600", "carrying": "40.00"}}
+  }
+}

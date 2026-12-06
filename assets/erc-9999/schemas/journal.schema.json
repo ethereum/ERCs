@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finchtech.ai/schemas/atb/journal.schema.json",
+  "title": "ATB journal: an ordered list of postings with the closes taken from it (Sections 5.3 and 5.5)",
+  "type": "object",
+  "required": ["atb", "kind", "stream", "postings"],
+  "properties": {
+    "atb": {"const": "1.0"},
+    "kind": {"const": "journal"},
+    "case": {"type": "string"},
+    "title": {"type": "string"},
+    "description": {"type": "string"},
+    "stream": {
+      "type": "object",
+      "required": ["unit", "basis", "measurement", "openedFrom"],
+      "properties": {
+        "streamId": {"type": "integer", "minimum": 1},
+        "unit": {"$ref": "common.schema.json#/$defs/unitRef"},
+        "basis": {"$ref": "common.schema.json#/$defs/basis"},
+        "authorization": {"type": "object", "required": ["kind", "document"], "properties": {"kind": {"$ref": "common.schema.json#/$defs/authorizationKind"}, "document": {"type": "string"}, "uri": {"type": "string"}}},
+        "measurement": {"$ref": "common.schema.json#/$defs/measurement"},
+        "unitOfAccount": {"type": "string"},
+        "amountDecimals": {"type": "integer", "minimum": 0},
+        "openedFrom": {"$ref": "common.schema.json#/$defs/timestamp"},
+        "coverage": {"type": "object"}
+      }
+    },
+    "series": {"type": "object", "additionalProperties": {"type": "string"}, "description": "aliases to series identifiers (CAIP-19, atb:series:erc8506:..., atb:series:x:<owner>:...)"},
+    "postings": {"type": "array", "items": {"$ref": "#/$defs/posting"}},
+    "closes": {"type": "array", "items": {"$ref": "#/$defs/closeSpec"}},
+    "expected": {"type": "object"}
+  },
+  "$defs": {
+    "posting": {
+      "type": "object",
+      "required": ["ref", "period", "occurredAt"],
+      "properties": {
+        "ref": {"type": "string", "minLength": 1},
+        "period": {"type": "integer", "minimum": 1},
+        "occurredAt": {"$ref": "common.schema.json#/$defs/timestamp"},
+        "kind": {"$ref": "common.schema.json#/$defs/postingKind"},
+        "cashActivity": {"$ref": "common.schema.json#/$defs/cashActivity"},
+        "support": {"$ref": "common.schema.json#/$defs/support"},
+        "correctionRef": {"type": "string"},
+        "memo": {"type": "string"},
+        "amounts": {"type": "array", "items": {"type": "object", "required": ["account", "amount"], "properties": {"account": {"$ref": "common.schema.json#/$defs/accountCode"}, "amount": {"$ref": "common.schema.json#/$defs/amount"}}, "additionalProperties": false}},
+        "quantities": {"type": "array", "items": {"type": "object", "required": ["account", "series", "quantity"], "properties": {"account": {"$ref": "common.schema.json#/$defs/accountCode"}, "series": {"type": "string"}, "quantity": {"$ref": "common.schema.json#/$defs/quantity"}, "crossing": {"$ref": "common.schema.json#/$defs/crossing"}}, "additionalProperties": false}},
+        "measurement": {"type": "object", "properties": {"status": {"type": "string", "enum": ["complete", "gap"]}, "basis": {"type": "string"}, "source": {"type": "string"}, "lot": {"type": "string"}, "reason": {"type": "string"}, "affects": {"type": "array", "items": {"type": "string", "enum": ["position", "result", "flows", "netAssetsChange"]}}}},
+        "evidence": {"type": "array", "items": {"type": "object", "required": ["claim", "source"], "properties": {"claim": {"$ref": "common.schema.json#/$defs/claim"}, "source": {"$ref": "common.schema.json#/$defs/evidenceSource"}, "ref": {"type": "string"}}}},
+        "dimensions": {"type": "object"}
+      },
+      "additionalProperties": false
+    },
+    "closeSpec": {
+      "type": "object",
+      "properties": {
+        "period": {"type": "integer", "minimum": 1},
+        "periodEnd": {"$ref": "common.schema.json#/$defs/timestamp"},
+        "periodStart": {"$ref": "common.schema.json#/$defs/timestamp"},
+        "cutoff": {"type": "integer", "minimum": 0},
+        "revises": {"type": "boolean"},
+        "openRevision": {"type": "integer", "minimum": 1},
+        "activity": {"$ref": "common.schema.json#/$defs/periodActivity"},
+        "unitVersion": {"type": "integer"},
+        "boundaryHash": {"type": "string"},
+        "coverage": {"type": "object"},
+        "consolidation": {"$ref": "consolidation-basis.schema.json"}
+      }
+    }
+  }
+}

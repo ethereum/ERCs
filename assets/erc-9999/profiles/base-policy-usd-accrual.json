@@ -1,0 +1,43 @@
+{
+  "atb": "1.0",
+  "kind": "accounting-policy",
+  "id": "atb:policy:base-usd-accrual@1",
+  "summary": "Base accounting policy of the Agent Trial Balance reference implementation: accrual recognition, USD unit of account with two decimals, Base Chart v1, cash scope limited to free funds and funds held by a custodian for the Unit.",
+  "unitOfAccount": "USD",
+  "amountDecimals": 2,
+  "recognitionBasis": "accrual",
+  "chart": "atb:chart:base@1",
+  "cashScope": {
+    "accounts": ["1000", "1050"],
+    "note": "Restricted funds (1010), pledged assets (1500) and funds held for others (1150) are outside the cash scope. Crypto assets outside the cash scope are kept in 1400."
+  },
+  "measurement": {
+    "cryptoAssets": "Cost lots. A disposal is measured at the policy fair value of the consideration received at the trade time; the difference to the lot cost is a gain (4200) or loss (5200).",
+    "prepaidCapacity": "Cost. Consumption is expensed pro rata to units consumed; remaining units are written down (5100) to the lower of cost and recoverable amount.",
+    "licensesAndRights": "Cost of acquisition. A right received without consideration is carried at zero amount with its quantity recorded.",
+    "receivables": "Face amount of the unconditional right to receive; a provision (2300) when disputed.",
+    "payables": "Face amount of the obligation when the service is received or the invoice is accepted, whichever is earlier."
+  },
+  "recognition": {
+    "taskIncome": "When the acceptance of the fulfillment becomes unconditional (for ERC-8414 tenders, the acceptance event).",
+    "royaltyIncome": "When the collecting host is obliged to remit under the license, for the amount collected on behalf of the Unit.",
+    "serviceIncome": "When the service has been delivered and the consideration is unconditional.",
+    "externalSupport": "An obligation of the Unit settled by a supporter without a repayment obligation is an expense of the Unit and a non-cash contribution (3000). A free resource with no obligation to pay is recorded as a quantity only and disclosed."
+  },
+  "cashFlows": {
+    "operating": "Task, service and royalty settlements, provider and subcontractor payments, prepayments of capacity consumed within one year.",
+    "investing": "Acquisition or disposal of rights, skill tokens, crypto assets outside the cash scope and capacity with a term over one year.",
+    "financing": "Contributions, distributions, borrowings and repayments, pledges posted or released.",
+    "carryOver": "Opening balances and boundary changes are carried in, not flows."
+  },
+  "periods": {
+    "clock": "UTC",
+    "convention": "[start, end)",
+    "cadence": "P1M"
+  },
+  "corrections": {
+    "priorPeriodAdjustment": "An estimate change from new information is recognized in the current period (posting kind 2 with a correctionRef).",
+    "restatement": "A material error of a closed period is corrected by a revision of that period (posting kind 5 with a correctionRef); later closed periods are re-issued from the revised opening."
+  },
+  "rounding": "Amounts are integers in minor units; conversions round half to even."
+}

@@ -1,0 +1,1030 @@
+{
+  "case": "case-4-exchange-and-measurement",
+  "title": "Acceptance case 4: a swap of 1 ETH for a software license, and prepaid inference capacity consumed and written down",
+  "streamId": "6",
+  "chartId": "0x6d5bb82f9c9858164fb30ebbd9cfd24fab67b67824bf4a31e8f611d2132fdf5e",
+  "policyId": "0x0e9ec251a58011ed8a319392e0aa31d6b9fbff4227fe73984950b4f7be5535f1",
+  "unitOfAccount": "0xc4ae21aac0c6549d71dd96035b7e0bdb6c79ebdba8891b666115bc976d16a29e",
+  "series": {
+    "USDC": {
+      "identifier": "eip155:11155111/erc20:0x1c7d4b196cb0c7b01d743fbc6116a902379c7238",
+      "seriesId": "0x2fa398e5eecc5bbf0f27c87432af388fa43ef92e2f10a2d0dabf9d6a5bb42732"
+    },
+    "ETH": {
+      "identifier": "eip155:11155111/slip44:60",
+      "seriesId": "0x7dc211c10b8f29d00677f604ce1b0772bd742e01b512d7f1b8179b9e14efcbf7"
+    },
+    "LICENSE": {
+      "identifier": "atb:series:x:finchtech.ai:license:skill-42",
+      "seriesId": "0x2046cd0da60455d05aeb42a03e4b2c0b8d9f477ac4966083ae0e1435c0c3cc7a"
+    },
+    "UNITS": {
+      "identifier": "atb:series:erc8506:eip155:11155111:0x0000000000000000000000000000000000008506:0x0000000000000000000000000000000000000000000000000000000000000001",
+      "seriesId": "0xca2daa55d7418048377f5f921921b2cf2d5a8d3bb7c9f17ddaf6db09caa98c5d"
+    }
+  },
+  "postings": [
+    {
+      "ref": "c4-p1",
+      "postingHash": "0x0b5bf56bd2bcff81484b8601d5b97464c78feb4e3a7cc208d14117773cb1e217",
+      "struct": {
+        "postingRef": "0x8f9592ea2b6b3b8c972fcda5e70eed3c399176c91d6855149b23aab8acd84108",
+        "periodIndex": 1,
+        "occurredAt": 1793491200,
+        "kind": 4,
+        "cashActivity": 0,
+        "support": 0,
+        "correctionRef": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "measurementHash": "0x22cadcb6cf93c986a5ff8d32ee38e2f9e0d04a14101263cc2af19f3b7da24ce9",
+        "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "dimensionsHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "memoHash": "0xae98bbb10f14ee60c7ed5afec865cd0f0cddd91b52cecc6868b4a5eb02eec708",
+        "amounts": [
+          {
+            "accountId": "0xd63087bea9f1800eed943829fc1d61e7869764805baa3259078c1caf3d4f5a48",
+            "amount": "20000"
+          },
+          {
+            "accountId": "0x7fac02d34be0cf003870fc1ca20de764e3d24f4510f938a3d8c85c13150f33d3",
+            "amount": "100000"
+          },
+          {
+            "accountId": "0x151b42e7a3fce42d077a28715b19b5ab2441b302abc1ea2ca5778ad18d180660",
+            "amount": "-120000"
+          }
+        ],
+        "quantities": [
+          {
+            "accountId": "0xd63087bea9f1800eed943829fc1d61e7869764805baa3259078c1caf3d4f5a48",
+            "seriesId": "0x2fa398e5eecc5bbf0f27c87432af388fa43ef92e2f10a2d0dabf9d6a5bb42732",
+            "quantity": "200000000",
+            "crossing": 1
+          },
+          {
+            "accountId": "0x7fac02d34be0cf003870fc1ca20de764e3d24f4510f938a3d8c85c13150f33d3",
+            "seriesId": "0x7dc211c10b8f29d00677f604ce1b0772bd742e01b512d7f1b8179b9e14efcbf7",
+            "quantity": "1000000000000000000",
+            "crossing": 1
+          }
+        ]
+      }
+    },
+    {
+      "ref": "c4-p2",
+      "postingHash": "0x3ff60c58bafa74db5b1899808ce9dafbe2af0a41f0ea2b6e65feb1a522207344",
+      "struct": {
+        "postingRef": "0x480bd2f93d41707cd21e1298824fcf4d3720c15799936b177ac4b353145cfde0",
+        "periodIndex": 1,
+        "occurredAt": 1794096000,
+        "kind": 1,
+        "cashActivity": 0,
+        "support": 0,
+        "correctionRef": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "measurementHash": "0x9efb06aab23f9b23d9125f86c9d5bcbc7ff6b7a59d2a48d3ff95d82769f71cfd",
+        "evidenceHash": "0xd20c1e0d3c0053cc802513683af2495233e3c1f156e7cf317b46144fa33c6bbe",
+        "dimensionsHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "memoHash": "0x35564fa223627523f098a1005d880fb8331b32e8cd56e3ce1af156a7777860b3",
+        "amounts": [
+          {
+            "accountId": "0xe9cabdbb202cc232cc1c544de7260e1a89bde120f0826e00e4281cf45b8002e5",
+            "amount": "150000"
+          },
+          {
+            "accountId": "0x7fac02d34be0cf003870fc1ca20de764e3d24f4510f938a3d8c85c13150f33d3",
+            "amount": "-100000"
+          },
+          {
+            "accountId": "0x739a270529a0be8adb9fbfb8f3eed8cd4df7a60bc698478405f1f72fb6e534ae",
+            "amount": "-50000"
+          }
+        ],
+        "quantities": [
+          {
+            "accountId": "0x7fac02d34be0cf003870fc1ca20de764e3d24f4510f938a3d8c85c13150f33d3",
+            "seriesId": "0x7dc211c10b8f29d00677f604ce1b0772bd742e01b512d7f1b8179b9e14efcbf7",
+            "quantity": "-1000000000000000000",
+            "crossing": 2
+          },
+          {
+            "accountId": "0xe9cabdbb202cc232cc1c544de7260e1a89bde120f0826e00e4281cf45b8002e5",
+            "seriesId": "0x2046cd0da60455d05aeb42a03e4b2c0b8d9f477ac4966083ae0e1435c0c3cc7a",
+            "quantity": "1",
+            "crossing": 1
+          }
+        ]
+      }
+    },
+    {
+      "ref": "c4-p3",
+      "postingHash": "0xab3c269cd0630ed66375a746c39158b1567475b42ce0408764955eda7d77ba53",
+      "struct": {
+        "postingRef": "0x01b65be5dd6bcf4eef8a0afb0e49921eda3437aa54f2c32d4c6520012a30c16c",
+        "periodIndex": 1,
+        "occurredAt": 1794268800,
+        "kind": 1,
+        "cashActivity": 1,
+        "support": 0,
+        "correctionRef": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "measurementHash": "0xfe82a85502718e0b668df8c4ffe78ef8e8b78d086d7aa686fdc7f8fc3b5feb04",
+        "evidenceHash": "0x2f1f23f65b2b7fe0c29963f36ec2a9114524c0789a1f803c853f3d663cc72d58",
+        "dimensionsHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "memoHash": "0x3f8c53473053bb15c158dab1d77889bd74b197e1b90c02846b7b69e578795a15",
+        "amounts": [
+          {
+            "accountId": "0xf143ebd875db5acc932d30d17ee74f37312fb78552d31239499b54278f4f02e0",
+            "amount": "10000"
+          },
+          {
+            "accountId": "0xd63087bea9f1800eed943829fc1d61e7869764805baa3259078c1caf3d4f5a48",
+            "amount": "-10000"
+          }
+        ],
+        "quantities": [
+          {
+            "accountId": "0xf143ebd875db5acc932d30d17ee74f37312fb78552d31239499b54278f4f02e0",
+            "seriesId": "0xca2daa55d7418048377f5f921921b2cf2d5a8d3bb7c9f17ddaf6db09caa98c5d",
+            "quantity": "1000",
+            "crossing": 1
+          },
+          {
+            "accountId": "0xd63087bea9f1800eed943829fc1d61e7869764805baa3259078c1caf3d4f5a48",
+            "seriesId": "0x2fa398e5eecc5bbf0f27c87432af388fa43ef92e2f10a2d0dabf9d6a5bb42732",
+            "quantity": "-100000000",
+            "crossing": 2
+          }
+        ]
+      }
+    },
+    {
+      "ref": "c4-p4",
+      "postingHash": "0x49df83d3965aa8295030d5ad14107958f14941bf62901b86fb3ca2dab50ee60e",
+      "struct": {
+        "postingRef": "0x7f3f0a261d4b2e066c1362bb29fc9e32a0b3e24224724c66b2124f32e10d1d78",
+        "periodIndex": 1,
+        "occurredAt": 1795132800,
+        "kind": 1,
+        "cashActivity": 0,
+        "support": 0,
+        "correctionRef": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "measurementHash": "0xc1f6543162a978081e006008c798c630c1c9450814ef9280e0f63f855562a182",
+        "evidenceHash": "0x05532f42b8162dec4875e3e39404ca2fbb9313dfec7b5196ae8fca5c73d4acae",
+        "dimensionsHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "memoHash": "0x28fcc32270fbda4875dc1c3c5c1f6b4b15785d0e1316da41fc91a9c887054333",
+        "amounts": [
+          {
+            "accountId": "0xf5d0c2489a8ab6dddd096a5b92035b28f51a90d0d4fa29a19ca631887a45bd85",
+            "amount": "4000"
+          },
+          {
+            "accountId": "0xf143ebd875db5acc932d30d17ee74f37312fb78552d31239499b54278f4f02e0",
+            "amount": "-4000"
+          }
+        ],
+        "quantities": [
+          {
+            "accountId": "0xf143ebd875db5acc932d30d17ee74f37312fb78552d31239499b54278f4f02e0",
+            "seriesId": "0xca2daa55d7418048377f5f921921b2cf2d5a8d3bb7c9f17ddaf6db09caa98c5d",
+            "quantity": "-400",
+            "crossing": 4
+          }
+        ]
+      }
+    },
+    {
+      "ref": "c4-p5",
+      "postingHash": "0x38f250afce451503613918960a7d3552925474405de172cd95f63355e622547f",
+      "struct": {
+        "postingRef": "0x17a0acf3bc92c065d89a2ac2f5ba1adba9a1e5dc8668e59e23a6ee67f9c6dc99",
+        "periodIndex": 1,
+        "occurredAt": 1795996800,
+        "kind": 1,
+        "cashActivity": 0,
+        "support": 0,
+        "correctionRef": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "measurementHash": "0xe25af46f14c3b1e615df3b59cb79555fd6ca367be87476a2987e54d64fcb9c94",
+        "evidenceHash": "0x8caea3ac38f09a07fdd5f15f800a7bd63b657933467d2c0cd4cc9a08efc56148",
+        "dimensionsHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "memoHash": "0x3021497781f9cd6af2089524f961aa542e497c4673aaf3023c62d0247b67da06",
+        "amounts": [
+          {
+            "accountId": "0xa7fb74597f37c834ac075239ea981d7d01112a7cef950e6583d8237294bc3f72",
+            "amount": "2000"
+          },
+          {
+            "accountId": "0xf143ebd875db5acc932d30d17ee74f37312fb78552d31239499b54278f4f02e0",
+            "amount": "-2000"
+          }
+        ],
+        "quantities": []
+      }
+    }
+  ],
+  "closes": [
+    {
+      "periodIndex": 1,
+      "version": 1,
+      "periodStart": 1793491200,
+      "periodEnd": 1796083200,
+      "cutoff": 5,
+      "prevCloseHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "revises": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "activity": 1,
+      "journalRoot": "0x71237b25ddd37d6a496c0948cc5561ddbca78e6a3e2df8d620a7151ae3273b80",
+      "postingCount": 5,
+      "trialBalanceRoot": "0xdd4a7f7a730317541deedc98c53b8c6e02fe1caff7fee954311efdecb46ea34e",
+      "quantityRoot": "0xaa453c67d13dd32d09925008edeb72e2642256329dd42d19a13990662150187a",
+      "debitTotal": "286000",
+      "creditTotal": "286000",
+      "documentHash": "0x07a375f290e0606a729b6c3c2e2b2caa012518660ffc8f051820f8c0035c4e65",
+      "closeHash": "0xf1996d31692fe0be301ef2d1cf59abe3711cf6448caf9f8c215e8b1e6f4dccc0",
+      "affected": false,
+      "trialBalance": [
+        {
+          "account": "3000",
+          "opening": "0",
+          "debit": "0",
+          "credit": "120000",
+          "closing": "-120000"
+        },
+        {
+          "account": "4200",
+          "opening": "0",
+          "debit": "0",
+          "credit": "50000",
+          "closing": "-50000"
+        },
+        {
+          "account": "1400",
+          "opening": "0",
+          "debit": "100000",
+          "credit": "100000",
+          "closing": "0"
+        },
+        {
+          "account": "5100",
+          "opening": "0",
+          "debit": "2000",
+          "credit": "0",
+          "closing": "2000"
+        },
+        {
+          "account": "1000",
+          "opening": "0",
+          "debit": "20000",
+          "credit": "10000",
+          "closing": "10000"
+        },
+        {
+          "account": "1300",
+          "opening": "0",
+          "debit": "150000",
+          "credit": "0",
+          "closing": "150000"
+        },
+        {
+          "account": "1200",
+          "opening": "0",
+          "debit": "10000",
+          "credit": "6000",
+          "closing": "4000"
+        },
+        {
+          "account": "5000",
+          "opening": "0",
+          "debit": "4000",
+          "credit": "0",
+          "closing": "4000"
+        }
+      ],
+      "quantityRegister": [
+        {
+          "accountId": "0x7fac02d34be0cf003870fc1ca20de764e3d24f4510f938a3d8c85c13150f33d3",
+          "seriesId": "0x7dc211c10b8f29d00677f604ce1b0772bd742e01b512d7f1b8179b9e14efcbf7",
+          "opening": "0",
+          "in": "1000000000000000000",
+          "out": "1000000000000000000",
+          "mint": "0",
+          "burn": "0",
+          "adjust": "0",
+          "internalNet": "0",
+          "closing": "0"
+        },
+        {
+          "accountId": "0xd63087bea9f1800eed943829fc1d61e7869764805baa3259078c1caf3d4f5a48",
+          "seriesId": "0x2fa398e5eecc5bbf0f27c87432af388fa43ef92e2f10a2d0dabf9d6a5bb42732",
+          "opening": "0",
+          "in": "200000000",
+          "out": "100000000",
+          "mint": "0",
+          "burn": "0",
+          "adjust": "0",
+          "internalNet": "0",
+          "closing": "100000000"
+        },
+        {
+          "accountId": "0xe9cabdbb202cc232cc1c544de7260e1a89bde120f0826e00e4281cf45b8002e5",
+          "seriesId": "0x2046cd0da60455d05aeb42a03e4b2c0b8d9f477ac4966083ae0e1435c0c3cc7a",
+          "opening": "0",
+          "in": "1",
+          "out": "0",
+          "mint": "0",
+          "burn": "0",
+          "adjust": "0",
+          "internalNet": "0",
+          "closing": "1"
+        },
+        {
+          "accountId": "0xf143ebd875db5acc932d30d17ee74f37312fb78552d31239499b54278f4f02e0",
+          "seriesId": "0xca2daa55d7418048377f5f921921b2cf2d5a8d3bb7c9f17ddaf6db09caa98c5d",
+          "opening": "0",
+          "in": "1000",
+          "out": "0",
+          "mint": "0",
+          "burn": "400",
+          "adjust": "0",
+          "internalNet": "0",
+          "closing": "600"
+        }
+      ],
+      "statements": {
+        "position": {
+          "assets": {
+            "1000": {
+              "name": "Funds, free",
+              "line": "funds",
+              "amount": "100.00"
+            },
+            "1200": {
+              "name": "Prepaid inference capacity",
+              "line": "capacity",
+              "amount": "40.00"
+            },
+            "1300": {
+              "name": "Licenses and rights",
+              "line": "rights",
+              "amount": "1500.00"
+            }
+          },
+          "liabilities": {},
+          "netAssets": {
+            "3000": {
+              "name": "Contributed capital",
+              "line": "contributed",
+              "amount": "1200.00"
+            },
+            "accumulatedResults": {
+              "name": "Accumulated results (result accounts kept open)",
+              "amount": "440.00"
+            }
+          },
+          "totals": {
+            "assets": "1640.00",
+            "liabilities": "0.00",
+            "netAssets": "1640.00"
+          }
+        },
+        "result": {
+          "income": {
+            "4200": {
+              "name": "Gains on disposal",
+              "line": "other-income",
+              "amount": "500.00"
+            }
+          },
+          "expenses": {
+            "5000": {
+              "name": "Inference expense",
+              "line": "operating-expense",
+              "amount": "40.00"
+            },
+            "5100": {
+              "name": "Impairment and write-downs",
+              "line": "other-expense",
+              "amount": "20.00"
+            }
+          },
+          "totals": {
+            "income": "500.00",
+            "expenses": "60.00",
+            "netResult": "440.00"
+          }
+        },
+        "flows": {
+          "cashScope": [
+            "1000",
+            "1050"
+          ],
+          "opening": "0.00",
+          "carriedIn": "200.00",
+          "operating": "-100.00",
+          "investing": "0.00",
+          "financing": "0.00",
+          "closing": "100.00",
+          "lines": {
+            "operating": [
+              {
+                "posting": "c4-p3",
+                "amount": "-100.00"
+              }
+            ],
+            "carriedIn": [
+              {
+                "posting": "c4-p1",
+                "amount": "200.00"
+              }
+            ]
+          },
+          "nonCashSupport": "0.00"
+        },
+        "netAssetsChange": {
+          "opening": "0.00",
+          "carriedIn": "1200.00",
+          "contributionsCash": "0.00",
+          "contributionsNonCash": "0.00",
+          "contributionsOther": "0.00",
+          "distributions": "0.00",
+          "boundaryAdjustments": "0.00",
+          "netResult": "440.00",
+          "closing": "1640.00"
+        }
+      },
+      "notes": {
+        "rightsRestrictionsCommitments": {
+          "ownedFree": "1640.00",
+          "ownedRestricted": "0.00",
+          "heldForOthers": "0.00",
+          "owedForFundsHeld": "0.00",
+          "futureDelivery": "0.00"
+        },
+        "externalSupport": {
+          "cashContributions": [],
+          "obligationsSettled": [],
+          "freeResources": []
+        },
+        "capacity": [
+          {
+            "account": "1200",
+            "seriesId": "0xca2daa55d7418048377f5f921921b2cf2d5a8d3bb7c9f17ddaf6db09caa98c5d",
+            "opening": "0",
+            "acquired": "1000",
+            "consumed": "400",
+            "released": "0",
+            "adjusted": "0",
+            "closing": "600",
+            "carryingAmountOfAccount": "40.00"
+          }
+        ],
+        "measurementGaps": [],
+        "coverage": null,
+        "consolidation": null
+      },
+      "indicators": {
+        "freeLiquidFunds": "100.00",
+        "operatingNetCash": "-100.00",
+        "runwayPeriods": "1.00",
+        "externalSupport": {
+          "cash": "0.00",
+          "nonCash": "0.00",
+          "freeResources": 0
+        },
+        "coverage": "8.3333",
+        "note": "Ratios are omitted when a denominator is zero or a measurement gap affects the period."
+      },
+      "openingBridge": [],
+      "document": {
+        "atb": "1.0",
+        "kind": "period-close",
+        "stream": {
+          "streamId": "6",
+          "unit": {
+            "registry": "0x0000000000000000000000000000000000008454",
+            "unitId": 6,
+            "version": 1,
+            "boundaryHash": "0x858df2151c4aabefd3929c7f30a264ce501483bb53135fb71eaf6c604cabfd57",
+            "boundaryLabel": "unit:agent-x"
+          },
+          "basis": "self",
+          "measurement": "financial",
+          "unitOfAccount": "USD",
+          "amountDecimals": 2,
+          "policy": "atb:policy:base-usd-accrual@1",
+          "policyId": "0x0e9ec251a58011ed8a319392e0aa31d6b9fbff4227fe73984950b4f7be5535f1",
+          "chart": "atb:chart:base@1",
+          "chartId": "0x6d5bb82f9c9858164fb30ebbd9cfd24fab67b67824bf4a31e8f611d2132fdf5e"
+        },
+        "period": {
+          "index": 1,
+          "version": 1,
+          "start": 1793491200,
+          "end": 1796083200,
+          "activity": "active"
+        },
+        "succession": {
+          "prevCloseHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "revises": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "unitVersion": 1,
+        "boundaryHash": "0x858df2151c4aabefd3929c7f30a264ce501483bb53135fb71eaf6c604cabfd57",
+        "journalCutoff": 5,
+        "roots": {
+          "journalRoot": "0x71237b25ddd37d6a496c0948cc5561ddbca78e6a3e2df8d620a7151ae3273b80",
+          "trialBalanceRoot": "0xdd4a7f7a730317541deedc98c53b8c6e02fe1caff7fee954311efdecb46ea34e",
+          "quantityRoot": "0xaa453c67d13dd32d09925008edeb72e2642256329dd42d19a13990662150187a"
+        },
+        "totals": {
+          "postingCount": 5,
+          "debitTotal": "286000",
+          "creditTotal": "286000"
+        },
+        "trialBalance": [
+          {
+            "account": "5020",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "1050",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "4100",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "2300",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "4000",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "4030",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "3000",
+            "opening": "0",
+            "debit": "0",
+            "credit": "120000",
+            "closing": "-120000"
+          },
+          {
+            "account": "1500",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "2200",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "1110",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "5300",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "4010",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "1310",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "1010",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "5030",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "2000",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "4200",
+            "opening": "0",
+            "debit": "0",
+            "credit": "50000",
+            "closing": "-50000"
+          },
+          {
+            "account": "2020",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "2100",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "4900",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "1400",
+            "opening": "0",
+            "debit": "100000",
+            "credit": "100000",
+            "closing": "0"
+          },
+          {
+            "account": "5200",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "5040",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "5100",
+            "opening": "0",
+            "debit": "2000",
+            "credit": "0",
+            "closing": "2000"
+          },
+          {
+            "account": "5900",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "1100",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "9900",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "4020",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "3900",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "2010",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "2150",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "1120",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "1000",
+            "opening": "0",
+            "debit": "20000",
+            "credit": "10000",
+            "closing": "10000"
+          },
+          {
+            "account": "3100",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "1210",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "5010",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "9000",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "1150",
+            "opening": "0",
+            "debit": "0",
+            "credit": "0",
+            "closing": "0"
+          },
+          {
+            "account": "1300",
+            "opening": "0",
+            "debit": "150000",
+            "credit": "0",
+            "closing": "150000"
+          },
+          {
+            "account": "1200",
+            "opening": "0",
+            "debit": "10000",
+            "credit": "6000",
+            "closing": "4000"
+          },
+          {
+            "account": "5000",
+            "opening": "0",
+            "debit": "4000",
+            "credit": "0",
+            "closing": "4000"
+          }
+        ],
+        "quantityRegister": [
+          {
+            "accountId": "0x7fac02d34be0cf003870fc1ca20de764e3d24f4510f938a3d8c85c13150f33d3",
+            "seriesId": "0x7dc211c10b8f29d00677f604ce1b0772bd742e01b512d7f1b8179b9e14efcbf7",
+            "opening": "0",
+            "in": "1000000000000000000",
+            "out": "1000000000000000000",
+            "mint": "0",
+            "burn": "0",
+            "adjust": "0",
+            "internalNet": "0",
+            "closing": "0"
+          },
+          {
+            "accountId": "0xd63087bea9f1800eed943829fc1d61e7869764805baa3259078c1caf3d4f5a48",
+            "seriesId": "0x2fa398e5eecc5bbf0f27c87432af388fa43ef92e2f10a2d0dabf9d6a5bb42732",
+            "opening": "0",
+            "in": "200000000",
+            "out": "100000000",
+            "mint": "0",
+            "burn": "0",
+            "adjust": "0",
+            "internalNet": "0",
+            "closing": "100000000"
+          },
+          {
+            "accountId": "0xe9cabdbb202cc232cc1c544de7260e1a89bde120f0826e00e4281cf45b8002e5",
+            "seriesId": "0x2046cd0da60455d05aeb42a03e4b2c0b8d9f477ac4966083ae0e1435c0c3cc7a",
+            "opening": "0",
+            "in": "1",
+            "out": "0",
+            "mint": "0",
+            "burn": "0",
+            "adjust": "0",
+            "internalNet": "0",
+            "closing": "1"
+          },
+          {
+            "accountId": "0xf143ebd875db5acc932d30d17ee74f37312fb78552d31239499b54278f4f02e0",
+            "seriesId": "0xca2daa55d7418048377f5f921921b2cf2d5a8d3bb7c9f17ddaf6db09caa98c5d",
+            "opening": "0",
+            "in": "1000",
+            "out": "0",
+            "mint": "0",
+            "burn": "400",
+            "adjust": "0",
+            "internalNet": "0",
+            "closing": "600"
+          }
+        ],
+        "statements": {
+          "position": {
+            "assets": {
+              "1000": {
+                "name": "Funds, free",
+                "line": "funds",
+                "amount": "100.00"
+              },
+              "1200": {
+                "name": "Prepaid inference capacity",
+                "line": "capacity",
+                "amount": "40.00"
+              },
+              "1300": {
+                "name": "Licenses and rights",
+                "line": "rights",
+                "amount": "1500.00"
+              }
+            },
+            "liabilities": {},
+            "netAssets": {
+              "3000": {
+                "name": "Contributed capital",
+                "line": "contributed",
+                "amount": "1200.00"
+              },
+              "accumulatedResults": {
+                "name": "Accumulated results (result accounts kept open)",
+                "amount": "440.00"
+              }
+            },
+            "totals": {
+              "assets": "1640.00",
+              "liabilities": "0.00",
+              "netAssets": "1640.00"
+            }
+          },
+          "result": {
+            "income": {
+              "4200": {
+                "name": "Gains on disposal",
+                "line": "other-income",
+                "amount": "500.00"
+              }
+            },
+            "expenses": {
+              "5000": {
+                "name": "Inference expense",
+                "line": "operating-expense",
+                "amount": "40.00"
+              },
+              "5100": {
+                "name": "Impairment and write-downs",
+                "line": "other-expense",
+                "amount": "20.00"
+              }
+            },
+            "totals": {
+              "income": "500.00",
+              "expenses": "60.00",
+              "netResult": "440.00"
+            }
+          },
+          "flows": {
+            "cashScope": [
+              "1000",
+              "1050"
+            ],
+            "opening": "0.00",
+            "carriedIn": "200.00",
+            "operating": "-100.00",
+            "investing": "0.00",
+            "financing": "0.00",
+            "closing": "100.00",
+            "lines": {
+              "operating": [
+                {
+                  "posting": "c4-p3",
+                  "amount": "-100.00"
+                }
+              ],
+              "carriedIn": [
+                {
+                  "posting": "c4-p1",
+                  "amount": "200.00"
+                }
+              ]
+            },
+            "nonCashSupport": "0.00"
+          },
+          "netAssetsChange": {
+            "opening": "0.00",
+            "carriedIn": "1200.00",
+            "contributionsCash": "0.00",
+            "contributionsNonCash": "0.00",
+            "contributionsOther": "0.00",
+            "distributions": "0.00",
+            "boundaryAdjustments": "0.00",
+            "netResult": "440.00",
+            "closing": "1640.00"
+          }
+        },
+        "notes": {
+          "rightsRestrictionsCommitments": {
+            "ownedFree": "1640.00",
+            "ownedRestricted": "0.00",
+            "heldForOthers": "0.00",
+            "owedForFundsHeld": "0.00",
+            "futureDelivery": "0.00"
+          },
+          "externalSupport": {
+            "cashContributions": [],
+            "obligationsSettled": [],
+            "freeResources": []
+          },
+          "capacity": [
+            {
+              "account": "1200",
+              "seriesId": "0xca2daa55d7418048377f5f921921b2cf2d5a8d3bb7c9f17ddaf6db09caa98c5d",
+              "opening": "0",
+              "acquired": "1000",
+              "consumed": "400",
+              "released": "0",
+              "adjusted": "0",
+              "closing": "600",
+              "carryingAmountOfAccount": "40.00"
+            }
+          ],
+          "measurementGaps": [],
+          "coverage": null,
+          "consolidation": null
+        },
+        "indicators": {
+          "freeLiquidFunds": "100.00",
+          "operatingNetCash": "-100.00",
+          "runwayPeriods": "1.00",
+          "externalSupport": {
+            "cash": "0.00",
+            "nonCash": "0.00",
+            "freeResources": 0
+          },
+          "coverage": "8.3333",
+          "note": "Ratios are omitted when a denominator is zero or a measurement gap affects the period."
+        },
+        "authorization": {
+          "kind": "definition-controller",
+          "document": "atb:authorization:example:agent-x"
+        }
+      }
+    }
+  ],
+  "violations": []
+}
