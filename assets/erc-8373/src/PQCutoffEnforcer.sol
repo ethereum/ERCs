@@ -370,12 +370,13 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
         // that signal outranks the consumer's cutoff, so a post-revocation artifact is refused
         // even when it falls on the classical-only side.
         (bytes32 binding, PQReason reason) = _resolve(anchorTime);
+        uint64 cEff = _effectiveCutoff(anchorTime);
 
         if (binding == bytes32(0)) {
             // Only the back catalogue is admitted, and only before the cutoff. The other four
             // refuse, two of them determinately and two because nothing could be established.
             if (reason == PQReason.PreBaseline) {
-                return anchorTime < cutoff
+                return anchorTime < cEff
                     ? (PQDecision.Admit, PQEvidence.Verified, reason, PQRule.PreBaselineLegacyAdmit)
                     : (PQDecision.Refuse, PQEvidence.Refuted, reason, PQRule.PostCutoffNoValidCompanion);
             }
@@ -402,7 +403,7 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
         }
 
         // "proven anchored before the consumer's cutoff". Strictly before.
-        if (anchorTime < cutoff) {
+        if (anchorTime < cEff) {
             return (PQDecision.Admit, PQEvidence.Verified, reason, PQRule.AnchoredBeforeCutoff);
         }
 
@@ -435,6 +436,23 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
         emit ArtifactSettled(
             artifactContentAddress, inForceBindingAt(anchorTime), decision, evidence, reason, rule, anchorTime
         );
+    }
+
+    // ── Profile ──────────────────────────────────────────────────────────────
+
+    /// @notice The enforcement profile this consumer applies, fixed by its deployment.
+    function profile() public pure virtual returns (string memory) {
+        return "pq_key_binding.v1";
+    }
+
+    /// @notice The cutoff this consumer applies to an artifact anchored at `anchorTime`.
+    /// @dev    Under `pq_key_binding.v1` it is `cutoff` for every artifact.
+    function effectiveCutoffAt(uint64 anchorTime) external view returns (uint64) {
+        return _effectiveCutoff(anchorTime);
+    }
+
+    function _effectiveCutoff(uint64) internal view virtual returns (uint64) {
+        return cutoff;
     }
 
     // ── ERC-165 ──────────────────────────────────────────────────────────────
