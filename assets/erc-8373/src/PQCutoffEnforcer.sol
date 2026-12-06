@@ -27,6 +27,8 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
         uint64 revokedAt; // 0 while live
         bool terminal;
         bool malformed; // activation precedes its own anchor, which cannot reopen the past
+        bool holderDeclared; // the statement carries `holder_cutoff`
+        uint64 holderCutoff; // its value; read only by the pq_key_binding.v2 profile
         bytes pqPubkey;
     }
 
@@ -114,6 +116,22 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
         bool activationDeclared,
         uint64 declaredActivation
     ) public {
+        registerBindingWithHolderDate(contentAddress, predecessor, pqPubkey, activationDeclared, declaredActivation, false, 0);
+    }
+
+    /// @notice Admit a binding that may declare `holder_cutoff`.
+    /// @dev    The holder date is a statement member, so it is supplied with the binding and never
+    ///         changed afterwards. This contract stores it and does not read it: under
+    ///         `pq_key_binding.v1` it is opaque to enforcement. `PQCutoffEnforcerV2` reads it.
+    function registerBindingWithHolderDate(
+        bytes32 contentAddress,
+        bytes32 predecessor,
+        bytes calldata pqPubkey,
+        bool activationDeclared,
+        uint64 declaredActivation,
+        bool holderDeclared,
+        uint64 holderCutoff
+    ) public {
         if (_indexPlusOne[contentAddress] != 0) revert AlreadyRegistered(contentAddress);
 
         uint64 anchorTime = anchorRegistry.anchorTimeOf(contentAddress);
@@ -179,6 +197,8 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
                 revokedAt: 0,
                 terminal: false,
                 malformed: malformed,
+                holderDeclared: holderDeclared,
+                holderCutoff: holderCutoff,
                 pqPubkey: pqPubkey
             })
         );
