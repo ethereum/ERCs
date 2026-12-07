@@ -118,15 +118,16 @@ library ASFEvaluation {
         expired = b.validUntil != 0 && block.timestamp >= b.validUntil;
     }
 
-    /// @dev The set of a suspended record (Section 8.1). The adopter's own suspension: its set. A record an
-    ///      intervener's suspension started: while it is held, the union of the suspensions of the interveners that
-    ///      hold it (an intervener holds the record while its stop has not been lifted since its suspension was
-    ///      recorded into the record after the record's last start), `held` true; once none holds it, the set of the
-    ///      last one to withdraw, which stays until the record is resumed or started afresh.
+    /// @dev The set of a suspended record (Section 8.1): the adopter's share, the union of the adopter's own
+    ///      suspensions of the record since it was last Active, together with, on a record an intervener's suspension
+    ///      started, the union of the suspensions of the interveners that hold it while any does (an intervener holds
+    ///      the record while its stop has not been lifted since its suspension was recorded into the record after the
+    ///      record's last start), `held` true, and once none holds it, the set of the last one to withdraw, which
+    ///      stays until the record is resumed or started afresh.
     function recordSet(T.Store storage s, bytes32 bindingId, T.Binding storage b)
         internal view returns (uint8 set, bool held)
     {
-        if (b.suspendedBy == b.adopter) return (b.restrictions, false);
+        if (b.suspendedBy == b.adopter) return (s.adopterShares[bindingId], false);
         uint256 start = s.recordStarts[bindingId];
         T.Intervener[] storage list = s.interveners[bindingId];
         uint64 lastSeq;
@@ -148,6 +149,7 @@ library ASFEvaluation {
             }
         }
         if (!held) set = lastSeq != 0 ? lastSet : b.restrictions;
+        set |= s.adopterShares[bindingId];
     }
 
     /// @dev Whether `account` holds the suspended record, and the set of its suspensions of it since its last start.
