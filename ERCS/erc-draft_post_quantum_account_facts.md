@@ -129,6 +129,8 @@ lists empty. It rotates its key inside `validateUserOp`, binding the next commit
 signature that is accepted always moves the account to a key that has never signed. It is deployed through a clone
 factory at the same address on chain ids 1 and 4663 (implementation `0x11144A74a6da66ABfF3D10Ea3A2908356a8Ff13B`,
 factory `0x76A31bEE8Ce462911f05a4828f09D3fEa4313F92`), with source verified as an exact match on Sourcify for both chains.
+Its wallet sends operations without a paymaster and carries `handleOps` itself, so an operation that does not land is
+resent unchanged; it does not cover the stranded case above.
 
 ## Security Considerations
 
@@ -140,6 +142,13 @@ factory `0x76A31bEE8Ce462911f05a4828f09D3fEa4313F92`), with source verified as a
 - **Pending operations.** Between signing and inclusion, a one-time signature is public in the mempool. Because the
   signed message binds the next commitment and the whole operation, a relayer can only include it or drop it; it cannot
   change it or reuse the key.
+- **Stranded operations.** An operation can be signed and then never pass validation, for example when a paymaster's
+  `validUntil` passes before inclusion: the EntryPoint reverts the whole bundle, so the rotation does not stick, the
+  index does not move, and the old signature is already public. Resending that same operation is safe; signing any
+  different operation with that key is reuse. An account with a single one-time key per commitment and no other
+  authority then cannot move again. Accounts that accept sponsored or otherwise expiring operations should commit to a
+  small Merkle root of one-time keys (`pqKeyCommitment` already allows this), so a dead operation costs one leaf, and
+  clients should mark a leaf as spent once its signature has left the client.
 - **Proxies.** For a proxy, the proxy's admin belongs in `upgradeAuthorities`, not only the implementation's.
 - **Delegated EOAs ([EIP-7702](./eip-7702.md)).** An EOA with delegated code keeps its ECDSA key, which can always send directly or re-delegate.
   Implementer rule 5 puts its own address in `classicalAuthorities`, and tracker step 1 labels it classical from its
