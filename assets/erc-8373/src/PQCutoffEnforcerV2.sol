@@ -42,13 +42,13 @@ contract PQCutoffEnforcerV2 is PQCutoffEnforcer {
     ///      creates it, so it reaches only artifacts anchored at or after that statement. With no
     ///      anchored binding on record at `t` the artifact is pre_baseline: the earliest-anchored
     ///      binding is read for that classification only, unrevoked and with its anchor as B, and
-    ///      since its anchor is after `t` that is always pre_baseline.
+    ///      since its anchor is after `t` that is always pre_baseline. Nothing on record leaves
+    ///      `earliestActivation` at its maximum, which is that case.
     function _resolve(uint64 t) internal view override returns (bytes32, PQReason) {
         if (!chainLoaded) return (bytes32(0), PQReason.ChainUnavailable);
         if (_chain.length == 0) return (bytes32(0), PQReason.NoBindingsInChain);
 
         bool anyAnchored;
-        uint256 onRecord;
         uint64 earliestActivation = type(uint64).max;
         for (uint256 i = 0; i < _chain.length; i++) {
             Binding storage b = _chain[i];
@@ -59,12 +59,11 @@ contract PQCutoffEnforcerV2 is PQCutoffEnforcer {
             if (b.revokedAt != 0 && b.revokedAt <= t && b.revokedAt < b.activatedAt) {
                 return (bytes32(0), PQReason.ChainMalformed);
             }
-            onRecord++;
             if (b.activatedAt < earliestActivation) earliestActivation = b.activatedAt;
         }
 
         if (!anyAnchored) return (bytes32(0), PQReason.BindingAnchorUnavailable);
-        if (onRecord == 0 || t < earliestActivation) return (bytes32(0), PQReason.PreBaseline);
+        if (t < earliestActivation) return (bytes32(0), PQReason.PreBaseline);
 
         for (uint256 i = _chain.length; i > 0; i--) {
             Binding storage b = _chain[i - 1];
