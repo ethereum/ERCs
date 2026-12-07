@@ -83,18 +83,23 @@ MUST return `true` from `supportsInterface` for it.
 4. Each scheme identifier is a string naming the scheme, hash and parameters, for example
    `WOTS-keccak256-w16-n32`, `FORS+C-keccak256-k26-a5`, `SLH-DSA-SHA2-128s` or `ML-DSA-44`. Identifiers are case
    sensitive and MUST NOT name a scheme the account does not verify.
+5. An account whose runtime code is an [EIP-7702](./eip-7702.md) delegation designator (`0xef0100 || address`)
+   MUST include its own address in `classicalAuthorities`, whatever the delegate verifies: the EOA's ECDSA key can
+   always send directly or sign a new authorization.
 
 ### Tracker procedure
 
 A tracker, wallet or explorer labels an account at a stated block by running these steps in order and stopping at
 the first that applies:
 
-1. The account does not answer `supportsInterface` for this interface: **not stated**.
-2. `classicalAuthorities` is not empty: **classical**. An ECDSA key alone can move the funds.
-3. `upgradeAuthorities` contains any address other than the account itself: **upgradeable by others**. Name them.
-4. `classicalCosigners` is not empty: **hybrid**. Both an ECDSA and a post-quantum signature are needed; a quantum
+1. The account's runtime code is an EIP-7702 delegation designator (`0xef0100 || address`): **classical**, whatever
+   the functions return. The EOA key can always act; this step reads the code, so a delegate cannot answer it away.
+2. The account does not answer `supportsInterface` for this interface: **not stated**.
+3. `classicalAuthorities` is not empty: **classical**. An ECDSA key alone can move the funds.
+4. `upgradeAuthorities` contains any address other than the account itself: **upgradeable by others**. Name them.
+5. `classicalCosigners` is not empty: **hybrid**. Both an ECDSA and a post-quantum signature are needed; a quantum
    attacker cannot act alone, but the account still has an on-chain ECDSA footprint.
-5. Otherwise: **post-quantum only**, with the scheme from `pqScheme`.
+6. Otherwise: **post-quantum only**, with the scheme from `pqScheme`.
 
 The answers are claims made by the account's code. A tracker that gives a label SHOULD also check the runtime code
 (or the implementation behind a proxy) against implementations it has reviewed, and MUST say when it has not.
@@ -136,8 +141,9 @@ factory `0x76A31bEE8Ce462911f05a4828f09D3fEa4313F92`), with source verified as a
   signed message binds the next commitment and the whole operation, a relayer can only include it or drop it; it cannot
   change it or reuse the key.
 - **Proxies.** For a proxy, the proxy's admin belongs in `upgradeAuthorities`, not only the implementation's.
-- **Delegated EOAs ([EIP-7702](./eip-7702.md)).** An EOA with delegated code keeps its ECDSA key, which can always re-delegate. Rule 1
-  therefore puts its own address in `classicalAuthorities`.
+- **Delegated EOAs ([EIP-7702](./eip-7702.md)).** An EOA with delegated code keeps its ECDSA key, which can always send directly or re-delegate.
+  Implementer rule 5 puts its own address in `classicalAuthorities`, and tracker step 1 labels it classical from its
+  code alone, so a delegate to a post-quantum validator cannot read as post-quantum only.
 
 ## Copyright
 
