@@ -278,7 +278,7 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
     ///         first admits the back catalogue and the second refuses it even before the cutoff.
     ///         Returning bytes32(0) for both, which this contract used to do, is exactly that
     ///         collapse.
-    function _resolve(uint64 anchorTime) internal view returns (bytes32 binding, PQReason reason) {
+    function _resolve(uint64 anchorTime) internal view virtual returns (bytes32 binding, PQReason reason) {
         if (!chainLoaded) return (bytes32(0), PQReason.ChainUnavailable);
         if (_chain.length == 0) return (bytes32(0), PQReason.NoBindingsInChain);
 
