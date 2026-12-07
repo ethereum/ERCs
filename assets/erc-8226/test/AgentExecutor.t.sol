@@ -58,7 +58,9 @@ contract AgentExecutorTest is Test {
         actions[1].constraints[0] =
             IAgentMandate.Constraint(0, IAgentMandate.Check.EQUALS, bytes32(uint256(uint160(spender))));
         IAgentMandate.Limit[] memory limits = new IAgentMandate.Limit[](1);
-        limits[0] = IAgentMandate.Limit(address(token), IAgentMandate.Direction.OUTFLOW, 1000, 1500, 0);
+        limits[0] = IAgentMandate.Limit(
+            address(token), IAgentMandate.Direction.OUTFLOW, 0, 1000, type(uint256).max, 0, 0, 1500, 0
+        );
         IAgentMandate.GrantMandateParams memory params = IAgentMandate.GrantMandateParams({
             agent: agent,
             validFrom: 0,
@@ -153,8 +155,11 @@ contract AgentExecutorTest is Test {
         IAgentMandate.Action[] memory actions = new IAgentMandate.Action[](1);
         actions[0].action = bytes32(DEPOSIT);
         IAgentMandate.Limit[] memory limits = new IAgentMandate.Limit[](2);
-        limits[0] = IAgentMandate.Limit(address(token), IAgentMandate.Direction.OUTFLOW, 2, 10, 0);
-        limits[1] = IAgentMandate.Limit(address(tokenB), IAgentMandate.Direction.OUTFLOW, 20, 100, 0);
+        limits[0] =
+            IAgentMandate.Limit(address(token), IAgentMandate.Direction.OUTFLOW, 0, 2, type(uint256).max, 0, 0, 10, 0);
+        limits[1] = IAgentMandate.Limit(
+            address(tokenB), IAgentMandate.Direction.OUTFLOW, 0, 20, type(uint256).max, 0, 0, 100, 0
+        );
         IAgentMandate.GrantMandateParams memory params = IAgentMandate.GrantMandateParams({
             agent: agent,
             validFrom: 0,
@@ -196,8 +201,11 @@ contract AgentExecutorTest is Test {
         IAgentMandate.Action[] memory actions = new IAgentMandate.Action[](1);
         actions[0].action = bytes32(IERC20.transferFrom.selector);
         IAgentMandate.Limit[] memory limits = new IAgentMandate.Limit[](2);
-        limits[0] = IAgentMandate.Limit(address(token), IAgentMandate.Direction.OUTFLOW, 0, 0, 0);
-        limits[1] = IAgentMandate.Limit(address(token), IAgentMandate.Direction.INFLOW, 500, 800, 0);
+        limits[0] =
+            IAgentMandate.Limit(address(token), IAgentMandate.Direction.OUTFLOW, 0, 0, type(uint256).max, 0, 0, 0, 0);
+        limits[1] = IAgentMandate.Limit(
+            address(token), IAgentMandate.Direction.INFLOW, 0, 500, type(uint256).max, 0, 0, 800, 0
+        );
         IAgentMandate.GrantMandateParams memory params = IAgentMandate.GrantMandateParams({
             agent: agent,
             validFrom: 0,

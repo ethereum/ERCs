@@ -55,17 +55,20 @@ contract AgentMandateTest is Test {
     bytes32 constant OTHER_ACTION = bytes32(uint256(0xdead));
 
     bytes32 constant GRANT_TYPEHASH = keccak256(
-        "GrantMandate(address agent,uint48 validFrom,uint48 validUntil,address principal,address complianceProvider,bytes32 identityRef,address target,Action[] actions,Limit[] limits,bytes32 metadata,uint256 nonce,uint256 deadline)Action(bytes32 action,Constraint[] constraints)Constraint(uint8 index,uint8 check,bytes32 value)Limit(address asset,uint8 direction,uint256 maxTransactionValue,uint256 maxCumulativeValue,uint256 cumulativeUsed)"
+        "GrantMandate(address agent,uint48 validFrom,uint48 validUntil,address principal,address complianceProvider,bytes32 identityRef,address target,Action[] actions,Limit[] limits,bytes32 metadata,uint256 nonce,uint256 deadline)Action(bytes32 action,Constraint[] constraints)Constraint(uint8 index,uint8 check,bytes32 value)Limit(address asset,uint8 direction,uint48 refillPeriod,uint256 maxTransactionValue,uint256 capacity,uint256 refillAmount,uint256 available,uint256 maxCumulativeValue,uint256 cumulativeUsed)"
     );
     bytes32 constant ACTION_TYPEHASH =
         keccak256("Action(bytes32 action,Constraint[] constraints)Constraint(uint8 index,uint8 check,bytes32 value)");
     bytes32 constant LIMIT_TYPEHASH = keccak256(
-        "Limit(address asset,uint8 direction,uint256 maxTransactionValue,uint256 maxCumulativeValue,uint256 cumulativeUsed)"
+        "Limit(address asset,uint8 direction,uint48 refillPeriod,uint256 maxTransactionValue,uint256 capacity,uint256 refillAmount,uint256 available,uint256 maxCumulativeValue,uint256 cumulativeUsed)"
     );
     bytes32 constant REVOKE_TYPEHASH =
         keccak256("RevokeMandate(address agent,address principal,address target,uint256 nonce,uint256 deadline)");
     bytes32 constant EXTEND_TYPEHASH = keccak256(
         "ExtendMandate(address agent,address principal,address target,uint48 newValidUntil,uint256 nonce,uint256 deadline)"
+    );
+    bytes32 constant UPDATE_RATE_LIMIT_TYPEHASH = keccak256(
+        "UpdateRateLimit(address agent,address principal,address target,address asset,uint8 direction,uint256 capacity,uint256 refillAmount,uint48 refillPeriod,uint256 nonce,uint256 deadline)"
     );
     bytes32 constant SETOP_TYPEHASH =
         keccak256("SetOperator(address principal,address operator,bool approved,uint256 nonce,uint256 deadline)");
@@ -89,7 +92,9 @@ contract AgentMandateTest is Test {
         IAgentMandate.Action[] memory actions = new IAgentMandate.Action[](1);
         actions[0].action = ACTION;
         IAgentMandate.Limit[] memory limits = new IAgentMandate.Limit[](1);
-        limits[0] = IAgentMandate.Limit(address(token), IAgentMandate.Direction.OUTFLOW, 1000, 1500, 0);
+        limits[0] = IAgentMandate.Limit(
+            address(token), IAgentMandate.Direction.OUTFLOW, 0, 1000, type(uint256).max, 0, 0, 1500, 0
+        );
         params = IAgentMandate.GrantMandateParams({
             agent: agent,
             validFrom: 0,
@@ -133,7 +138,11 @@ contract AgentMandateTest is Test {
                         LIMIT_TYPEHASH,
                         limit.asset,
                         uint8(limit.direction),
+                        limit.refillPeriod,
                         limit.maxTransactionValue,
+                        limit.capacity,
+                        limit.refillAmount,
+                        limit.available,
                         limit.maxCumulativeValue,
                         limit.cumulativeUsed
                     )
@@ -758,6 +767,182 @@ contract AgentMandateTest is Test {
         assertEq(mandate.getLimits(agent, principal, address(token))[0].cumulativeUsed, huge);
     }
 
+    function test_RateLimitedThenRefills() public {
+        IAgentMandate.GrantMandateParams memory params = _params();
+        params.limits[0].capacity = 1000;
+        params.limits[0].refillAmount = 1000;
+        params.limits[0].refillPeriod = 1 days;
+        params.limits[0].available = 1000;
+        params.limits[0].maxCumulativeValue = type(uint256).max;
+        vm.prank(principal);
+        mandate.grantMandate(params, "");
+
+        IAgentMandate.Flow[] memory flows = new IAgentMandate.Flow[](1);
+        flows[0] = IAgentMandate.Flow(address(token), IAgentMandate.Direction.OUTFLOW, 1000);
+        vm.prank(principal);
+        mandate.recordExecution(agent, principal, address(token), ACTION, "", flows);
+
+        flows[0].amount = 100;
+        (bool ok, IAgentMandate.MandateReason reason) =
+            mandate.canExecute(agent, principal, address(token), ACTION, "", flows);
+        assertFalse(ok);
+        assertEq(uint8(reason), uint8(IAgentMandate.MandateReason.RATE_LIMITED));
+
+        vm.warp(block.timestamp + 6 hours);
+        assertEq(mandate.getLimits(agent, principal, address(token))[0].available, 250);
+        flows[0].amount = 250;
+        vm.prank(principal);
+        mandate.recordExecution(agent, principal, address(token), ACTION, "", flows);
+        assertEq(mandate.getLimits(agent, principal, address(token))[0].available, 0);
+    }
+
+    function test_HugeRefillDoesNotOverflow() public {
+        IAgentMandate.GrantMandateParams memory params = _params();
+        params.limits[0].capacity = 1000;
+        params.limits[0].refillAmount = type(uint256).max;
+        params.limits[0].refillPeriod = 1 days;
+        params.validUntil = uint48(block.timestamp + 3 days);
+        vm.prank(principal);
+        mandate.grantMandate(params, "");
+
+        vm.warp(block.timestamp + 2 days);
+        IAgentMandate.Flow[] memory flows = new IAgentMandate.Flow[](1);
+        flows[0] = IAgentMandate.Flow(address(token), IAgentMandate.Direction.OUTFLOW, 1000);
+        (bool ok,) = mandate.canExecute(agent, principal, address(token), ACTION, "", flows);
+        assertTrue(ok);
+        assertEq(mandate.getLimits(agent, principal, address(token))[0].available, 1000);
+    }
+
+    function test_GrantRevertsAvailableAboveCapacity() public {
+        IAgentMandate.GrantMandateParams memory params = _params();
+        params.limits[0].capacity = 100;
+        params.limits[0].available = 101;
+        vm.prank(principal);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                AgentMandate.AvailableAboveCapacity.selector, address(token), IAgentMandate.Direction.OUTFLOW
+            )
+        );
+        mandate.grantMandate(params, "");
+    }
+
+    function test_SmallRateKeepsFractionalRefill() public {
+        IAgentMandate.GrantMandateParams memory params = _params();
+        params.limits[0].capacity = 2;
+        params.limits[0].refillAmount = 2;
+        params.limits[0].refillPeriod = 1 days;
+        params.limits[0].available = 2;
+        vm.prank(principal);
+        mandate.grantMandate(params, "");
+
+        uint256 start = block.timestamp;
+        IAgentMandate.Flow[] memory flows = new IAgentMandate.Flow[](1);
+        flows[0] = IAgentMandate.Flow(address(token), IAgentMandate.Direction.OUTFLOW, 1);
+        vm.prank(principal);
+        mandate.recordExecution(agent, principal, address(token), ACTION, "", flows);
+        vm.warp(start + 6 hours);
+        vm.prank(principal);
+        mandate.recordExecution(agent, principal, address(token), ACTION, "", flows);
+
+        vm.warp(start + 12 hours);
+        assertEq(mandate.getLimits(agent, principal, address(token))[0].available, 1);
+    }
+
+    function test_UpdateRateLimitBySignature() public {
+        IAgentMandate.GrantMandateParams memory params = _params();
+        params.limits[0].capacity = 1000;
+        params.limits[0].refillAmount = 1000;
+        params.limits[0].refillPeriod = 1 days;
+        params.limits[0].maxCumulativeValue = type(uint256).max;
+        vm.prank(principal);
+        mandate.grantMandate(params, "");
+
+        vm.warp(block.timestamp + 6 hours);
+        IAgentMandate.UpdateRateLimitParams memory update = IAgentMandate.UpdateRateLimitParams({
+            agent: agent,
+            principal: principal,
+            target: address(token),
+            asset: address(token),
+            direction: IAgentMandate.Direction.OUTFLOW,
+            capacity: 2000,
+            refillAmount: 4000,
+            refillPeriod: 1 days,
+            deadline: block.timestamp + 1 hours
+        });
+        bytes memory signature = _sign(
+            principalPk,
+            keccak256(
+                abi.encode(
+                    UPDATE_RATE_LIMIT_TYPEHASH,
+                    update.agent,
+                    update.principal,
+                    update.target,
+                    update.asset,
+                    uint8(update.direction),
+                    update.capacity,
+                    update.refillAmount,
+                    update.refillPeriod,
+                    mandate.nonces(principal),
+                    update.deadline
+                )
+            )
+        );
+        vm.prank(relayer);
+        mandate.updateRateLimit(update, signature);
+        assertEq(mandate.getLimits(agent, principal, address(token))[0].available, 250);
+
+        vm.warp(block.timestamp + 6 hours);
+        assertEq(mandate.getLimits(agent, principal, address(token))[0].available, 1250);
+
+        update.capacity = 500;
+        vm.prank(principal);
+        mandate.updateRateLimit(update, "");
+        assertEq(mandate.getLimits(agent, principal, address(token))[0].available, 500);
+    }
+
+    function test_UpdateRateLimitStartsFullWhenUnchecked() public {
+        _grant();
+        IAgentMandate.UpdateRateLimitParams memory update = IAgentMandate.UpdateRateLimitParams({
+            agent: agent,
+            principal: principal,
+            target: address(token),
+            asset: address(token),
+            direction: IAgentMandate.Direction.OUTFLOW,
+            capacity: 300,
+            refillAmount: 0,
+            refillPeriod: 0,
+            deadline: 0
+        });
+        vm.prank(principal);
+        mandate.updateRateLimit(update, "");
+        assertEq(mandate.getLimits(agent, principal, address(token))[0].available, 300);
+
+        IAgentMandate.Flow[] memory flows = new IAgentMandate.Flow[](1);
+        flows[0] = IAgentMandate.Flow(address(token), IAgentMandate.Direction.OUTFLOW, 301);
+        (, IAgentMandate.MandateReason reason) = mandate.canExecute(agent, principal, address(token), ACTION, "", flows);
+        assertEq(uint8(reason), uint8(IAgentMandate.MandateReason.RATE_LIMITED));
+    }
+
+    function test_UpdateRateLimitRevertsNoLimit() public {
+        _grant();
+        IAgentMandate.UpdateRateLimitParams memory update = IAgentMandate.UpdateRateLimitParams({
+            agent: agent,
+            principal: principal,
+            target: address(token),
+            asset: address(token),
+            direction: IAgentMandate.Direction.INFLOW,
+            capacity: 300,
+            refillAmount: 0,
+            refillPeriod: 0,
+            deadline: 0
+        });
+        vm.prank(principal);
+        vm.expectRevert(
+            abi.encodeWithSelector(AgentMandate.NoLimit.selector, address(token), IAgentMandate.Direction.INFLOW)
+        );
+        mandate.updateRateLimit(update, "");
+    }
+
     function test_CanExecuteOtherAssetIsNonexistent() public {
         IAgentMandate.Flow[] memory flows = new IAgentMandate.Flow[](1);
         _grant();
@@ -772,8 +957,12 @@ contract AgentMandateTest is Test {
         uRWA20 tokenB = new uRWA20("Regulated B", "RWB", admin);
         IAgentMandate.GrantMandateParams memory params = _params();
         params.limits = new IAgentMandate.Limit[](2);
-        params.limits[0] = IAgentMandate.Limit(address(token), IAgentMandate.Direction.OUTFLOW, 1000, 1500, 0);
-        params.limits[1] = IAgentMandate.Limit(address(tokenB), IAgentMandate.Direction.OUTFLOW, 10, 15, 0);
+        params.limits[0] = IAgentMandate.Limit(
+            address(token), IAgentMandate.Direction.OUTFLOW, 0, 1000, type(uint256).max, 0, 0, 1500, 0
+        );
+        params.limits[1] = IAgentMandate.Limit(
+            address(tokenB), IAgentMandate.Direction.OUTFLOW, 0, 10, type(uint256).max, 0, 0, 15, 0
+        );
         vm.prank(principal);
         mandate.grantMandate(params, "");
 
