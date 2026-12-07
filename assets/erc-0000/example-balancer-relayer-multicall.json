@@ -25,7 +25,7 @@
                 "intent": "Execute batch",
                 "fields": [
                     {
-                        "path": "data[]",
+                        "path": "data.[]",
                         "label": "Batched relayer action",
                         "format": "calldata",
                         "params": {
