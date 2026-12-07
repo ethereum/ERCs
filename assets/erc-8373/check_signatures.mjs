@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 // pq_key_binding.v1/signatures: reproduce the signature fixtures, their negative controls, and the
 // negative cases that pin each rule of the Signature verification subsection.
+// Companion route (#2332): one real companion over a Nostr event id, key from the binding in force at the anchor.
 //
 // Contract: FIPS 204 / FIPS 205 pure mode, empty context, message = the 32 raw bytes named by each
 // case. The message is RECOMPUTED here, from the statement (direct route) or the carrier
@@ -24,8 +25,11 @@ const PREHASH = { sha256, sha512 };
 const hex = (h) => Uint8Array.from(Buffer.from(h, 'hex'));
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 const flip = (b) => { const c = Uint8Array.from(b); c[0] ^= 1; return c; };
-// JCS (RFC 8785) for the flat statements these fixtures cover: sorted keys, compact, literal UTF-8.
-const jcs = (o) => '{' + Object.keys(o).sort().map((k) => JSON.stringify(k) + ':' + JSON.stringify(o[k])).join(',') + '}';
+// JCS (RFC 8785) for the statements these fixtures cover: sorted keys at every depth, compact, literal UTF-8.
+// Recursive since the companion's binding nests `subject`; for the flat statements the output is unchanged.
+const jcs = (o) => Array.isArray(o) ? '[' + o.map(jcs).join(',') + ']'
+  : (o !== null && typeof o === 'object') ? '{' + Object.keys(o).sort().map((k) => JSON.stringify(k) + ':' + jcs(o[k])).join(',') + '}'
+  : JSON.stringify(o);
 // NIP-01: the id is recomputed from the full preimage; a supplied `id` member is never read.
 const eventId = (c) => sha(JSON.stringify([0, c.pubkey, c.created_at, c.kind_number, c.tags, c.content]));
 
@@ -49,7 +53,7 @@ const fx = JSON.parse(fs.readFileSync(process.argv[2] || 'pq-key-binding-v1.sign
 
 // Authenticated bindings the roles resolve against, by recomputed content-address.
 const BINDINGS = new Map();
-for (const s of [...(fx.bindings || []).map((b) => b.statement), ...fx.cases.map((c) => c.statement)]) BINDINGS.set(sha(jcs(s)), s);
+for (const s of [...(fx.bindings || []).map((b) => b.statement), ...fx.cases.map((c) => c.statement)].filter(Boolean)) BINDINGS.set(sha(jcs(s)), s);
 
 // Role → key, from the authenticated binding the role names (Signature verification, Roles and keys).
 function roleKey(c) {
@@ -64,6 +68,10 @@ function roleKey(c) {
       const t = BINDINGS.get(c.statement.revokes_content_address);
       return t ? { key: t.pq_pubkey } : { fail: 'unverifiable: revoked binding not available' };
     }
+    case 'in_force_binding': {   // companion: the pq_pubkey of the binding in force at the artifact's anchor time (resolved by the cutoff rule)
+      const b = BINDINGS.get(c.in_force_content_address);
+      return b ? { key: b.pq_pubkey } : { fail: 'unverifiable: in-force binding not available' };
+    }
     default: return { fail: `refuted: unknown role ${c.by}` };
   }
 }
@@ -74,7 +82,7 @@ function evaluate(c) {
   const checks = [];
   const alg = ALG[c.algorithm];
   if (!alg) return { result: `refuted: unknown algorithm ${c.algorithm}`, checks };
-  const statementCA = sha(jcs(c.statement));
+  const statementCA = c.statement ? sha(jcs(c.statement)) : null;
   let msgHex;
   if (c.route === 'direct') {
     msgHex = statementCA;
@@ -85,6 +93,11 @@ function evaluate(c) {
     let schnorrOk = false;
     try { schnorrOk = schnorr.verify(hex(c.carrier.sig), hex(msgHex), hex(c.carrier.pubkey)); } catch { schnorrOk = false; }
     if (!schnorrOk) return { result: 'refuted: carrier BIP-340 signature', checks };
+  } else if (c.route === 'companion') {
+    // Companion route: the 32 raw bytes of the artifact's content-address, recomputed from the artifact, never the envelope.
+    // For a Nostr event that is the NIP-01 id from the full preimage; the 64-hex text is never the message.
+    if (!c.artifact) return { result: 'unverifiable: artifact not available', checks };
+    msgHex = eventId(c.artifact);
   } else return { result: `refuted: unknown route ${c.route}`, checks };
 
   checks.push({ declared: true, ok: msgHex === c.message_hex, label: 'declared message equals the recomputed one',
