@@ -5,28 +5,28 @@ import {ERC20} from "@openzeppelin-contracts-5/token/ERC20/ERC20.sol";
 import {ERC20Permit} from "@openzeppelin-contracts-5/token/ERC20/extensions/ERC20Permit.sol";
 import {ERC165} from "@openzeppelin-contracts-5/utils/introspection/ERC165.sol";
 import {SignatureChecker} from "@openzeppelin-contracts-5/utils/cryptography/SignatureChecker.sol";
-import {IERCProtectedReceive} from "./interfaces/IERCProtectedReceive.sol";
-import {IERCProtectedReceiveCore} from "./interfaces/IERCProtectedReceiveCore.sol";
-import {IERCProtectedReceiveOptIn} from "./interfaces/IERCProtectedReceiveOptIn.sol";
-import {IERCProtectedReceiveLevel} from "./interfaces/IERCProtectedReceiveLevel.sol";
-import {IERCProtectedReceiveSignature} from "./interfaces/IERCProtectedReceiveSignature.sol";
-import {IERCProtectedReceiveAllowlist} from "./interfaces/IERCProtectedReceiveAllowlist.sol";
-import {IERCProtectedReceiveDenylist} from "./interfaces/IERCProtectedReceiveDenylist.sol";
-import {IERCProtectedReceivePermit} from "./interfaces/IERCProtectedReceivePermit.sol";
-import {IERCProtectedReceivePermitSignerDelegate} from "./interfaces/IERCProtectedReceivePermitSignerDelegate.sol";
-import {IERCProtectedReceivePolicy} from "./interfaces/IERCProtectedReceivePolicy.sol";
-import {IReceivePolicy} from "./interfaces/IReceivePolicy.sol";
+import {IERC8516Composite} from "./interfaces/IERC8516Composite.sol";
+import {IERC8516} from "./interfaces/IERC8516.sol";
+import {IERC8516OptIn} from "./interfaces/IERC8516OptIn.sol";
+import {IERC8516ProtectionModes} from "./interfaces/IERC8516ProtectionModes.sol";
+import {IERC8516SignedProtection} from "./interfaces/IERC8516SignedProtection.sol";
+import {IERC8516Allowlist} from "./interfaces/IERC8516Allowlist.sol";
+import {IERC8516Denylist} from "./interfaces/IERC8516Denylist.sol";
+import {IERC8516OneTimeReceivePermit} from "./interfaces/IERC8516OneTimeReceivePermit.sol";
+import {IERC8516OneTimeReceivePermitDelegation} from "./interfaces/IERC8516OneTimeReceivePermitDelegation.sol";
+import {IERC8516ReceivePolicyDelegation} from "./interfaces/IERC8516ReceivePolicyDelegation.sol";
+import {IERC8516ExternalReceivePolicy} from "./interfaces/IERC8516ExternalReceivePolicy.sol";
 
 /**
  * @title ProtectedERC20
  * @notice Proof-of-concept reference ERC-20 implementation demonstrating opt-in, recipient-gated
  *         incoming transfer protection.
- * @dev Combines a per-token persistent allowlist, optional external `IReceivePolicy` delegation,
+ * @dev Combines a per-token persistent allowlist, optional external `IERC8516ExternalReceivePolicy` delegation,
  *      EIP-712 one-time receive permits (`permitReceive`), and atomic dual-permit helpers.
  *      Note: This is an illustrative example to demonstrate the ERC options and is not gas-optimized
  *      or audited for production deployment.
  */
-abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedReceive {
+abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERC8516Composite {
     /**
      * @notice Reverted when a zero address is passed where a non-zero account is required.
      * @dev Used by `setReceiveProtectionWithSignature` and `permitReceive`.
@@ -53,6 +53,15 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
         uint256 nonce;
         uint256 submissionDeadline;
         bytes signature;
+    }
+
+    /**
+     * @notice Packed delegated `permitReceive` signer and expiry (fits in one 32-byte slot).
+     * @dev Active only when `signer != address(0)` and `expiry > block.timestamp`.
+     */
+    struct ReceivePermitSigner {
+        address signer;
+        uint40 expiry;
     }
     /**
      * @notice Default `bytes32` protection level set when enabling via `setReceiveProtection(true)`.
@@ -86,7 +95,7 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
     mapping(address account => mapping(address sender => uint40)) private _receiveSenderDenylistedUntil;
     mapping(address account => address) private _policies;
     mapping(address recipient => mapping(address sender => uint256)) private _oneTimeReceiveLimits;
-    mapping(address account => address signer) private _receivePermitSigners;
+    mapping(address account => ReceivePermitSigner) private _receivePermitSigners;
     mapping(address account => mapping(uint248 wordPos => uint256)) private _receiveNonceBitmap;
     mapping(address account => uint256) private _protectionSetupNonces;
 
@@ -100,88 +109,89 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
 
     /**
      * @inheritdoc ERC165
-     * @dev Declares support for `IERCProtectedReceiveCore`, `IERCProtectedReceiveOptIn`,
-     *      `IERCProtectedReceiveLevel`, `IERCProtectedReceiveSignature`, `IERCProtectedReceiveAllowlist`,
-     *      `IERCProtectedReceiveDenylist`, `IERCProtectedReceivePermit`,
-     *      `IERCProtectedReceivePermitSignerDelegate`, `IERCProtectedReceivePolicy`, and `IERC165`.
+     * @dev Declares support for `IERC8516`, `IERC8516OptIn`,
+     *      `IERC8516ProtectionModes`, `IERC8516SignedProtection`, `IERC8516Allowlist`,
+     *      `IERC8516Denylist`, `IERC8516OneTimeReceivePermit`,
+     *      `IERC8516OneTimeReceivePermitDelegation`, `IERC8516ReceivePolicyDelegation`, and `IERC165`.
      */
     function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
-        return interfaceId == type(IERCProtectedReceiveCore).interfaceId
-            || interfaceId == type(IERCProtectedReceiveOptIn).interfaceId
-            || interfaceId == type(IERCProtectedReceiveLevel).interfaceId
-            || interfaceId == type(IERCProtectedReceiveSignature).interfaceId
-            || interfaceId == type(IERCProtectedReceiveAllowlist).interfaceId
-            || interfaceId == type(IERCProtectedReceiveDenylist).interfaceId
-            || interfaceId == type(IERCProtectedReceivePermit).interfaceId
-            || interfaceId == type(IERCProtectedReceivePermitSignerDelegate).interfaceId
-            || interfaceId == type(IERCProtectedReceivePolicy).interfaceId || super.supportsInterface(interfaceId);
+        return interfaceId == type(IERC8516).interfaceId
+            || interfaceId == type(IERC8516OptIn).interfaceId
+            || interfaceId == type(IERC8516ProtectionModes).interfaceId
+            || interfaceId == type(IERC8516SignedProtection).interfaceId
+            || interfaceId == type(IERC8516Allowlist).interfaceId
+            || interfaceId == type(IERC8516Denylist).interfaceId
+            || interfaceId == type(IERC8516OneTimeReceivePermit).interfaceId
+            || interfaceId == type(IERC8516OneTimeReceivePermitDelegation).interfaceId
+            || interfaceId == type(IERC8516ReceivePolicyDelegation).interfaceId || super.supportsInterface(interfaceId);
     }
 
     /**
-     * @inheritdoc IERCProtectedReceiveCore
+     * @inheritdoc IERC8516
      */
     function isReceiveProtected(address account) public view virtual override returns (bool) {
         return _protectionLevels[account] != bytes32(0);
     }
 
     /**
-     * @inheritdoc IERCProtectedReceiveLevel
+     * @inheritdoc IERC8516ProtectionModes
      */
     function receiveProtectionLevel(address account) public view virtual override returns (bytes32) {
         return _protectionLevels[account];
     }
 
     /**
-     * @inheritdoc IERCProtectedReceiveAllowlist
+     * @inheritdoc IERC8516Allowlist
      */
-    function receiveSenderAllowlistedUntil(address from, address to) public view virtual override returns (uint40) {
+    function receiveSenderAllowlistedUntil(address from, address to) public view virtual override returns (uint256) {
         return _receiveSenderAllowlistedUntil[to][from];
     }
 
     /**
-     * @inheritdoc IERCProtectedReceiveDenylist
+     * @inheritdoc IERC8516Denylist
      */
-    function receiveSenderDenylistedUntil(address from, address to) public view virtual override returns (uint40) {
+    function receiveSenderDenylistedUntil(address from, address to) public view virtual override returns (uint256) {
         return _receiveSenderDenylistedUntil[to][from];
     }
 
     /**
-     * @inheritdoc IERCProtectedReceivePolicy
+     * @inheritdoc IERC8516ReceivePolicyDelegation
      */
     function receivePolicy(address account) public view virtual override returns (address) {
         return _policies[account];
     }
 
     /**
-     * @inheritdoc IERCProtectedReceivePermit
+     * @inheritdoc IERC8516OneTimeReceivePermit
      */
     function oneTimeReceiveLimit(address from, address to) public view virtual override returns (uint256) {
         return _oneTimeReceiveLimits[to][from];
     }
 
     /**
-     * @inheritdoc IERCProtectedReceivePermitSignerDelegate
+     * @inheritdoc IERC8516OneTimeReceivePermitDelegation
      */
-    function receivePermitSigner(address account) public view virtual override returns (address) {
-        return _receivePermitSigners[account];
+    function receivePermitSigner(address account) public view virtual override returns (address signer, uint256 expiry) {
+        ReceivePermitSigner memory config = _receivePermitSigners[account];
+        return (config.signer, config.expiry);
     }
 
     /**
-     * @inheritdoc IERCProtectedReceivePermit
+     * @inheritdoc IERC8516OneTimeReceivePermit
      */
     function isReceiveNonceUsed(address account, uint256 nonce) public view virtual override returns (bool) {
         return (_receiveNonceBitmap[account][uint248(nonce >> 8)] & (1 << uint8(nonce))) != 0;
     }
 
     /**
-     * @inheritdoc IERCProtectedReceiveSignature
+     * @inheritdoc IERC8516SignedProtection
      */
     function receiveProtectionSetupNonces(address account) public view virtual override returns (uint256) {
         return _protectionSetupNonces[account];
     }
 
     /**
-     * @inheritdoc IERCProtectedReceiveCore
+     * @inheritdoc IERC8516
      */
     function canReceive(address from, address to, uint256 amount) public view virtual override returns (bool) {
         bytes32 level = _protectionLevels[to];
@@ -189,7 +199,7 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
             return true;
         }
         uint256 oneTimeLimit = _oneTimeReceiveLimits[to][from];
-        if (oneTimeLimit > 0 && amount <= oneTimeLimit) {
+        if (amount > 0 && oneTimeLimit > 0 && amount <= oneTimeLimit) {
             return true;
         }
         if (_receiveSenderDenylistedUntil[to][from] > block.timestamp) {
@@ -209,21 +219,21 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
     }
 
     /**
-     * @inheritdoc IERCProtectedReceiveOptIn
+     * @inheritdoc IERC8516OptIn
      */
     function setReceiveProtection(bool enabled) external virtual override {
         _setReceiveProtectionLevel(msg.sender, enabled ? DEFAULT_PROTECTION_LEVEL : bytes32(0));
     }
 
     /**
-     * @inheritdoc IERCProtectedReceiveLevel
+     * @inheritdoc IERC8516ProtectionModes
      */
     function setReceiveProtection(bytes32 protectionLevel) external virtual override {
         _setReceiveProtectionLevel(msg.sender, protectionLevel);
     }
 
     /**
-     * @inheritdoc IERCProtectedReceiveSignature
+     * @inheritdoc IERC8516SignedProtection
      */
     function setReceiveProtectionWithSignature(
         address account,
@@ -304,7 +314,7 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
     }
 
     /**
-     * @inheritdoc IERCProtectedReceivePolicy
+     * @inheritdoc IERC8516ReceivePolicyDelegation
      */
     function setReceivePolicy(address policy) external virtual override {
         _policies[msg.sender] = policy;
@@ -312,15 +322,16 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
     }
 
     /**
-     * @inheritdoc IERCProtectedReceivePermitSignerDelegate
+     * @inheritdoc IERC8516OneTimeReceivePermitDelegation
      */
-    function setReceivePermitSigner(address signer) external virtual override {
-        _receivePermitSigners[msg.sender] = signer;
-        emit ReceivePermitSignerUpdated(msg.sender, signer);
+    function setReceivePermitSigner(address signer, uint256 expiry) external virtual override {
+        uint40 packedExpiry = expiry > type(uint40).max ? type(uint40).max : uint40(expiry);
+        _receivePermitSigners[msg.sender] = ReceivePermitSigner({signer: signer, expiry: packedExpiry});
+        emit ReceivePermitSignerUpdated(msg.sender, signer, packedExpiry);
     }
 
     /**
-     * @inheritdoc IERCProtectedReceivePermit
+     * @inheritdoc IERC8516OneTimeReceivePermit
      */
     function permitReceive(
         address from,
@@ -344,8 +355,11 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
         bytes32 digest = _hashTypedDataV4(structHash);
 
         if (!SignatureChecker.isValidSignatureNow(to, digest, signature)) {
-            address delegate = _receivePermitSigners[to];
-            if (delegate == address(0) || !SignatureChecker.isValidSignatureNow(delegate, digest, signature)) {
+            ReceivePermitSigner memory delegate = _receivePermitSigners[to];
+            if (
+                delegate.signer == address(0) || delegate.expiry <= block.timestamp
+                    || !SignatureChecker.isValidSignatureNow(delegate.signer, digest, signature)
+            ) {
                 revert InvalidReceivePermitSignature(to);
             }
         }
@@ -454,7 +468,7 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
      */
     function _enforceAndConsumeReceivePermission(address from, address to, uint256 amount) internal virtual {
         uint256 oneTimeLimit = _oneTimeReceiveLimits[to][from];
-        if (oneTimeLimit > 0 && amount <= oneTimeLimit) {
+        if (amount > 0 && oneTimeLimit > 0 && amount <= oneTimeLimit) {
             _oneTimeReceiveLimits[to][from] = 0;
             return;
         }
@@ -475,9 +489,9 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
     }
 
     /**
-     * @notice Safely queries an external `IReceivePolicy` contract in fail-closed mode.
+     * @notice Safely queries an external `IERC8516ExternalReceivePolicy` contract in fail-closed mode.
      * @dev Catches reverts from untrusted or buggy policy contracts and returns `false`.
-     * @param policy The `IReceivePolicy` contract address.
+     * @param policy The `IERC8516ExternalReceivePolicy` contract address.
      * @param from The economic sender.
      * @param to The protected recipient.
      * @param amount The transfer amount.
@@ -489,7 +503,8 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
         virtual
         returns (bool)
     {
-        try IReceivePolicy(policy).canReceive(address(this), from, to, amount, _policyData(from, to, amount)) returns (
+        try IERC8516ExternalReceivePolicy(policy)
+            .validateERC8516ReceivePolicy(address(this), from, to, amount, _policyData(from, to, amount)) returns (
             bool allowed
         ) {
             return allowed;
@@ -499,7 +514,7 @@ abstract contract ProtectedERC20 is ERC20, ERC20Permit, ERC165, IERCProtectedRec
     }
 
     /**
-     * @notice Returns optional context bytes forwarded to `IReceivePolicy.canReceive`.
+     * @notice Returns optional context bytes forwarded to `IERC8516ExternalReceivePolicy.validateERC8516ReceivePolicy`.
      * @dev Returns empty bytes by default; subclasses may override to pass `msg.sender`,
      *      allowance, token-specific flags, or sender/recipient account context (e.g., tiers
      *      or compliance attributes).

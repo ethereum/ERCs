@@ -2,13 +2,13 @@
 pragma solidity ^0.8.24;
 
 /**
- * @title IERCProtectedReceiveSignature
- * @notice Optional EIP-712 signature-based protection management extension for `IERCProtectedReceiveCore`.
+ * @title IERC8516SignedProtection
+ * @notice Optional EIP-712 signature-based protection management extension for `IERC8516`.
  * @dev Enables 0-ETH accounts (such as recipient-derived one-off addresses, deployed smart contract wallets,
  *      or cold storage) to enable, update, or disable receive protection via a relayer or atomically
  *      within the same transaction as an initial deposit (`1. transfer` -> `2. setReceiveProtectionWithSignature`).
  */
-interface IERCProtectedReceiveSignature {
+interface IERC8516SignedProtection {
     /**
      * @notice Reverted when `setReceiveProtectionWithSignature` is called after `submissionDeadline`.
      * @dev Checked against `block.timestamp > submissionDeadline`.

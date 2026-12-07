@@ -3,17 +3,17 @@ pragma solidity ^0.8.24;
 
 import {EIP712} from "@openzeppelin-contracts-5/utils/cryptography/EIP712.sol";
 import {SignatureChecker} from "@openzeppelin-contracts-5/utils/cryptography/SignatureChecker.sol";
-import {IReceivePolicy} from "./interfaces/IReceivePolicy.sol";
+import {IERC8516ExternalReceivePolicy} from "./interfaces/IERC8516ExternalReceivePolicy.sol";
 
 /**
  * @title MultiTokenAllowlistPolicy
- * @notice Example `IReceivePolicy` registry supporting both on-chain allowlists and scalable
+ * @notice Example `IERC8516ExternalReceivePolicy` registry supporting both on-chain allowlists and scalable
  *         off-chain Signed Allowlist Tickets cached via EIP-1153 transient storage (`TSTORE`).
  * @dev Accounts can manage a persistent on-chain allowlist for frequent counterparties while
  *      issuing 65-byte EIP-712 tickets via a delegated `signer` for large (10,000+) sets
  *      with only a single packed storage slot (`signer` + `epoch`) per recipient.
  */
-contract MultiTokenAllowlistPolicy is IReceivePolicy, EIP712 {
+contract MultiTokenAllowlistPolicy is IERC8516ExternalReceivePolicy, EIP712 {
     /**
      * @notice Packed per-recipient ticket configuration (fits in one 32-byte storage slot).
      * @dev `signer` is the delegated key issuing tickets; `epoch` enables O(1) mass invalidation.
@@ -286,11 +286,11 @@ contract MultiTokenAllowlistPolicy is IReceivePolicy, EIP712 {
     }
 
     /**
-     * @inheritdoc IReceivePolicy
+     * @inheritdoc IERC8516ExternalReceivePolicy
      * @dev Checks persistent allowlist first, then EIP-1153 transient ticket authorization
      *      (while re-checking `_revokedTickets` in case a ticket was revoked mid-transaction).
      */
-    function canReceive(
+    function validateERC8516ReceivePolicy(
         address,
         /* token */
         address from,

@@ -2,13 +2,13 @@
 pragma solidity ^0.8.24;
 
 /**
- * @title IERCProtectedReceiveCore
+ * @title IERC8516
  * @notice Minimal required interface for opt-in, recipient-gated ERC-20 incoming transfer protection.
  * @dev Integrator-facing core (`MUST`): provides read-only inspection (`isReceiveProtected`, `canReceive`),
  *      the standard status event (`ReceiveProtectionUpdated`), and the standard revert error
  *      (`RecipientTransferNotAllowed`). Compliant tokens SHOULD also implement ERC-165 (`supportsInterface`).
  */
-interface IERCProtectedReceiveCore {
+interface IERC8516 {
     /**
      * @notice Emitted when an account's incoming transfer protection state changes.
      * @dev Fresh accounts SHOULD default to `false` (unprotected) to preserve ERC-20 backwards compatibility.

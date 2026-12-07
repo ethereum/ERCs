@@ -2,13 +2,13 @@
 pragma solidity ^0.8.24;
 
 /**
- * @title IERCProtectedReceivePermit
- * @notice Optional EIP-712 one-time receive permit extension for `IERCProtectedReceiveCore`.
+ * @title IERC8516OneTimeReceivePermit
+ * @notice Optional EIP-712 one-time receive permit extension for `IERC8516`.
  * @dev Supports both ECDSA and ERC-1271 smart contract signatures with an unordered 256-bit
  *      nonce bitmap (`wordPos = uint248(nonce >> 8)`, `bitPos = uint8(nonce)`) so concurrent
  *      permits can settle in any order. All 2-address symbols follow `(from, to)` flow order.
  */
-interface IERCProtectedReceivePermit {
+interface IERC8516OneTimeReceivePermit {
     /**
      * @notice Emitted when a one-time receive permit is registered for a `(from, to)` pair.
      * @dev Overwrites any previous unconsumed one-time limit for `(from, to)`.

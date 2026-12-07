@@ -2,14 +2,14 @@
 pragma solidity ^0.8.24;
 
 /**
- * @title IERCProtectedReceiveLevel
- * @notice Optional granular protection-level extension for `IERCProtectedReceiveCore`.
+ * @title IERC8516ProtectionModes
+ * @notice Optional granular protection-level extension for `IERC8516`.
  * @dev Allows wallets and smart accounts to configure a `bytes32` bitmask or tier
  *      (`bytes32(0)` = unprotected, `bytes32(type(uint256).max)` = default protection, all other
  *      non-zero values are implementation-defined). `isReceiveProtected(account)` MUST equal
  *      `receiveProtectionLevel(account) != bytes32(0)`.
  */
-interface IERCProtectedReceiveLevel {
+interface IERC8516ProtectionModes {
     /**
      * @notice Emitted when an account's granular `bytes32` protection level changes.
      * @dev Intended for wallet UIs to render specific protection flags or tiers.
@@ -37,3 +37,4 @@ interface IERCProtectedReceiveLevel {
      */
     function setReceiveProtection(bytes32 protectionLevel) external;
 }
+

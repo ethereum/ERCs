@@ -2,12 +2,12 @@
 pragma solidity ^0.8.24;
 
 /**
- * @title IReceivePolicy
+ * @title IERC8516ExternalReceivePolicy
  * @notice External policy interface queried by protected ERC-20 tokens to authorize incoming transfers.
  * @dev Implementations MUST be read-only (`view`) and deterministic for a given block state so that
- *      tokens can safely query them via `staticcall` inside `_update` without reentrancy risk.
+ *      tokens can safely query them via `staticcall` during transfer settlement without reentrancy risk.
  */
-interface IReceivePolicy {
+interface IERC8516ExternalReceivePolicy {
     /**
      * @notice Checks whether `to` is permitted to receive `amount` of `token` from `from`.
      * @dev Called by a protected ERC-20 token when `to` has enabled protection, no embedded one-time
@@ -22,7 +22,7 @@ interface IReceivePolicy {
      *             tiers or compliance attributes; empty bytes `""` by default).
      * @return allowed True if the incoming transfer is permitted, false otherwise.
      */
-    function canReceive(address token, address from, address to, uint256 amount, bytes calldata data)
+    function validateERC8516ReceivePolicy(address token, address from, address to, uint256 amount, bytes calldata data)
         external
         view
         returns (bool allowed);

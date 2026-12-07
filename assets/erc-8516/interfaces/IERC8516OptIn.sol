@@ -2,14 +2,14 @@
 pragma solidity ^0.8.24;
 
 /**
- * @title IERCProtectedReceiveOptIn
- * @notice Recommended self-service opt-in toggle extension for `IERCProtectedReceiveCore`.
+ * @title IERC8516OptIn
+ * @notice Recommended self-service opt-in toggle extension for `IERC8516`.
  * @dev Allows any account to enable or disable incoming transfer protection on its own address.
  */
-interface IERCProtectedReceiveOptIn {
+interface IERC8516OptIn {
     /**
      * @notice Enables or disables incoming transfer protection for `msg.sender`.
-     * @dev When `IERCProtectedReceiveLevel` is supported, sets `receiveProtectionLevel(msg.sender)`
+     * @dev When `IERC8516ProtectionModes` is supported, sets `receiveProtectionLevel(msg.sender)`
      *      to `bytes32(type(uint256).max)` when `enabled` is true (overwriting any existing non-zero
      *      level) and to `bytes32(0)` when false. Emits `ReceiveProtectionUpdated(msg.sender, enabled)`
      *      on `0 <-> non-zero` transitions.
@@ -17,3 +17,4 @@ interface IERCProtectedReceiveOptIn {
      */
     function setReceiveProtection(bool enabled) external;
 }
+
