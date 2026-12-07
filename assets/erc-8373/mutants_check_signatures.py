@@ -18,6 +18,10 @@ M = {
  'skip carrier key = classical identity': ("    if (c.carrier.pubkey !== c.statement.secp256k1_pubkey) return { result: \"refuted: carrier key is not the statement's classical identity\", checks };", ""),
  'accept a detached digest for content': ("    if (sha(c.carrier.content) !== statementCA) return", "    if (sha(c.carrier.content) !== statementCA && c.carrier.binding_digest !== statementCA) return"),
  'read a supplied event id': ("const eventId = (c) => sha(", "const eventId = (c) => c.id ?? sha("),
+ 'companion: sign the hex text of the id': ("    msgHex = eventId(c.artifact);", "    msgHex = Buffer.from(eventId(c.artifact)).toString('hex');"),
+ 'companion: trust the declared message': ("    msgHex = eventId(c.artifact);", "    msgHex = c.message_hex;"),
+ 'companion: envelope key if binding missing': ("      const b = BINDINGS.get(c.in_force_content_address);", "      const b = BINDINGS.get(c.in_force_content_address) || { pq_pubkey: c.public_key_hex };"),
+ 'companion: missing binding treated as refuted': ("      return b ? { key: b.pq_pubkey } : { fail: 'unverifiable: in-force binding not available' };", "      return b ? { key: b.pq_pubkey } : { fail: 'refuted: in-force binding not available' };"),
 }
 ok = True
 for name, (a, b) in M.items():
