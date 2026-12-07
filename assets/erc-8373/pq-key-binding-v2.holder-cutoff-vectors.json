@@ -732,7 +732,8 @@
     "decision": "REJECT",
     "C": 1000,
     "H": 500,
-    "C_eff": 500
+    "C_eff": 500,
+    "profile": "pq_key_binding.v2"
    }
   },
   {
@@ -758,7 +759,8 @@
     "decision": "ADMIT",
     "C": 1000,
     "H": null,
-    "C_eff": 1000
+    "C_eff": 1000,
+    "profile": "pq_key_binding.v2"
    }
   }
  ]
