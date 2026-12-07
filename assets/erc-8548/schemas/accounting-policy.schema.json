@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finchtech.ai/schemas/atb/accounting-policy.schema.json",
+  "title": "ATB accounting policy (Section 4.4)",
+  "type": "object",
+  "required": ["atb", "kind", "id", "unitOfAccount", "amountDecimals", "recognitionBasis", "chart", "cashScope", "measurement", "periods"],
+  "properties": {
+    "atb": {"const": "1.0"},
+    "kind": {"const": "accounting-policy"},
+    "id": {"type": "string", "pattern": "^(atb|x:[^:]+):policy:[a-z0-9-]+@[0-9]+$"},
+    "summary": {"type": "string"},
+    "unitOfAccount": {"type": "string", "description": "ISO 4217 code or CAIP-19 asset identifier; absent for quantity-only policies"},
+    "amountDecimals": {"type": "integer", "minimum": 0, "maximum": 36},
+    "recognitionBasis": {"type": "string", "enum": ["accrual", "settled"]},
+    "chart": {"type": "string"},
+    "cashScope": {"type": "object", "required": ["accounts"], "properties": {"accounts": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/accountCode"}}, "note": {"type": "string"}}},
+    "measurement": {"type": "object", "additionalProperties": {"type": "string"}},
+    "recognition": {"type": "object", "additionalProperties": {"type": "string"}},
+    "cashFlows": {"type": "object", "additionalProperties": {"type": "string"}},
+    "periods": {"type": "object", "required": ["clock", "convention"], "properties": {"clock": {"const": "UTC"}, "convention": {"const": "[start, end)"}, "cadence": {"type": "string"}}},
+    "corrections": {"type": "object", "additionalProperties": {"type": "string"}},
+    "rounding": {"type": "string"}
+  },
+  "additionalProperties": false
+}

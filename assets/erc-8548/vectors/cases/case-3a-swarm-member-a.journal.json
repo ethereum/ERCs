@@ -1,0 +1,26 @@
+{
+  "atb": "1.0",
+  "kind": "journal",
+  "case": "case-3a-swarm-member-a",
+  "title": "Acceptance case 3, member A: earns 100 from an external client and buys a verification service from member B for 30",
+  "stream": {
+    "streamId": 3,
+    "unit": {"registry": "0x0000000000000000000000000000000000008454", "unitId": 3, "version": 1, "boundaryHash": "unit:agent-a"},
+    "basis": "self",
+    "authorization": {"kind": "definition-controller", "document": "atb:authorization:example:agent-a"},
+    "measurement": "financial", "unitOfAccount": "USD", "amountDecimals": 2, "openedFrom": "2026-11-01T00:00:00Z"
+  },
+  "series": {"USDC": "eip155:11155111/erc20:0x1c7d4b196cb0c7b01d743fbc6116a902379c7238"},
+  "postings": [
+    {"ref": "c3a-p1", "period": 1, "occurredAt": "2026-11-05T00:00:00Z", "kind": "normal", "cashActivity": "operating", "memo": "External task income received",
+     "amounts": [{"account": "1000", "amount": "100.00"}, {"account": "4000", "amount": "-100.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "100000000", "crossing": "in"}],
+     "dimensions": {"counterparty": "external client"}},
+    {"ref": "c3a-p2", "period": 1, "occurredAt": "2026-11-06T00:00:00Z", "kind": "normal", "cashActivity": "operating", "memo": "Verification service bought from B and consumed",
+     "amounts": [{"account": "5020", "amount": "30.00"}, {"account": "1000", "amount": "-30.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "-30000000", "crossing": "out"}],
+     "dimensions": {"counterparty": "B", "member": "A", "intraGroup": true}}
+  ],
+  "closes": [{"period": 1, "periodEnd": "2026-12-01T00:00:00Z", "cutoff": 2, "activity": "active"}],
+  "expected": {"result": {"income": "100.00", "expenses": "30.00", "netResult": "70.00"}}
+}

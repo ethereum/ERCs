@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finchtech.ai/schemas/atb/period-close.schema.json",
+  "title": "ATB period-close document (Section 5.5)",
+  "type": "object",
+  "required": ["atb", "kind", "stream", "period", "succession", "unitVersion", "boundaryHash", "journalCutoff", "roots", "totals", "trialBalance", "quantityRegister", "statements", "notes"],
+  "properties": {
+    "atb": {"const": "1.0"},
+    "kind": {"const": "period-close"},
+    "stream": {
+      "type": "object",
+      "required": ["streamId", "unit", "basis", "measurement", "policyId", "chartId"],
+      "properties": {
+        "streamId": {"type": "string", "pattern": "^[0-9]+$"},
+        "unit": {"type": "object"},
+        "basis": {"$ref": "common.schema.json#/$defs/basis"},
+        "measurement": {"$ref": "common.schema.json#/$defs/measurement"},
+        "unitOfAccount": {"type": ["string", "null"]},
+        "amountDecimals": {"type": "integer"},
+        "policy": {"type": "string"},
+        "policyId": {"$ref": "common.schema.json#/$defs/bytes32"},
+        "chart": {"type": "string"},
+        "chartId": {"$ref": "common.schema.json#/$defs/bytes32"}
+      }
+    },
+    "period": {"type": "object", "required": ["index", "version", "start", "end", "activity"], "properties": {"index": {"type": "integer", "minimum": 1}, "version": {"type": "integer", "minimum": 1}, "start": {"type": "integer"}, "end": {"type": "integer"}, "activity": {"$ref": "common.schema.json#/$defs/periodActivity"}}},
+    "succession": {"type": "object", "required": ["prevCloseHash", "revises"], "properties": {"prevCloseHash": {"$ref": "common.schema.json#/$defs/bytes32"}, "revises": {"$ref": "common.schema.json#/$defs/bytes32"}}},
+    "unitVersion": {"type": "integer"},
+    "boundaryHash": {"$ref": "common.schema.json#/$defs/bytes32"},
+    "journalCutoff": {"type": "integer", "minimum": 0},
+    "roots": {"type": "object", "required": ["journalRoot", "trialBalanceRoot", "quantityRoot"], "properties": {"journalRoot": {"$ref": "common.schema.json#/$defs/bytes32"}, "trialBalanceRoot": {"$ref": "common.schema.json#/$defs/bytes32"}, "quantityRoot": {"$ref": "common.schema.json#/$defs/bytes32"}}},
+    "totals": {"type": "object", "required": ["postingCount", "debitTotal", "creditTotal"]},
+    "trialBalance": {"type": "array", "items": {"type": "object", "required": ["account", "opening", "debit", "credit", "closing"]}},
+    "quantityRegister": {"type": "array", "items": {"type": "object", "required": ["accountId", "seriesId", "opening", "in", "out", "mint", "burn", "adjust", "internalNet", "closing"]}},
+    "statements": {"type": "object", "required": ["position", "result", "flows", "netAssetsChange"]},
+    "notes": {"type": "object", "required": ["rightsRestrictionsCommitments", "externalSupport", "capacity", "measurementGaps"]},
+    "indicators": {"type": ["object", "null"]},
+    "authorization": {"type": ["object", "null"]},
+    "openingBridge": {"type": "array"}
+  }
+}

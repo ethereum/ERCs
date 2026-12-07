@@ -1,0 +1,266 @@
+{
+  "interfaces": {
+    "IATBRegistry": "0x986b9828",
+    "IATBJournal": "0x67aba376"
+  },
+  "chartId": "0x6d5bb82f9c9858164fb30ebbd9cfd24fab67b67824bf4a31e8f611d2132fdf5e",
+  "policyId": "0x0e9ec251a58011ed8a319392e0aa31d6b9fbff4227fe73984950b4f7be5535f1",
+  "accounts": {
+    "1000": {
+      "accountId": "0xd63087bea9f1800eed943829fc1d61e7869764805baa3259078c1caf3d4f5a48",
+      "nature": 1,
+      "class": 1,
+      "flags": 1
+    },
+    "1010": {
+      "accountId": "0x578b93b62a110a7a4f03d18a7146d78b7e4ad5f48df01b90c555649fea625487",
+      "nature": 1,
+      "class": 1,
+      "flags": 2
+    },
+    "1050": {
+      "accountId": "0x0ace5cd98f2533323fba8ba50b959372b29670c06ed74e106fbe42d8310eea29",
+      "nature": 1,
+      "class": 1,
+      "flags": 1
+    },
+    "1100": {
+      "accountId": "0xa99c74ac73db68814c67743ca327f71c96fad76a7fa02f90ad3b1b0ca0e7d053",
+      "nature": 1,
+      "class": 1,
+      "flags": 0
+    },
+    "1110": {
+      "accountId": "0x2b788c69c84726cb61a0641c648d01bc1bc6568bcab92e0e8975f165cd12fe81",
+      "nature": 1,
+      "class": 1,
+      "flags": 0
+    },
+    "1120": {
+      "accountId": "0xccaa62ece624b7c19179efe70bca6831b45dba36fd4251e9dcb4c8e2db68cc27",
+      "nature": 1,
+      "class": 1,
+      "flags": 0
+    },
+    "1150": {
+      "accountId": "0xe4c1acfd949bec3d09a0d1048051e5ecc8acb9682b3d51cd952a2b6e6d5af744",
+      "nature": 1,
+      "class": 1,
+      "flags": 4
+    },
+    "1200": {
+      "accountId": "0xf143ebd875db5acc932d30d17ee74f37312fb78552d31239499b54278f4f02e0",
+      "nature": 1,
+      "class": 1,
+      "flags": 8
+    },
+    "1210": {
+      "accountId": "0xdda0f9b2f4c04e7e13c01ef4bae268b01786e098d92c7d77dc3a9e0931e37401",
+      "nature": 1,
+      "class": 1,
+      "flags": 8
+    },
+    "1300": {
+      "accountId": "0xe9cabdbb202cc232cc1c544de7260e1a89bde120f0826e00e4281cf45b8002e5",
+      "nature": 1,
+      "class": 1,
+      "flags": 0
+    },
+    "1310": {
+      "accountId": "0x574c9b24b1330b680473d85a29c8e5ee10c43b3c92431d577a8acff668b9d6f0",
+      "nature": 1,
+      "class": 1,
+      "flags": 0
+    },
+    "1400": {
+      "accountId": "0x7fac02d34be0cf003870fc1ca20de764e3d24f4510f938a3d8c85c13150f33d3",
+      "nature": 1,
+      "class": 1,
+      "flags": 0
+    },
+    "1500": {
+      "accountId": "0x173bb80bf7ae3dde444a25d8c84de4e84891034d416e0f0ffbc56cab6043ec24",
+      "nature": 1,
+      "class": 1,
+      "flags": 2
+    },
+    "2000": {
+      "accountId": "0x5f26fc6c4709c84cf9ec7634662bbcecf472eca8f7b29360b1100a47f52006fb",
+      "nature": 2,
+      "class": 2,
+      "flags": 0
+    },
+    "2010": {
+      "accountId": "0xc775b8e904f9968499c5b9ef0b631c0a34acdb4ec2b61ad85e4b56a2a2f1d5d0",
+      "nature": 2,
+      "class": 2,
+      "flags": 0
+    },
+    "2020": {
+      "accountId": "0x7a0f912b8c87761af764aaf2a8d6c07caab7cd1eecc30f1b61d9c43b7381fcdb",
+      "nature": 2,
+      "class": 2,
+      "flags": 0
+    },
+    "2100": {
+      "accountId": "0x7bf88824a00f0f75f70426b23106e4963be537c997053bb0c20f2633123a9471",
+      "nature": 2,
+      "class": 2,
+      "flags": 0
+    },
+    "2150": {
+      "accountId": "0xc9be7da8bed12c69017945c7fabae6d76cd58eb576cc6b3754054c2443fb3440",
+      "nature": 2,
+      "class": 2,
+      "flags": 4
+    },
+    "2200": {
+      "accountId": "0x25b9c6d554a1a3b46227d895dbe5333f4b91dcb67c2c5258b20fe63fc2a6c62b",
+      "nature": 2,
+      "class": 2,
+      "flags": 0
+    },
+    "2300": {
+      "accountId": "0x128221face7165ac636c79241bcc071c00b651aee12c4977c3e09ba4d7241443",
+      "nature": 2,
+      "class": 2,
+      "flags": 0
+    },
+    "3000": {
+      "accountId": "0x151b42e7a3fce42d077a28715b19b5ab2441b302abc1ea2ca5778ad18d180660",
+      "nature": 2,
+      "class": 3,
+      "flags": 0
+    },
+    "3100": {
+      "accountId": "0xdc484bb521f7594ca98187fad61656b7fa32a9b6ab5f969768256425811ebf68",
+      "nature": 1,
+      "class": 3,
+      "flags": 0
+    },
+    "3900": {
+      "accountId": "0xc3fb65b5f68d260645520365a71630243283b78b1d607630bcd11cfeba2d3f69",
+      "nature": 2,
+      "class": 3,
+      "flags": 0
+    },
+    "4000": {
+      "accountId": "0x1304562bd04755dd756064a417d26a2394798d5f51bb567cf7e7acca6f0ab45f",
+      "nature": 2,
+      "class": 4,
+      "flags": 0
+    },
+    "4010": {
+      "accountId": "0x4b550d6e7484fa713f4f5c5bd53b45437d3271609b57977a46d9bc0ee1baea2e",
+      "nature": 2,
+      "class": 4,
+      "flags": 0
+    },
+    "4020": {
+      "accountId": "0xb6555e5a20b806e02af8d706884dd51179ca69aa7c9d525bc7f599dba16eeae7",
+      "nature": 2,
+      "class": 4,
+      "flags": 0
+    },
+    "4030": {
+      "accountId": "0x13884a6db13350e14fbff0f8268be9b65af0a2a7bfc01aaf46a1edf361af1d57",
+      "nature": 2,
+      "class": 4,
+      "flags": 0
+    },
+    "4100": {
+      "accountId": "0x0ccbd782d0ff87c4330a7e067b146b27fdb63c6cb9ad379522882f58b8ea3cef",
+      "nature": 2,
+      "class": 4,
+      "flags": 0
+    },
+    "4200": {
+      "accountId": "0x739a270529a0be8adb9fbfb8f3eed8cd4df7a60bc698478405f1f72fb6e534ae",
+      "nature": 2,
+      "class": 4,
+      "flags": 0
+    },
+    "4900": {
+      "accountId": "0x7de0743527792565740abce014f44dd9e71031f5fd0bd2000c0f94c4df62d2aa",
+      "nature": 2,
+      "class": 4,
+      "flags": 0
+    },
+    "5000": {
+      "accountId": "0xf5d0c2489a8ab6dddd096a5b92035b28f51a90d0d4fa29a19ca631887a45bd85",
+      "nature": 1,
+      "class": 5,
+      "flags": 0
+    },
+    "5010": {
+      "accountId": "0xdf3f96806c02d60cc1d604789d150540a53d54538cc38596af47ba558a5ad7c6",
+      "nature": 1,
+      "class": 5,
+      "flags": 0
+    },
+    "5020": {
+      "accountId": "0x014c4bf9c0fd75f264cdcba84cd767fa42cecb324455f20f11dca92beadaf359",
+      "nature": 1,
+      "class": 5,
+      "flags": 0
+    },
+    "5030": {
+      "accountId": "0x5ef4ae148509e82c21d8475f1dee96017705bb053328fb4dc4fe1f1552b3ac6f",
+      "nature": 1,
+      "class": 5,
+      "flags": 0
+    },
+    "5040": {
+      "accountId": "0xa0122aa7988d951dc7d336f83a812075f465153c8029f74d3f25a8efedb6de37",
+      "nature": 1,
+      "class": 5,
+      "flags": 0
+    },
+    "5100": {
+      "accountId": "0xa7fb74597f37c834ac075239ea981d7d01112a7cef950e6583d8237294bc3f72",
+      "nature": 1,
+      "class": 5,
+      "flags": 0
+    },
+    "5200": {
+      "accountId": "0x89d3a31021ae8aa337bdbe8e7367fc3e64a22d12e5918f4b1a5c4d59a07c842d",
+      "nature": 1,
+      "class": 5,
+      "flags": 0
+    },
+    "5300": {
+      "accountId": "0x435c2edc354dbc3d5e81168a3bb83dc004b51b8f176aa0d742c59b904b0f0a98",
+      "nature": 1,
+      "class": 5,
+      "flags": 0
+    },
+    "5900": {
+      "accountId": "0xa81ce2165b004ea9aeb72de1a2e0899204a2f3a27b6834978006dfbc4cb951d2",
+      "nature": 1,
+      "class": 5,
+      "flags": 0
+    },
+    "9000": {
+      "accountId": "0xe23c28c3785bb00aea20cbe27b115cd12473fdeaa322e21d27b5610ced5029a9",
+      "nature": 1,
+      "class": 6,
+      "flags": 0
+    },
+    "9900": {
+      "accountId": "0xabbd411ce808069e8e2145b22a4a0701e02622ac95714fe680f3f70f7f833cbf",
+      "nature": 2,
+      "class": 6,
+      "flags": 0
+    }
+  },
+  "denominations": {
+    "USD": "0xc4ae21aac0c6549d71dd96035b7e0bdb6c79ebdba8891b666115bc976d16a29e"
+  },
+  "descriptorKinds": {
+    "atb:posting-kind": "0xc2ba7259a96e29eb609f213a4f7d96e70969ed92125f60800a6e1718ea143282"
+  },
+  "extensionProfile": {
+    "identifier": "x:finchtech.ai:atb:period-close@1",
+    "profileId": "0x7408cbf6b21688eb1282ff4c8493dd560ff0a6639e1c4cf30d2ebf7635c57d17"
+  }
+}

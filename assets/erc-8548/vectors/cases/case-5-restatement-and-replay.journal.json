@@ -1,0 +1,59 @@
+{
+  "atb": "1.0",
+  "kind": "journal",
+  "case": "case-5-restatement-and-replay",
+  "title": "Acceptance case 5: a January bill found in March, restated into January; February re-issued; the same correction never counted twice",
+  "description": "January v1: income 50, expense 40, result +10. February v1: income 30, expense 25, result +5, carried from January v1. In March a January bill of 30 is found: January v2 (revises v1) books the expense and the payable, result -20; February v2 (revises v1) carries from January v2 with an opening bridge (payable 30, net assets -30), its own result still +5; March pays the bill (no expense again). Closing cash 85, payable 0, net assets 85.",
+  "stream": {
+    "streamId": 9,
+    "unit": {"registry": "0x0000000000000000000000000000000000008454", "unitId": 9, "version": 1, "boundaryHash": "unit:agent-r"},
+    "basis": "self",
+    "authorization": {"kind": "definition-controller", "document": "atb:authorization:example:agent-r"},
+    "measurement": "financial", "unitOfAccount": "USD", "amountDecimals": 2, "openedFrom": "2026-01-01T00:00:00Z"
+  },
+  "series": {"USDC": "eip155:11155111/erc20:0x1c7d4b196cb0c7b01d743fbc6116a902379c7238"},
+  "postings": [
+    {"ref": "c5-jan-0", "period": 1, "occurredAt": "2026-01-01T00:00:00Z", "kind": "carry-over",
+     "amounts": [{"account": "1000", "amount": "100.00"}, {"account": "3000", "amount": "-100.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "100000000", "crossing": "in"}]},
+    {"ref": "c5-jan-1", "period": 1, "occurredAt": "2026-01-10T00:00:00Z", "kind": "normal", "cashActivity": "operating",
+     "amounts": [{"account": "1000", "amount": "50.00"}, {"account": "4000", "amount": "-50.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "50000000", "crossing": "in"}]},
+    {"ref": "c5-jan-2", "period": 1, "occurredAt": "2026-01-20T00:00:00Z", "kind": "normal", "cashActivity": "operating",
+     "amounts": [{"account": "5000", "amount": "40.00"}, {"account": "1000", "amount": "-40.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "-40000000", "crossing": "out"}]},
+    {"ref": "c5-feb-1", "period": 2, "occurredAt": "2026-02-10T00:00:00Z", "kind": "normal", "cashActivity": "operating",
+     "amounts": [{"account": "1000", "amount": "30.00"}, {"account": "4000", "amount": "-30.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "30000000", "crossing": "in"}]},
+    {"ref": "c5-feb-2", "period": 2, "occurredAt": "2026-02-20T00:00:00Z", "kind": "normal", "cashActivity": "operating",
+     "amounts": [{"account": "5000", "amount": "25.00"}, {"account": "1000", "amount": "-25.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "-25000000", "crossing": "out"}]},
+    {"ref": "c5-jan-restate", "period": 1, "occurredAt": "2026-01-28T00:00:00Z", "kind": "restatement", "correctionRef": "corr:jan-inference-bill", "memo": "January provider bill of 30 found in March; dated January; restated into January",
+     "amounts": [{"account": "5000", "amount": "30.00"}, {"account": "2000", "amount": "-30.00"}],
+     "dimensions": {"provider": "model provider A", "counterparty": "model provider A"},
+     "measurement": {"basis": "invoice", "source": "INV-0128 dated 2026-01-28, received 2026-03-05"},
+     "evidence": [{"claim": "occurrence", "source": "counterparty", "ref": "INV-0128"}, {"claim": "amount", "source": "counterparty", "ref": "INV-0128"}]},
+    {"ref": "c5-mar-1", "period": 3, "occurredAt": "2026-03-06T00:00:00Z", "kind": "normal", "cashActivity": "operating", "memo": "The January bill is paid; the expense was already recognized by the restatement",
+     "amounts": [{"account": "2000", "amount": "30.00"}, {"account": "1000", "amount": "-30.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "-30000000", "crossing": "out"}],
+     "dimensions": {"provider": "model provider A", "settles": "corr:jan-inference-bill"}}
+  ],
+  "closes": [
+    {"period": 1, "periodEnd": "2026-02-01T00:00:00Z", "cutoff": 3, "activity": "active"},
+    {"period": 2, "periodEnd": "2026-03-01T00:00:00Z", "cutoff": 5, "activity": "active"},
+    {"openRevision": 1, "cutoff": 5},
+    {"period": 1, "revises": true, "cutoff": 6, "activity": "active"},
+    {"openRevision": 2, "cutoff": 6},
+    {"period": 2, "revises": true, "cutoff": 6, "activity": "active"},
+    {"period": 3, "periodEnd": "2026-04-01T00:00:00Z", "cutoff": 7, "activity": "active"}
+  ],
+  "expected": {
+    "closes": [
+      {"period": 1, "version": 1, "result": {"netResult": "10.00"}},
+      {"period": 2, "version": 1, "result": {"netResult": "5.00"}, "affectedAfterRestatement": true},
+      {"period": 1, "version": 2, "result": {"netResult": "-20.00"}, "trialBalance": {"2000": {"closing": "-30.00"}}},
+      {"period": 2, "version": 2, "result": {"netResult": "5.00"}, "openingBridge": {"2000": {"previousOpening": "0.00", "opening": "-30.00"}, "5000": {"previousOpening": "40.00", "opening": "70.00"}}},
+      {"period": 3, "version": 1, "result": {"netResult": "0.00"}, "flows": {"operating": "-30.00", "closing": "85.00"}, "trialBalance": {"2000": {"closing": "0.00"}, "1000": {"closing": "85.00"}}, "position": {"netAssets": "85.00"}}
+    ]
+  }
+}
