@@ -27,7 +27,6 @@ type SignParams = {
   created: number;  // unix seconds
   expires: number;  // unix seconds
   nonce?: string;   // Structured Fields String (recommend base64url); present makes the signature Non-Replayable
-  mode?: "eoa";     // only when the keyid Account has no code
   label?: string;   // Structured Fields key; defaults to "eth"
 };
 
@@ -57,7 +56,6 @@ export async function signRequest(
     nonce: p.nonce,
     keyid: p.keyid,
     tag: "erc8128",
-    mode: p.mode,
   });
 
   // RFC 9421: compute the signature base for the selected label
@@ -79,7 +77,7 @@ Steps:
 1. Parse the complete `Signature-Input` and `Signature` fields.
 2. Evaluate candidates in wire order under the limits in Section 3.5.
 3. Validate the served chain, request coverage, content, time, replay posture, and policy. A nonce on a route that does not accept Non-Replayable signatures yields `nonce_not_supported`. A Replayable validity window over 60 seconds needs early invalidation (Section 5.2).
-4. Reconstruct `M` and apply Universal Account verification, honoring `mode="eoa"`.
+4. Reconstruct `M` and apply Universal Account verification.
 5. Atomically consume the winning nonce, or check a Replayable signature valid for more than 60 seconds against early invalidation: its `created` against the not-before timestamp of its `keyid`, and its `H` against per-signature invalidations. A Replayable signature valid for at most 60 seconds reads no state.
 
 ```ts
@@ -95,10 +93,7 @@ async function verifyRequest(req: Request, policy: Policy): Promise<AuthResult> 
 
     const M = rfc9421SignatureBase(req, candidate);
     const H = eth191Hash(M);
-    // mode="eoa": a locally recovering signature skips the code lookup; otherwise universal.
-    const proof = await verifyUniversalAccount(
-      candidate.keyid, H, candidate.signature, candidate.mode === "eoa",
-    );
+    const proof = await verifyUniversalAccount(candidate.keyid, H, candidate.signature);
     if (proof === "invalid") { failures.push("bad_signature"); continue; }
     if (proof === "unavailable") {
       failures.push("signature_verification_unavailable"); continue;
