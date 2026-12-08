@@ -6,7 +6,7 @@ ERC-8373 column: each case's `expected` through cutoff_enforce.decide, which nev
 
 ERC-8547 column (informative): anchor-time authority of the binding's key over the agent, under ERC-8547's rule as its
 author confirmed it on ethereum/ERCs#2319 (2026-12-08): a binding governs from its activation boundary B until the first
-Transfer of the identity at or after B, and never again; a cancelled listing does not restore it; a returning owner binds
+Transfer of the identity away from the bound key at or after B, and never again; a cancelled listing does not restore it; a returning owner binds
 again and is governed from the new B. The binding's classical key must own the identity at B. No binding -> "unknown".
 What ends it is a transfer AWAY from the bound key at or after B; the transfer into the bound key that made it the owner never
 does, including in the binding's own block.
