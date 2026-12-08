@@ -386,6 +386,54 @@
    },
    "erc8547_anchor_time_authority": false,
    "note": "ERC-8373 decides key bindings, not ownership: the seller's binding still resolves for the seller's key. ERC-8547 is what says that key no longer speaks for the agent (false); the buyer makes its own binding"
+  },
+  {
+   "name": "sale through escrow: buyer binds in the sale's own block (B == inbound transfer), buyer-key artifact after",
+   "bindings": [
+    {
+     "name": "buyer-genesis",
+     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+     "algorithm": "SLH-DSA-SHA2-192s",
+     "binding_anchor_time": 3000,
+     "note": "the buyer anchors its binding in the same block as the sale that made it the owner (B == the inbound transfer)"
+    }
+   ],
+   "identity": {
+    "initial_owner": "0x5e11e40000000000000000000000000000000a01",
+    "transfers": [
+     {
+      "time": 2000,
+      "from": "0x5e11e40000000000000000000000000000000a01",
+      "to": "0xe5c40000000000000000000000000000000000e1",
+      "why": "escrow-style listing"
+     },
+     {
+      "time": 3000,
+      "from": "0xe5c40000000000000000000000000000000000e1",
+      "to": "0xb0e70000000000000000000000000000000000b1",
+      "why": "sale settled to the buyer, who anchors its binding at the same time"
+     }
+    ]
+   },
+   "artifact": {
+    "anchor_time": 3200,
+    "anchored": true,
+    "pq_companion": {
+     "present": true,
+     "valid": true,
+     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e"
+    }
+   },
+   "expected": {
+    "resolved": "buyer-genesis",
+    "resolution_reason": "resolved_at_anchor_time",
+    "rule": "valid_pq_companion",
+    "evidence": "verified",
+    "decision": "ADMIT"
+   },
+   "erc8547_anchor_time_authority": true,
+   "note": "the inbound transfer is what made the buyer the owner at B, so it does not end the buyer's binding (ERCs#2338 review). Its own block position is necessarily before the binding's owner check at B; a transfer AWAY from the buyer would end it."
   }
  ]
 }

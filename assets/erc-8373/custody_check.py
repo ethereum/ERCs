@@ -8,6 +8,8 @@ ERC-8547 column (informative): anchor-time authority of the binding's key over t
 author confirmed it on ethereum/ERCs#2319 (2026-12-08): a binding governs from its activation boundary B until the first
 Transfer of the identity at or after B, and never again; a cancelled listing does not restore it; a returning owner binds
 again and is governed from the new B. The binding's classical key must own the identity at B. No binding -> "unknown".
+What ends it is a transfer AWAY from the bound key at or after B; the transfer into the bound key that made it the owner never
+does, including in the binding's own block.
 
 usage: python3 custody_check.py [vectors.json] [--mutants]
 """
@@ -26,7 +28,7 @@ def owner_at(identity, t):
     return owner
 
 
-def erc8547_authority(bindings, identity, t, transfer_ends=True, return_restores=False):
+def erc8547_authority(bindings, identity, t, transfer_ends=True, return_restores=False, inbound_ends=False):
     gov = [b for b in bindings if max(b["binding_anchor_time"], b.get("activated_at", 0)) <= t]
     if not bindings:
         return "unknown"
@@ -36,7 +38,10 @@ def erc8547_authority(bindings, identity, t, transfer_ends=True, return_restores
     B = max(b["binding_anchor_time"], b.get("activated_at", 0))
     if owner_at(identity, B).lower() != b["secp256k1_pubkey"].lower():
         return False
-    ended = [tr for tr in identity["transfers"] if B <= tr["time"] <= t]
+    # A transfer INTO the binding's own key is how that key came to own the identity, so it never ends that key's
+    # authority, even in the binding's own block (ethereum/ERCs#2338 review: buyer receives and binds at the same time).
+    ended = [tr for tr in identity["transfers"] if B <= tr["time"] <= t
+             and (inbound_ends or tr["to"].lower() != b["secp256k1_pubkey"].lower())]
     if not transfer_ends or not ended:
         return True
     if return_restores and owner_at(identity, t).lower() == b["secp256k1_pubkey"].lower():
@@ -73,7 +78,8 @@ if __name__ == "__main__":
     if "--mutants" in sys.argv:
         for name, m in (("ERC-8373 reads a transfer as a revocation", {"transfer_revokes": True}),
                         ("a transfer does not end authority", {"transfer_ends": False}),
-                        ("a cancelled listing restores authority", {"return_restores": True})):
+                        ("a cancelled listing restores authority", {"return_restores": True}),
+                        ("the transfer that made the owner ends its own binding", {"inbound_ends": True})):
             killed = run(path, **m) > 0
             print(f"mutant {'killed' if killed else 'SURVIVED'}: {name}")
             rc |= 0 if killed else 1
