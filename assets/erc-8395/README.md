@@ -19,7 +19,7 @@ or `delegate`. Ethereum roots use Universal Account verification.
 
 | Issuer verification profile | Helper entry point |
 | --- | --- |
-| Ethereum root or parent `erc8128` | `verifyEthereumGrant(grant, issuer, signature, false)`: Universal Account verification, including ERC-1271 and ERC-6492 |
+| Ethereum root or parent `erc8128` | `verifyEthereumGrant(grant, issuer, signature)`: Universal Account verification, including ERC-1271 and ERC-6492 |
 | Parent `ecdsa-p256-sha256` | `verifyP256Grant(grant, x, y, signature)`: the parent-authorized P-256 key, SHA-256 of `B`, and the registered 64-byte signature encoding |
 
 The helper does not support other registered algorithms, including Ed25519.
@@ -48,12 +48,12 @@ The CREATE2 inputs and code hashes are identical across chains:
 
 | Property | Value |
 | --- | --- |
-| `verifyingContract` | `0x1414dC8A04a403aa24794e515d9b5F25ed83b44e` |
+| `verifyingContract` | `0xb834E10D8CD7B7dC0b1CA71fe8522262591eEFB0` |
 | CREATE2 deployer | `0x4e59b44847b379578588920ca78fbf26c0b4956c` |
 | Salt | `0xc07accaa153ec807c474cf97ca6424b77f59aacf9db59509075bfbca281dd155` (`keccak256("erc8395.delegation-verifier")`) |
 | Constructor arguments | None |
-| Init-code hash | `0x3818217dd613e7cf5e06610f235b42d4fb0f3c25620838ca8fbbe6ee2c06c96c` |
-| Runtime code hash | `0x38029aa988e61d6481d38247260be946e1b969170fdb3f3a5fb78d4d9d2d220e` |
+| Init-code hash | `0x9e5246ec6662ad6f6d41f39bb91ca39f9699aba2b35b288f621b225eeae5fddf` |
+| Runtime code hash | `0x69d2e7785175fb12fb12032cf8a9cfff8bc506d669d975aa5b49016fec08b28a` |
 
 ### Build settings
 

@@ -23,24 +23,24 @@ JSON grant values below show the full EIP-712 signing data, including fields rec
 ```
 
 ```text
-domainSeparator = 0x6a839aa3fa901cbfb3e93f09818ee980c296246834a5f691ebbcce551c8dcfc2
+domainSeparator = 0x81f36502e0c2dc373965d1d7e53c4cd7a15510bd26a776749142c2e6a1b29ecf
 structHash_g0 = 0x529983268ec163a9437017cd804e3cba723dd7c57e612b1f44f9e7b4361283cd
-B_g0 = 0x19016a839aa3fa901cbfb3e93f09818ee980c296246834a5f691ebbcce551c8dcfc2529983268ec163a9437017cd804e3cba723dd7c57e612b1f44f9e7b4361283cd
-digest_g0 = 0x6f0c76d8a4948d3a605b4da24d46a35bf57be72ed5b70f188e35f817ec4c5043
-signature_g0 = 0xa64646d82c19817a555c47f0e48b10a1de32a77fc22d6663c2fb2e3917efeedb1541a93bf6e617fdb06d0ff1a717951502b4f98353e3389d5eecc5ce3caf22491b
+B_g0 = 0x190181f36502e0c2dc373965d1d7e53c4cd7a15510bd26a776749142c2e6a1b29ecf529983268ec163a9437017cd804e3cba723dd7c57e612b1f44f9e7b4361283cd
+digest_g0 = 0x06918bd1558aa49f9829121b7a9386d14b71f66fc7227c00e29c5418cf5eae34
+signature_g0 = 0x3dd9adfb608ec0466b61389b3931deac2a58499d5359a2cebb22e2c7f5bc6fd8249ab8d5a1f8249930ed98aecf28b0739ce4a0c4d8fad095a76e60a7bc7e73a21b
 ```
 
 `g1` is Delegate A to Delegate B:
 
 ```json
-{"issuer":"eip155:1:0x6813eb9362372eef6200f3b1dbc3f819671cba69","delegate":"eip155:1:0x1eff47bc3a10a45d4b230b5d10e37751fe6aa718","audienceScopes":[{"audience":"https://api.example","scopes":["resource:read"]}],"id":"0x2222222222222222222222222222222222222222222222222222222222222222","epoch":3,"validAfter":1699999500,"validUntil":1700001800,"maxRequestValiditySeconds":60,"remainingDelegations":1,"delegateProfile":"erc8128","requiredComponents":["@method"],"parentGrantHash":"0x6f0c76d8a4948d3a605b4da24d46a35bf57be72ed5b70f188e35f817ec4c5043"}
+{"issuer":"eip155:1:0x6813eb9362372eef6200f3b1dbc3f819671cba69","delegate":"eip155:1:0x1eff47bc3a10a45d4b230b5d10e37751fe6aa718","audienceScopes":[{"audience":"https://api.example","scopes":["resource:read"]}],"id":"0x2222222222222222222222222222222222222222222222222222222222222222","epoch":3,"validAfter":1699999500,"validUntil":1700001800,"maxRequestValiditySeconds":60,"remainingDelegations":1,"delegateProfile":"erc8128","requiredComponents":["@method"],"parentGrantHash":"0x06918bd1558aa49f9829121b7a9386d14b71f66fc7227c00e29c5418cf5eae34"}
 ```
 
 ```text
-structHash_g1 = 0x98f910729158c0103bb14bcae4eb4886318ab3d62eb83beb5715b6d161238bdb
-B_g1 = 0x19016a839aa3fa901cbfb3e93f09818ee980c296246834a5f691ebbcce551c8dcfc298f910729158c0103bb14bcae4eb4886318ab3d62eb83beb5715b6d161238bdb
-digest_g1 = 0xb02aa346282185f8a6298048cbd4628041485c797168d665ebf2e423673df152
-signature_g1 = 0xdcd21b277b3c8700ab7650011d30692d6b29af29e4d77614a9746c6da43f162a7d7570363500dbd9c8985a92f69818fe207449b423da09f4c83a88c9f64d66781c
+structHash_g1 = 0xa124ff109bae3bf1045ee8264d8673eb037fcd241c7c8c5458db53e6dc155b70
+B_g1 = 0x190181f36502e0c2dc373965d1d7e53c4cd7a15510bd26a776749142c2e6a1b29ecfa124ff109bae3bf1045ee8264d8673eb037fcd241c7c8c5458db53e6dc155b70
+digest_g1 = 0xb2a886440edfd6e8c409fdd888b647692b2b42853c8f393bc3a1d974ecde863a
+signature_g1 = 0x6689db4093c4c6a2d3e24b7739051ba73a0a35793e0e14f200356ed3c935c2973dc0588e71efb1ca81710f47b64dd841cd4644f0409935549ac79c2edfa32e671c
 ```
 
 Each mutation of `g0` below yields the listed `structHash`, with arrays hashed in their signed order:
@@ -59,7 +59,7 @@ Each mutation of `g0` below yields the listed `structHash`, with arrays hashed i
 The `g0` Byte Sequence is 333 bytes. Its exact uninterrupted base64 value is:
 
 ```text
-jHgzZWlwMTU1OjE6MHgyYjVhZDVjNDc5NWMwMjY1MTRmODMxN2M3YTIxNWUyMThkY2NkNmNmeDNlaXAxNTU6MToweDY4MTNlYjkzNjIzNzJlZWY2MjAwZjNiMWRiYzNmODE5NjcxY2JhNjmCgnNodHRwczovL2FwaS5leGFtcGxlgm1yZXNvdXJjZTpyZWFkbnJlc291cmNlOndyaXRlgnZodHRwczovL2JhY2t1cC5leGFtcGxlgW1yZXNvdXJjZTpyZWFkWCAREREREREREREREREREREREREREREREREREREREREREQcaZVPtGBplU/8QGDwCZ2VyYzgxMjiBakBhdXRob3JpdHlYQaZGRtgsGYF6VVxH8OSLEKHeMqd/wi1mY8L7LjkX7+7bFUGpO/bmF/2wbQ/xpxeVFQK0+YNT4zidXuzFzjyvIkkb
+jHgzZWlwMTU1OjE6MHgyYjVhZDVjNDc5NWMwMjY1MTRmODMxN2M3YTIxNWUyMThkY2NkNmNmeDNlaXAxNTU6MToweDY4MTNlYjkzNjIzNzJlZWY2MjAwZjNiMWRiYzNmODE5NjcxY2JhNjmCgnNodHRwczovL2FwaS5leGFtcGxlgm1yZXNvdXJjZTpyZWFkbnJlc291cmNlOndyaXRlgnZodHRwczovL2JhY2t1cC5leGFtcGxlgW1yZXNvdXJjZTpyZWFkWCAREREREREREREREREREREREREREREREREREREREREREQcaZVPtGBplU/8QGDwCZ2VyYzgxMjiBakBhdXRob3JpdHlYQT3ZrftgjsBGa2E4mzkx3qwqWEmdU1mizrsi4sf1vG/YJJq41aH4JJkw7Ziuzyiwc5zkoMTY+tCVp25gp7x+c6Ib
 ```
 
 For readability, `<G0>` in the following HTTP and signature-base blocks means the exact base64 bytes above. It must be substituted before parsing, transmission, hashing, or signing; the angle brackets are not part of the vector.
@@ -71,7 +71,7 @@ GET /resource?x=1 HTTP/1.1
 Host: api.example
 ERC-8128-Delegation: g0=:<G0>:
 Signature-Input: request=("@scheme" "@authority" "@method" "@path" "@query" "erc-8128-delegation";sf);created=1700000000;expires=1700000060;nonce="ASNFZ4mrze8QMlR2mLrc_g";keyid="eip155:1:0x6813eb9362372eef6200f3b1dbc3f819671cba69";tag="erc8128-delegated"
-Signature: request=:qP5t9LRhwiODx5wRHO/Xq+W5HjSQiGMUuEXIbHHtXKZAnd/gOhQ7ILAXD9P/vNU151q+HUMd3RHP7dT5UDf+1hs=:
+Signature: request=:Rtcx69BudfJo1+NA13iVFz6crsN4V4n0nRYZ/eTnyt4XRCc31Y8vIOBNTWixsai0TydFT6222YvheGHC/k3mSxw=:
 ```
 
 The exact 818-byte signature base is:
@@ -87,8 +87,8 @@ The exact 818-byte signature base is:
 ```
 
 ```text
-H_request_g0 = 0x97c13b14e3c3e3f757b60012705da48c7dfa712e2ecc39445fda11a6a8af285c
-S_request_g0 = 0xa8fe6df4b461c22383c79c111cefd7abe5b91e3490886314b845c86c71ed5ca6409ddfe03a143b20b0170fd3ffbcd535e75abe1d431ddd11cfedd4f95037fed61b
+H_request_g0 = 0xd530d9ae0f8380e79fecd4029d5c93da8ebc3cafcd62f0ee84e3c8e8014bd89b
+S_request_g0 = 0x46d731ebd06e75f268d7e340d77895173e9caec3785789f49d1619fde4e7cade17442737d58f2f20e04d4d68b1b1a8b44f27454fadb6d98be17861c2fe4de64b1c
 ```
 
 The expected Principal is Root and Signer is Delegate A. The request is Request-Bound and Non-Replayable, and only Delegate A's nonce is consumed.
@@ -98,7 +98,7 @@ The expected Principal is Root and Signer is Delegate A. The request is Request-
 The `g1` Byte Sequence is 257 bytes. Its exact uninterrupted base64 value is:
 
 ```text
-jHgzZWlwMTU1OjE6MHgxZWZmNDdiYzNhMTBhNDVkNGIyMzBiNWQxMGUzNzc1MWZlNmFhNzE4gYJzaHR0cHM6Ly9hcGkuZXhhbXBsZYFtcmVzb3VyY2U6cmVhZFggIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIDGmVT7wwaZVP4CBg8AWdlcmM4MTI4gWdAbWV0aG9kWCBvDHbYpJSNOmBbTaJNRqNb9XvnLtW3DxiONfgX7ExQQ1hB3NIbJ3s8hwCrdlABHTBpLWsprynk13YUqXRsbaQ/Fip9dXA2NQDb2ciYWpL2mBj+IHRJtCPaCfTIOojJ9k1meBw=
+jHgzZWlwMTU1OjE6MHgxZWZmNDdiYzNhMTBhNDVkNGIyMzBiNWQxMGUzNzc1MWZlNmFhNzE4gYJzaHR0cHM6Ly9hcGkuZXhhbXBsZYFtcmVzb3VyY2U6cmVhZFggIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIDGmVT7wwaZVP4CBg8AWdlcmM4MTI4gWdAbWV0aG9kWCAGkYvRVYqkn5gpEht6k4bRS3H2b8cifADinFQYz16uNFhBZonbQJPExqLT4kt3OQUbpzoKNXk+DhTyADVu08k1wpc9wFiOce+xyoFxD0e2TdhBzUZE8ECZNVSax5wu36MuZxw=
 ```
 
 This vector uses the exact `g0` Byte Sequence above, followed by `g1`. In the following blocks, `<G0>` and `<G1>` must be substituted with their exact displayed base64 bytes before processing.
@@ -108,7 +108,7 @@ GET /resource?x=1 HTTP/1.1
 Host: api.example
 ERC-8128-Delegation: g0=:<G0>:, g1=:<G1>:
 Signature-Input: request=("@scheme" "@authority" "@method" "@path" "@query" "erc-8128-delegation";sf);created=1700000000;expires=1700000060;nonce="RERERERERERERERERERERA";keyid="eip155:1:0x1eff47bc3a10a45d4b230b5d10e37751fe6aa718";tag="erc8128-delegated"
-Signature: request=:n427IRj1t3fGvC1kR42fhYsGHmb+ot+LEO0m8+3uR8JAMlQCjUuFIrLl/VJDLPeDJnuRHRXZ9MW45J8u+5CKlBw=:
+Signature: request=:AzDuQjk6Jpdh5G/O5bhzAyNSKjSi582wQoy5tlsVm7AHHTxExugfufQOZA0et7nExkudKWl8fJkYG4uZlOkXKhs=:
 ```
 
 The exact 1169-byte signature base is:
@@ -124,8 +124,8 @@ The exact 1169-byte signature base is:
 ```
 
 ```text
-H_request_g1 = 0xcff9a03799d34ff39207d3f84ec85f10118aff4c959484c63099624d85da9923
-S_request_g1 = 0x9f8dbb2118f5b777c6bc2d64478d9f858b061e66fea2df8b10ed26f3edee47c2403254028d4b8522b2e5fd52432cf783267b911d15d9f4c5b8e49f2efb908a941c
+H_request_g1 = 0xf5dd34561b768c530a690753d5ba78a674b2d908165eefcf5a046512b182f360
+S_request_g1 = 0x0330ee42393a269761e46fcee5b8730323522a34a2e7cdb0428cb9b65b159bb0071d3c44c6e81fb9f40e640d1eb7b9c4c64b9d29697c7c99181b8b9994e9172a1b
 ```
 
 The expected Principal is Root and Signer is Delegate B. Effective Audience is `https://api.example`, Effective Scopes at `https://api.example` contain `resource:read`, Effective Components contain `@authority` and `@method`, and only Delegate B's nonce is consumed.
@@ -152,15 +152,15 @@ The grant `p0` is signed by Root:
 
 ```text
 structHash_p0 = 0xb0ccd0687c8d924044182cfc99fd150500e143578f236ca69fe2c773a8e5add6
-B_p0 = 0x19016a839aa3fa901cbfb3e93f09818ee980c296246834a5f691ebbcce551c8dcfc2b0ccd0687c8d924044182cfc99fd150500e143578f236ca69fe2c773a8e5add6
-digest_p0 = 0xfd3e5af8cb32feee064272b1b69423b5f82dea019996e588f6902edb7fdd6051
-signature_p0 = 0xb3b8a850aa12693204519cf0f5392a8723743e525d8d194c03c677e7fc7a5b345f51631df1c61704a6e7aa6a0f49bc47237bc1fde3bb597f8d30f49390c68f9d1c
+B_p0 = 0x190181f36502e0c2dc373965d1d7e53c4cd7a15510bd26a776749142c2e6a1b29ecfb0ccd0687c8d924044182cfc99fd150500e143578f236ca69fe2c773a8e5add6
+digest_p0 = 0x9076f9d9e2fa7fb6129100dc1d14718da13940627aa8eca15c02c1dca3693a37
+signature_p0 = 0xc16401336e5d01df839c789a369e5e1958f851a352795f4fd59ed7ef8ad63ade49728343ded128b2430985fa22e888aaee0e7098f711853cbc9f63a901f8c4a11c
 ```
 
 Its 364-byte CBOR link has this exact base64 encoding; `<P0>` below must be replaced with this value:
 
 ```text
-jHgzZWlwMTU1OjE6MHgyYjVhZDVjNDc5NWMwMjY1MTRmODMxN2M3YTIxNWUyMThkY2NkNmNmeH57ImNydiI6IlAtMjU2Iiwia3R5IjoiRUMiLCJ4Ijoic0JvWEtuYWtZQ3lTMHlRc3VKZmQ0d0pNZEEzcnNoVzB4ckNxNlR3aWthayIsInkiOiI2RndRZERJMzJ0VnY3QTR0LTZjRGVSd0E5M0FjZmhhOV9YeElVNF9IZi1JIn2BgnNodHRwczovL2FwaS5leGFtcGxlgW1yZXNvdXJjZTpyZWFkWCAzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMwcaZVPtGBplU/8QGDwCcWVjZHNhLXAyNTYtc2hhMjU2gWpAYXV0aG9yaXR5WEGzuKhQqhJpMgRRnPD1OSqHI3Q+Ul2NGUwDxnfn/HpbNF9RYx3xxhcEpueqag9JvEcje8H947tZf40w9JOQxo+dHA==
+jHgzZWlwMTU1OjE6MHgyYjVhZDVjNDc5NWMwMjY1MTRmODMxN2M3YTIxNWUyMThkY2NkNmNmeH57ImNydiI6IlAtMjU2Iiwia3R5IjoiRUMiLCJ4Ijoic0JvWEtuYWtZQ3lTMHlRc3VKZmQ0d0pNZEEzcnNoVzB4ckNxNlR3aWthayIsInkiOiI2RndRZERJMzJ0VnY3QTR0LTZjRGVSd0E5M0FjZmhhOV9YeElVNF9IZi1JIn2BgnNodHRwczovL2FwaS5leGFtcGxlgW1yZXNvdXJjZTpyZWFkWCAzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMwcaZVPtGBplU/8QGDwCcWVjZHNhLXAyNTYtc2hhMjU2gWpAYXV0aG9yaXR5WEHBZAEzbl0B34OceJo2nl4ZWPhRo1J5X0/VntfvitY63klyg0Pe0SiyQwmF+iLoiKruDnCY9xGFPLyfY6kB+MShHA==
 ```
 
 ```http
@@ -168,7 +168,7 @@ GET /resource?x=1 HTTP/1.1
 Host: api.example
 ERC-8128-Delegation: g0=:<P0>:
 Signature-Input: request=("@scheme" "@authority" "@method" "@path" "@query" "erc-8128-delegation";sf);created=1700000000;expires=1700000060;nonce="VVVVVVVVVVVVVVVVVVVVVQ";keyid="urn:ietf:params:oauth:jwk-thumbprint:sha-256:uhdbksqePVMcTx2Fvr5RY78RjuSE2bd16nNAkdfZ36I";tag="erc8128-delegated"
-Signature: request=:dZCDEqKsqxmq9DXqO+bmZJnLGRhLpGrEjkPGg0HBVaXlon7ZxIyM27UOp57A8NRpuJNbjPhzaI4z27tCR2pqNA==:
+Signature: request=:pPv30AltqdJ+kzOFaXi1khdFjyuwrb6ZsHwOAZgD+uMcyt5UFs7jA+xlvmsdWvm9JvROSqI8mXQJNZwAQHSEaw==:
 ```
 
 The exact 899-byte signature base, with LF separators and no trailing LF, is:
@@ -184,8 +184,8 @@ The exact 899-byte signature base, with LF separators and no trailing LF, is:
 ```
 
 ```text
-SHA256_request_p0 = 0x9e56a1f3250fdbda9cab6a4e985c71410d6fcd417f96d191036e2758a9f6e9e5
-S_request_p0 = 0x75908312a2acab19aaf435ea3be6e66499cb19184ba46ac48e43c68341c155a5e5a27ed9c48c8cdbb50ea79ec0f0d469b8935b8cf873688e33dbbb42476a6a34
+SHA256_request_p0 = 0xdd31a5d523cd004778b97006db09b229c783a2580dc4403f618073de91dbba9c
+S_request_p0 = 0xa4fbf7d0096da9d27e9333856978b59217458f2bb0adbe99b07c0e019803fae31ccade5416cee303ec65be6b1d5af9bd26f44e4aa23c997409359c004074846b
 ```
 
 The expected Principal is Root; the Signer is identified by the displayed JWK Thumbprint URI. Only its nonce is consumed. Grant-proof verification and registry status checks remain required; the leaf requires no Account classification or callback.
@@ -228,41 +228,41 @@ This chain uses the existing `p0` as `g0`: Root → Delegate C (P-256) → Deleg
 `q1` is issued by Delegate C, using the profile and key authorized in `p0`:
 
 ```json
-{"issuer":"urn:ietf:params:oauth:jwk-thumbprint:sha-256:uhdbksqePVMcTx2Fvr5RY78RjuSE2bd16nNAkdfZ36I","delegate":"{\"crv\":\"Ed25519\",\"kty\":\"OKP\",\"x\":\"PuKopyg8sv1yiUPaoSfvCeSDBxqLS8aZukUi8JsUz94\"}","audienceScopes":[{"audience":"https://api.example","scopes":["resource:read"]}],"id":"0x4444444444444444444444444444444444444444444444444444444444444444","epoch":7,"validAfter":1699999000,"validUntil":1700003600,"maxRequestValiditySeconds":60,"remainingDelegations":1,"delegateProfile":"ed25519","requiredComponents":["@authority"],"parentGrantHash":"0xfd3e5af8cb32feee064272b1b69423b5f82dea019996e588f6902edb7fdd6051"}
+{"issuer":"urn:ietf:params:oauth:jwk-thumbprint:sha-256:uhdbksqePVMcTx2Fvr5RY78RjuSE2bd16nNAkdfZ36I","delegate":"{\"crv\":\"Ed25519\",\"kty\":\"OKP\",\"x\":\"PuKopyg8sv1yiUPaoSfvCeSDBxqLS8aZukUi8JsUz94\"}","audienceScopes":[{"audience":"https://api.example","scopes":["resource:read"]}],"id":"0x4444444444444444444444444444444444444444444444444444444444444444","epoch":7,"validAfter":1699999000,"validUntil":1700003600,"maxRequestValiditySeconds":60,"remainingDelegations":1,"delegateProfile":"ed25519","requiredComponents":["@authority"],"parentGrantHash":"0x9076f9d9e2fa7fb6129100dc1d14718da13940627aa8eca15c02c1dca3693a37"}
 ```
 
 ```text
-structHash_q1 = 0x6f30674322477cebf96075d47d8584363342aa958540c728d852b70a9d2bf6fe
-B_q1 = 0x19016a839aa3fa901cbfb3e93f09818ee980c296246834a5f691ebbcce551c8dcfc26f30674322477cebf96075d47d8584363342aa958540c728d852b70a9d2bf6fe
-digest_q1 = 0xdaa0edebace700d536fe21173ec6e71292b0f12edb3d911c94fb89fa9704559b
-signature_q1 = 0xbb43b83f3ff3d65935839f71ebd39de10508c1688074c55b8dd25c06a47ce547a939bd2c348d21ce77fa3bb0c68ed1e24b32f76f2da0d0302dcccfd26bceda17
-registryHandle_q1 = 0x994d95f089beb56fe65cd5ddb3acc12c5d86a03e6b0167b0b7b3a1e4d34cb725
+structHash_q1 = 0x86ba1938980ad82fc24ba9ce7a85c5de39ccfe97cded6fa6b09968273f2c145e
+B_q1 = 0x190181f36502e0c2dc373965d1d7e53c4cd7a15510bd26a776749142c2e6a1b29ecf86ba1938980ad82fc24ba9ce7a85c5de39ccfe97cded6fa6b09968273f2c145e
+digest_q1 = 0x0e9b33ebb4e37986b080424da47f55718839f411978283645b486d221e3f1779
+signature_q1 = 0xce02f19dac426b63cf4e1d8d7bc0f78e58e4117c211b2d882af3d4765fc310e0af7f5fe51d1f31afd1107f8b6c281461a5c3f92be60c3e5388a8a6c87ffa26aa
+registryHandle_q1 = 0x040f13b368887c459cf2f985b1bc73446ec246a83c23037979987a87dcbf2ccc
 ```
 
 Its 286-byte CBOR link has the following exact base64 value, substituted for `<Q1>` below:
 
 ```text
-i3hPeyJjcnYiOiJFZDI1NTE5Iiwia3R5IjoiT0tQIiwieCI6IlB1S29weWc4c3YxeWlVUGFvU2Z2Q2VTREJ4cUxTOGFadWtVaThKc1V6OTQifYGCc2h0dHBzOi8vYXBpLmV4YW1wbGWBbXJlc291cmNlOnJlYWRYIEREREREREREREREREREREREREREREREREREREREREREGmVT7RgaZVP/EBg8AWdlZDI1NTE5gWpAYXV0aG9yaXR5WCD9Plr4yzL+7gZCcrG2lCO1+C3qAZmW5Yj2kC7bf91gUVhAu0O4Pz/z1lk1g59x69Od4QUIwWiAdMVbjdJcBqR85UepOb0sNI0hznf6O7DGjtHiSzL3by2g0DAtzM/Sa87aFw==
+i3hPeyJjcnYiOiJFZDI1NTE5Iiwia3R5IjoiT0tQIiwieCI6IlB1S29weWc4c3YxeWlVUGFvU2Z2Q2VTREJ4cUxTOGFadWtVaThKc1V6OTQifYGCc2h0dHBzOi8vYXBpLmV4YW1wbGWBbXJlc291cmNlOnJlYWRYIEREREREREREREREREREREREREREREREREREREREREREGmVT7RgaZVP/EBg8AWdlZDI1NTE5gWpAYXV0aG9yaXR5WCCQdvnZ4vp/thKRANwdFHGNoTlAYnqo7KFcAsHco2k6N1hAzgLxnaxCa2PPTh2Ne8D3jljkEXwhGy2IKvPUdl/DEOCvf1/lHR8xr9EQf4tsKBRhpcP5K+YMPlOIqKbIf/omqg==
 ```
 
 `q2` is issued by Delegate D, using the profile and key authorized in `q1`:
 
 ```json
-{"issuer":"urn:ietf:params:oauth:jwk-thumbprint:sha-256:ts1eTI_oZYXecqXBULbizrUm9_vtL32WjRh2-lHeOZ8","delegate":"{\"crv\":\"P-256\",\"kty\":\"EC\",\"x\":\"Ytl3nb7psFNAQnQtOrVMrcHSOJgPzpfbtN2dwdtvs5M\",\"y\":\"rVrMvZHp2CRP8V13EWfO4KLtUfa752p42lQKag8JlX4\"}","audienceScopes":[{"audience":"https://api.example","scopes":["resource:read"]}],"id":"0x5555555555555555555555555555555555555555555555555555555555555555","epoch":7,"validAfter":1699999000,"validUntil":1700003600,"maxRequestValiditySeconds":60,"remainingDelegations":0,"delegateProfile":"ecdsa-p256-sha256","requiredComponents":["@authority"],"parentGrantHash":"0xdaa0edebace700d536fe21173ec6e71292b0f12edb3d911c94fb89fa9704559b"}
+{"issuer":"urn:ietf:params:oauth:jwk-thumbprint:sha-256:ts1eTI_oZYXecqXBULbizrUm9_vtL32WjRh2-lHeOZ8","delegate":"{\"crv\":\"P-256\",\"kty\":\"EC\",\"x\":\"Ytl3nb7psFNAQnQtOrVMrcHSOJgPzpfbtN2dwdtvs5M\",\"y\":\"rVrMvZHp2CRP8V13EWfO4KLtUfa752p42lQKag8JlX4\"}","audienceScopes":[{"audience":"https://api.example","scopes":["resource:read"]}],"id":"0x5555555555555555555555555555555555555555555555555555555555555555","epoch":7,"validAfter":1699999000,"validUntil":1700003600,"maxRequestValiditySeconds":60,"remainingDelegations":0,"delegateProfile":"ecdsa-p256-sha256","requiredComponents":["@authority"],"parentGrantHash":"0x0e9b33ebb4e37986b080424da47f55718839f411978283645b486d221e3f1779"}
 ```
 
 ```text
-structHash_q2 = 0xd9bfba41ad32d574ddd60376e35929168450f99d8ff27b1cb442275958728e77
-B_q2 = 0x19016a839aa3fa901cbfb3e93f09818ee980c296246834a5f691ebbcce551c8dcfc2d9bfba41ad32d574ddd60376e35929168450f99d8ff27b1cb442275958728e77
-digest_q2 = 0x5bb773bc9491df32d2ae24b152e49dc400dba1c3df7a4b952e6f14aef3a59a13
-signature_q2 = 0x5418cdb72c186480c8c658a024c13300bc482467d662458ecec59d3605beb2e99c0e95a88dbda48522b11289bad2fe77d1499c8f61125aa1f8e28ee682d15a01
-registryHandle_q2 = 0x3fdcdee837664f28c3397a539ef33371d8a473f1c287e98bd29c5354b28ced1b
+structHash_q2 = 0x4a5407e38317052ca05370e5e700ef1d7fbba931830ba81f6e6a1858d77c7481
+B_q2 = 0x190181f36502e0c2dc373965d1d7e53c4cd7a15510bd26a776749142c2e6a1b29ecf4a5407e38317052ca05370e5e700ef1d7fbba931830ba81f6e6a1858d77c7481
+digest_q2 = 0x1b2f4af9518d96861567ebd0cf309df2f75db25d17e68789d68cb96e859aa5ca
+signature_q2 = 0x89825a7f77bcdc1753655ab38b697107f4f2f5787760d3d9358b10ecb67a091acfb5d5c0215bb519db7ae6026b4427ec39fb8d959765c4d9864aa2ce07fa6c09
+registryHandle_q2 = 0xb263dc754057d67f6634bcdefdebb8433b88e7942dc91d2d728184d458a0e62f
 ```
 
 Its 343-byte CBOR link has the following exact base64 value, substituted for `<Q2>` below:
 
 ```text
-i3h+eyJjcnYiOiJQLTI1NiIsImt0eSI6IkVDIiwieCI6Ill0bDNuYjdwc0ZOQVFuUXRPclZNcmNIU09KZ1B6cGZidE4yZHdkdHZzNU0iLCJ5IjoiclZyTXZaSHAyQ1JQOFYxM0VXZk80S0x0VWZhNzUycDQybFFLYWc4SmxYNCJ9gYJzaHR0cHM6Ly9hcGkuZXhhbXBsZYFtcmVzb3VyY2U6cmVhZFggVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUaZVPtGBplU/8QGDwAcWVjZHNhLXAyNTYtc2hhMjU2gWpAYXV0aG9yaXR5WCDaoO3rrOcA1Tb+IRc+xucSkrDxLts9kRyU+4n6lwRVm1hAVBjNtywYZIDIxligJMEzALxIJGfWYkWOzsWdNgW+sumcDpWojb2khSKxEom60v530Umcj2ESWqH44o7mgtFaAQ==
+i3h+eyJjcnYiOiJQLTI1NiIsImt0eSI6IkVDIiwieCI6Ill0bDNuYjdwc0ZOQVFuUXRPclZNcmNIU09KZ1B6cGZidE4yZHdkdHZzNU0iLCJ5IjoiclZyTXZaSHAyQ1JQOFYxM0VXZk80S0x0VWZhNzUycDQybFFLYWc4SmxYNCJ9gYJzaHR0cHM6Ly9hcGkuZXhhbXBsZYFtcmVzb3VyY2U6cmVhZFggVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUaZVPtGBplU/8QGDwAcWVjZHNhLXAyNTYtc2hhMjU2gWpAYXV0aG9yaXR5WCAOmzPrtON5hrCAQk2kf1VxiDn0EZeCg2RbSG0iHj8XeVhAiYJaf3e83BdTZVqzi2lxB/Ty9Xh3YNPZNYsQ7LZ6CRrPtdXAIVu1Gdt65gJrRCfsOfuNlZdlxNmGSqLOB/psCQ==
 ```
 
 `<P0>` retains the exact encoding from the P-256 leaf vector. Delegate E signs the HTTP request covering the complete chain:
@@ -272,7 +272,7 @@ GET /resource?x=1 HTTP/1.1
 Host: api.example
 ERC-8128-Delegation: g0=:<P0>:, g1=:<Q1>:, g2=:<Q2>:
 Signature-Input: request=("@scheme" "@authority" "@method" "@path" "@query" "erc-8128-delegation";sf);created=1700000000;expires=1700000060;nonce="ZmZmZmZmZmZmZmZmZmZmZg";keyid="urn:ietf:params:oauth:jwk-thumbprint:sha-256:dua6RYkNcqxX7xRiMQ5XZyMedBizg7y9jkqbcMKgldM";tag="erc8128-delegated"
-Signature: request=:AZIMZKsTlXbBUDqkCsLWodS/aCdwTFaA+6EWb6Wi93K/o7WcWkDwLt8hC4boHbzqTmYtI1I6nLYCqc8GiaeQkA==:
+Signature: request=:y8NPgflU9l+h6deZeRpy4ISq5DyKDfa4epHv5P+VMAmuvGu5WdkSAORqblGB5pxDRWPzC+ZNYADPWK71xPYn5w==:
 ```
 
 The exact 1757-byte signature base uses LF separators and no trailing LF:
@@ -288,8 +288,8 @@ The exact 1757-byte signature base uses LF separators and no trailing LF:
 ```
 
 ```text
-SHA256_request_q2 = 0xcae0240046e97a5350c64b6ac0c70a71ad4016e9c79fc3d17e276a4a016ebade
-S_request_q2 = 0x01920c64ab139576c1503aa40ac2d6a1d4bf6827704c5680fba1166fa5a2f772bfa3b59c5a40f02edf210b86e81dbcea4e662d23523a9cb602a9cf0689a79090
+SHA256_request_q2 = 0x5294d565fba8859deab1b938600e8b6c598293a0a49f98ff50800a4157921da3
+S_request_q2 = 0xcbc34f81f954f65fa1e9d799791a72e084aae43c8a0df6b87a91efe4ff953009aebc6bb959d91200e46a6e5181e69c434563f30be64d6000cf58aef5c4f627e7
 ```
 
 The expected Principal is Root, and the Signer is identified by Delegate E's JWK Thumbprint URI. Only Delegate E's nonce is consumed. The registry checks Root's status at `p0.id`, `registryHandle_q1`, and `registryHandle_q2`; each reports `(false, 7)`. No JWK issuer requires Account classification.

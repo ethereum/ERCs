@@ -77,10 +77,11 @@ contract DelegationVerifier {
         return keccak256(abi.encode(words));
     }
 
-    /// @param eoaOnly Strict EOA verification even if the issuer has code; false under ERC-8395.
+    /// @notice Verify an erc8128 issuer as ERC-8128 verifies an Account: ERC-6492 first, then
+    /// ERC-1271 wherever the issuer has code, strict ECDSA only where it has none.
     /// @dev Non-view solely to simulate ERC-6492 deployment in an always-reverting
     /// self-call. Even a transaction cannot retain the simulated factory effects.
-    function verifyEthereumGrant(Delegation calldata grant, address issuer, bytes calldata signature, bool eoaOnly)
+    function verifyEthereumGrant(Delegation calldata grant, address issuer, bytes calldata signature)
         external
         returns (bool)
     {
@@ -88,7 +89,6 @@ contract DelegationVerifier {
             string.concat("eip155:", LibString.toString(block.chainid), ":", LibString.toHexString(issuer));
         if (issuer == address(0) || keccak256(bytes(grant.issuer)) != keccak256(bytes(accountId))) return false;
         bytes32 digest = hashGrant(grant);
-        if (eoaOnly) return _verifyEoa(issuer, digest, signature);
         bool wrapped = signature.length >= 32 && bytes32(signature[signature.length - 32:]) == ERC6492_SUFFIX;
         if (!wrapped) {
             return issuer.code.length == 0
