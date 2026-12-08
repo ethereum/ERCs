@@ -1,8 +1,8 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "solidity": "0.8.28",
   "interfaceIds": {
-    "IAgentCoevolution": "0xeab0a16a",
+    "IAgentCoevolution": "0x60892142",
     "IERC165": "0x01ffc9a7"
   },
   "selectors": {
@@ -18,13 +18,14 @@
     "forfeitCommitment(uint256,address)": "0x6e27630e",
     "grantRoles(uint256,address,uint32)": "0xbb9cc0b5",
     "influencesOf(uint256)": "0xb7dfb94d",
+    "intakeClosedAt(uint256)": "0x43d94ab4",
     "intakeStatus(uint256)": "0x100bb58f",
     "isDescendant(uint256,uint256)": "0xd7d4a3ae",
     "latestReviewOf(uint256,uint256)": "0x66e961ac",
     "objectionsOn(uint256)": "0x6dc99e47",
     "objectionStatus(uint256,uint256)": "0x7be1761a",
     "objectiveAt(uint256,uint32)": "0x9a3a7e00",
-    "openSession((bytes32,bytes32,uint8,uint8,uint32,uint48,bool,bool,bool,bool,uint48,uint48))": "0xbdc5c391",
+    "openSession((bytes32,bytes32,uint8,uint8,uint32,uint48,uint48,bool,bool,bool,bool,uint48,uint48))": "0x7425090d",
     "parentsOf(uint256)": "0x26de059d",
     "postIntakeDigest(uint256,uint256,uint32,bytes32)": "0x9abdb00b",
     "provenanceOf(uint256,address,address)": "0x832388b4",
@@ -48,7 +49,7 @@
   "eventTopics": {
     "CandidateSubmitted(uint256,uint256,address,uint8,uint32,uint32,bytes32)": "0xadeff6dda6ecaf4f39868e84644cdd6f9b3c2ac530a1ea51f84d5b2ba2634585",
     "CommitmentForfeited(uint256,address)": "0xdf3c38ca4212c83698905136788fc9674d1c4dfa6422829fb1f35017426d82e2",
-    "IntakeClosed(uint256,uint256,uint48)": "0x1071cb95c7e3b8f2dcf30fc9f3811fc77651a7bd7a2029dce6be6517a5ec5fcc",
+    "IntakeClosed(uint256,uint256,address,uint48,uint256)": "0x253843579ef7ee4384bfb64ba74a597abd8e80e76a9e7fd938832075da293ccf",
     "ObjectiveChanged(uint256,uint32,bytes32)": "0x705fac3218b45050caf656102235bbe04763443a5fe3e21b520758eab0345c1f",
     "ProvenanceDeclared(uint256,address,address,uint8,bytes32)": "0x24d3efaa6415fc402f46a097e79d2623ac3d186f10e18048533bced33af8815b",
     "RolesChanged(uint256,address,uint32)": "0x8ab831769b07591d141e9973ca5370c65985488e0b0cbf6df423f31a28114633",
@@ -69,6 +70,7 @@
     "AC_ConditionsRequired()": "0x4c77e650",
     "AC_IntakeClosed()": "0xf89c244e",
     "AC_IntakeOpen()": "0x766f36bc",
+    "AC_IntakeTooEarly(uint48)": "0x8138c46f",
     "AC_InvalidCode()": "0x7a636d6f",
     "AC_InvalidConfig()": "0xd041063a",
     "AC_InvalidDerivation()": "0x3b1c7af1",
@@ -133,7 +135,8 @@
       "INCONCLUSIVE": 3
     },
     "INTAKE": {
-      "DIGEST": 1
+      "DIGEST": 1,
+      "CLOSE": 2
     },
     "PROVENANCE": {
       "SELF": 1,

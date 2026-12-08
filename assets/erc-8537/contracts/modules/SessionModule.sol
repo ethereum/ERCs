@@ -10,6 +10,7 @@ import {CoevolutionStorage} from "../CoevolutionStorage.sol";
 contract SessionModule is CoevolutionStorage {
     function openSession(IAgentCoevolution.SessionConfig calldata config) external returns (uint256 sessionId) {
         if (config.objectiveHash == bytes32(0)) revert AC_InvalidConfig();
+        if (config.intakeWindow != 0 && config.minIntake > config.intakeWindow) revert AC_InvalidConfig();
         if (config.blindFirstRound) {
             if (config.commitDeadline <= _now() || config.revealDeadline <= config.commitDeadline) revert AC_InvalidConfig();
         }

@@ -7,7 +7,7 @@ pragma solidity ^0.8.28;
 ///         identify what a version inherited, which feedback shaped it, which material
 ///         objections are still open on it, and who selected it for what purpose under
 ///         which objective version.
-/// @dev    ERC-165 interface id: 0xeab0a16a (XOR of all function selectors below). The
+/// @dev    ERC-165 interface id: 0x60892142 (XOR of all function selectors below). The
 ///         registry also implements ERC-165, which is not part of this interface id.
 ///         All timepoints are block timestamps as uint48.
 interface IAgentCoevolution {
@@ -94,6 +94,7 @@ interface IAgentCoevolution {
         CarryMode carryMode;
         uint32 maxRounds;       // 0 = unbounded
         uint48 intakeWindow;    // seconds after submission after which a candidate's intake closes; 0 = explicit close only
+        uint48 minIntake;       // seconds after submission before which closeIntake reverts; 0 = no minimum
         bool openProposals;     // anyone may submit candidates (else PROPOSE role)
         bool openFeedback;      // anyone may file feedback and facts (else a role is required)
         bool authorMaySelect;   // a candidate's author may file selections on it
@@ -176,7 +177,7 @@ interface IAgentCoevolution {
     );
     event ObjectiveChanged(uint256 indexed sessionId, uint32 indexed version, bytes32 objectiveHash);
     event RoundAdvanced(uint256 indexed sessionId, uint32 round);
-    event IntakeClosed(uint256 indexed sessionId, uint256 indexed candidateId, uint48 at);
+    event IntakeClosed(uint256 indexed sessionId, uint256 indexed candidateId, address indexed by, uint48 at, uint256 statementId);
     event SessionClosed(uint256 indexed sessionId, SessionState state, bytes32 summaryHash);
     event ProvenanceDeclared(uint256 indexed sessionId, address indexed participant, address indexed declarer, uint8 mode, bytes32 provenanceHash);
 
@@ -228,7 +229,7 @@ interface IAgentCoevolution {
     function withdrawSelection(uint256 sessionId, uint256 selectionId, bytes32 reasonHash) external returns (uint256 statementId);
     function reportOutcome(uint256 sessionId, uint256 candidateId, uint256 selectionId, uint8 result, bytes32 resultHash, bytes32 evidenceHash) external returns (uint256 statementId);
     function relay(uint256 sessionId, uint256 statementId, uint256 candidateId, address recipient, bytes32 noteHash) external returns (uint256 relayId);
-    function closeIntake(uint256 sessionId, uint256 candidateId) external;
+    function closeIntake(uint256 sessionId, uint256 candidateId) external returns (uint256 statementId);
     function postIntakeDigest(uint256 sessionId, uint256 candidateId, uint32 count, bytes32 root) external returns (uint256 statementId);
     function declareProvenance(uint256 sessionId, address participant, uint8 mode, bytes32 provenanceHash) external;
 
@@ -247,6 +248,7 @@ interface IAgentCoevolution {
     function latestReviewOf(uint256 candidateId, uint256 feedbackId) external view returns (uint256 reviewId);
     function objectionStatus(uint256 candidateId, uint256 feedbackId) external view returns (ObjectionStatus);
     function isDescendant(uint256 ancestorId, uint256 candidateId) external view returns (bool descendant, bool determinable);
+    function intakeClosedAt(uint256 candidateId) external view returns (uint48 at, uint256 statementId);
     function intakeStatus(uint256 candidateId) external view returns (Check);
     function reviewClosureCheck(uint256 candidateId) external view returns (Check result, uint256 openObjections);
     function selectionsOf(uint256 candidateId) external view returns (uint256[] memory);
@@ -295,6 +297,7 @@ library CoevolutionCodes {
     uint8 internal constant OUTCOME_INCONCLUSIVE = 3;
     // INTAKE
     uint8 internal constant INTAKE_DIGEST = 1;
+    uint8 internal constant INTAKE_CLOSE = 2;
     // PROVENANCE mode
     uint8 internal constant PROVENANCE_SELF = 1;
     uint8 internal constant PROVENANCE_THIRD_PARTY = 2;

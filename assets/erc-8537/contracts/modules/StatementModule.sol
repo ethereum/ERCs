@@ -121,13 +121,17 @@ contract StatementModule is CoevolutionStorage {
         relayId = _file(sessionId, IAgentCoevolution.Kind.RELAY, 0, recipient, candidateId, statementId, bytes32(0), bytes32(0), noteHash, bytes32(0));
     }
 
-    function closeIntake(uint256 sessionId, uint256 candidateId) external {
+    function closeIntake(uint256 sessionId, uint256 candidateId) external returns (uint256 statementId) {
         IAgentCoevolution.SessionInfo storage s = _session(sessionId);
         if ((_roles[sessionId][msg.sender] & (CoevolutionRoles.HOST | CoevolutionRoles.INTAKE)) == 0) revert AC_NotAuthorised(CoevolutionRoles.INTAKE);
-        _candidateIn(sessionId, candidateId);
+        IAgentCoevolution.Candidate storage c = _candidateIn(sessionId, candidateId);
         if (!_intakeOpen(s, candidateId)) revert AC_IntakeClosed();
+        uint48 earliest = c.submittedAt + s.config.minIntake;
+        if (_now() < earliest) revert AC_IntakeTooEarly(earliest);
         _intakeClosedAt[candidateId] = _now();
-        emit IAgentCoevolution.IntakeClosed(sessionId, candidateId, _now());
+        statementId = _file(sessionId, IAgentCoevolution.Kind.INTAKE, CoevolutionCodes.INTAKE_CLOSE, address(0), candidateId, 0, bytes32(0), bytes32(0), bytes32(0), bytes32(0));
+        _intakeClose[candidateId] = statementId;
+        emit IAgentCoevolution.IntakeClosed(sessionId, candidateId, msg.sender, _now(), statementId);
     }
 
     function postIntakeDigest(uint256 sessionId, uint256 candidateId, uint32 count, bytes32 root) external returns (uint256 statementId) {

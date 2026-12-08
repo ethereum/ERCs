@@ -11,7 +11,7 @@ contract RegistryTest is CoevolutionBase {
 
     function test_interfaceIdMatchesVectors() public pure {
         // assets/erc-8537/vectors/vectors.json: interfaceIds.IAgentCoevolution
-        assertEq(type(IAgentCoevolution).interfaceId, bytes4(0xeab0a16a));
+        assertEq(type(IAgentCoevolution).interfaceId, bytes4(0x60892142));
         assertEq(type(IERC165).interfaceId, bytes4(0x01ffc9a7));
     }
 
@@ -355,6 +355,79 @@ contract RegistryTest is CoevolutionBase {
         assertEq(uint8(reg.intakeStatus(a0)), uint8(IAgentCoevolution.Check.UNDETERMINABLE));
         vm.warp(vm.getBlockTimestamp() + 1 days);
         assertEq(uint8(reg.intakeStatus(a0)), uint8(IAgentCoevolution.Check.SATISFIED));
+    }
+
+    function test_minIntake_closeWaitsAndIsFiledAsStatement() public {
+        IAgentCoevolution.SessionConfig memory c = defaultConfig();
+        c.minIntake = 1 hours;
+        uint256 sid = openStandardSession(c);
+        uint256 a0 = seed(sid, agentA, "A0");
+        uint48 submitted = reg.candidateOf(a0).submittedAt;
+
+        // neither HOST nor INTAKE can close inside the minimum period
+        vm.prank(host);
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_IntakeTooEarly.selector, submitted + 1 hours));
+        reg.closeIntake(sid, a0);
+        vm.warp(submitted + 1 hours - 1);
+        vm.prank(intake);
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_IntakeTooEarly.selector, submitted + 1 hours));
+        reg.closeIntake(sid, a0);
+        // so a material objection filed in that period cannot be front-run by a close
+        uint256 fb = objection(sid, agentB, a0, "objection inside the minimum period");
+        (uint48 at, uint256 closeId) = reg.intakeClosedAt(a0);
+        assertEq(at, 0);
+        assertEq(closeId, 0);
+
+        vm.warp(submitted + 1 hours);
+        vm.expectEmit(true, true, true, false);
+        emit IAgentCoevolution.IntakeClosed(sid, a0, intake, 0, 0);
+        vm.prank(intake);
+        uint256 sidClose = reg.closeIntake(sid, a0);
+
+        (at, closeId) = reg.intakeClosedAt(a0);
+        assertEq(at, submitted + 1 hours);
+        assertEq(closeId, sidClose);
+        IAgentCoevolution.Statement memory st = reg.statementOf(sidClose);
+        assertEq(uint8(st.kind), uint8(IAgentCoevolution.Kind.INTAKE));
+        assertEq(st.code, CoevolutionCodes.INTAKE_CLOSE);
+        assertEq(st.filer, intake);
+        assertEq(st.candidateId, a0);
+        assertEq(st.filedAt, submitted + 1 hours);
+        assertEq(uint8(reg.intakeStatus(a0)), uint8(IAgentCoevolution.Check.SATISFIED));
+        assertEq(reg.objectionsOn(a0)[0], fb);
+        assertEq(reg.sessionOf(sid).config.minIntake, 1 hours); // consumers can read the minimum
+    }
+
+    function test_minIntake_cannotExceedWindow() public {
+        IAgentCoevolution.SessionConfig memory c = defaultConfig();
+        c.intakeWindow = 1 hours;
+        c.minIntake = 2 hours;
+        vm.prank(host);
+        vm.expectRevert(ICoevolutionErrors.AC_InvalidConfig.selector);
+        reg.openSession(c);
+        c.minIntake = 1 hours;
+        vm.prank(host);
+        reg.openSession(c);
+        c.intakeWindow = 0; // explicit close only: any minimum is allowed
+        c.minIntake = 30 days;
+        vm.prank(host);
+        reg.openSession(c);
+    }
+
+    function test_intakeClosedAt_reportsWindowExpiry() public {
+        IAgentCoevolution.SessionConfig memory c = defaultConfig();
+        c.intakeWindow = 1 days;
+        uint256 sid = openStandardSession(c);
+        uint256 a0 = seed(sid, agentA, "A0");
+        uint48 submitted = reg.candidateOf(a0).submittedAt;
+        (uint48 at, uint256 closeId) = reg.intakeClosedAt(a0);
+        assertEq(at, 0);
+        vm.warp(submitted + 1 days);
+        (at, closeId) = reg.intakeClosedAt(a0);
+        assertEq(at, submitted + 1 days);
+        assertEq(closeId, 0); // closed by the window, not by a statement
+        vm.expectRevert(ICoevolutionErrors.AC_UnknownCandidate.selector);
+        reg.intakeClosedAt(999);
     }
 
     function test_review_roleScopeAndLatestWins() public {

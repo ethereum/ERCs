@@ -49,6 +49,8 @@ contract ViewModule is CoevolutionStorage {
     function objectionStatus(uint256 candidateId, uint256 feedbackId) external view returns (IAgentCoevolution.ObjectionStatus) {
         IAgentCoevolution.Statement storage f = _statements[feedbackId];
         if (f.kind != IAgentCoevolution.Kind.FEEDBACK || f.code != CoevolutionCodes.SEVERITY_MATERIAL) return IAgentCoevolution.ObjectionStatus.NOT_APPLICABLE;
+        // in scope: the objection's candidate, and its descendants in the objection's session
+        if (_candidates[candidateId].sessionId != f.sessionId) return IAgentCoevolution.ObjectionStatus.NOT_APPLICABLE;
         if (f.candidateId != candidateId) {
             (bool desc, bool det) = _isDescendant(f.candidateId, candidateId);
             if (!det) return IAgentCoevolution.ObjectionStatus.UNDETERMINED;
@@ -65,9 +67,22 @@ contract ViewModule is CoevolutionStorage {
         return _intakeStatus(candidateId);
     }
 
+    /// @notice When the candidate's intake closed: the explicit close and its INTAKE statement,
+    ///         or the end of the intake window (statement 0), or (0, 0) while intake is open.
+    function intakeClosedAt(uint256 candidateId) external view returns (uint48 at, uint256 statementId) {
+        IAgentCoevolution.Candidate storage c = _candidates[candidateId];
+        if (c.sessionId == 0) revert AC_UnknownCandidate();
+        if (_intakeClosedAt[candidateId] != 0) return (_intakeClosedAt[candidateId], _intakeClose[candidateId]);
+        uint48 window = _sessions[c.sessionId].config.intakeWindow;
+        if (window != 0 && _now() >= c.submittedAt + window) return (c.submittedAt + window, 0);
+        return (0, 0);
+    }
+
     /// @notice Are all material objections in the candidate's scope (filed on it or on any
-    ///         same-session ancestor) closed by a review on this candidate, and is that
-    ///         determination complete?
+    ///         ancestor in its session, whatever path leads there) closed by a review on this
+    ///         candidate, and is that determination complete? The walk follows every
+    ///         in-registry parent edge; candidates of other sessions are passed through, and
+    ///         neither their objections nor their intake count.
     function reviewClosureCheck(uint256 candidateId) external view returns (IAgentCoevolution.Check result, uint256 openObjections) {
         IAgentCoevolution.Candidate storage c = _candidates[candidateId];
         if (c.sessionId == 0) return (IAgentCoevolution.Check.NOT_APPLICABLE, 0);
@@ -81,16 +96,18 @@ contract ViewModule is CoevolutionStorage {
 
         while (head < count) {
             uint256 node = nodes[head++];
-            if (_intakeStatus(node) != IAgentCoevolution.Check.SATISFIED) undetermined = true;
-            uint256[] storage objs = _objections[node];
-            for (uint256 i = 0; i < objs.length; i++) {
-                IAgentCoevolution.ObjectionStatus st = _statusFromReview(candidateId, objs[i]);
-                if (st == IAgentCoevolution.ObjectionStatus.OPEN) openObjections += 1;
-                else if (st == IAgentCoevolution.ObjectionStatus.UNDETERMINED) undetermined = true;
+            if (_candidates[node].sessionId == sessionId) {
+                if (_intakeStatus(node) != IAgentCoevolution.Check.SATISFIED) undetermined = true;
+                uint256[] storage objs = _objections[node];
+                for (uint256 i = 0; i < objs.length; i++) {
+                    IAgentCoevolution.ObjectionStatus st = _statusFromReview(candidateId, objs[i]);
+                    if (st == IAgentCoevolution.ObjectionStatus.OPEN) openObjections += 1;
+                    else if (st == IAgentCoevolution.ObjectionStatus.UNDETERMINED) undetermined = true;
+                }
             }
             IAgentCoevolution.Parent[] storage ps = _parents[node];
             for (uint256 i = 0; i < ps.length; i++) {
-                if (ps[i].sessionId != sessionId) continue;
+                if (ps[i].sessionId == 0) continue;
                 uint256 pid = ps[i].candidateId;
                 bool seen = false;
                 for (uint256 j = 0; j < count; j++) {

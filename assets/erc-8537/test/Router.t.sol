@@ -14,7 +14,7 @@ import {IAgentCoevolution} from "../contracts/IAgentCoevolution.sol";
 ///      module addresses are fixed at deployment and module storage is never used.
 contract RouterTest is CoevolutionBase {
     function selectors() internal pure returns (bytes4[] memory s) {
-        s = new bytes4[](38);
+        s = new bytes4[](39);
         s[0] = IAgentCoevolution.addFact.selector;
         s[1] = IAgentCoevolution.advanceRound.selector;
         s[2] = IAgentCoevolution.candidateOf.selector;
@@ -53,6 +53,7 @@ contract RouterTest is CoevolutionBase {
         s[35] = IAgentCoevolution.statementOf.selector;
         s[36] = IAgentCoevolution.submitCandidate.selector;
         s[37] = IAgentCoevolution.withdrawSelection.selector;
+        s[38] = IAgentCoevolution.intakeClosedAt.selector;
     }
 
     function test_everyInterfaceFunctionIsRouted_andXorIsTheInterfaceId() public view {

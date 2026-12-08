@@ -73,6 +73,7 @@ contract AgentCoevolutionRegistry is IERC165, ICoevolutionErrors {
             s == IAgentCoevolution.objectionStatus.selector ||
             s == IAgentCoevolution.isDescendant.selector ||
             s == IAgentCoevolution.intakeStatus.selector ||
+            s == IAgentCoevolution.intakeClosedAt.selector ||
             s == IAgentCoevolution.reviewClosureCheck.selector ||
             s == IAgentCoevolution.selectionsOf.selector ||
             s == IAgentCoevolution.selectionsFor.selector ||

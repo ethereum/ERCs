@@ -30,6 +30,7 @@ interface ICoevolutionErrors {
     error AC_RoundLimit();
     error AC_IntakeClosed();
     error AC_IntakeOpen();
+    error AC_IntakeTooEarly(uint48 earliest);
     error AC_NotInScope();
     error AC_CarryNotAllowed();
     error AC_NotSelector();

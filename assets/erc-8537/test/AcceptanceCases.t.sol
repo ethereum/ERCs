@@ -395,6 +395,90 @@ contract AcceptanceCasesTest is CoevolutionBase {
     }
 
     // ------------------------------------------------------------------
+    // Objection scope across sessions: a round trip keeps the objection
+    // ------------------------------------------------------------------
+
+    /// @dev C in session S carries material objection F. The proposer imports C into a session
+    ///      of its own and imports it back into S as D with the same content hash. D descends
+    ///      from C through in-registry parents, so F is in scope for D.
+    function _sessionWithObjection() internal returns (uint256 s, uint256 a0, uint256 c, uint256 f) {
+        s = openStandardSession();
+        a0 = seed(s, agentA, "A0");
+        uint256 b0 = seed(s, agentB, "B0");
+        vm.prank(host);
+        reg.advanceRound(s);
+        c = recombine(s, agentA, a0, b0, "C", noInfluences);
+        f = objection(s, reviewer, c, "F: resume reports unfinished steps as finished");
+        closeIntake(s, a0);
+        closeIntake(s, b0);
+        closeIntake(s, c);
+    }
+
+    function test_roundTrip_importBackKeepsTheObjection() public {
+        (uint256 s, , uint256 c, uint256 f) = _sessionWithObjection();
+
+        vm.startPrank(agentA);
+        uint256 s2 = reg.openSession(defaultConfig());
+        uint256 away = reg.submitCandidate(s2, keccak256("C"), bytes32(0), IAgentCoevolution.Derivation.IMPORT, one(s, c), noInfluences);
+        uint256 d = reg.submitCandidate(s, keccak256("C"), bytes32(0), IAgentCoevolution.Derivation.IMPORT, one(s2, away), noInfluences);
+        // an objection raised in the other session belongs to that session
+        uint256 f2 = reg.fileFeedback(s2, away, CoevolutionCodes.SEVERITY_MATERIAL, keccak256("F2, raised away"), bytes32(0));
+        vm.stopPrank();
+        closeIntake(s, d);
+
+        vm.startPrank(stranger);
+        (bool desc, bool det) = reg.isDescendant(c, d);
+        assertTrue(desc && det);
+        assertEq(uint8(reg.objectionStatus(d, f)), uint8(IAgentCoevolution.ObjectionStatus.OPEN));
+        assertEq(uint8(reg.objectionStatus(d, f2)), uint8(IAgentCoevolution.ObjectionStatus.NOT_APPLICABLE));
+        assertEq(uint8(reg.objectionStatus(away, f)), uint8(IAgentCoevolution.ObjectionStatus.NOT_APPLICABLE));
+        (IAgentCoevolution.Check r, uint256 open) = reg.reviewClosureCheck(d);
+        assertEq(uint8(r), uint8(IAgentCoevolution.Check.UNSATISFIED));
+        assertEq(open, 1);
+        vm.stopPrank();
+
+        // a carry does not cross the session boundary: D's only parent is in S2
+        vm.prank(reviewer);
+        vm.expectRevert(ICoevolutionErrors.AC_CarryNotAllowed.selector);
+        reg.review(s, d, f, CoevolutionCodes.REVIEW_CARRIED, keccak256("carry"), bytes32(0));
+
+        // D can be reviewed for F, and only a review on D closes F for D
+        vm.prank(reviewer);
+        reg.review(s, d, f, CoevolutionCodes.REVIEW_CLOSED, keccak256("re-verified on D"), bytes32(0));
+        (r, open) = reg.reviewClosureCheck(d);
+        assertEq(uint8(r), uint8(IAgentCoevolution.Check.SATISFIED));
+        (r, open) = reg.reviewClosureCheck(c);
+        assertEq(uint8(r), uint8(IAgentCoevolution.Check.UNSATISFIED));
+        assertEq(open, 1);
+    }
+
+    function test_roundTrip_recombinationFromAnotherGroupKeepsTheObjection() public {
+        (uint256 s, uint256 a0, uint256 c, uint256 f) = _sessionWithObjection();
+
+        // another group takes C, improves it, and the result comes back as a recombination
+        vm.startPrank(agentB);
+        uint256 s2 = reg.openSession(defaultConfig());
+        uint256 away = reg.submitCandidate(s2, keccak256("C"), bytes32(0), IAgentCoevolution.Derivation.IMPORT, one(s, c), noInfluences);
+        uint256 better = reg.submitCandidate(s2, keccak256("C improved"), bytes32(0), IAgentCoevolution.Derivation.REVISION, one(s2, away), noInfluences);
+        vm.stopPrank();
+        vm.prank(agentA);
+        uint256 d = reg.submitCandidate(s, keccak256("D"), bytes32(0), IAgentCoevolution.Derivation.RECOMBINATION, two(s2, better, s, a0), noInfluences);
+        closeIntake(s, d);
+
+        vm.startPrank(stranger);
+        assertEq(uint8(reg.objectionStatus(d, f)), uint8(IAgentCoevolution.ObjectionStatus.OPEN));
+        (IAgentCoevolution.Check r, uint256 open) = reg.reviewClosureCheck(d);
+        assertEq(uint8(r), uint8(IAgentCoevolution.Check.UNSATISFIED));
+        assertEq(open, 1);
+        vm.stopPrank();
+
+        vm.prank(reviewer);
+        reg.review(s, d, f, CoevolutionCodes.REVIEW_CLOSED, keccak256("re-verified on D"), bytes32(0));
+        (r, open) = reg.reviewClosureCheck(d);
+        assertEq(uint8(r), uint8(IAgentCoevolution.Check.SATISFIED));
+    }
+
+    // ------------------------------------------------------------------
     // Closure check over a deeper lineage with recombination
     // ------------------------------------------------------------------
 

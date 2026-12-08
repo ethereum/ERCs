@@ -38,7 +38,8 @@ abstract contract CoevolutionStorage is ICoevolutionErrors {
     mapping(uint256 => uint256[]) internal _influences;
     mapping(uint256 => uint256[]) internal _objections;     // candidateId => material FEEDBACK ids filed on it
     mapping(uint256 => uint48) internal _intakeClosedAt;    // candidateId => explicit close timepoint
-    mapping(uint256 => uint256) internal _intakeDigest;     // candidateId => latest INTAKE statement
+    mapping(uint256 => uint256) internal _intakeDigest;     // candidateId => latest INTAKE DIGEST statement
+    mapping(uint256 => uint256) internal _intakeClose;      // candidateId => INTAKE CLOSE statement
     mapping(uint256 => uint256[]) internal _selections;     // candidateId => SELECTION statement ids
     mapping(uint256 => mapping(bytes32 => uint256[])) internal _selectionsFor; // sessionId => purpose => ids
     mapping(uint256 => mapping(uint256 => uint256)) internal _latestReview;     // candidateId => feedbackId => reviewId
@@ -115,11 +116,12 @@ abstract contract CoevolutionStorage is ICoevolutionErrors {
         return false;
     }
 
-    /// @dev Breadth-first walk over same-session parents, bounded by NODE_CAP.
+    /// @dev Breadth-first walk over every in-registry parent edge, in any session, bounded by
+    ///      NODE_CAP. Objection scope adds the same-session condition on the two endpoints; the
+    ///      path between them may pass through other sessions.
     function _isDescendant(uint256 ancestorId, uint256 candidateId) internal view returns (bool descendant, bool determinable) {
         if (ancestorId == candidateId) return (true, true);
-        uint256 sessionId = _candidates[candidateId].sessionId;
-        if (sessionId == 0 || _candidates[ancestorId].sessionId != sessionId) return (false, true);
+        if (_candidates[candidateId].sessionId == 0 || _candidates[ancestorId].sessionId == 0) return (false, true);
         uint256[] memory nodes = new uint256[](NODE_CAP);
         uint256 count = 0;
         uint256 head = 0;
@@ -127,7 +129,7 @@ abstract contract CoevolutionStorage is ICoevolutionErrors {
         while (head < count) {
             IAgentCoevolution.Parent[] storage ps = _parents[nodes[head++]];
             for (uint256 i = 0; i < ps.length; i++) {
-                if (ps[i].sessionId != sessionId) continue;
+                if (ps[i].sessionId == 0) continue; // external material has no parents here
                 uint256 pid = ps[i].candidateId;
                 if (pid == ancestorId) return (true, true);
                 bool seen = false;
