@@ -49,7 +49,18 @@ def erc8547_authority(bindings, identity, t, transfer_ends=True, return_restores
     return False
 
 
-def run(path, transfer_revokes=False, **mut):
+def _bypass(art, bindings, mode):
+    """consumer mutants for the companion check (review on #2338): 'skip' treats any artifact as carrying a valid companion;
+    'anykey' accepts a valid companion under any PQ key, not only the in-force binding's"""
+    c = dict(art.get("pq_companion") or {})
+    if mode == "skip":
+        return {**art, "pq_companion": {"present": True, "valid": True, "pq_pubkey": bindings[-1]["pq_pubkey"]}}
+    if mode == "anykey" and c.get("present") and c.get("valid"):
+        return {**art, "pq_companion": {**c, "pq_pubkey": bindings[-1]["pq_pubkey"]}}
+    return art
+
+
+def run(path, transfer_revokes=False, companion_bypass=None, **mut):
     fx = json.load(open(path))
     fails = 0
     for c in fx["cases"]:
@@ -59,14 +70,15 @@ def run(path, transfer_revokes=False, **mut):
             b73 = [{**b, "revoked_at": min([t["time"] for t in c["identity"]["transfers"] if t["time"] >= b["binding_anchor_time"]], default=None)}
                    if any(t["time"] >= b["binding_anchor_time"] for t in c["identity"]["transfers"]) else b for b in bindings]
             b73 = [{**b, "content_address": b["name"]} if "revoked_at" in b else b for b in b73]
-        got = ce.decide(b73, c.get("consumer_cutoff", fx["consumer_cutoff"]), c["artifact"], c.get("profile", fx["profile"]))
+        art = _bypass(c["artifact"], b73, companion_bypass) if companion_bypass else c["artifact"]
+        got = ce.decide(b73, c.get("consumer_cutoff", fx["consumer_cutoff"]), art, c.get("profile", fx["profile"]))
         ok73 = all(got.get(k) == v for k, v in c["expected"].items())
         a = erc8547_authority(bindings, c["identity"], c["artifact"]["anchor_time"], **mut)
         ok47 = a == c["erc8547_anchor_time_authority"]
         fails += not (ok73 and ok47)
-        if not mut and not transfer_revokes:
+        if not mut and not transfer_revokes and not companion_bypass:
             print(f"{'OK ' if ok73 and ok47 else 'BAD'} {c['name']:<70} 8373 {got['resolved'] or '-':<15} {got['decision']:<6} | 8547 {a}")
-    if not mut and not transfer_revokes:
+    if not mut and not transfer_revokes and not companion_bypass:
         print(f"{len(fx['cases']) - fails}/{len(fx['cases'])} cases reproduced (ERC-8373 result and informative ERC-8547 authority)")
     return fails
 
@@ -79,7 +91,9 @@ if __name__ == "__main__":
         for name, m in (("ERC-8373 reads a transfer as a revocation", {"transfer_revokes": True}),
                         ("a transfer does not end authority", {"transfer_ends": False}),
                         ("a cancelled listing restores authority", {"return_restores": True}),
-                        ("the transfer that made the owner ends its own binding", {"inbound_ends": True})):
+                        ("the transfer that made the owner ends its own binding", {"inbound_ends": True}),
+                        ("a consumer that skips the companion check", {"companion_bypass": "skip"}),
+                        ("a consumer that accepts a companion under any PQ key", {"companion_bypass": "anykey"})):
             killed = run(path, **m) > 0
             print(f"mutant {'killed' if killed else 'SURVIVED'}: {name}")
             rc |= 0 if killed else 1
