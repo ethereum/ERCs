@@ -6,9 +6,9 @@ ERC-8373 column: each case's `expected` through cutoff_enforce.decide, which nev
 
 ERC-8547 column (informative): anchor-time authority of the binding's key over the agent, under ERC-8547's rule as its
 author confirmed it on ethereum/ERCs#2319 (2026-12-08): a binding governs from its activation boundary B until the first
-Transfer of the identity away from the bound key at or after B, and never again; a cancelled listing does not restore it; a returning owner binds
-again and is governed from the new B. The binding's classical key must own the identity at B. No binding -> "unknown".
-What ends it is a transfer AWAY from the bound key at or after B; the transfer into the bound key that made it the owner never
+Transfer of the identity away from the bound key at or after its anchoring transaction A, and never again; a cancelled listing does not restore it; a returning owner binds
+again and is governed from the new B. The binding's classical key must own the identity at A (the anchoring block). No binding -> "unknown".
+What ends it is a transfer AWAY from the bound key at or after A (ERC-8547 at #2319 b7cc87b counts from the anchoring transaction); the transfer into the bound key that made it the owner never
 does, including in the binding's own block.
 
 usage: python3 custody_check.py [vectors.json] [--mutants]
@@ -36,11 +36,12 @@ def erc8547_authority(bindings, identity, t, transfer_ends=True, return_restores
         return False
     b = gov[-1]
     B = max(b["binding_anchor_time"], b.get("activated_at", 0))
-    if owner_at(identity, B).lower() != b["secp256k1_pubkey"].lower():
+    A = b["binding_anchor_time"]
+    if owner_at(identity, A).lower() != b["secp256k1_pubkey"].lower():
         return False
     # A transfer INTO the binding's own key is how that key came to own the identity, so it never ends that key's
     # authority, even in the binding's own block (ethereum/ERCs#2338 review: buyer receives and binds at the same time).
-    ended = [tr for tr in identity["transfers"] if B <= tr["time"] <= t
+    ended = [tr for tr in identity["transfers"] if A <= tr["time"] <= t
              and (inbound_ends or tr["to"].lower() != b["secp256k1_pubkey"].lower())]
     if not transfer_ends or not ended:
         return True
