@@ -45,11 +45,11 @@
                         }
                     },
                     {
-                        "path": "inputs[]",
+                        "path": "inputs.[]",
                         "label": "Command input",
                         "switch": {
                             "expression": {
-                                "path": "commands[$index]",
+                                "path": "commands.[$index]",
                                 "mask": "0x3f"
                             },
                             "cases": {
