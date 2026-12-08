@@ -5,7 +5,7 @@
     "chainId": 31337,
     "verifyingContract": "0x000000000000000000000000000000000000abcd"
   },
-  "typeString": "Assent(bytes32 roundId,address account,bytes32 roleId,bytes32 termsHash,bytes32 dataHash,bytes32 actionRoot,uint256 bid,bytes32 groupId,uint16 groupSize,uint64 expiresAt,bool revocable,bytes32 charterHash,uint256 nonce,uint256 deadline)",
+  "typeString": "Assent(bytes32 roundId,address account,bytes32 roleId,bytes32 termsHash,bytes32 dataHash,bytes32 actionRoot,uint256 bid,bytes32 groupId,uint16 groupSize,uint64 expiresAt,bool revocable,bytes32 charterHash,uint256 charterDeadline,bytes charterSig,uint256 nonce,uint256 deadline)",
   "value": {
     "roundId": "0x90c0fdcbe7f48a3abe62efe9420d3e07c03231a67fd74b792f03faa721c2d6bf",
     "account": "0x00000000000000000000000000000000000000a1",
@@ -19,8 +19,10 @@
     "expiresAt": "1800432000",
     "revocable": true,
     "charterHash": "0x9edc4c003e3161f91b057534fc5d1264021930a49d2d951cb025a7f99e721988",
+    "charterDeadline": "1802592000",
+    "charterSig": "0x44713a7eff434953ccbc7e57abb8d4ce9b0f622a6a012144f21d5ef762bf277f7b4776910af31afd86493d245198510bea6c2d09ad52562078ab34cf29625e0b1b",
     "nonce": "0",
     "deadline": "1800003600"
   },
-  "digest": "0x70c0fb752d8526424446d232e814a3359a62c66bf1edfdd735f029cd24156705"
+  "digest": "0x8720c214ce98676560e8c3a49d55cd47caa74acd7826e1dbc1c2b4f0e58f3bf9"
 }

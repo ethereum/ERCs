@@ -24,7 +24,8 @@ contract RecruitmentRegistry is IRecruitmentRegistry {
         keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)");
     bytes32 private constant ASSENT_TYPEHASH = keccak256(
         "Assent(bytes32 roundId,address account,bytes32 roleId,bytes32 termsHash,bytes32 dataHash,bytes32 actionRoot,"
-        "uint256 bid,bytes32 groupId,uint16 groupSize,uint64 expiresAt,bool revocable,bytes32 charterHash,uint256 nonce,uint256 deadline)");
+        "uint256 bid,bytes32 groupId,uint16 groupSize,uint64 expiresAt,bool revocable,bytes32 charterHash,uint256 charterDeadline,"
+        "bytes charterSig,uint256 nonce,uint256 deadline)");
 
     // ------------------------------------------------------------------ mandate
 
@@ -222,7 +223,7 @@ contract RecruitmentRegistry is IRecruitmentRegistry {
         bytes32 domain = keccak256(abi.encode(DOMAIN_TYPEHASH, keccak256("STR"), keccak256("1"), block.chainid, address(this)));
         bytes32 structHash = keccak256(abi.encode(ASSENT_TYPEHASH, input.roundId, account, input.roleId, input.termsHash,
             input.dataHash, input.actionRoot, input.bid, input.groupId, input.groupSize, input.expiresAt, input.revocable,
-            input.charterHash, st.nonces[account], deadline));
+            input.charterHash, input.charterDeadline, keccak256(input.charterSig), st.nonces[account], deadline));
         return keccak256(abi.encodePacked("\x19\x01", domain, structHash));
     }
 

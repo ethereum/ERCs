@@ -2,14 +2,18 @@
 pragma solidity ^0.8.24;
 
 import {IBondModule} from "../interfaces/IModules.sol";
+import {IRecruitmentRegistry} from "../interfaces/IRecruitmentRegistry.sol";
 
 /// @title  NativeBondModule — a flat native-currency bond per placement.
-/// @notice The candidate deposits for a placement before delivery; the kernel locks the deposit
-///         at delivery and releases it when the placement is superseded or its call retired. A
-///         breach authority may slash a locked bond only for a breach kind enumerated at
-///         deployment, after an objection window; the slashed amount goes to the beneficiary
-///         named at deployment. Anything not locked can be reclaimed by the depositor at any time.
-///         The module is the authority on amounts; the kernel records only that it locked.
+/// @notice The candidate deposits for its own placement in a round before delivery; the kernel
+///         locks the deposit at delivery and releases it when the placement is superseded or its
+///         call retired. A deposit is accepted only from the placement's own account: the module
+///         derives the placement id from the round and the caller, so no other account can open,
+///         occupy or withdraw the deposit of a placement. A breach authority may slash a locked bond
+///         only for a breach kind enumerated at deployment, after an objection window; the slashed
+///         amount goes to the beneficiary named at deployment. Anything not locked can be reclaimed
+///         by the depositor at any time, which clears the deposit record entirely. The module is the
+///         authority on amounts; the kernel records only that it locked.
 contract NativeBondModule is IBondModule {
     error NBM_NotKernel();
     error NBM_Insufficient();
@@ -50,9 +54,12 @@ contract NativeBondModule is IBondModule {
         for (uint256 i = 0; i < kinds.length; i++) breachKinds[kinds[i]] = true;
     }
 
-    function deposit(bytes32 placementId) external payable {
-        if (depositorOf[placementId] == address(0)) depositorOf[placementId] = msg.sender;
-        else if (depositorOf[placementId] != msg.sender) revert NBM_NotDepositor();
+    /// @notice Deposit for the caller's own placement in `roundId`. The placement id is the
+    ///         kernel's `placementIdOf(roundId, msg.sender)`, so a deposit can only ever be made for
+    ///         the account that will be seated; it may be made before the account assents.
+    function deposit(bytes32 roundId) external payable returns (bytes32 placementId) {
+        placementId = IRecruitmentRegistry(kernel).placementIdOf(roundId, msg.sender);
+        depositorOf[placementId] = msg.sender;
         depositOf[placementId] += msg.value;
         emit Deposited(placementId, msg.sender, msg.value);
     }
@@ -101,6 +108,7 @@ contract NativeBondModule is IBondModule {
         if (locked[placementId]) revert NBM_Locked();
         uint256 amount = depositOf[placementId];
         depositOf[placementId] = 0;
+        delete depositorOf[placementId];
         (bool ok,) = msg.sender.call{value: amount}("");
         if (!ok) revert NBM_TransferFailed();
         emit Reclaimed(placementId, msg.sender, amount);
