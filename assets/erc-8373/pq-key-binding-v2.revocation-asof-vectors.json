@@ -1,6 +1,6 @@
 {
   "profile": "pq_key_binding.v2/revocation-asof",
-  "description": "pq_key_binding.v2 resolution as of the artifact's anchor time (decide() under v2; WG option 2, 2026-12-06): a malformation begins at the anchor of the later statement that creates it and reaches only artifacts anchored at or after it. Each case also keeps 'whole_chain_v1', the published v1 (whole-chain) result for the same input, for comparison. v1 is frozen as published.",
+  "description": "pq_key_binding.v2 resolution as of the artifact's anchor time (decide() under v2; WG option 2, 2026-12-06): a malformation begins at the anchor of the later statement that creates it and reaches only artifacts anchored at or after it. Each case also keeps two annotations, not expectations: 'whole_chain_v1', the result of decide() under pq_key_binding.v1 for the same input, where v1 scopes an R < B malformation to the artifact's governing binding; and 'whole_chain_rule_gives', the literal whole-chain reading, a counterfactual that no published profile returns. v1 is frozen as published.",
   "consumer_cutoff": 100,
   "cases": [
     {
@@ -34,9 +34,9 @@
         "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
-        "decision": "REJECT",
-        "rule": "chain_malformed",
-        "evidence": "unverifiable"
+        "decision": "ADMIT",
+        "rule": "pre_baseline_legacy_admit",
+        "evidence": "verified"
       }
     },
     {
@@ -70,9 +70,9 @@
         "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
-        "decision": "REJECT",
-        "rule": "chain_malformed",
-        "evidence": "unverifiable"
+        "decision": "ADMIT",
+        "rule": "pre_baseline_legacy_admit",
+        "evidence": "verified"
       }
     },
     {
@@ -186,9 +186,9 @@
         "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
-        "decision": "REJECT",
-        "rule": "chain_malformed",
-        "evidence": "unverifiable"
+        "decision": "ADMIT",
+        "rule": "anchored_before_cutoff",
+        "evidence": "verified"
       }
     },
     {
@@ -228,9 +228,9 @@
         "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
-        "decision": "REJECT",
-        "rule": "chain_malformed",
-        "evidence": "unverifiable"
+        "decision": "ADMIT",
+        "rule": "anchored_before_cutoff",
+        "evidence": "verified"
       }
     },
     {
@@ -818,9 +818,9 @@
         "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
-        "decision": "REJECT",
-        "rule": "chain_malformed",
-        "evidence": "unverifiable"
+        "decision": "ADMIT",
+        "rule": "anchored_before_cutoff",
+        "evidence": "verified"
       }
     },
     {
@@ -859,9 +859,9 @@
         "profile": "pq_key_binding.v2"
       },
       "whole_chain_v1": {
-        "decision": "REJECT",
-        "rule": "chain_malformed",
-        "evidence": "unverifiable"
+        "decision": "ADMIT",
+        "rule": "anchored_before_cutoff",
+        "evidence": "verified"
       }
     },
     {
