@@ -268,16 +268,16 @@ by installing the module.
 
 ## Test Cases
 
-- [`wots-vectors.json`](../assets/erc-0/wots-vectors.json): a fixed phrase and domain, then for several key indices the
+- [`wots-vectors.json`](../assets/eip-0/wots-vectors.json): a fixed phrase and domain, then for several key indices the
   key context, a digest, its 67 digits, the 67 signature values and the key hash;
-- [`digest-vectors.json`](../assets/erc-0/digest-vectors.json): withdrawal and cancel digests for fixed inputs.
+- [`digest-vectors.json`](../assets/eip-0/digest-vectors.json): withdrawal and cancel digests for fixed inputs.
 
 They come from the reference deployment. A compliant implementation reproduces every value; an implementation written
 from this text alone reproduces all of them.
 
 ## Reference Implementation
 
-- [`Wots.sol`](../assets/erc-0/Wots.sol): verification as specified above, in about 60 lines of Solidity with an
+- [`Wots.sol`](../assets/eip-0/Wots.sol): verification as specified above, in about 60 lines of Solidity with an
   assembly inner loop. It is the verifier of a two-factor vault deployed on Robinhood Chain, where withdrawing needs the
   owner's wallet AND a one-time signature and a lost phrase is recovered after 30 days. That vault holds fungible
   tokens; the NFT digest above is specified for vaults that hold NFTs too and is not part of it.
