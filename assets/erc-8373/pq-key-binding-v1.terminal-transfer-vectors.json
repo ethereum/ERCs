@@ -1,0 +1,223 @@
+{
+  "profile": "pq_key_binding.v1/terminal-transfer",
+  "description": "Transfers of the identity and terminal-record authority. Each case is the terminal gate (Successor admission under terminality, steps 1, 6 and 7) for a binding by the new owner after a verified transfer of the identity at `transfer.position`. Who may author an agent_terminal record is OPEN in the ERC, so each record states whether its authority is verified; the vectors fix what a consumer does in either case. A transfer is never a lift; records before the transfer survive it; incomparable positions are never tie-broken; an unauthenticated record neither terminates nor is dropped (refuse, unverifiable, state unchanged). Continuity to the previous owner's tip (step 8(b)) is OPEN and not exercised here.",
+  "transfer": {
+    "position": {
+      "chainId": 1,
+      "blockNumber": 200,
+      "transactionIndex": 4,
+      "logIndex": 0
+    }
+  },
+  "cases": [
+    {
+      "name": "control: a transfer and no terminal records",
+      "terminal_records": [],
+      "presented": {},
+      "expected": {
+        "decision": "pass",
+        "evidence": "verified",
+        "reason": "no terminal record applies"
+      }
+    },
+    {
+      "name": "unlifted terminal_incident before the transfer; the seller signs consent",
+      "terminal_records": [
+        {
+          "kind": "terminal_incident",
+          "position": {
+            "chainId": 1,
+            "blockNumber": 150,
+            "transactionIndex": 1,
+            "logIndex": 0
+          },
+          "authority": "verified",
+          "lifted": false
+        }
+      ],
+      "presented": {
+        "seller_consent": true
+      },
+      "expected": {
+        "decision": "refuse",
+        "evidence": "refuted",
+        "reason": "unlifted terminal_incident: seller consent is not a lift"
+      }
+    },
+    {
+      "name": "unlifted terminal_incident before the transfer; the transfer is offered as the lift",
+      "terminal_records": [
+        {
+          "kind": "terminal_incident",
+          "position": {
+            "chainId": 1,
+            "blockNumber": 150,
+            "transactionIndex": 1,
+            "logIndex": 0
+          },
+          "authority": "verified",
+          "lifted": false
+        }
+      ],
+      "presented": {
+        "transfer_as_lift": true
+      },
+      "expected": {
+        "decision": "refuse",
+        "evidence": "refuted",
+        "reason": "unlifted terminal_incident: a transfer is not a lift"
+      }
+    },
+    {
+      "name": "terminal_incident before the transfer, already lifted by a fleet recovery",
+      "terminal_records": [
+        {
+          "kind": "terminal_incident",
+          "position": {
+            "chainId": 1,
+            "blockNumber": 150,
+            "transactionIndex": 1,
+            "logIndex": 0
+          },
+          "authority": "verified",
+          "lifted": true
+        }
+      ],
+      "presented": {},
+      "expected": {
+        "decision": "pass",
+        "evidence": "verified",
+        "reason": "incident lifted by a fleet recovery"
+      }
+    },
+    {
+      "name": "unlifted terminal_incident before the transfer; a valid fleet recovery comes with the new binding",
+      "terminal_records": [
+        {
+          "kind": "terminal_incident",
+          "position": {
+            "chainId": 1,
+            "blockNumber": 150,
+            "transactionIndex": 1,
+            "logIndex": 0
+          },
+          "authority": "verified",
+          "lifted": false
+        }
+      ],
+      "presented": {
+        "fleet_recovery": true
+      },
+      "expected": {
+        "decision": "pass",
+        "evidence": "verified",
+        "reason": "lifted at admission by a fleet recovery (step 7)"
+      }
+    },
+    {
+      "name": "terminal_owner before the transfer",
+      "terminal_records": [
+        {
+          "kind": "terminal_owner",
+          "position": {
+            "chainId": 1,
+            "blockNumber": 150,
+            "transactionIndex": 1,
+            "logIndex": 0
+          },
+          "authority": "verified"
+        }
+      ],
+      "presented": {},
+      "expected": {
+        "decision": "refuse",
+        "evidence": "refuted",
+        "reason": "terminal_owner is absolute and survives the transfer"
+      }
+    },
+    {
+      "name": "terminal_owner after the transfer whose authority cannot be verified",
+      "terminal_records": [
+        {
+          "kind": "terminal_owner",
+          "position": {
+            "chainId": 1,
+            "blockNumber": 250,
+            "transactionIndex": 1,
+            "logIndex": 0
+          },
+          "authority": "unverified"
+        }
+      ],
+      "presented": {},
+      "expected": {
+        "decision": "refuse",
+        "evidence": "unverifiable",
+        "reason": "terminal history not established: authority unverified (state unchanged)"
+      }
+    },
+    {
+      "name": "terminal_owner on another chain: incomparable with the transfer",
+      "terminal_records": [
+        {
+          "kind": "terminal_owner",
+          "position": {
+            "chainId": 8453,
+            "blockNumber": 150,
+            "transactionIndex": 1,
+            "logIndex": 0
+          },
+          "authority": "verified"
+        }
+      ],
+      "presented": {},
+      "expected": {
+        "decision": "refuse",
+        "evidence": "unverifiable",
+        "reason": "incomparable positions: no tie-break"
+      }
+    },
+    {
+      "name": "same block: transfer at tx 4, terminal_owner at tx 6 with verified authority",
+      "terminal_records": [
+        {
+          "kind": "terminal_owner",
+          "position": {
+            "chainId": 1,
+            "blockNumber": 200,
+            "transactionIndex": 6,
+            "logIndex": 0
+          },
+          "authority": "verified"
+        }
+      ],
+      "presented": {},
+      "expected": {
+        "decision": "refuse",
+        "evidence": "refuted",
+        "reason": "terminal_owner applies (strictly after the transfer, authority verified)"
+      }
+    },
+    {
+      "name": "same block: terminal_owner at tx 2 with unverified authority, transfer at tx 4",
+      "terminal_records": [
+        {
+          "kind": "terminal_owner",
+          "position": {
+            "chainId": 1,
+            "blockNumber": 200,
+            "transactionIndex": 2,
+            "logIndex": 0
+          },
+          "authority": "unverified"
+        }
+      ],
+      "presented": {},
+      "expected": {
+        "decision": "refuse",
+        "evidence": "unverifiable",
+        "reason": "terminal history not established: authority unverified (state unchanged)"
+      }
+    }
+  ]
+}
