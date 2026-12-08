@@ -20,7 +20,6 @@ or `delegate`. Ethereum roots use Universal Account verification.
 | Issuer verification profile | Helper entry point |
 | --- | --- |
 | Ethereum root or parent `erc8128` | `verifyEthereumGrant(grant, issuer, signature, false)`: Universal Account verification, including ERC-1271 and ERC-6492 |
-| Parent `erc8128-eoa` | `verifyEthereumGrant(grant, issuer, signature, true)`: strict EOA verification even if the Account has code |
 | Parent `ecdsa-p256-sha256` | `verifyP256Grant(grant, x, y, signature)`: the parent-authorized P-256 key, SHA-256 of `B`, and the registered 64-byte signature encoding |
 
 The helper does not support other registered algorithms, including Ed25519.

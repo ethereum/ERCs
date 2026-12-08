@@ -19,47 +19,47 @@ JSON grant values below show the full EIP-712 signing data, including fields rec
 `g0` is Root to Delegate A:
 
 ```json
-{"issuer":"eip155:1:0x2b5ad5c4795c026514f8317c7a215e218dccd6cf","delegate":"eip155:1:0x6813eb9362372eef6200f3b1dbc3f819671cba69","audienceScopes":[{"audience":"https://api.example","scopes":["resource:read","resource:write"]},{"audience":"https://backup.example","scopes":["resource:read"]}],"id":"0x1111111111111111111111111111111111111111111111111111111111111111","epoch":7,"validAfter":1699999000,"validUntil":1700003600,"maxRequestValiditySeconds":60,"remainingDelegations":2,"delegateProfile":"erc8128-eoa","requiredComponents":["@authority"],"parentGrantHash":"0x0000000000000000000000000000000000000000000000000000000000000000"}
+{"issuer":"eip155:1:0x2b5ad5c4795c026514f8317c7a215e218dccd6cf","delegate":"eip155:1:0x6813eb9362372eef6200f3b1dbc3f819671cba69","audienceScopes":[{"audience":"https://api.example","scopes":["resource:read","resource:write"]},{"audience":"https://backup.example","scopes":["resource:read"]}],"id":"0x1111111111111111111111111111111111111111111111111111111111111111","epoch":7,"validAfter":1699999000,"validUntil":1700003600,"maxRequestValiditySeconds":60,"remainingDelegations":2,"delegateProfile":"erc8128","requiredComponents":["@authority"],"parentGrantHash":"0x0000000000000000000000000000000000000000000000000000000000000000"}
 ```
 
 ```text
 domainSeparator = 0x6a839aa3fa901cbfb3e93f09818ee980c296246834a5f691ebbcce551c8dcfc2
-structHash_g0 = 0xd60bfb138406e0673d769f70717e5f12f73d5997ec7306c3979096278d671719
-B_g0 = 0x19016a839aa3fa901cbfb3e93f09818ee980c296246834a5f691ebbcce551c8dcfc2d60bfb138406e0673d769f70717e5f12f73d5997ec7306c3979096278d671719
-digest_g0 = 0xbfc6a0fa843eaddb4413f6bddf428811e0436fa9bfd7a34d44d85b2407a63768
-signature_g0 = 0x25f443a2f25f0549075249b3efcccdd3b9dd6231037aea2ba3841293f0826b87414535efa0ffac3fcbd7e28e20f4004a3348e057c2ef11e93c4f7865392cf3bf1c
+structHash_g0 = 0x529983268ec163a9437017cd804e3cba723dd7c57e612b1f44f9e7b4361283cd
+B_g0 = 0x19016a839aa3fa901cbfb3e93f09818ee980c296246834a5f691ebbcce551c8dcfc2529983268ec163a9437017cd804e3cba723dd7c57e612b1f44f9e7b4361283cd
+digest_g0 = 0x6f0c76d8a4948d3a605b4da24d46a35bf57be72ed5b70f188e35f817ec4c5043
+signature_g0 = 0xa64646d82c19817a555c47f0e48b10a1de32a77fc22d6663c2fb2e3917efeedb1541a93bf6e617fdb06d0ff1a717951502b4f98353e3389d5eecc5ce3caf22491b
 ```
 
 `g1` is Delegate A to Delegate B:
 
 ```json
-{"issuer":"eip155:1:0x6813eb9362372eef6200f3b1dbc3f819671cba69","delegate":"eip155:1:0x1eff47bc3a10a45d4b230b5d10e37751fe6aa718","audienceScopes":[{"audience":"https://api.example","scopes":["resource:read"]}],"id":"0x2222222222222222222222222222222222222222222222222222222222222222","epoch":3,"validAfter":1699999500,"validUntil":1700001800,"maxRequestValiditySeconds":60,"remainingDelegations":1,"delegateProfile":"erc8128-eoa","requiredComponents":["@method"],"parentGrantHash":"0xbfc6a0fa843eaddb4413f6bddf428811e0436fa9bfd7a34d44d85b2407a63768"}
+{"issuer":"eip155:1:0x6813eb9362372eef6200f3b1dbc3f819671cba69","delegate":"eip155:1:0x1eff47bc3a10a45d4b230b5d10e37751fe6aa718","audienceScopes":[{"audience":"https://api.example","scopes":["resource:read"]}],"id":"0x2222222222222222222222222222222222222222222222222222222222222222","epoch":3,"validAfter":1699999500,"validUntil":1700001800,"maxRequestValiditySeconds":60,"remainingDelegations":1,"delegateProfile":"erc8128","requiredComponents":["@method"],"parentGrantHash":"0x6f0c76d8a4948d3a605b4da24d46a35bf57be72ed5b70f188e35f817ec4c5043"}
 ```
 
 ```text
-structHash_g1 = 0x9bdd392309fb6a3f34d027445e80aa533fbdff2f61aac6f4b05ed10df4a27906
-B_g1 = 0x19016a839aa3fa901cbfb3e93f09818ee980c296246834a5f691ebbcce551c8dcfc29bdd392309fb6a3f34d027445e80aa533fbdff2f61aac6f4b05ed10df4a27906
-digest_g1 = 0x3a8971812a160d989b61c7b74189968908950f6d17782da8822b565e0803284e
-signature_g1 = 0xc061411db9dc14d7794bd1a23776792a67afd0c9482dbb615ede94fdab8f8cfa04b87d34b0db41ec3e3a6682bb9e236d8fd363678676ea4df3a8b5a9e2cd95b91c
+structHash_g1 = 0x98f910729158c0103bb14bcae4eb4886318ab3d62eb83beb5715b6d161238bdb
+B_g1 = 0x19016a839aa3fa901cbfb3e93f09818ee980c296246834a5f691ebbcce551c8dcfc298f910729158c0103bb14bcae4eb4886318ab3d62eb83beb5715b6d161238bdb
+digest_g1 = 0xb02aa346282185f8a6298048cbd4628041485c797168d665ebf2e423673df152
+signature_g1 = 0xdcd21b277b3c8700ab7650011d30692d6b29af29e4d77614a9746c6da43f162a7d7570363500dbd9c8985a92f69818fe207449b423da09f4c83a88c9f64d66781c
 ```
 
 Each mutation of `g0` below yields the listed `structHash`, with arrays hashed in their signed order:
 
 | Mutation of `g0` | `structHash` |
 | --- | --- |
-| Give the `https://backup.example` entry no tokens; an empty array hashes as `keccak256("")` | `0xe5fd3c3678ae87995e1df719b5d8b17cdb0f6596704ee314558705be4f57f455` |
-| Append a third entry, `https://third.example` with no tokens | `0x018de96d287fb69bceb36af5e036cc26f2197c2b0fb08729d1b60ec83decdbfa` |
-| Place that third entry first, before the two entries of `g0` | `0xd162b8a7771411c2812611962927b6470a4a26af0c74f0e64d76daf79a25e040` |
-| Swap the two tokens of the `https://api.example` entry | `0xc79f17170275bafc31451dc93291afc0af37e4d3d2e61eb7bd35206e2c318c4e` |
-| Give `requiredComponents` no entries | `0x0b25fa16ad2d962b3e5f818ca0363dc37efa40697336c51dfbab7346a2454c37` |
-| Hashing only, as such a grant is invalid: one entry whose `audience` and only token are empty strings, and one empty-string required component | `0x29468a4e4bfbf28cf19a524ccf2da4b7d915ab20d591ae346c8cea01d392c53d` |
+| Give the `https://backup.example` entry no tokens; an empty array hashes as `keccak256("")` | `0x3db0a1d57435745537de56bc08e34efd0682166e4cee6f34e3233e847fc262ab` |
+| Append a third entry, `https://third.example` with no tokens | `0x935aafae84d18d17004ccd475d2cc2c5739507cff4f39251a0fb818af2a63b20` |
+| Place that third entry first, before the two entries of `g0` | `0x02b233d67019685e26d05d3eaf3184ec9ec9bb10dd51e3dc0ff8dc06a2429a8f` |
+| Swap the two tokens of the `https://api.example` entry | `0xe64c9d5a959a828e7e755a53d7c88e7b0642b058a4931d0e1d99c04b253e100e` |
+| Give `requiredComponents` no entries | `0xbbe5ff4ae9aa964a98f15c830d02d8ef75913cc60ceb6f64680d76afc96d7491` |
+| Hashing only, as such a grant is invalid: one entry whose `audience` and only token are empty strings, and one empty-string required component | `0xdd228e3ae13d11ce2a9aa74a23bb5073a2afd236c7c6a751d28f43aae3f016f1` |
 
 ## Single-link request vector
 
-The `g0` Byte Sequence is 337 bytes. Its exact uninterrupted base64 value is:
+The `g0` Byte Sequence is 333 bytes. Its exact uninterrupted base64 value is:
 
 ```text
-jHgzZWlwMTU1OjE6MHgyYjVhZDVjNDc5NWMwMjY1MTRmODMxN2M3YTIxNWUyMThkY2NkNmNmeDNlaXAxNTU6MToweDY4MTNlYjkzNjIzNzJlZWY2MjAwZjNiMWRiYzNmODE5NjcxY2JhNjmCgnNodHRwczovL2FwaS5leGFtcGxlgm1yZXNvdXJjZTpyZWFkbnJlc291cmNlOndyaXRlgnZodHRwczovL2JhY2t1cC5leGFtcGxlgW1yZXNvdXJjZTpyZWFkWCAREREREREREREREREREREREREREREREREREREREREREQcaZVPtGBplU/8QGDwCa2VyYzgxMjgtZW9hgWpAYXV0aG9yaXR5WEEl9EOi8l8FSQdSSbPvzM3Tud1iMQN66iujhBKT8IJrh0FFNe+g/6w/y9fijiD0AEozSOBXwu8R6TxPeGU5LPO/HA==
+jHgzZWlwMTU1OjE6MHgyYjVhZDVjNDc5NWMwMjY1MTRmODMxN2M3YTIxNWUyMThkY2NkNmNmeDNlaXAxNTU6MToweDY4MTNlYjkzNjIzNzJlZWY2MjAwZjNiMWRiYzNmODE5NjcxY2JhNjmCgnNodHRwczovL2FwaS5leGFtcGxlgm1yZXNvdXJjZTpyZWFkbnJlc291cmNlOndyaXRlgnZodHRwczovL2JhY2t1cC5leGFtcGxlgW1yZXNvdXJjZTpyZWFkWCAREREREREREREREREREREREREREREREREREREREREREQcaZVPtGBplU/8QGDwCZ2VyYzgxMjiBakBhdXRob3JpdHlYQaZGRtgsGYF6VVxH8OSLEKHeMqd/wi1mY8L7LjkX7+7bFUGpO/bmF/2wbQ/xpxeVFQK0+YNT4zidXuzFzjyvIkkb
 ```
 
 For readability, `<G0>` in the following HTTP and signature-base blocks means the exact base64 bytes above. It must be substituted before parsing, transmission, hashing, or signing; the angle brackets are not part of the vector.
@@ -71,10 +71,10 @@ GET /resource?x=1 HTTP/1.1
 Host: api.example
 ERC-8128-Delegation: g0=:<G0>:
 Signature-Input: request=("@scheme" "@authority" "@method" "@path" "@query" "erc-8128-delegation";sf);created=1700000000;expires=1700000060;nonce="ASNFZ4mrze8QMlR2mLrc_g";keyid="eip155:1:0x6813eb9362372eef6200f3b1dbc3f819671cba69";tag="erc8128-delegated"
-Signature: request=:dnfYS7McroZ/R8H5D6FZJ3GnH1R9FyhEavnXyVDPCQEJDNwf8D3cjFgoeuUDtZLyunJVB78RYU1igXuUX7yfBhs=:
+Signature: request=:qP5t9LRhwiODx5wRHO/Xq+W5HjSQiGMUuEXIbHHtXKZAnd/gOhQ7ILAXD9P/vNU151q+HUMd3RHP7dT5UDf+1hs=:
 ```
 
-The exact 826-byte signature base is:
+The exact 818-byte signature base is:
 
 ```text
 "@scheme": https
@@ -87,18 +87,18 @@ The exact 826-byte signature base is:
 ```
 
 ```text
-H_request_g0 = 0x319d6a3f605508196cea84d28925378b5313a51a32e1a6c54bed5f8d68260058
-S_request_g0 = 0x7677d84bb31cae867f47c1f90fa1592771a71f547d1728446af9d7c950cf0901090cdc1ff03ddc8c58287ae503b592f2ba725507bf11614d62817b945fbc9f061b
+H_request_g0 = 0x97c13b14e3c3e3f757b60012705da48c7dfa712e2ecc39445fda11a6a8af285c
+S_request_g0 = 0xa8fe6df4b461c22383c79c111cefd7abe5b91e3490886314b845c86c71ed5ca6409ddfe03a143b20b0170fd3ffbcd535e75abe1d431ddd11cfedd4f95037fed61b
 ```
 
 The expected Principal is Root and Signer is Delegate A. The request is Request-Bound and Non-Replayable, and only Delegate A's nonce is consumed.
 
 ## Depth-two request vector
 
-The `g1` Byte Sequence is 261 bytes. Its exact uninterrupted base64 value is:
+The `g1` Byte Sequence is 257 bytes. Its exact uninterrupted base64 value is:
 
 ```text
-jHgzZWlwMTU1OjE6MHgxZWZmNDdiYzNhMTBhNDVkNGIyMzBiNWQxMGUzNzc1MWZlNmFhNzE4gYJzaHR0cHM6Ly9hcGkuZXhhbXBsZYFtcmVzb3VyY2U6cmVhZFggIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIDGmVT7wwaZVP4CBg8AWtlcmM4MTI4LWVvYYFnQG1ldGhvZFggv8ag+oQ+rdtEE/a930KIEeBDb6m/16NNRNhbJAemN2hYQcBhQR253BTXeUvRojd2eSpnr9DJSC27YV7elP2rj4z6BLh9NLDbQew+OmaCu54jbY/TY2eGdupN86i1qeLNlbkc
+jHgzZWlwMTU1OjE6MHgxZWZmNDdiYzNhMTBhNDVkNGIyMzBiNWQxMGUzNzc1MWZlNmFhNzE4gYJzaHR0cHM6Ly9hcGkuZXhhbXBsZYFtcmVzb3VyY2U6cmVhZFggIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIDGmVT7wwaZVP4CBg8AWdlcmM4MTI4gWdAbWV0aG9kWCBvDHbYpJSNOmBbTaJNRqNb9XvnLtW3DxiONfgX7ExQQ1hB3NIbJ3s8hwCrdlABHTBpLWsprynk13YUqXRsbaQ/Fip9dXA2NQDb2ciYWpL2mBj+IHRJtCPaCfTIOojJ9k1meBw=
 ```
 
 This vector uses the exact `g0` Byte Sequence above, followed by `g1`. In the following blocks, `<G0>` and `<G1>` must be substituted with their exact displayed base64 bytes before processing.
@@ -108,10 +108,10 @@ GET /resource?x=1 HTTP/1.1
 Host: api.example
 ERC-8128-Delegation: g0=:<G0>:, g1=:<G1>:
 Signature-Input: request=("@scheme" "@authority" "@method" "@path" "@query" "erc-8128-delegation";sf);created=1700000000;expires=1700000060;nonce="RERERERERERERERERERERA";keyid="eip155:1:0x1eff47bc3a10a45d4b230b5d10e37751fe6aa718";tag="erc8128-delegated"
-Signature: request=:KmMIJS4Xx0fhrXtzo9pwvfeg60uijvWkqRC1y7T2Umcot2NF/FTDbb0b8uA39ABxP9JBfLyNqCKr82MyQ6ppNBs=:
+Signature: request=:n427IRj1t3fGvC1kR42fhYsGHmb+ot+LEO0m8+3uR8JAMlQCjUuFIrLl/VJDLPeDJnuRHRXZ9MW45J8u+5CKlBw=:
 ```
 
-The exact 1181-byte signature base is:
+The exact 1169-byte signature base is:
 
 ```text
 "@scheme": https
@@ -124,8 +124,8 @@ The exact 1181-byte signature base is:
 ```
 
 ```text
-H_request_g1 = 0x34c6177bc6268b8129bcbd18d39f2a35ea04c310556ea8c1f971c5f999338faf
-S_request_g1 = 0x2a6308252e17c747e1ad7b73a3da70bdf7a0eb4ba28ef5a4a910b5cbb4f6526728b76345fc54c36dbd1bf2e037f400713fd2417cbc8da822abf3633243aa69341b
+H_request_g1 = 0xcff9a03799d34ff39207d3f84ec85f10118aff4c959484c63099624d85da9923
+S_request_g1 = 0x9f8dbb2118f5b777c6bc2d64478d9f858b061e66fea2df8b10ed26f3edee47c2403254028d4b8522b2e5fd52432cf783267b911d15d9f4c5b8e49f2efb908a941c
 ```
 
 The expected Principal is Root and Signer is Delegate B. Effective Audience is `https://api.example`, Effective Scopes at `https://api.example` contain `resource:read`, Effective Components contain `@authority` and `@method`, and only Delegate B's nonce is consumed.
@@ -319,7 +319,7 @@ Start from the single-link request vector at a verifier that caches grant proofs
 | Same, the verifier with the entry, less than 60 seconds after storing it | Authenticates |
 | Same verifier, more than 60 seconds after storing it | `bad_grant_signature` |
 | Root instead delegates to code whose ERC-1271 accepts the Root key's signature over `D` | Authenticates, with or without an entry |
-| Depth-two vector, with Delegate A delegated to any code | Authenticates, with or without an entry |
+| Depth-two vector, with Delegate A instead delegated to code without `isValidSignature` | `bad_grant_signature` for `g1`, unless an entry for its proof is less than 60 seconds old |
 
 ## Authority metadata vectors
 

@@ -77,7 +77,7 @@ contract DelegationVerifier {
         return keccak256(abi.encode(words));
     }
 
-    /// @param eoaOnly True only when the PARENT selected erc8128-eoa; root uses false.
+    /// @param eoaOnly Strict EOA verification even if the issuer has code; false under ERC-8395.
     /// @dev Non-view solely to simulate ERC-6492 deployment in an always-reverting
     /// self-call. Even a transaction cannot retain the simulated factory effects.
     function verifyEthereumGrant(Delegation calldata grant, address issuer, bytes calldata signature, bool eoaOnly)
