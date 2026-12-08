@@ -317,7 +317,7 @@ The numbered rules in this section are cited as token rule N (Movements), check 
 10. The token MUST process the items of a batch operation in the order given. For each item it checks, changes balances, emits that item's transfer event and makes the calls in token rule 6, all before checking the next item. An ERC-1155 token therefore emits one `TransferSingle` per item, which ERC-1155 allows. A receiver hook that covers the whole batch, such as ERC-1155's `onERC1155BatchReceived`, is called after the last item, as ERC-1155 requires. If any item is rejected, the whole batch MUST revert.
 11. When `policy()` returns `address(0)`, the token MUST reject every movement.
 12. A `TRANSFER`, `EXECUTED`, `MINT` or `BURN` movement MUST NOT happen unless both the token's own checks and the policy permit it. The token's account-level conditions apply to `from` as for `canSend`, and to `to` as for `canReceive`. For `TRANSFER`, `MINT` and `BURN`, the token's own checks MUST NOT depend on `msg.sender`, `operator`, `tx.origin`, the remaining gas or any other transaction context. They also MUST NOT depend on state the operation changes before the check, other than through earlier movements of the same operation.
-13. For `FORCED` movements, the token applies its own checks as ERC-7943 specifies for `forcedTransfer` and for permissioned minting and burning. For example, `forcedTransfer` MAY bypass them in single-party permissioned contexts, where it SHOULD still apply those on `to`, and SHOULD apply them in multi-party ones. If a `FORCED` movement moves frozen tokens, the token MUST first reduce the frozen amount by at least the frozen part of what moves (for a non-fungible token, unfreeze it). The frozen part is the amount by which what moves exceeds the unfrozen balance before the movement: `max(0, amount - max(0, balance - frozen))`. When the frozen amount is at least the balance, which ERC-7943 allows, all of what moves is frozen. It MUST then emit `Frozen`, before the base standard's transfer event.
+13. For `FORCED` movements, the token applies its own checks as ERC-7943 specifies for `forcedTransfer` and for permissioned minting and burning. For example, `forcedTransfer` MAY bypass them in single-party permissioned contexts, where it SHOULD still apply those on `to`, and SHOULD apply them in multi-party ones. Where ERC-7943 requires frozen tokens that move to be unfrozen, as for a `forcedTransfer` that bypasses `canTransfer` in a single-party context and for a permissioned burn of more than the unfrozen amount, the token MUST reduce the frozen amount by at least the frozen part of what moves (for a non-fungible token, unfreeze it). The frozen part is the amount by which what moves exceeds the unfrozen balance before the movement: `max(0, amount - max(0, balance - frozen))`. When the frozen amount is at least the balance, which ERC-7943 allows, all of what moves is frozen. Whenever a `FORCED` movement reduces the frozen amount, required or not, the token MUST do so before it calls `checkTransfer`, and MUST emit `Frozen` before the base standard's transfer event.
 14. The token's views of balances, ownership, total supply and frozen amounts, and `policy()`, MUST NOT revert while a movement is in progress or while `onInstall` runs. A policy may read them during `checkTransfer`, `afterTransfer` and `onInstall`.
 
 #### Checks and pre-flights
@@ -448,6 +448,12 @@ ERC-7943 counts mints and burns as transfers, and requires `canTransfer` to perf
 
 Passing `canReceive` does not make the zero address a destination. [ERC-721](./eip-721.md) and [ERC-1155](./eip-1155.md) reject a transfer to it. ERC-20 does not, and where a token allows one, the movement is a `BURN`.
 
+### Frozen amounts on forced movements
+
+ERC-7943 requires a forced movement to unfreeze the frozen tokens it takes in two cases: a `forcedTransfer` that bypasses `canTransfer` in a single-party context, and a permissioned burn of more than the unfrozen amount. In multi-party contexts it only recommends that a forced transfer not bypass the frozen constraints. Token rule 13 requires no more, so a token that carries out several orders against one account can let one of them take tokens without lifting a freeze that another placed.
+
+A token that reduces the frozen amount does so before it asks the policy. A policy that reads frozen amounts during a `FORCED` check, for example to protect a hold of its own, then sees what the movement leaves, whichever token it serves.
+
 ### Pre-flight parity
 
 The boundary between a token and its policy is where answers drift: a different code path, a different context, a caller the token cannot know, or state that changes inside the operation before the policy is asked. Check rule 3, token rules 1, 12 and 14, and policy requirements 2 and 6 close these gaps.
@@ -521,7 +527,7 @@ OpenZeppelin's `ERC1155` applies a whole batch in `_update` and then emits `Tran
 
 ## Backwards Compatibility
 
-This ERC does not change ERC-7943's interface. A token that adopts it keeps that interface, so integrators call it unchanged. This ERC narrows one freedom: the checks may not depend on `msg.sender`. ERC-7943 says nothing about the zero address, and it does not address transfers an executor settles. The Rationale gives this ERC's choices on both.
+This ERC does not change ERC-7943's interface. A token that adopts it keeps that interface, so integrators call it unchanged. This ERC narrows two freedoms. The checks may not depend on `msg.sender`. A forced movement that reduces a frozen amount does so before the policy is asked, and emits `Frozen` before the transfer event, even where ERC-7943 does not require the reduction (token rule 13). ERC-7943 says nothing about the zero address, and it does not address transfers an executor settles. The Rationale gives this ERC's choices on both.
 
 An adapter can present an ERC-3643 token's compliance contract and identity registry as an `IERC8473Policy`:
 - **`checkSend`** permits when the account's wallet is not frozen on the ERC-3643 token.
@@ -544,7 +550,7 @@ The executable tests in [`ERC8473.t.sol`](../assets/eip-8473/contracts/test/ERC8
 - **Fuzzed pre-flight parity.** Over eligibility, pause, frozen amounts, holder caps and amounts, `canTransfer` equals the outcome of `transfer`, `transferFrom` by a spender, a mint and a holder burn, except that with nothing frozen an amount above the balance fails in the movement although `canTransfer` is true.
 - **Rejections.** A policy rejection reverts with `ERC8473PolicyRejected` and the policy's reason. A frozen amount reverts with `ERC7943InsufficientUnfrozenBalance`, and an amount above the balance with the base standard's `ERC20InsufficientBalance`.
 - **Installation.** If `onInstall` reverts, the previous policy stays. A policy reinstalled after another sets its holder count again.
-- **Forced transfers.** A forced transfer succeeds while the token is paused and the holder cap is full, and still requires an eligible receiver. It unfreezes only the frozen part of what moves: with 1000 held and 950 frozen, moving 100 leaves 900 frozen.
+- **Forced transfers.** A forced transfer succeeds while the token is paused and the holder cap is full, and still requires an eligible receiver. It unfreezes only the frozen part of what moves, before the policy is asked: with 1000 held and 950 frozen, moving 100 leaves 900 frozen, and a policy that reads the frozen amount during its check sees 900.
 - **Executed movements.** The policy sees `EXECUTED`, the executor as `operator`, and the instruction's reference and deadline in `data`. A replayed, cancelled, expired, altered or wrongly signed instruction reverts, and so does one that names another executor. `canExecute` equals the outcome of the execution, and builds the same context.
 
 ## Reference Implementation
@@ -626,6 +632,10 @@ The kind is the token's statement about authority, and policies have to trust it
 
 `FORCED` movements are usually exempt from most rules. Access to them is therefore as sensitive as ERC-7943 describes for `forcedTransfer`. Multisignature control and timelocks are recommended.
 
+### Holds outside the frozen amount
+
+A policy can keep a hold of its own on part of a balance, such as a lien, by rejecting any movement that would leave the holder with less than the hold. A token that reduces the frozen amount by only the frozen part takes unfrozen tokens first, and held tokens are unfrozen. If the policy lets `FORCED` movements through unjudged, an enforcement action can take the held tokens and leave the freeze over the rest, so that enforcing the hold later either fails or lifts that freeze. Such a policy should judge `FORCED` movements too, counting the frozen amount together with the hold. An enforcement action that needs the held tokens then has the hold released first.
+
 ### Signed instructions
 
 This ERC does not define the instruction behind an `EXECUTED` movement. A token that offers one decides how it protects the signature:
@@ -650,6 +660,10 @@ Attestations are checked only at installation, because a revocation that disable
 ### Failing closed
 
 A movement reverts, and a pre-flight that calls the policy returns `false`, when the policy is missing or has no code, when a call the token makes to it fails, or when a check rejects (token rules 1, 4, 6 and 11, check rules 1 to 3 and 5).
+
+### Reasons are public
+
+Any account can call the checks, and a rejected movement reverts with the policy's reason. A reason that names a confidential status, such as a screening alert under review, discloses it to everyone. A policy that rejects for such a status should return a general reason, such as `SENDER_NOT_ELIGIBLE` or `RECEIVER_NOT_ELIGIBLE`.
 
 ### Pre-flights are snapshots
 

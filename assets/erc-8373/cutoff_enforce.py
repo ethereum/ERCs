@@ -157,6 +157,21 @@ def admit(bindings, consumer_cutoff, artifact):
                     "evidence": "unverifiable", "unverifiable_reason": bad,
                     "decision": project("unverifiable"), "rule": "chain_malformed"}
         prev_b, prev_anchor = cur, b["binding_anchor_time"]
+    # MALFORMED chain, third shape: a binding revoked before its own activation boundary (R < B).
+    # The in-force states assume R >= B. With R < B an artifact in [R, B) would be both pre_baseline
+    # (t < B) and authority_revoked (t >= R), and pre_baseline would admit it classical-only after the
+    # owner had revoked the key. The malformation exists only once both the revocation and its target
+    # are anchored, so it reaches artifacts anchored at or after max(R, target anchor); an earlier
+    # artifact resolves as if the revocation did not exist (a revocation never changes an earlier
+    # result, and a revocation anchored before its target cannot reach back past the target). Otherwise a scheduled successor revoked
+    # before activation, which its own key may authorize, would void the predecessor's whole history.
+    # R == B is allowed: the binding has an empty in-force interval.
+    if any(b.get("binding_anchor_time") is not None and b.get("revoked_at") is not None
+           and b["revoked_at"] <= at and b["binding_anchor_time"] <= at
+           and b["revoked_at"] < activation_of(bindings, b) for b in bindings):
+        return {"resolved": None, "resolved_pq_pubkey": None, "resolution_reason": "chain_malformed",
+                "evidence": "unverifiable", "unverifiable_reason": "revocation_before_activation",
+                "decision": project("unverifiable"), "rule": "chain_malformed"}
     resolved, reason = resolve_in_force(bindings, at)
     if resolved is None:
         # Chain resolved and non-empty; nothing ANCHORED governs at `at`. First the fail-closed cause
@@ -218,14 +233,105 @@ def admit(bindings, consumer_cutoff, artifact):
             "rule": "post_cutoff_no_valid_companion"}
 
 
+def holder_date(bindings, at_time):
+    """H, the holder date for an artifact anchored at at_time (ERC-8373, The cutoff rule; candidate after the WG thread of 2026-12-05,
+    Jimmy Shi's max(S, A) with Pavlo's conditions): a statement in the chain with a declared holder_cutoff S and verified anchor time A
+    applies to the artifact only if it is ANCHORED STRICTLY BEFORE it (A < T), and then takes effect at D = max(S, A): a date declared
+    before the statement could be anchored counts from the anchor, never earlier, so no artifact anchored before the statement is
+    affected. H is the EARLIEST such D in the chain, so a later statement can move H earlier, never later."""
+    vals = [max(b["holder_cutoff"], b["binding_anchor_time"]) for b in (bindings or [])
+            if strict_int(b.get("holder_cutoff")) and b.get("binding_anchor_time") is not None
+            and b["binding_anchor_time"] < at_time]
+    return min(vals) if vals else None
+
+
+def strict_int(x):
+    """An integer and nothing else: Python's bool is a subclass of int (True == 1), so isinstance(x, int) would read a JSON true as the
+    date 1. Under v2 a holder_cutoff is a date or absent; true/false, floats and strings are malformed, never coerced."""
+    return type(x) is int
+
+
+KNOWN_PROFILES = ("pq_key_binding.v1", "pq_key_binding.v2")
+
+
+def profile_name(profile):
+    """The profile NAME: the token before any '/' or description ("pq_key_binding.v2/cutoff-enforcement (...)" -> "pq_key_binding.v2")."""
+    parts = str(profile).split("/")[0].split() if profile else []
+    return parts[0] if parts else ""     # 12-05 (Pavlo): whitespace-only or slash-only strings name no profile -> "" -> refused, never IndexError
+
+
+def as_of(bindings, t):
+    """v2 resolution AS OF the artifact's anchor time t (ERC-8373 v2, WG 2026-12-05/06; option 2 in the trustless-ai thread): the
+    artifact is decided against the chain as it stood at t -- the bindings anchored at or before t, and only the revocations anchored
+    at or before t. A malformation therefore begins when the chain first contains it, at the anchor of the LATER statement that creates
+    it, and reaches only artifacts anchored at or after that time (fail-closed from there, no new in-force state, no predecessor
+    fallback). One exception keeps the published semantics: an artifact anchored before ANY binding is pre_baseline (the baseline is
+    read for that classification only, unrevoked, with its own anchor as B). pre_baseline is not PQ authority (resolved stays null),
+    and this is scoped non-retroactivity over the statements supplied, not proof that the supplied history is complete."""
+    if bindings is None:
+        return None
+    out = []
+    for b in bindings:
+        if b.get("binding_anchor_time") is not None and b["binding_anchor_time"] > t:
+            continue                                                  # not yet on record at t
+        b = dict(b)
+        if b.get("revoked_at") is not None and b["revoked_at"] > t:
+            b.pop("revoked_at")                                       # revocation not yet anchored at t
+        out.append(b)
+    # Before any ANCHORED binding is on record at t: pre_baseline as published -- the earliest-anchored binding only, unrevoked,
+    # B = its anchor. Un-anchored bindings take no part in resolution, so they neither block this exception nor stand in for the
+    # baseline (12-06, Echo: [un-anchored, genesis@20] at t=10 must be pre_baseline under v2 as under v1). With no anchored binding
+    # in the chain at all, the chain is passed through and admit() reports binding_anchor_unavailable, as under v1.
+    if bindings and not any(b.get("binding_anchor_time") is not None for b in out):
+        anchored = [b for b in bindings if b.get("binding_anchor_time") is not None]
+        if anchored:
+            g = min(anchored, key=lambda b: b["binding_anchor_time"])
+            out = [{k: v for k, v in g.items() if k not in ("revoked_at", "activated_at")}]
+    return out
+
+
+def decide(bindings, consumer_cutoff, artifact, profile):
+    """The verification procedure with a fixed consumer cutoff C (from configuration, the same for every artifact) and the effective
+    cutoff C_eff = min(C, H), or C when H is absent. admit() is unchanged; it receives C_eff wherever it compared against C. The decision
+    states the C it applied, and H when one was applicable. The holder date belongs to the v2 profile only, matched EXACTLY on the profile
+    name (so "pq_key_binding.v20" is not v2). The profile is required: under pq_key_binding.v1 (frozen as published) holder_cutoff stays
+    opaque to enforcement, H is never applied and C_eff = C, and a caller cannot reach v2 by omitting the argument.
+    Fail closed (Pavlo Tvardovskyi, WG 2026-12-05): a profile name this enforcer does not implement is never decided as v1; the
+    evidence is unverifiable (unverifiable_reason unknown_enforcement_profile), so the projection refuses. Evidence stays in the normative
+    tri-state (verified / refuted / unverifiable). Under v2 a holder_cutoff that is PRESENT in a statement of the applicable scope and is
+    not a strict integer -- true/false, 1.5, "500", and also null: the members table says "integer Unix seconds, when present" -- makes
+    the evidence unverifiable (malformed_holder_cutoff). The scope is the holder-date applicability scope of The cutoff rule (1): only
+    statements anchored strictly BEFORE the artifact are read, so a malformed value in a later statement cannot change the decision for
+    an earlier artifact (non-retroactivity). Under v1 holder_cutoff stays opaque. Every decision states the profile it applied."""
+    name = profile_name(profile)
+    if name not in KNOWN_PROFILES:
+        return {"decision": project("unverifiable"), "rule": "unknown_enforcement_profile", "resolved": None, "resolution_reason": None,
+                "evidence": "unverifiable", "unverifiable_reason": "unknown_enforcement_profile", "profile": name or None,
+                "C": consumer_cutoff, "H": None, "C_eff": None}
+    v2 = name == "pq_key_binding.v2"
+    if v2 and artifact.get("anchored") is True:
+        scope = [b for b in (bindings or []) if b.get("binding_anchor_time") is not None and b["binding_anchor_time"] < artifact["anchor_time"]]
+        if any("holder_cutoff" in b and not strict_int(b["holder_cutoff"]) for b in scope):
+            return {"decision": project("unverifiable"), "rule": "malformed_holder_cutoff", "resolved": None, "resolution_reason": None,
+                    "evidence": "unverifiable", "unverifiable_reason": "malformed_holder_cutoff", "profile": name,
+                    "C": consumer_cutoff, "H": None, "C_eff": None}
+    H = holder_date(bindings, artifact["anchor_time"]) if v2 and artifact.get("anchored") is True else None
+    c_eff = consumer_cutoff if H is None else min(consumer_cutoff, H)
+    # v2 resolves the chain AS OF the artifact's anchor time (as_of above); v1 stays frozen as published (whole chain).
+    chain = as_of(bindings, artifact["anchor_time"]) if v2 and artifact.get("anchored") is True else bindings
+    return {**admit(chain, c_eff, artifact), "profile": name, "C": consumer_cutoff, "H": H, "C_eff": c_eff}
+
+
 def run(path):
     fx = json.load(open(path))
+    if not fx.get("profile"):
+        raise SystemExit(f"{path}: no 'profile' -- decide() needs the profile explicitly (v1 is frozen; v2 is never a default)")
     baseB, baseR, baseC = fx.get("bindings", []), fx.get("revocations", []), fx["consumer_cutoff"]
     fails = 0
     for c in fx["cases"]:
         bindings = apply_revocations(c.get("bindings", baseB), c.get("revocations", baseR))
-        got, exp = admit(bindings, c.get("consumer_cutoff", baseC), c["artifact"]), c["expected"]
-        keys = ("decision", "rule", "resolved", "resolution_reason", "evidence")
+        got, exp = decide(bindings, c.get("consumer_cutoff", baseC), c["artifact"], c.get("profile", fx["profile"])), c["expected"]
+        keys = ("decision", "rule", "resolved", "resolution_reason", "evidence", "unverifiable_reason", "profile", "C", "H", "C_eff")
         ok = all(got.get(k) == exp.get(k) for k in keys if k in exp)
         fails += not ok
         print(f"{'OK ' if ok else 'BAD'} {c['name']:<52} {got['evidence']:<12} {got['rule']:<34} -> {got['decision']}")
