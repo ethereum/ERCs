@@ -30,13 +30,17 @@ function rootFrom(m, n, lh, path) {
   const r = rootFrom(m - k, n - k, lh, rest); return r && node(sib, r);
 }
 
+// Public-key lengths in bytes from Member formats (FIPS 204, FIPS 205).
+const KEY_BYTES = { 'ML-DSA-44': 1312, 'ML-DSA-65': 1952, 'ML-DSA-87': 2592 };
+for (const h of ['SHA2', 'SHAKE']) for (const [n, size] of [['128', 32], ['192', 48], ['256', 64]]) for (const v of ['s', 'f']) KEY_BYTES[`SLH-DSA-${h}-${n}${v}`] = size;
 const isHex64 = (s) => typeof s === 'string' && /^[0-9a-f]{64}$/.test(s);
 function leafOk(l) {
   const ks = Object.keys(l).sort();
   return ks.length === MEMBERS.length && ks.every((k, i) => k === MEMBERS[i]) && l.schema === SCHEMA
     && /^0x[0-9a-f]{40}$/.test(l.registry) && typeof l.agent_id === 'string' && /^(0|[1-9][0-9]*)$/.test(l.agent_id)
     && Number.isSafeInteger(l.seed_epoch) && l.seed_epoch > 0 && isHex64(l.predecessor_content_address)
-    && typeof l.algorithm === 'string' && typeof l.pq_pubkey === 'string' && /^[0-9a-f]+$/.test(l.pq_pubkey);
+    && typeof l.algorithm === 'string' && Object.hasOwn(KEY_BYTES, l.algorithm)
+    && typeof l.pq_pubkey === 'string' && /^[0-9a-f]+$/.test(l.pq_pubkey) && l.pq_pubkey.length === 2 * KEY_BYTES[l.algorithm];
 }
 
 function check(c) {

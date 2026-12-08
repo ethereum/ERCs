@@ -33,11 +33,7 @@ contract ADRFDecisionModule is ADRFModule {
         if (S.now64() <= k.answerDeadline) revert E.ADRF_WindowOpen("answer");
         if (_s.findings[caseId][c.decisive].resolved) revert E.ADRF_AlreadyResolved(c.decisive);
         T.Track memory track = policies.trackOf(c.policyId);
-        T.RoundRecord storage r = _s.rounds[caseId][1];
-        r.result = track.silenceRule == T.SilenceRule.SUSTAIN ? T.SubstantiveResult.Sustained : T.SubstantiveResult.NotSustained;
-        r.reason = T.Reason.SILENCE;
-        r.at = S.now64();
-        r.bySilence = true;
+        decideBySilence(caseId, track);
         afterRound(caseId, c, track);
     }
 
@@ -55,8 +51,7 @@ contract ADRFDecisionModule is ADRFModule {
         T.CaseHeader storage c = _admitted(caseId);
         if (S.now64() <= _s.clocks[caseId].decisionDeadline) revert E.ADRF_WindowOpen("decision");
         T.Track memory track = policies.trackOf(c.policyId);
-        if (!_s.findings[caseId][c.decisive].resolved) recordAtExpiry(caseId, c.decisive);
-        decideRound(caseId, c);
+        decideAtExpiry(caseId, c, track);
         afterRound(caseId, c, track);
     }
 
@@ -67,18 +62,48 @@ contract ADRFDecisionModule is ADRFModule {
         closeWithTrack(caseId, c, policies.trackOf(c.policyId), T.Reason.REVIEW_LAPSED);
     }
 
+    /// After the hard deadline. An Admitted case has its round decided exactly as expireDecision decides it, with
+    /// the same records and log; no review fits any more, so the case then closes. A Provisional case closes.
     function enforceDeadline(bytes32 caseId) external delegated {
         T.CaseHeader storage c = _s.cases[caseId];
         if (c.state != T.ProcedureState.Admitted && c.state != T.ProcedureState.Provisional) revert E.ADRF_WrongState(caseId, uint8(c.state));
         if (S.now64() <= _s.clocks[caseId].hardDeadline) revert E.ADRF_WindowOpen("hard deadline");
+        T.Track memory track = policies.trackOf(c.policyId);
         if (c.state == T.ProcedureState.Admitted) {
-            if (!_s.findings[caseId][c.decisive].resolved) recordAtExpiry(caseId, c.decisive);
-            decideRound(caseId, c);
+            decideAtExpiry(caseId, c, track);
+            afterRound(caseId, c, track);
+        } else {
+            closeWithTrack(caseId, c, track, T.Reason.TIMEOUT);
         }
-        closeWithTrack(caseId, c, policies.trackOf(c.policyId), T.Reason.TIMEOUT);
     }
 
     // ------------------------------------------------------------------ internals
+
+    /// Round 1 decided by the silence rule: the result the parties accepted in advance for silence, with the
+    /// reason SILENCE, `bySilence` set and no support kinds. It proves nothing.
+    function decideBySilence(bytes32 caseId, T.Track memory track) internal {
+        T.RoundRecord storage r = _s.rounds[caseId][1];
+        r.result = track.silenceRule == T.SilenceRule.SUSTAIN ? T.SubstantiveResult.Sustained : T.SubstantiveResult.NotSustained;
+        r.reason = T.Reason.SILENCE;
+        r.at = S.now64();
+        r.bySilence = true;
+    }
+
+    /// The round decision of an expiry, the same whichever call makes it (expireDecision after the decision
+    /// deadline, enforceDeadline after the hard deadline). A round that applySilence could decide — round 1 of the
+    /// optimistic track, unanswered after the answer deadline, with no decisive finding — is decided by the silence
+    /// rule, as applySilence decides it, and no rule is read; otherwise a missing decisive finding is recorded as at
+    /// the deadline and the decision rule decides the round.
+    function decideAtExpiry(bytes32 caseId, T.CaseHeader storage c, T.Track memory track) internal {
+        T.CaseClock storage k = _s.clocks[caseId];
+        bool resolved = _s.findings[caseId][c.decisive].resolved;
+        if (!resolved && k.answerDeadline != 0 && k.roundCount == 1 && !k.answered && S.now64() > k.answerDeadline) {
+            decideBySilence(caseId, track);
+            return;
+        }
+        if (!resolved) recordAtExpiry(caseId, c.decisive);
+        decideRound(caseId, c);
+    }
 
     /// The decisive finding of a question nobody resolved by the deadline: what a resolution at that instant
     /// would have recorded, where the registry can establish it without a party's input. A premise without a
@@ -186,6 +211,7 @@ contract ADRFDecisionModule is ADRFModule {
     /// requested only while a whole review round — the policy's evidence window and its decision window — still
     /// fits before the hard deadline, so the review window closes one decision window before the hard deadline at
     /// the latest. No party can shorten a review round by choosing when it decides or when it requests the review.
+    /// RoundDecided carries the end of the review window, or 0 when no review is possible and the case closes.
     function afterRound(bytes32 caseId, T.CaseHeader storage c, T.Track memory track) internal {
         T.CaseClock storage k = _s.clocks[caseId];
         T.RoundRecord storage r = _s.rounds[caseId][k.roundCount];
@@ -194,9 +220,10 @@ contract ADRFDecisionModule is ADRFModule {
             until = S.now64() + track.reviewWindow;
             uint64 latest = k.hardDeadline - track.decisionWindow;
             if (until > latest) until = latest;
+            if (until <= S.now64()) until = 0;
         }
         emit RoundDecided(caseId, k.roundCount, r.result, r.reason, r.bySilence, until);
-        if (until > S.now64()) {
+        if (until != 0) {
             k.reviewOpenUntil = until;
             c.state = T.ProcedureState.Provisional;
         } else {
@@ -205,10 +232,13 @@ contract ADRFDecisionModule is ADRFModule {
     }
 
     /// Adoption rule, then the terminal record. PRESERVE_UNLESS_OVERTURNED adopts the most recent round with a
-    /// substantive result; REQUIRE_FRESH_DECISION adopts the last round only. A case that never produced a
-    /// substantive result and closed by the hard deadline is Expired; every other closure is Final.
+    /// substantive result; REQUIRE_FRESH_DECISION adopts the last round only. Every closure after the hard deadline
+    /// records the closure TIMEOUT, whichever call makes it — nothing can be added to a case by then, so the call
+    /// that closes it does not choose its record. A case that closes after its hard deadline with the adopted
+    /// result NoDecision is Expired; every other closure is Final.
     function closeWithTrack(bytes32 caseId, T.CaseHeader storage c, T.Track memory track, T.Reason closure) internal {
         T.CaseClock storage k = _s.clocks[caseId];
+        if (S.now64() > k.hardDeadline) closure = T.Reason.TIMEOUT;
         uint32 last = k.roundCount;
         uint32 adopted = last;
         bool anySubstantive = false;
