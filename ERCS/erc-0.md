@@ -198,10 +198,12 @@ interface IChainedWotsValidator {
 ```
 
 An account using this module SHOULD also implement the interface of the Post-Quantum Account Facts proposal
-(ethereum/ERCs PR 2327), with `pqScheme()` = `"WOTS-keccak256-w16-n32"` (the parameters above), `pqKeyCommitment()` =
-the current `key`, `pqKeyIndex()` = the current `index`, and its `PQKeyRotated` event emitted
-in the same call as `KeyUsed`. Then wallets and explorers can see which keys and classical addresses can act on it
-without reading its code.
+(ethereum/ERCs PR 2327), with `pqScheme()` = `"WOTS-T-keccak256-w16-n32"`, `pqKeyCommitment()` = the current `key`,
+`pqKeyIndex()` = the current `index`, and its `PQKeyRotated` event emitted in the same call as `KeyUsed`. Then wallets
+and explorers can see which keys and classical addresses can act on it without reading its code. This ERC names the
+scheme **Chained WOTS** and identifies it as `WOTS-T-keccak256-w16-n32` wherever a scheme identifier is needed; the
+`T` names the tweakable chain step: `WOTS-keccak256-w16-n32` already identifies a deployed scheme with the same parameters whose
+chain step is plain `keccak256(x)`, and signatures from one do not verify under the other.
 
 ### Recovery (OPTIONAL)
 
