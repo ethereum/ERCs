@@ -25,6 +25,8 @@ When a contract consumes off-chain model scores without a canonical verification
 
 Proof size and proving time vary across inference systems. For example, [EIP-7623](./eip-7623.md) sets a floor of 40 gas per nonzero calldata byte, so a 1 MiB nonzero proof payload alone would require 41,943,040 gas before intrinsic gas. That exceeds the 16,777,216 per-transaction gas cap in [EIP-7825](./eip-7825.md). Verification may therefore need an outer proof, aggregation, or multiple transactions. When a prover stalls or a claim is challenged, a contract also needs a way to resolve the pending action after a deadline.
 
+[ERC-8183](./eip-8183.md) provides a concrete use case. An agentic commerce job can name a smart contract as its evaluator. That evaluator can check inference evidence about the provider's submission before deciding whether to release the escrow or refund the client.
+
 ## Specification
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). The complete normative Solidity types, library, and interfaces live in [VerifiableInference.sol](../assets/eip-0/VerifiableInference.sol).
@@ -155,6 +157,12 @@ The synchronous interface lets stateless verifiers validate compact evidence dir
 ## Backwards Compatibility
 
 This proposal defines new ERC-165 identifiers (`0x3479cc03`, `0x5f497785`, `0x3aa454ab`) and introduces no breaking changes. `InferenceClaims.hashClaim` produces standard EIP-712 `hashStruct` digests that can be used to construct the typed-data digest for ERC-1271 wallets. View callers can pair `IInferenceVerifier` with [ERC-3668](./eip-3668.md) off-chain lookups. ERC-7007 tokens can delegate `verify` to `IInferenceVerifier` with pinned model and policy commitments, [ERC-7579](./eip-7579.md) account hooks and validators can implement `IInferenceActionGate` to screen executions, and validators in the proposed ERC-8004 validation registry could store `claimDigest` as `responseHash` and indicate the assurance class in the string `tag`.
+
+### ERC-8183 evaluator example
+
+The client can designate an evaluator contract at job creation. The evaluator pins the verifier, model, evaluation policy, and accepted assurance classes for the job. Once the job is `Submitted`, it derives `inputCommitment` from the authenticated deliverable commitment and the job's evaluation inputs. If the escrow only emits the deliverable commitment, an authenticated `afterAction` hook for `submit` can record it for the evaluator to read on-chain. The evaluator binds the claim to the chain and evaluator address with `actionContext(address(this), keccak256(abi.encode(escrow, jobId)))`.
+
+Before `expiredAt`, the evaluator passes the expected digest and submitted evidence to `IInferenceVerifier` and checks that verification succeeded with an accepted assurance class. It applies the job's decision rule to the verified output and forwards `claimDigest` as the optional `reason` on `complete` or `reject`. If acceptable evidence never arrives, the job can use ERC-8183's existing `claimRefund` path at expiry. This integration is optional and uses the existing escrow interface.
 
 ## Test Cases
 
