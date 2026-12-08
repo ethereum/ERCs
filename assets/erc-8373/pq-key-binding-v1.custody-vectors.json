@@ -1,0 +1,391 @@
+{
+ "profile": "pq_key_binding.v1/cutoff-enforcement",
+ "description": "Ownership changes (custody). A change of who holds an identity -- a token transfer into escrow, a sale, the return of a cancelled listing -- is not a rotation or a revocation under this ERC: the binding chain alone decides in-force resolution, so every case's `expected` is reproduced by cutoff_enforce.py unchanged, which never reads `identity`. Each case also carries `erc8547_anchor_time_authority`, INFORMATIVE: anchor-time authority of the binding's key over the agent under ERC-8547 (ethereum/ERCs#2319, the literal reading its author confirmed 2026-12-08): the first Transfer of the identity after a binding's activation boundary ends that binding's authority from the transfer on, whatever the reason; a cancelled listing does not restore it; the returning owner binds again (same PQ key allowed) and is governed from the new activation boundary; an approval-style listing emits no Transfer. custody_check.py reproduces both columns. Times are seconds; ERC-8547 compares block positions through block timestamps.",
+ "bindings": [
+  {
+   "name": "seller-genesis",
+   "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+   "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+   "algorithm": "SLH-DSA-SHA2-192s",
+   "binding_anchor_time": 1000
+  }
+ ],
+ "consumer_cutoff": 1800,
+ "cases": [
+  {
+   "name": "escrow listing: artifact before the listing",
+   "bindings": [
+    {
+     "name": "seller-genesis",
+     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+     "algorithm": "SLH-DSA-SHA2-192s",
+     "binding_anchor_time": 1000
+    }
+   ],
+   "identity": {
+    "initial_owner": "0x5e11e40000000000000000000000000000000a01",
+    "transfers": [
+     {
+      "time": 2000,
+      "from": "0x5e11e40000000000000000000000000000000a01",
+      "to": "0xe5c40000000000000000000000000000000000e1",
+      "why": "escrow-style listing"
+     },
+     {
+      "time": 3000,
+      "from": "0xe5c40000000000000000000000000000000000e1",
+      "to": "0x5e11e40000000000000000000000000000000a01",
+      "why": "listing cancelled, identity returned"
+     }
+    ]
+   },
+   "artifact": {
+    "anchor_time": 1500,
+    "anchored": true,
+    "pq_companion": null
+   },
+   "expected": {
+    "resolved": "seller-genesis",
+    "resolution_reason": "resolved_at_anchor_time",
+    "rule": "anchored_before_cutoff",
+    "evidence": "verified",
+    "decision": "ADMIT"
+   },
+   "erc8547_anchor_time_authority": true,
+   "note": "before the cutoff and before any transfer: the binding governs under both standards"
+  },
+  {
+   "name": "escrow listing: artifact at the transfer into escrow (t == transfer)",
+   "bindings": [
+    {
+     "name": "seller-genesis",
+     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+     "algorithm": "SLH-DSA-SHA2-192s",
+     "binding_anchor_time": 1000
+    }
+   ],
+   "identity": {
+    "initial_owner": "0x5e11e40000000000000000000000000000000a01",
+    "transfers": [
+     {
+      "time": 2000,
+      "from": "0x5e11e40000000000000000000000000000000a01",
+      "to": "0xe5c40000000000000000000000000000000000e1",
+      "why": "escrow-style listing"
+     },
+     {
+      "time": 3000,
+      "from": "0xe5c40000000000000000000000000000000000e1",
+      "to": "0x5e11e40000000000000000000000000000000a01",
+      "why": "listing cancelled, identity returned"
+     }
+    ]
+   },
+   "artifact": {
+    "anchor_time": 2000,
+    "anchored": true,
+    "pq_companion": {
+     "present": true,
+     "valid": true,
+     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    }
+   },
+   "expected": {
+    "resolved": "seller-genesis",
+    "resolution_reason": "resolved_at_anchor_time",
+    "rule": "valid_pq_companion",
+    "evidence": "verified",
+    "decision": "ADMIT"
+   },
+   "erc8547_anchor_time_authority": false,
+   "note": "the transfer is not an input to ERC-8373: same binding, same result. ERC-8547: the change of owner ends the seller key's authority from the transfer on (inclusive), so false, not unknown"
+  },
+  {
+   "name": "escrow listing: artifact while the escrow contract holds the identity",
+   "bindings": [
+    {
+     "name": "seller-genesis",
+     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+     "algorithm": "SLH-DSA-SHA2-192s",
+     "binding_anchor_time": 1000
+    }
+   ],
+   "identity": {
+    "initial_owner": "0x5e11e40000000000000000000000000000000a01",
+    "transfers": [
+     {
+      "time": 2000,
+      "from": "0x5e11e40000000000000000000000000000000a01",
+      "to": "0xe5c40000000000000000000000000000000000e1",
+      "why": "escrow-style listing"
+     },
+     {
+      "time": 3000,
+      "from": "0xe5c40000000000000000000000000000000000e1",
+      "to": "0x5e11e40000000000000000000000000000000a01",
+      "why": "listing cancelled, identity returned"
+     }
+    ]
+   },
+   "artifact": {
+    "anchor_time": 2500,
+    "anchored": true,
+    "pq_companion": {
+     "present": true,
+     "valid": true,
+     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    }
+   },
+   "expected": {
+    "resolved": "seller-genesis",
+    "resolution_reason": "resolved_at_anchor_time",
+    "rule": "valid_pq_companion",
+    "evidence": "verified",
+    "decision": "ADMIT"
+   },
+   "erc8547_anchor_time_authority": false,
+   "note": "ERC-8373 unchanged. ERC-8547 false. The escrow contract cannot anchor a binding of its own (the anchoring transaction must come from the bound address)"
+  },
+  {
+   "name": "escrow listing cancelled: artifact after the return, before re-binding",
+   "bindings": [
+    {
+     "name": "seller-genesis",
+     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+     "algorithm": "SLH-DSA-SHA2-192s",
+     "binding_anchor_time": 1000
+    }
+   ],
+   "identity": {
+    "initial_owner": "0x5e11e40000000000000000000000000000000a01",
+    "transfers": [
+     {
+      "time": 2000,
+      "from": "0x5e11e40000000000000000000000000000000a01",
+      "to": "0xe5c40000000000000000000000000000000000e1",
+      "why": "escrow-style listing"
+     },
+     {
+      "time": 3000,
+      "from": "0xe5c40000000000000000000000000000000000e1",
+      "to": "0x5e11e40000000000000000000000000000000a01",
+      "why": "listing cancelled, identity returned"
+     }
+    ]
+   },
+   "artifact": {
+    "anchor_time": 3200,
+    "anchored": true,
+    "pq_companion": {
+     "present": true,
+     "valid": true,
+     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    }
+   },
+   "expected": {
+    "resolved": "seller-genesis",
+    "resolution_reason": "resolved_at_anchor_time",
+    "rule": "valid_pq_companion",
+    "evidence": "verified",
+    "decision": "ADMIT"
+   },
+   "erc8547_anchor_time_authority": false,
+   "note": "the cancelled listing restores nothing under ERC-8547: the seller's original binding governs until the first transfer after it and never again. Under ERC-8373 that binding is still the same valid record (bytes, content-address, anchor)"
+  },
+  {
+   "name": "escrow listing cancelled: artifact at the re-binding's activation (t == B)",
+   "bindings": [
+    {
+     "name": "seller-genesis",
+     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+     "algorithm": "SLH-DSA-SHA2-192s",
+     "binding_anchor_time": 1000
+    },
+    {
+     "name": "seller-rebind",
+     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+     "algorithm": "SLH-DSA-SHA2-192s",
+     "binding_anchor_time": 3500,
+     "note": "the returning owner binds again after the cancelled listing: a successor in the seller's chain with the same PQ key (allowed)"
+    }
+   ],
+   "identity": {
+    "initial_owner": "0x5e11e40000000000000000000000000000000a01",
+    "transfers": [
+     {
+      "time": 2000,
+      "from": "0x5e11e40000000000000000000000000000000a01",
+      "to": "0xe5c40000000000000000000000000000000000e1",
+      "why": "escrow-style listing"
+     },
+     {
+      "time": 3000,
+      "from": "0xe5c40000000000000000000000000000000000e1",
+      "to": "0x5e11e40000000000000000000000000000000a01",
+      "why": "listing cancelled, identity returned"
+     }
+    ]
+   },
+   "artifact": {
+    "anchor_time": 3500,
+    "anchored": true,
+    "pq_companion": {
+     "present": true,
+     "valid": true,
+     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    }
+   },
+   "expected": {
+    "resolved": "seller-rebind",
+    "resolution_reason": "resolved_at_anchor_time",
+    "rule": "valid_pq_companion",
+    "evidence": "verified",
+    "decision": "ADMIT"
+   },
+   "erc8547_anchor_time_authority": true,
+   "note": "the returning owner's new binding governs from its own activation boundary, inclusive, under both standards"
+  },
+  {
+   "name": "escrow listing cancelled: artifact after re-binding",
+   "bindings": [
+    {
+     "name": "seller-genesis",
+     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+     "algorithm": "SLH-DSA-SHA2-192s",
+     "binding_anchor_time": 1000
+    },
+    {
+     "name": "seller-rebind",
+     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+     "algorithm": "SLH-DSA-SHA2-192s",
+     "binding_anchor_time": 3500,
+     "note": "the returning owner binds again after the cancelled listing: a successor in the seller's chain with the same PQ key (allowed)"
+    }
+   ],
+   "identity": {
+    "initial_owner": "0x5e11e40000000000000000000000000000000a01",
+    "transfers": [
+     {
+      "time": 2000,
+      "from": "0x5e11e40000000000000000000000000000000a01",
+      "to": "0xe5c40000000000000000000000000000000000e1",
+      "why": "escrow-style listing"
+     },
+     {
+      "time": 3000,
+      "from": "0xe5c40000000000000000000000000000000000e1",
+      "to": "0x5e11e40000000000000000000000000000000a01",
+      "why": "listing cancelled, identity returned"
+     }
+    ]
+   },
+   "artifact": {
+    "anchor_time": 4000,
+    "anchored": true,
+    "pq_companion": {
+     "present": true,
+     "valid": true,
+     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    }
+   },
+   "expected": {
+    "resolved": "seller-rebind",
+    "resolution_reason": "resolved_at_anchor_time",
+    "rule": "valid_pq_companion",
+    "evidence": "verified",
+    "decision": "ADMIT"
+   },
+   "erc8547_anchor_time_authority": true,
+   "note": "governed by the new binding under both standards"
+  },
+  {
+   "name": "approval-style listing: no Transfer, artifact during the listing",
+   "bindings": [
+    {
+     "name": "seller-genesis",
+     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+     "algorithm": "SLH-DSA-SHA2-192s",
+     "binding_anchor_time": 1000
+    }
+   ],
+   "identity": {
+    "initial_owner": "0x5e11e40000000000000000000000000000000a01",
+    "transfers": []
+   },
+   "artifact": {
+    "anchor_time": 2500,
+    "anchored": true,
+    "pq_companion": {
+     "present": true,
+     "valid": true,
+     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    }
+   },
+   "expected": {
+    "resolved": "seller-genesis",
+    "resolution_reason": "resolved_at_anchor_time",
+    "rule": "valid_pq_companion",
+    "evidence": "verified",
+    "decision": "ADMIT"
+   },
+   "erc8547_anchor_time_authority": true,
+   "note": "a listing by approve/setApprovalForAll leaves the token with its owner and emits no Transfer: no gap under either standard"
+  },
+  {
+   "name": "sale through escrow: seller-key artifact after the sale",
+   "bindings": [
+    {
+     "name": "seller-genesis",
+     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+     "algorithm": "SLH-DSA-SHA2-192s",
+     "binding_anchor_time": 1000
+    }
+   ],
+   "identity": {
+    "initial_owner": "0x5e11e40000000000000000000000000000000a01",
+    "transfers": [
+     {
+      "time": 2000,
+      "from": "0x5e11e40000000000000000000000000000000a01",
+      "to": "0xe5c40000000000000000000000000000000000e1",
+      "why": "escrow-style listing"
+     },
+     {
+      "time": 3000,
+      "from": "0xe5c40000000000000000000000000000000000e1",
+      "to": "0xb0e70000000000000000000000000000000000b1",
+      "why": "sale settled to the buyer, who has no binding"
+     }
+    ]
+   },
+   "artifact": {
+    "anchor_time": 3200,
+    "anchored": true,
+    "pq_companion": {
+     "present": true,
+     "valid": true,
+     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    }
+   },
+   "expected": {
+    "resolved": "seller-genesis",
+    "resolution_reason": "resolved_at_anchor_time",
+    "rule": "valid_pq_companion",
+    "evidence": "verified",
+    "decision": "ADMIT"
+   },
+   "erc8547_anchor_time_authority": false,
+   "note": "ERC-8373 decides key bindings, not ownership: the seller's binding still resolves for the seller's key. ERC-8547 is what says that key no longer speaks for the agent (false); the buyer makes its own binding"
+  }
+ ]
+}
