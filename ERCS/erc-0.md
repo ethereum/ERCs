@@ -1,5 +1,5 @@
 ---
-eip: TBD
+eip: 0
 title: Verifiable Inference and Action Gating
 description: Contracts can verify off-chain model inference claims and gate actions using explicit assurance classes.
 author: Abdelhamid Bakhta (@AbdelStark)
@@ -27,7 +27,7 @@ Proof size and proving time vary across inference systems. For example, [EIP-762
 
 ## Specification
 
-The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). The complete normative Solidity types, library, and interfaces live in [VerifiableInference.sol](../assets/erc-draft_viag/VerifiableInference.sol).
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). The complete normative Solidity types, library, and interfaces live in [VerifiableInference.sol](../assets/eip-0/VerifiableInference.sol).
 
 ### Enumerations
 
@@ -165,7 +165,7 @@ A conforming implementation produces the following identifiers and digest.
 
 ## Reference Implementation
 
-[ZkVmWrappedVerifier.sol](../assets/erc-draft_viag/reference/ZkVmWrappedVerifier.sol) adapts wrapped zkVM proofs. The [signer verifier](../assets/erc-draft_viag/reference/Eip712SignerVerifier.sol) checks EIP-712 attestations from externally owned accounts. [AsyncSettlementVerifier.sol](../assets/erc-draft_viag/reference/AsyncSettlementVerifier.sol) demonstrates asynchronous settlement and Merkle inclusion. [ReferenceWithdrawalGate.sol](../assets/erc-draft_viag/reference/ReferenceWithdrawalGate.sol) implements an ETH withdrawal gate with reserved-balance accounting, assurance bitmask checks, a minimum fallback review period, and timelocked configuration epochs.
+[ZkVmWrappedVerifier.sol](../assets/eip-0/reference/ZkVmWrappedVerifier.sol) adapts wrapped zkVM proofs. The [signer verifier](../assets/eip-0/reference/Eip712SignerVerifier.sol) checks EIP-712 attestations from externally owned accounts. [AsyncSettlementVerifier.sol](../assets/eip-0/reference/AsyncSettlementVerifier.sol) demonstrates asynchronous settlement and Merkle inclusion. [ReferenceWithdrawalGate.sol](../assets/eip-0/reference/ReferenceWithdrawalGate.sol) implements an ETH withdrawal gate with reserved-balance accounting, assurance bitmask checks, a minimum fallback review period, and timelocked configuration epochs.
 
 The asynchronous example delegates dispute and batch decisions to privileged addresses. A production verifier needs a fraud-proof mechanism or batch proof validation before it can report the corresponding assurance class. The wrapped example requires an underlying proof verifier and a pinned verification key.
 
