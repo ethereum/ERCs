@@ -1,17 +1,14 @@
 #!/usr/bin/env python3
 """Reproduces pq-key-binding-v1.terminal-transfer-vectors.json. Standard library only.
 
-The terminal gate for a binding by the new owner after a verified transfer of the identity (Successor admission under
-terminality, steps 1, 6 and 7, with "Transfers of the identity and terminal-record authority"):
-  1. every terminal record must be orderable against the transfer (same chain); incomparable -> unverifiable, never a
-     tie-break;
-  2. every terminal record must have verified authority; otherwise the history is not established -> unverifiable, and
-     the record is neither applied nor dropped;
-  3. terminal_owner -> refuted (absolute, survives the transfer);
-  4. an unlifted terminal_incident is lifted only by a fleet recovery presented with the binding; a transfer or seller
-     consent is not a lift -> refuted;
-  5. otherwise pass.
-The decision compares only `decision` and `evidence`; `reason` is informative.
+The terminal steps (1, 6, 7) of Successor admission under terminality for a binding after a verified transfer, with
+"Transfers of the identity and terminal-record authority":
+  - authority, judged at the record's position: verified -> in the terminal history; refuted -> not in it, affects
+    nothing; unverifiable -> history not established, refuse with `unverifiable` (step 1), state unchanged.
+    {entitled_if: before_transfer} resolves by the record's position against the transfer; incomparable -> unverifiable;
+  - a record applies to the binding by anchor time, ties included (block numbers stand in for anchor times);
+  - terminal_owner -> refuse/refuted; an unlifted terminal_incident -> refuse/refuted unless a fleet recovery is
+    presented (a transfer or seller consent is never a lift); otherwise admit (these steps do not block).
 
 usage: python3 terminal_transfer_check.py [vectors.json] [--mutants]
 """
@@ -21,7 +18,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def order(a, b):
-    """-1, 0, 1 for a before / equal / after b; None if incomparable (different chain or no on-chain position)."""
     if not a or not b or a["chainId"] != b["chainId"]:
         return None
     ka = (a["blockNumber"], a["transactionIndex"], a["logIndex"])
@@ -29,48 +25,60 @@ def order(a, b):
     return (ka > kb) - (ka < kb)
 
 
-def gate(records, transfer, presented, transfer_lifts=False, holder_scoped=False, tiebreak=None,
-         unauth_valid=False, unauth_dropped=False):
-    live = []
-    for r in records:
-        o = order(r["position"], transfer["position"])
+def authority(rec, transfer, tiebreak=None):
+    a = rec["authority"]
+    if isinstance(a, dict):
+        o = order(rec["position"], transfer["position"])
         if o is None:
-            if tiebreak == "terminal":
-                o = -1                                  # mutant: incomparable read as "before the transfer"
-            elif tiebreak == "transfer":
-                continue                                # mutant: incomparable read as "the transfer wins"
-            else:
-                return ("refuse", "unverifiable")
-        if holder_scoped and o < 0:
-            continue                                    # mutant: the new holder's chain starts clean
-        if r["authority"] != "verified":
-            if unauth_dropped:
-                continue                                # mutant: an unauthenticated record is ignored
-            if not unauth_valid:
-                return ("refuse", "unverifiable")       # history not established; state unchanged
-        live.append(r)
+            if tiebreak == "terminal": o = -1           # mutant: incomparable read as before
+            elif tiebreak == "transfer": o = 1          # mutant: incomparable read as after
+            else: return "unverifiable"
+        return "verified" if o < 0 else "refuted"
+    return a
+
+
+def applies(rec, binding, by_position=False):
+    if by_position:                                     # mutant: strict position order instead of anchor time
+        o = order(rec["position"], binding["position"])
+        return o is not None and o < 0
+    return rec["position"]["blockNumber"] <= binding["position"]["blockNumber"]
+
+
+def gate(records, transfer, binding, presented, transfer_lifts=False, holder_scoped=False, tiebreak=None,
+         unverifiable_dropped=False, refuted_blocks=False, by_position=False, apply_all=False):
+    history = []
+    for r in records:
+        if holder_scoped:
+            o = order(r["position"], transfer["position"])
+            if o is not None and o < 0:
+                continue                                # mutant: the new holder's chain starts clean
+        a = authority(r, transfer, tiebreak)
+        if a == "unverifiable":
+            if unverifiable_dropped: continue           # mutant: the record that cannot be checked is ignored
+            return ("refuse", "unverifiable")
+        if a == "refuted":
+            if refuted_blocks: return ("refuse", "unverifiable")   # mutant: the morning's DoS reading
+            continue
+        history.append(r)
+    live = [r for r in history if apply_all or applies(r, binding, by_position)]
     if any(r["kind"] == "terminal_owner" for r in live):
         return ("refuse", "refuted")
-    unlifted = [r for r in live if r["kind"] == "terminal_incident" and not r.get("lifted")]
-    if unlifted:
-        if presented.get("fleet_recovery"):
-            return ("pass", "verified")
-        if transfer_lifts and presented.get("transfer_as_lift"):
-            return ("pass", "verified")                 # mutant: the transfer accepted as a lift
+    if any(r["kind"] == "terminal_incident" and not r.get("lifted") for r in live):
+        if presented.get("fleet_recovery") or (transfer_lifts and presented.get("transfer_as_lift")):
+            return ("admit", "verified")
         return ("refuse", "refuted")
-    return ("pass", "verified")
+    return ("admit", "verified")
 
 
 def run(path, quiet=False, **mut):
     fx = json.load(open(path))
     fails = 0
     for c in fx["cases"]:
-        got = gate(c["terminal_records"], fx["transfer"], c["presented"], **mut)
+        got = gate(c["terminal_records"], fx["transfer"], c["binding"], c["presented"], **mut)
         exp = (c["expected"]["decision"], c["expected"]["evidence"])
-        ok = got == exp
-        fails += not ok
+        fails += got != exp
         if not quiet:
-            print(f"{'OK ' if ok else 'BAD'} {c['name']:<92} {got[0]:<6} {got[1]}")
+            print(f"{'OK ' if got == exp else 'BAD'} {c['name']:<100} {got[0]:<6} {got[1]}")
     if not quiet:
         print(f"{len(fx['cases']) - fails}/{len(fx['cases'])} cases reproduced")
     return fails
@@ -80,9 +88,11 @@ MUTANTS = (
     ("a transfer accepted as a lift", {"transfer_lifts": True}),
     ("terminal records before the transfer ignored (holder-scoped chain)", {"holder_scoped": True}),
     ("incomparable positions tie-broken: terminal first", {"tiebreak": "terminal"}),
-    ("incomparable positions tie-broken: transfer wins", {"tiebreak": "transfer"}),
-    ("an unauthenticated terminal record honoured", {"unauth_valid": True}),
-    ("an unauthenticated terminal record dropped", {"unauth_dropped": True}),
+    ("incomparable positions tie-broken: transfer first", {"tiebreak": "transfer"}),
+    ("a record whose authority cannot be checked is ignored", {"unverifiable_dropped": True}),
+    ("a record whose authority is refuted still holds admission", {"refuted_blocks": True}),
+    ("records applied by strict position instead of anchor time with ties", {"by_position": True}),
+    ("records applied regardless of when they were anchored", {"apply_all": True}),
 )
 
 if __name__ == "__main__":
