@@ -95,6 +95,7 @@ export function canonical(value) {
 
 export const STEPS = {
   funded: { required: ["task", "client", "amount"], optional: ["brief"] },
+  supplemented: { required: ["task", "amount"], optional: ["brief"] },
   assigned: { required: ["task", "worker"], optional: [] },
   delivered: { required: ["task", "worker"], optional: ["result"] },
   verdict: { required: ["task", "accepted"], optional: ["ref", "evaluator"] },
@@ -103,7 +104,7 @@ export const STEPS = {
   refunded: { required: ["task", "to", "amount"], optional: [] },
 };
 const TERMINAL = new Set(["paid", "refunded"]);
-const MONEY = new Set(["funded", "paid", "refunded"]);
+const MONEY = new Set(["funded", "supplemented", "paid", "refunded"]);
 const REQUIRED_STEPS = ["funded", "delivered", "verdict", "paid", "refunded"];
 export const TAG1 = "work.outcome";
 export const LAPSED = "work.lapsed";
@@ -322,8 +323,9 @@ export function stepsOf(compiled, logs, taskId) {
 export const dropLate = (found, isLate) => ({ ...found, after: found.after.filter((s) => !isLate(s.block)) });
 
 /**
- * The task's worker, its outcome (with the step a lapsed task lapsed after), every consistency rule it breaks, and its
- * last act: the last delivered step or, without one, the last worker act. The last act fixes the epoch.
+ * The task's worker, its outcome (with the step a lapsed task lapsed after), every consistency rule it breaks, its last
+ * act (the last delivered step or, without one, the last worker act, which fixes the epoch) and the verdict that
+ * decides it.
  */
 export function judge({ settled, steps, entries, after, malformed = [] }) {
   const deliveredAt = steps.flatMap((s, i) => (s.step === "delivered" ? [i] : []));
@@ -351,10 +353,17 @@ export function judge({ settled, steps, entries, after, malformed = [] }) {
     if (terminals.length !== 1) problems.push(`the terminal transaction holds ${terminals.length} terminal steps`);
     const t = steps[terminals[0]];
     if ((outcome === "accepted") !== (t.step === "paid")) problems.push(`${a(outcome)} task ends in ${t.step}`);
+    const supplements = steps.flatMap((s, i) => (s.step === "supplemented" ? [i] : []));
+    for (const i of supplements) {
+      if (funded.length === 1 && i < steps.indexOf(funded[0])) problems.push("a supplemented step comes before the funded step");
+      if (deliveredAt.length && i > deliveredAt[0]) problems.push("a supplemented step comes after a delivery");
+      if (i > terminals[0]) problems.push("a supplemented step comes after the terminal step");
+    }
     if (funded.length === 1) {
       const fee = BigInt(t.fee ?? 0);
       const settledAmount = t.step === "paid" ? (entries[terminals[0]].feeIncluded ? BigInt(t.amount) : BigInt(t.amount) + fee) : BigInt(t.amount);
-      if (settledAmount !== BigInt(funded[0].amount)) problems.push(`the terminal step settles ${settledAmount} of ${funded[0].amount} funded`);
+      const total = supplements.reduce((sum, i) => sum + BigInt(steps[i].amount), BigInt(funded[0].amount));
+      if (settledAmount !== total) problems.push(`the terminal step settles ${settledAmount} of ${total} funded`);
     }
     for (const s of steps) {
       if ((s.step === "delivered" || (s.step === "paid" && "worker" in s)) && s.worker !== worker) problems.push(`${a(s.step)} step names another worker`);
@@ -364,8 +373,11 @@ export function judge({ settled, steps, entries, after, malformed = [] }) {
     if (after.length) problems.push(`the source emitted ${after.length} declared ${after.length === 1 ? "log" : "logs"} after the terminal transaction`);
     for (const m of malformed) problems.push(`the source emitted a log that does not match its declared event (${m})`);
   }
-  return { worker, outcome, lapsedAfter, problems, lastAct };
+  return { worker, outcome, lapsedAfter, problems, lastAct, decidedBy: verdicts.at(-1) };
 }
+
+/** The task's terms in force: the brief of its last supplemented step that carries one or, without one, of its funded step. */
+export const briefInForce = (steps) => steps.filter((s) => (s.step === "funded" || s.step === "supplemented") && "brief" in s).at(-1)?.brief;
 
 export function encodeFile(text) {
   return URI_PREFIX + Buffer.from(text, "utf8").toString("base64");
@@ -540,31 +552,35 @@ export function vaultOf(compiled, task, called = new Map()) {
   return lower(v);
 }
 
-/** The transfer one step moves, or undefined for a step that moves no money. */
-function transferOf(source, step, feeIncluded, vault) {
+/** The transfer one step moves, or undefined for a step that moves no money. A supplement comes from its task's client. */
+function transferOf(source, step, feeIncluded, vault, client) {
   const asset = lower(source.asset.split(":").at(-1));
   if (step.step === "funded") return { asset, from: step.client, to: vault, amount: BigInt(step.amount) };
+  if (step.step === "supplemented") return BigInt(step.amount) === 0n ? undefined : { asset, from: client, to: vault, amount: BigInt(step.amount) };
   if (step.step === "paid") return { asset, from: vault, to: step.to, amount: BigInt(step.amount) - (feeIncluded ? BigInt(step.fee ?? 0) : 0n) };
   if (step.step === "refunded") return { asset, from: vault, to: step.to, amount: BigInt(step.amount) };
   return undefined;
 }
 
-/** The transactions of a task that move money: its funded step's and its terminal step's. */
+/** The transactions of a task that move money: its funded, supplemented and terminal steps'. */
 export const moneyTxs = ({ steps }) => [...new Set(steps.filter((s) => MONEY.has(s.step)).map((s) => s.tx))];
 
-/** The tasks whose money steps a receipt holds, for looking up their vaults. */
-export function moneyTasks(compiled, receipt) {
+/** The tasks whose money steps a receipt holds, for looking up their vaults, or with `steps` only those of these kinds. */
+export function moneyTasks(compiled, receipt, steps = MONEY) {
   const tasks = new Set();
   for (const log of receipt.logs) {
     try {
       const d = decodeLog(compiled, log);
-      if (d && MONEY.has(d.entry.step)) tasks.add(d.task);
+      if (d && steps.has(d.entry.step)) tasks.add(d.task);
     } catch {
       continue; // the task's own checks fail a log that does not decode
     }
   }
   return [...tasks];
 }
+
+/** The tasks a receipt tops up: a supplement's transfer comes from its own task's client, which the caller looks up. */
+export const supplementedTasks = (compiled, receipt) => moneyTasks(compiled, receipt, new Set(["supplemented"]));
 
 export const TRANSFER_TOPIC = keccak256("Transfer(address,address,uint256)");
 
@@ -574,9 +590,9 @@ const moves = (l, t) => lower(l.address) === t.asset && lower(l.topics[0]) === T
 /**
  * The transfers of the declared steps in one transaction, of every task, that its receipt does not hold. Each Transfer
  * log backs at most one step, so one log cannot stand for the same amount moved for two tasks. `called` is as for
- * vaultOf.
+ * vaultOf; `clients` maps each task the receipt tops up (a bigint) to its funded step's client.
  */
-export function unbackedTransfers(compiled, receipt, called) {
+export function unbackedTransfers(compiled, receipt, called, clients = new Map()) {
   const used = new Set();
   const missing = [];
   for (const log of receipt.logs) {
@@ -587,7 +603,10 @@ export function unbackedTransfers(compiled, receipt, called) {
       continue; // the task's own checks fail a log that does not decode
     }
     if (!d || !MONEY.has(d.entry.step)) continue;
-    const t = transferOf(compiled.source, { step: d.entry.step, ...d.fields }, d.entry.feeIncluded, vaultOf(compiled, d.task, called));
+    const client = clients.get(d.task);
+    if (d.entry.step === "supplemented" && !client && BigInt(d.fields.amount) !== 0n) throw new Error(`the client of task ${d.task} is needed: read its funded step`);
+    const t = transferOf(compiled.source, { step: d.entry.step, ...d.fields }, d.entry.feeIncluded, vaultOf(compiled, d.task, called), client);
+    if (!t) continue;
     const i = receipt.logs.findIndex((l, k) => !used.has(k) && moves(l, t));
     if (i < 0) missing.push({ task: d.task, ...t });
     else used.add(i);

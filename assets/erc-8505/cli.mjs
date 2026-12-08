@@ -5,10 +5,10 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import {
-  buildRecord, checkRecord, checksum, compileSource, createdAtProblem, dataUriBytes, decodeFeedback, decodeReadFeedback,
+  briefInForce, buildRecord, checkRecord, checksum, compileSource, createdAtProblem, dataUriBytes, decodeFeedback, decodeReadFeedback,
   decodeWorkers, DUE_SECONDS, encodeCall, entryOf, epochOf, findDuplicates, giveFeedbackCalldata, hexToBytes, indexGaps, isDue,
   judge, keccak256, LAPSED, MAX_FILE, METADATA_SET, metadataValue, moneyTasks, moneyTxs, NEW_FEEDBACK, otherAgents,
-  outcomeLabel, parseAddress, readFile, stepsOf, TAG1, taskKey, unbackedTransfers, validCreatedAt,
+  outcomeLabel, parseAddress, readFile, stepsOf, supplementedTasks, TAG1, taskKey, unbackedTransfers, validCreatedAt,
 } from "./work-records.mjs";
 
 const HERE = new URL(".", import.meta.url);
@@ -71,7 +71,7 @@ const COMMANDS = {
     },
   },
   entries: {
-    about: "Reader: checks every entry one writer posted about one agent: records, transfers, binding, revocations,\nduplicates across agents and, with --rebuild, coverage.",
+    about: "Reader: checks every entry one writer posted about one agent: records, transfers, binding, the deciding\nevaluator, revocations, duplicates across agents and, with --rebuild, coverage.",
     flags: {
       "registry-rpc": { type: "url", required: true, help: "JSON-RPC endpoint of the registries' chain" },
       reputation: { type: "caip10", required: true, help: "the ERC-8004 Reputation Registry, eip155:<chainId>:<address>" },
@@ -262,18 +262,38 @@ async function vaultsOf(url, compiled, receipt, at) {
   return called;
 }
 
-async function fundsErrors(url, source, found) {
+/** The client of each task the receipt tops up, from its funded step. A task without one is an error of the entry. */
+async function clientsOf(url, compiled, receipt, known, at) {
+  const missing = [];
+  for (const task of supplementedTasks(compiled, receipt)) {
+    if (known.has(task)) continue;
+    const funded = stepsOf(compiled, await taskLogs(url, compiled, task, at), task).steps.find((s) => s.step === "funded");
+    if (funded) known.set(task, funded.client);
+    else missing.push(task);
+  }
+  return missing;
+}
+
+/** Every transfer the task's money steps need, and those of any other task in the same transactions, in its receipts. */
+async function fundsErrors(url, source, task, found, receipts) {
   const errors = [];
   const compiled = compileSource(source);
-  const at = await head(url);
+  const at = receipts ? undefined : await head(url);
+  const own = found.steps.find((s) => s.step === "funded");
+  const clients = new Map(own ? [[BigInt(task), own.client]] : []);
   for (const tx of moneyTxs(found)) {
-    const receipt = await rpc(url, "eth_getTransactionReceipt", [tx]);
+    const receipt = receipts ? receipts[tx] : await rpc(url, "eth_getTransactionReceipt", [tx]);
     if (!receipt) {
       errors.push(`no receipt for ${tx}`);
       continue;
     }
-    const called = await vaultsOf(url, compiled, receipt, at);
-    for (const m of unbackedTransfers(compiled, receipt, called)) errors.push(`no transfer of ${m.amount} from ${m.from} to ${m.to} in ${tx} for task ${m.task}`);
+    const called = receipts ? new Map() : await vaultsOf(url, compiled, receipt, at);
+    const unknown = receipts ? [] : await clientsOf(url, compiled, receipt, clients, at);
+    if (unknown.length) {
+      errors.push(`${tx} tops up task ${unknown.join(", ")}, which has no funded step`);
+      continue;
+    }
+    for (const m of unbackedTransfers(compiled, receipt, called, clients)) errors.push(`no transfer of ${m.amount} from ${m.from} to ${m.to} in ${tx} for task ${m.task}`);
   }
   return errors;
 }
@@ -393,7 +413,7 @@ async function verifyRecord(rec, { pins, rpcs, latest, span }) {
   if (result.errors.length) return result;
   const late = createdAtProblem(rec.createdAt, await blockTime(url, result.found.steps.at(-1).block), latest);
   if (late) result.errors.push(late);
-  result.errors.push(...(await fundsErrors(url, pinned, result.found)));
+  result.errors.push(...(await fundsErrors(url, pinned, rec.work.task, result.found)));
   return result;
 }
 
@@ -446,6 +466,27 @@ async function selfPaid(rec, url, at) {
     }
   }
   return undefined;
+}
+
+/** Which other party of the task the evaluator of its deciding verdict is, by address: separate keys can share an operator. */
+async function evaluatorRoles(rec, found, url, at) {
+  const evaluator = judge(found).decidedBy?.evaluator;
+  if (!evaluator) return undefined;
+  const e = BigInt(evaluator);
+  const roles = [];
+  if (BigInt(rec.work.steps.find((s) => s.step === "funded").client) === e) roles.push("the client");
+  if (BigInt(rec.work.worker) === e) roles.push("the worker");
+  const identity = rec.agentRegistry.split(":")[2];
+  for (const [sig, who] of [["ownerOf(uint256)", "the agent's owner"], ["getAgentWallet(uint256)", "its agentWallet"]]) {
+    try {
+      if (BigInt(await call(url, identity, encodeCall(sig, [rec.agentId]), at.block)) === e) roles.push(who);
+    } catch (err) {
+      if (noHistory(err)) return `evaluator ${evaluator}: comparing it with ${who} needs state at block ${at.block}, which ${new URL(url).host} no longer serves`;
+      if (!isRevert(err)) throw err;
+    }
+  }
+  if (roles.length) return `evaluator ${evaluator} is ${roles.join(" and ")}`;
+  return `evaluator ${evaluator} is not the client, the worker, the agent's owner or its agentWallet; separate keys can still share an operator`;
 }
 
 async function bindingOf(rec, url, at, span) {
@@ -545,7 +586,7 @@ async function entries(o) {
       continue;
     }
     const label = `${subject} (task ${rec.work.task})`;
-    const { errors } = await verifyRecord(rec, { pins, rpcs, latest: await blockTime(url, f.blockNumber), span });
+    const { errors, found } = await verifyRecord(rec, { pins, rpcs, latest: await blockTime(url, f.blockNumber), span });
     const others = otherAgents(new Set([keyOf(rec)]), agent, elsewhere).get(keyOf(rec));
     if (others) errors.push(`the writer also posted task ${rec.work.task} for agent ${others.join(", ")}`);
     if (!errors.length) {
@@ -558,11 +599,12 @@ async function entries(o) {
       continue;
     }
     const { binding, note } = await bindingOf(rec, url, { block: f.blockNumber, logIndex: f.logIndex }, span);
+    const evaluator = await evaluatorRoles(rec, found, url, { block: f.blockNumber });
     checked.push({ rec, feedbackIndex: f.feedbackIndex });
     if (binding === "writer") {
       unbound++;
-      line("unbound", `${label}, ${labelOf(rec)}`, ["bound only by the writer's word; the agent declares no such worker"], note ? [note] : []);
-    } else line("ok", `${label}, ${labelOf(rec)}, binding ${binding}`);
+      line("unbound", `${label}, ${labelOf(rec)}`, ["bound only by the writer's word; the agent declares no such worker"], [note, evaluator].filter(Boolean));
+    } else line("ok", `${label}, ${labelOf(rec)}, binding ${binding}`, [], [evaluator].filter(Boolean));
   }
   for (const d of findDuplicates(checked.map((c) => c.rec))) {
     failures++;
@@ -638,8 +680,11 @@ async function vectors(o) {
       }
       const found = stepsOf(compiled, v.logs, v.task);
       if (found.settled && (await blockTime(url, found.steps.at(-1).block)) !== v.terminalTime) errors.push("terminalTime differs from the chain's");
-      if (found.settled && found.steps.some((s) => s.step === "funded")) errors.push(...(await fundsErrors(url, source, found)));
+      if (found.settled && found.steps.some((s) => s.step === "funded")) errors.push(...(await fundsErrors(url, source, v.task, found)));
     }
+    // Vectors from a chain nobody can query carry the receipts of their money transactions instead.
+    if (v.receipts) errors.push(...(await fundsErrors(undefined, source, v.task, stepsOf(compileSource(source), v.logs, v.task), v.receipts)));
+    if (v.expect.brief !== undefined && briefInForce(out.record?.work.steps ?? []) !== v.expect.brief) errors.push("the brief in force differs");
     if (errors.length) failures++;
     line(errors.length ? "FAIL" : "ok", `${v.name}${url ? " (verified on chain)" : ""}`, errors.length ? errors : [outcomeLabel(out)]);
   }

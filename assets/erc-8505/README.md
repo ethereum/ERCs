@@ -10,7 +10,7 @@ each command's flags; flags take `--flag value` or `--flag=value`.
 | `cli.mjs` | The writer (`build`), the reader (`check`, `entries`) and the vector runner (`vectors`) |
 | `sources/` | The descriptors BrainChain publishes for its `TaskBoard` 3.5.0 on mainnet (chain id 274663) and testnet (chain id 274630) |
 | `example-record.json` | The record of BrainChain mainnet task 50, as the record bytes a writer posts |
-| `vectors.json` | Nine tasks with their logs and expected records: eight from those chains and one ERC-8183 job on Base Sepolia, contributed by achemperety. Also nine cases a reader must fail, and two entries placed in their epochs, one with the registries on another chain and one on the source's chain |
+| `vectors.json` | Seventeen tasks with their logs and expected records: eight from those chains, three ERC-8183 jobs on Base Sepolia contributed by achemperety and babyblueviper1, and six tasks with supplements from a local Anvil chain contributed by ted0x, which carry their receipts. Also sixteen cases a reader must fail, and two entries placed in their epochs, one with the registries on another chain and one on the source's chain |
 | `test.mjs` | Offline tests over the vectors, the rules the vectors do not reach, and the CLI's exit codes |
 
 Exit codes: 0 every check passed, 1 a check failed or an error, 2 usage, 3 nothing to post.
@@ -18,12 +18,14 @@ Exit codes: 0 every check passed, 1 a check failed or an error, 2 usage, 3 nothi
 ```sh
 node --test test.mjs
 node cli.mjs vectors --verify 274663=https://rpc.usebrainchain.com --verify 274630=https://rpc.testnet.usebrainchain.com \
-  --verify 84532=https://sepolia.base.org
+  --verify 84532=https://base-sepolia.gateway.tenderly.co
 ```
 
-`vectors --verify` reads each task's logs through its terminal block, then the block times and the transfers. Base
-Sepolia's public endpoint answers `eth_getLogs` over 200 blocks at most, which is enough for that. `build`, `check` and
-`entries` scan a source up to its head, so for a Base Sepolia source they need an endpoint that allows wider ranges.
+`vectors --verify` reads each task's logs from its source's deployment block through its terminal block, then the block
+times and the transfers. Base Sepolia's own endpoint answers `eth_getLogs` over 200 blocks at most, too few for jobs 7
+and 8, whose contract was deployed 12 million blocks earlier, so the command above uses a public gateway that allows
+wider ranges. `build`, `check` and `entries` scan a source up to its head and need such an endpoint for any Base
+Sepolia source. The Anvil tasks cannot be re-read from any network; `vectors` checks their stored receipts instead.
 
 ## Writing a record
 
@@ -83,6 +85,9 @@ no work.outcome or work.lapsed entries from 0x97D558417c3D61f1074422AD843e1Db1E5
 ```
 
 Entries that are only `unbound` pass and keep the exit at 0; the summary says that they rest on the writer's word.
+When the deciding verdict's event maps `evaluator`, as ERC-8183's do, each entry also says whether the evaluator is the
+client, the worker, or the agent's owner or `agentWallet`. BrainChain's board maps none, so its entries print no such
+line.
 
 To see the reader work, post entries on a local fork. This needs Foundry's `anvil` and `cast` (the run below used anvil
 1.8.1); every transaction stays on the fork, and each `cast send` prints its receipt.

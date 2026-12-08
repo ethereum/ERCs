@@ -6,10 +6,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import {
-  buildRecord, canonical, checkRecord, checksum, compileSource, createdAtProblem, dataUriBytes, decodeWorkers,
+  briefInForce, buildRecord, canonical, checkRecord, checksum, compileSource, createdAtProblem, dataUriBytes, decodeWorkers,
   diffSteps, dropLate, encodeCall, epochId, epochOf, findDuplicates, giveFeedbackCalldata, hexToBytes, indexGaps, isDue, judge, keccak256,
-  moneyTasks, otherAgents, parseAddress, parseEvent, readFile, stepsOf, taskKey, TRANSFER_TOPIC, unbackedTransfers,
-  validCreatedAt,
+  moneyTasks, moneyTxs, otherAgents, parseAddress, parseEvent, readFile, stepsOf, supplementedTasks, taskKey, TRANSFER_TOPIC,
+  unbackedTransfers, validCreatedAt,
 } from "./work-records.mjs";
 
 const vectors = JSON.parse(readFileSync(new URL("vectors.json", import.meta.url), "utf8"));
@@ -85,13 +85,25 @@ for (const v of vectors.valid) {
     assert.deepEqual({ tag1: out.entry.tag1, tag2: out.entry.tag2, value: out.entry.value }, v.expect.entry);
     const rec = readFile(dataUriBytes(out.entry.feedbackURI), out.entry.feedbackHash, { ...v.head, tag1: out.entry.tag1, tag2: out.entry.tag2, value: out.entry.value, valueDecimals: 0 });
     assert.deepEqual(checkRecord(rec, { pinned: vectors.sources[v.source], logs: v.logs }).errors, []);
+    if (v.expect.brief !== undefined) assert.equal(briefInForce(rec.work.steps), v.expect.brief);
+    if (v.receipts) assert.deepEqual(fundsMissing(v.source, v.task, v.logs, v.receipts), []);
   });
+}
+
+/** Each transfer the task's money transactions miss, from receipts stored with the vector. */
+function fundsMissing(sourceKey, task, logs, receipts) {
+  const compiled = compileSource(vectors.sources[sourceKey]);
+  const found = stepsOf(compiled, logs, task);
+  const clients = new Map([[BigInt(task), found.steps.find((x) => x.step === "funded").client]]);
+  return moneyTxs(found).flatMap((tx) => unbackedTransfers(compiled, receipts[tx], new Map(), clients)
+    .map((m) => `no transfer of ${m.amount} from ${m.from} to ${m.to} in ${tx} for task ${m.task}`));
 }
 
 function invalidError(v) {
   const base = vectors.valid.find((x) => x.name === v.base);
   const pinned = vectors.sources[base.source];
   if (v.kind === "logs") return judge(stepsOf(compileSource(pinned), v.logs, base.task)).problems.join("; ");
+  if (v.kind === "funds") return fundsMissing(base.source, base.task, base.logs, v.receipts).join("; ");
   if (v.kind === "build") {
     try {
       buildRecord({ source: pinned, logs: base.logs, task: base.task, head: { ...base.head, createdAt: v.createdAt }, terminalTime: base.terminalTime });
@@ -237,6 +249,65 @@ test("amounts and terminal steps", () => {
   assert.match(outcomeOf([funded(), delivered(), verdict(true), paid(990)]).problems.join(), /settles 990 of 1000/);
   const both = [paid(), refunded()].map((l, i) => ({ ...l, transactionHash: t32(99), blockNumber: 1_000_000, logIndex: i }));
   assert.match(outcomeOf([funded(), delivered(), verdict(true), ...both]).problems.join(), /2 terminal steps/);
+});
+
+// The toy source with the optional supplemented step.
+const SUPPLEMENTED = "Supplemented(uint256 indexed task, uint256 amount, bytes32 brief)";
+const toyS = { ...toy, events: [...toy.events, { step: "supplemented", event: SUPPLEMENTED, fields: { task: "task", amount: "amount", brief: "brief" } }] };
+const supplemented = (amount, brief = 0xb2) => ({ ...log("paid", [], [amount, brief]), topics: [parseEvent(SUPPLEMENTED).topic, t32(7)] });
+const judgeS = (logs) => judge(stepsOf(compileSource(toyS), logs, 7));
+
+test("supplements: before any delivery and the terminal step, and the terminal step settles the sum", () => {
+  assert.deepEqual(judgeS([funded(), taken(), supplemented(500), delivered(), verdict(true), paid(1500)]).problems, []);
+  assert.deepEqual(judgeS([funded(), taken(), supplemented(0), delivered(), verdict(true), paid()]).problems, [], "terms replaced at the same price");
+  assert.deepEqual(judgeS([funded(), taken(), supplemented(500), refunded()]).problems, ["the terminal step settles 1000 of 1500 funded"]);
+  assert.match(judgeS([funded(), delivered(), supplemented(500), verdict(true), paid(1500)]).problems.join(), /supplemented step comes after a delivery/);
+  assert.match(judgeS([supplemented(500), funded(), delivered(), verdict(true), paid(1500)]).problems.join(), /supplemented step comes before the funded step/);
+  const [f, t, r] = [funded(), taken(), refunded()];
+  const late = { ...supplemented(500), blockNumber: r.blockNumber, transactionHash: r.transactionHash, logIndex: 1 };
+  const { problems, outcome, lapsedAfter } = judgeS([f, t, r, late]);
+  assert.deepEqual([outcome, lapsedAfter], ["lapsed", "assigned"]);
+  assert.ok(problems.includes("a supplemented step comes after the terminal step"), problems.join());
+  assert.throws(() => compileSource({ ...toyS, events: [...toy.events, { step: "supplemented", event: SUPPLEMENTED, fields: { task: "task" } }] }), /lacks the field amount/);
+  assert.throws(() => compileSource({ ...toyS, events: [...toy.events, { step: "supplemented", event: SUPPLEMENTED, fields: { task: "task", amount: "amount" }, actor: "worker" }] }), /maps no worker/);
+  assert.throws(() => compileSource({ ...toy, events: toyS.events.filter((e) => e.step !== "funded") }), /no event for the funded step/, "supplemented does not stand in for funded");
+});
+
+test("the brief in force is the last one a funded or supplemented step carries", () => {
+  const steps = stepsOf(compileSource(toyS), [funded(), supplemented(0, 0xb1), supplemented(5, 0xb2), delivered()], 7).steps;
+  assert.equal(briefInForce(steps), t32(0xb2));
+  assert.equal(briefInForce(stepsOf(compileSource(toyS), [funded(), delivered()], 7).steps), undefined, "this funded event carries no brief");
+});
+
+test("a supplement's transfer comes from its own task's client, also when one transaction tops up several tasks", () => {
+  const key = "erc8448-amendments-anvil";
+  const compiled = compileSource(vectors.sources[key]);
+  const [a, b] = ["anvil price-increase", "anvil two-amendments"].map((p) => vectors.valid.find((v) => v.name.startsWith(p)));
+  const sup = (v) => stepsOf(compiled, v.logs, v.task).steps.find((x) => x.step === "supplemented");
+  const clientOf = (v) => stepsOf(compiled, v.logs, v.task).steps.find((x) => x.step === "funded").client;
+  // b's first top-up moved into a's transaction, as an escrow that batches amendments would log it.
+  const moved = b.receipts[sup(b).tx].logs.map((l) => ({ ...l, logIndex: l.logIndex + 50 }));
+  const receipt = { logs: [...a.receipts[sup(a).tx].logs, ...moved] };
+  assert.deepEqual(supplementedTasks(compiled, receipt).sort(), [BigInt(a.task), BigInt(b.task)].sort());
+  const clients = new Map([[BigInt(a.task), clientOf(a)], [BigInt(b.task), clientOf(b)]]);
+  assert.deepEqual(unbackedTransfers(compiled, receipt, new Map(), clients), []);
+  assert.throws(() => unbackedTransfers(compiled, receipt, new Map(), new Map([[BigInt(a.task), clientOf(a)]])), /client of task \d+ is needed/);
+  const worker = vectors.valid.find((v) => v.name.startsWith("anvil price-increase")).expect.file.match(/"worker":"(0x[0-9a-f]{64})"/)[1];
+  const fromWorker = structuredClone(receipt);
+  fromWorker.logs.find((l) => l.logIndex >= 50 && l.topics[0] === TRANSFER_TOPIC).topics[1] = worker;
+  assert.deepEqual(unbackedTransfers(compiled, fromWorker, new Map(), clients).map((m) => m.task), [BigInt(b.task)], "only the task whose top-up came from the worker fails");
+});
+
+test("the deciding verdict: in base sepolia job 8 the refund is logged first, and the rejection still decides", () => {
+  const v = vectors.valid.find((x) => x.name.startsWith("base sepolia job 8"));
+  const found = stepsOf(compileSource(vectors.sources[v.source]), v.logs, v.task);
+  assert.deepEqual(found.steps.slice(-2).map((x) => x.step), ["refunded", "verdict"]);
+  const { outcome, decidedBy, problems } = judge(found);
+  assert.equal(outcome, "rejected");
+  assert.deepEqual(problems, []);
+  assert.equal(decidedBy.accepted, false);
+  assert.equal(decidedBy.evaluator, "0x5716BeDB68F9F8ED4D70C392224d37ce64d16531");
+  assert.equal(judge(stepsOf(compileSource(toy), [funded(), taken(), refunded()], 7)).decidedBy, undefined, "a lapse has no deciding verdict");
 });
 
 test("a literal accepted is written into the step, and ref is the 32-byte word", () => {
