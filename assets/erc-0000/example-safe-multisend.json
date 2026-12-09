@@ -65,7 +65,7 @@
                                         "name": "data",
                                         "schema": {
                                             "type": "bytes",
-                                            "lengthFrom": "dataLength"
+                                            "lengthFrom": "~.dataLength"
                                         },
                                         "label": "A Safe multi-call sub-call data",
                                         "format": "calldata",
