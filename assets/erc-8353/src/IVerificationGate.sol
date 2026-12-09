@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 pragma solidity ^0.8.20;
 
-/// @title Staked Weighted Verification Gate (interface per draft/erc-draft.md)
+/// @title Staked Weighted Verification Gate (ERC-8353)
 /// @notice A claim carries no trusted status until verified by third parties;
 ///         verification is weighted by the verifier's own verified depth.
 interface IVerificationGate {
@@ -24,16 +24,15 @@ interface IVerificationGate {
 
     /// @notice Register a claim about `subject`. Binds msg.value as stake, if any.
     /// @dev MUST emit ClaimOffered. MUST revert if a required stake is missing.
+    ///      MUST return an unused claimId and never overwrite an existing claim.
     function offer(address subject, bytes32 claimHash, bytes calldata data)
         external payable returns (bytes32 claimId);
 
     /// @notice Endorse a claim as a third party.
-    /// @dev MUST emit ClaimVerified with the weight actually credited.
-    ///      Calls from the claim's subject or offerer MUST NOT contribute
-    ///      weight (this implementation reverts). A verifier MUST NOT
-    ///      contribute weight to the same claim more than once (this
-    ///      implementation reverts on repeat calls). MUST revert unless the
-    ///      claim is Offered or Verified.
+    /// @dev MUST revert unless the claim is Offered or Verified, if msg.sender
+    ///      is the subject or offerer, or if msg.sender already verified it.
+    ///      Otherwise credits weightOf(msg.sender) as evaluated in this call
+    ///      and MUST emit ClaimVerified with that weight.
     function verify(bytes32 claimId, bytes32 evidenceHash) external;
 
     /// @notice Finalize a Verified claim. MUST revert unless Verified.
@@ -44,6 +43,8 @@ interface IVerificationGate {
     function revoke(bytes32 claimId, bytes32 reasonHash) external;
 
     /// @notice The gate: consumers MUST check this before relying on a claim.
+    ///         Returns (None, 0) for a claimId that was never offered; weight is
+    ///         the sum of the weights emitted in the claim's ClaimVerified events.
     function statusOf(bytes32 claimId)
         external view returns (Status status, uint256 weight);
 

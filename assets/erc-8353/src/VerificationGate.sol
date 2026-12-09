@@ -3,12 +3,17 @@ pragma solidity ^0.8.20;
 
 import "./IVerificationGate.sol";
 
+/// @dev ERC-165, inlined to keep the reference free of dependencies.
+interface IERC165 {
+    function supportsInterface(bytes4 interfaceId) external view returns (bool);
+}
+
 /// @title VerificationGate — minimal reference implementation
 /// @notice Implements the four-state lifecycle and every MUST of the draft.
 ///         Policy (weight function, stake sizing, promotion threshold,
 ///         revocation authorization) is exposed as virtual hooks — see
 ///         examples/ for the market-side and identity-side adapters.
-abstract contract VerificationGate is IVerificationGate {
+abstract contract VerificationGate is IVerificationGate, IERC165 {
     struct Claim {
         address subject;
         address offerer;
@@ -32,6 +37,7 @@ abstract contract VerificationGate is IVerificationGate {
     error InsufficientStake(uint256 required, uint256 provided);
     error NotAuthorized(bytes32 claimId, address caller);
     error TransferFailed();
+    error ClaimExists(bytes32 claimId);
 
     // ── transitions ──────────────────────────────────────────────────────
 
@@ -42,6 +48,7 @@ abstract contract VerificationGate is IVerificationGate {
         if (msg.value < required) revert InsufficientStake(required, msg.value);
 
         claimId = keccak256(abi.encode(subject, msg.sender, claimHash, _nonce++));
+        if (_claims[claimId].status != Status.None) revert ClaimExists(claimId); // never overwrite
         _claims[claimId] = Claim({
             subject:   subject,
             offerer:   msg.sender,
@@ -63,11 +70,13 @@ abstract contract VerificationGate is IVerificationGate {
             revert AlreadyVerified(claimId, msg.sender);
 
         _verified[claimId][msg.sender] = true;
-        uint256 w = weightOf(msg.sender);
+        uint256 w = weightOf(msg.sender);        // fixed at the time of this call
         c.weight += w;
         emit ClaimVerified(claimId, msg.sender, w, evidenceHash);
 
-        if (c.status == Status.Offered && c.weight >= _promotionThreshold(claimId))
+        // Zero accumulated weight never promotes, whatever the threshold.
+        if (c.status == Status.Offered && c.weight > 0
+            && c.weight >= _promotionThreshold(claimId))
             c.status = Status.Verified;
     }
 
@@ -100,6 +109,11 @@ abstract contract VerificationGate is IVerificationGate {
     {
         Claim storage c = _claims[claimId];
         return (c.status, c.weight);
+    }
+
+    function supportsInterface(bytes4 interfaceId) public view virtual returns (bool) {
+        return interfaceId == type(IVerificationGate).interfaceId
+            || interfaceId == type(IERC165).interfaceId;
     }
 
     /// @inheritdoc IVerificationGate
