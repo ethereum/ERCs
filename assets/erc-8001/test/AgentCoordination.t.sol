@@ -229,4 +229,126 @@ contract AgentCoordinationCoreTest is Test {
         vm.expectRevert("Nonce not strictly increasing");
         core.proposeCoordination(it, sig, pl);
     }
+
+    // ---- Expiry, status and cancellation follow the spec text ----
+
+    event CoordinationCancelled(bytes32 indexed intentHash, address indexed canceller, string reason, uint8 finalStatus);
+
+    function _accept(bytes32 ih, address who, uint256 key, uint64 expiry) internal returns (bool) {
+        IAgentCoordination.AcceptanceAttestation memory att = IAgentCoordination.AcceptanceAttestation({
+            intentHash: ih,
+            participant: who,
+            nonce: 1,
+            expiry: expiry,
+            conditionsHash: keccak256("ok"),
+            signature: ""
+        });
+        (bytes memory asig,) = _signAcceptance(att, key);
+        att.signature = asig;
+        vm.prank(who);
+        return core.acceptCoordination(ih, att);
+    }
+
+    function _propose(uint64 nonce)
+    internal
+    returns (bytes32 ih, IAgentCoordination.CoordinationPayload memory pl, uint64 expiry)
+    {
+        bytes32 ctype = keccak256("TEST_V1");
+        IAgentCoordination.AgentIntent memory it = _intent(_participants(alice, bob), alice, ctype, nonce);
+        pl = _payload(ctype);
+        it.payloadHash = core.getPayloadHash(pl);
+        bytes memory sig;
+        (sig, ih) = _signIntent(it, aliceKey);
+        vm.prank(alice);
+        core.proposeCoordination(it, sig, pl);
+        expiry = it.expiry;
+    }
+
+    function _status(bytes32 ih) internal view returns (Status s) {
+        (s,,,,) = core.getCoordinationStatus(ih);
+    }
+
+    function testProposedReportsExpiredAtIntentExpiry() public {
+        (bytes32 ih,, uint64 expiry) = _propose(20);
+        vm.warp(expiry - 1);
+        assertEq(uint8(_status(ih)), uint8(Status.Proposed));
+        vm.warp(expiry);
+        assertEq(uint8(_status(ih)), uint8(Status.Expired));
+        (Status d,,,,,,,) = core.getCoordinationDetails(ih);
+        assertEq(uint8(d), uint8(Status.Expired));
+    }
+
+    function testReadyReportsExpiredAtIntentExpiry() public {
+        (bytes32 ih,, uint64 expiry) = _propose(21);
+        _accept(ih, bob, bobKey, expiry + 100);
+        assertTrue(_accept(ih, alice, aliceKey, expiry + 100));
+        assertEq(uint8(_status(ih)), uint8(Status.Ready));
+        vm.warp(expiry);
+        assertEq(uint8(_status(ih)), uint8(Status.Expired));
+    }
+
+    function testReadyWithLapsedAcceptanceReportsExpiredAndIsNotConsumed() public {
+        (bytes32 ih, IAgentCoordination.CoordinationPayload memory pl,) = _propose(22);
+        uint64 short = uint64(block.timestamp + 10);
+        _accept(ih, bob, bobKey, short);
+        _accept(ih, alice, aliceKey, uint64(block.timestamp + 3600));
+        vm.warp(short);
+        assertEq(uint8(_status(ih)), uint8(Status.Expired));
+        vm.expectRevert("Acceptance expired");
+        core.executeCoordination(ih, pl, "");
+        assertEq(uint8(_status(ih)), uint8(Status.Expired));
+    }
+
+    function testAcceptAtIntentExpiryReverts() public {
+        (bytes32 ih,, uint64 expiry) = _propose(23);
+        vm.warp(expiry);
+        vm.expectRevert("Intent expired");
+        this.acceptExternal(ih, bob, bobKey, expiry + 100);
+    }
+
+    function acceptExternal(bytes32 ih, address who, uint256 key, uint64 expiry) external returns (bool) {
+        return _accept(ih, who, key, expiry);
+    }
+
+    function testExecuteAtIntentExpiryReverts() public {
+        (bytes32 ih, IAgentCoordination.CoordinationPayload memory pl, uint64 expiry) = _propose(24);
+        _accept(ih, bob, bobKey, expiry + 100);
+        _accept(ih, alice, aliceKey, expiry + 100);
+        vm.warp(expiry);
+        vm.expectRevert("Intent expired");
+        core.executeCoordination(ih, pl, "");
+    }
+
+    function testExecuteAtAcceptanceExpiryReverts() public {
+        (bytes32 ih, IAgentCoordination.CoordinationPayload memory pl,) = _propose(25);
+        uint64 short = uint64(block.timestamp + 10);
+        _accept(ih, bob, bobKey, short);
+        _accept(ih, alice, aliceKey, short);
+        vm.warp(short);
+        vm.expectRevert("Acceptance expired");
+        core.executeCoordination(ih, pl, "");
+    }
+
+    function testCancelBeforeExpiryRecordsCancelled() public {
+        (bytes32 ih,, uint64 expiry) = _propose(26);
+        vm.warp(expiry - 1);
+        vm.prank(charlie);
+        vm.expectRevert("Not authorised");
+        core.cancelCoordination(ih, "x");
+        vm.expectEmit(true, true, false, true, address(core));
+        emit CoordinationCancelled(ih, alice, "x", uint8(Status.Cancelled));
+        vm.prank(alice);
+        core.cancelCoordination(ih, "x");
+        assertEq(uint8(_status(ih)), uint8(Status.Cancelled));
+    }
+
+    function testAnyoneCancelsExpiredIntentAndItRecordsCancelled() public {
+        (bytes32 ih,, uint64 expiry) = _propose(27);
+        vm.warp(expiry);
+        vm.expectEmit(true, true, false, true, address(core));
+        emit CoordinationCancelled(ih, charlie, "cleanup", uint8(Status.Cancelled));
+        vm.prank(charlie);
+        core.cancelCoordination(ih, "cleanup");
+        assertEq(uint8(_status(ih)), uint8(Status.Cancelled));
+    }
 }
