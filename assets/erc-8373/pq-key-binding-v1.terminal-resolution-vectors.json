@@ -1175,6 +1175,134 @@
    }
   },
   {
+   "name": "same_key_recovery#0",
+   "description": "endpoint equality: the recovered successor carries the same PQ key as the binding in force before the incident; the window still decides",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100,
+     "key": "k0"
+    },
+    {
+     "id": "g1",
+     "B": 200,
+     "key": "k1"
+    },
+    {
+     "id": "b",
+     "B": 500,
+     "key": "k1"
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [
+    {
+     "lift_mark": 300,
+     "successor": "b"
+    }
+   ],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
+   "name": "same_key_recovery#1",
+   "description": "endpoint equality: the recovered successor carries the same PQ key as the binding in force before the incident; the window still decides",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100,
+     "key": "k0"
+    },
+    {
+     "id": "g1",
+     "B": 200,
+     "key": "k1"
+    },
+    {
+     "id": "b",
+     "B": 500,
+     "key": "k1"
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [
+    {
+     "lift_mark": 300,
+     "successor": "b"
+    }
+   ],
+   "artifact_anchor_time": 450,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "same_key_recovery#2",
+   "description": "endpoint equality: the recovered successor carries the same PQ key as the binding in force before the incident; the window still decides",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100,
+     "key": "k0"
+    },
+    {
+     "id": "g1",
+     "B": 200,
+     "key": "k1"
+    },
+    {
+     "id": "b",
+     "B": 500,
+     "key": "k1"
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [
+    {
+     "lift_mark": 300,
+     "successor": "b"
+    }
+   ],
+   "artifact_anchor_time": 600,
+   "expected": {
+    "state": "in_force",
+    "binding": "b"
+   }
+  },
+  {
    "name": "revocation_unchanged#0",
    "description": "g1 revoked at 250, terminal_owner at 300: revocation still decides before the terminal",
    "registry": true,

@@ -18,7 +18,7 @@ def base(chain, t):
     return {"state": "in_force", "binding": gov["id"]}
 
 
-def resolve(c, monotonicity_assumed=False, checkpoint_inclusive=False, no_registry_fails=False, completeness_ignored=False, prior_state_ignored=False, anchor_refuted_applies=False,
+def resolve(c, key_equality=False, monotonicity_assumed=False, checkpoint_inclusive=False, no_registry_fails=False, completeness_ignored=False, prior_state_ignored=False, anchor_refuted_applies=False,
             anchor_unverified_holds=False, pin_successor=False, tie_exclusive=False, window_reopens=False,
             hold_earlier=False, refuted_applies=False, owner_liftable=False, late_incident_lifted=False,
             verified_first=False, ignore_terminality=False):
@@ -67,6 +67,12 @@ def resolve(c, monotonicity_assumed=False, checkpoint_inclusive=False, no_regist
         if r["kind"] == "terminal_owner" and not (owner_liftable and lifted(r)):
             return {"state": "authority_revoked"}
         if r["kind"] == "terminal_incident" and not lifted(r):
+            if key_equality:                                     # mutant: endpoint equality erases the window
+                keyof = {b["id"]: b.get("key") for b in chain}
+                prev = base(chain, r["anchor_time"] - 1).get("binding")
+                if any(keyof.get(rec["successor"]) is not None and keyof.get(rec["successor"]) == keyof.get(prev)
+                       for rec in c["recoveries"]):
+                    return base([b for b in chain if b["id"] not in {x["successor"] for x in c["recoveries"]}], t)
             return {"state": "authority_revoked"}
     if pin_successor:
         for rec in c["recoveries"]:
@@ -90,6 +96,7 @@ def run(path, quiet=False, **mut):
 
 
 MUTANTS = (
+    ("endpoint equality: a recovery to the pre-incident key reopens the window", {"key_equality": True}),
     ("completeness established on a chain without a timestamp guarantee", {"monotonicity_assumed": True}),
     ("an artifact at exactly the checkpoint timestamp counted as covered", {"checkpoint_inclusive": True}),
     ("an identity with no registry fails the history step", {"no_registry_fails": True}),
