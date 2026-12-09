@@ -1,0 +1,2221 @@
+{
+  "description": "ERC-8373 D5 proposed successor: original 32 cases preserved; 14 evidence-precedence additions. Model only.",
+  "upstream_commit": "3261ffa1d1492c5356e6a4eb703358ec2bae0500",
+  "upstream_vector_blob": "062893a3bb69bf081bea2f609cae87c1e04a59c5",
+  "cases": [
+    {
+      "case_id": "d5_01_normal_rotation",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": null,
+      "expected_verdict": "bind_admit",
+      "expected_evidence": "verified",
+      "expected_state_patch": {
+        "tip": "new-binding",
+        "tip_anchor": 1900
+      },
+      "related_upstream_case_ids": [
+        "rotation_valid_continuity"
+      ]
+    },
+    {
+      "case_id": "d5_02_valid_incident_recovery",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_admit",
+      "expected_evidence": "verified",
+      "expected_state_patch": {
+        "tip": "new-binding",
+        "tip_anchor": 1900,
+        "consumed_epoch": 1,
+        "lifted_through": 1800
+      },
+      "related_upstream_case_ids": [
+        "seed_valid_systemic_recovery",
+        "bind_after_terminal_incident_LIFTED_by_seed_rotation__admit"
+      ]
+    },
+    {
+      "case_id": "d5_03_absolute_retirement",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_owner",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": [
+        "bind_after_terminal_owner__ABSOLUTE_reject",
+        "bind_after_terminal_owner_VALID_seed_rotation_does_NOT_lift__reject"
+      ]
+    },
+    {
+      "case_id": "d5_04_older_ancestor",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "ancestor",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_05_same_time_terminal",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1800,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": null,
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": [
+        "bind_after_terminal_incident_unlifted__reject"
+      ]
+    },
+    {
+      "case_id": "d5_06_incident_without_recovery",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": null,
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": [
+        "bind_after_terminal_incident_unlifted__reject"
+      ]
+    },
+    {
+      "case_id": "d5_07_per_agent_recovery_scope",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "agent",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": [
+        "seed_falsify_siwe_domain_violation (per-agent->fleet BLOCKED)",
+        "bind_after_terminal_incident_perAgent_rotation_does_NOT_lift__reject"
+      ]
+    },
+    {
+      "case_id": "d5_08_recovery_before_termination",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1799,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": [
+        "bind_BETWEEN_kill_and_lift__reject (lift is forward-acting, not retroactive)"
+      ]
+    },
+    {
+      "case_id": "d5_09_recovery_at_termination",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1800,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_10_recovery_at_binding_time",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1900,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_11_later_incident_invalidates_lift",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          },
+          {
+            "kind": "terminal_incident",
+            "anchor": 1875
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_12_stale_fleet_epoch",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 2
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_13_reused_epoch",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 1,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_14_subject_mismatch",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:7",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_15_predecessor_mismatch",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "other",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_16_substituted_key",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "other-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": [
+        "seed_falsify_wrong_derived_key"
+      ]
+    },
+    {
+      "case_id": "d5_17_substituted_algorithm",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "SLH-DSA",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_18_unauthorized_recovery_issuer",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "refuted",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": [
+        "seed_falsify_deployer_not_tx_proven"
+      ]
+    },
+    {
+      "case_id": "d5_19_missing_recovery_authority_evidence",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "unverifiable",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "unverifiable",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_20_missing_commitment_proof",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "unverifiable",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "unverifiable",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_21_false_commitment_proof",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "refuted",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": [
+        "bind_after_terminal_incident_INVALID_seed_rotation_does_NOT_lift__reject"
+      ]
+    },
+    {
+      "case_id": "d5_22_unproven_recovery_anchor",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "unverifiable"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "unverifiable",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_23_unproven_terminal_history",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "unverifiable",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "unverifiable",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_24_missing_possession_proof",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "unverifiable",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "unverifiable",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_25_bad_possession_signature",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "refuted",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_26_recovery_misclassified_as_ordinary",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_27_missing_normal_authority",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "unverifiable"
+      },
+      "recovery": null,
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "unverifiable",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_28_invalid_canonical_form",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "refuted",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_29_unknown_terminal_class",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "unknown",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "unverifiable",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": [
+        "kill_falsify_unknown_subtype"
+      ]
+    },
+    {
+      "case_id": "d5_30_sequential_replay",
+      "mode": "d5_sequence",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "steps": [
+        {
+          "bind": {
+            "subject": "registry:8",
+            "predecessor": "old-binding",
+            "digest": "new-binding",
+            "key": "new-key",
+            "algorithm": "ML-DSA-65",
+            "anchor": 1900,
+            "possession": "verified",
+            "canonical": "verified",
+            "anchor_proof": "verified",
+            "normal_authority": "verified"
+          },
+          "recovery": {
+            "scope": "fleet",
+            "epoch": 1,
+            "anchor": 1850,
+            "subject": "registry:8",
+            "predecessor": "old-binding",
+            "key": "new-key",
+            "algorithm": "ML-DSA-65",
+            "authority": "verified",
+            "commitment": "verified",
+            "anchor_proof": "verified"
+          },
+          "expected_verdict": "bind_admit",
+          "expected_evidence": "verified",
+          "expected_state_patch": {
+            "tip": "new-binding",
+            "tip_anchor": 1900,
+            "consumed_epoch": 1,
+            "lifted_through": 1800
+          }
+        },
+        {
+          "bind": {
+            "subject": "registry:8",
+            "predecessor": "old-binding",
+            "digest": "new-binding",
+            "key": "new-key",
+            "algorithm": "ML-DSA-65",
+            "anchor": 1900,
+            "possession": "verified",
+            "canonical": "verified",
+            "anchor_proof": "verified",
+            "normal_authority": "verified"
+          },
+          "recovery": {
+            "scope": "fleet",
+            "epoch": 1,
+            "anchor": 1850,
+            "subject": "registry:8",
+            "predecessor": "old-binding",
+            "key": "new-key",
+            "algorithm": "ML-DSA-65",
+            "authority": "verified",
+            "commitment": "verified",
+            "anchor_proof": "verified"
+          },
+          "expected_verdict": "bind_reject",
+          "expected_evidence": "refuted",
+          "expected_state_patch": {}
+        }
+      ],
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_31_normal_rotation_after_recovery",
+      "mode": "d5_sequence",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "steps": [
+        {
+          "bind": {
+            "subject": "registry:8",
+            "predecessor": "old-binding",
+            "digest": "new-binding",
+            "key": "new-key",
+            "algorithm": "ML-DSA-65",
+            "anchor": 1900,
+            "possession": "verified",
+            "canonical": "verified",
+            "anchor_proof": "verified",
+            "normal_authority": "verified"
+          },
+          "recovery": {
+            "scope": "fleet",
+            "epoch": 1,
+            "anchor": 1850,
+            "subject": "registry:8",
+            "predecessor": "old-binding",
+            "key": "new-key",
+            "algorithm": "ML-DSA-65",
+            "authority": "verified",
+            "commitment": "verified",
+            "anchor_proof": "verified"
+          },
+          "expected_verdict": "bind_admit",
+          "expected_evidence": "verified",
+          "expected_state_patch": {
+            "tip": "new-binding",
+            "tip_anchor": 1900,
+            "consumed_epoch": 1,
+            "lifted_through": 1800
+          }
+        },
+        {
+          "bind": {
+            "subject": "registry:8",
+            "predecessor": "new-binding",
+            "digest": "next-binding",
+            "key": "new-key",
+            "algorithm": "ML-DSA-65",
+            "anchor": 2000,
+            "possession": "verified",
+            "canonical": "verified",
+            "anchor_proof": "verified",
+            "normal_authority": "verified"
+          },
+          "recovery": null,
+          "expected_verdict": "bind_admit",
+          "expected_evidence": "verified",
+          "expected_state_patch": {
+            "tip": "next-binding",
+            "tip_anchor": 2000
+          }
+        }
+      ],
+      "expected_verdict": "bind_admit",
+      "expected_evidence": "verified",
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_32_later_incident_reimposes_restriction",
+      "mode": "d5_sequence",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "steps": [
+        {
+          "bind": {
+            "subject": "registry:8",
+            "predecessor": "old-binding",
+            "digest": "new-binding",
+            "key": "new-key",
+            "algorithm": "ML-DSA-65",
+            "anchor": 1900,
+            "possession": "verified",
+            "canonical": "verified",
+            "anchor_proof": "verified",
+            "normal_authority": "verified"
+          },
+          "recovery": {
+            "scope": "fleet",
+            "epoch": 1,
+            "anchor": 1850,
+            "subject": "registry:8",
+            "predecessor": "old-binding",
+            "key": "new-key",
+            "algorithm": "ML-DSA-65",
+            "authority": "verified",
+            "commitment": "verified",
+            "anchor_proof": "verified"
+          },
+          "expected_verdict": "bind_admit",
+          "expected_evidence": "verified",
+          "expected_state_patch": {
+            "tip": "new-binding",
+            "tip_anchor": 1900,
+            "consumed_epoch": 1,
+            "lifted_through": 1800
+          }
+        },
+        {
+          "bind": {
+            "subject": "registry:8",
+            "predecessor": "new-binding",
+            "digest": "next-binding",
+            "key": "new-key",
+            "algorithm": "ML-DSA-65",
+            "anchor": 2000,
+            "possession": "verified",
+            "canonical": "verified",
+            "anchor_proof": "verified",
+            "normal_authority": "verified"
+          },
+          "recovery": null,
+          "expected_verdict": "bind_reject",
+          "expected_evidence": "refuted",
+          "expected_state_patch": {},
+          "append_terminal": {
+            "kind": "terminal_incident",
+            "anchor": 1950
+          }
+        }
+      ],
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_33_p1_unproven_binding_anchor_equal_tip",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1600,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "unverifiable",
+        "normal_authority": "verified"
+      },
+      "recovery": null,
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "unverifiable",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_34_p2_unproven_recovery_anchor_equal_incident",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1800,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "unverifiable"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "unverifiable",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_35_unproven_authority_wrong_scope",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "agent",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "unverifiable",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "unverifiable",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_36_unproven_commitment_wrong_key",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "other-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "unverifiable",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "unverifiable",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_37_unproven_recovery_stale_epoch",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 2
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "unverifiable",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "unverifiable",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_38_proven_binding_anchor_equal_tip",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1600,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": null,
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_39_proven_recovery_anchor_equal_incident",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1800,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_40_proven_authority_wrong_scope",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "agent",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_41_proven_commitment_wrong_key",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "other-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_42_proven_recovery_stale_epoch",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 2
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_43_absolute_retirement_ignores_irrelevant_recovery",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_owner",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "unverifiable",
+        "commitment": "unverifiable",
+        "anchor_proof": "unverifiable"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_44_unproven_binding_anchor_wrong_predecessor",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "ancestor",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "unverifiable",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "unverifiable",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_45_unproven_commitment_wrong_algorithm",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "SLH-DSA",
+        "authority": "verified",
+        "commitment": "unverifiable",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "unverifiable",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "d5_46_unproven_commitment_wrong_predecessor",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1850,
+        "subject": "registry:8",
+        "predecessor": "ancestor",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "unverifiable",
+        "anchor_proof": "verified"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "unverifiable",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    }
+  ],
+  "prior_vector_blob": "9a5f1e3a1a518aa59d1265038f9deecdb3a28c0c"
+}
