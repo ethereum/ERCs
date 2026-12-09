@@ -5,6 +5,7 @@
   {
    "name": "owner_verified#0",
    "description": "verified terminal_owner at 300: before, at (tie) and after",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -34,6 +35,7 @@
   {
    "name": "owner_verified#1",
    "description": "verified terminal_owner at 300: before, at (tie) and after",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -62,6 +64,7 @@
   {
    "name": "owner_verified#2",
    "description": "verified terminal_owner at 300: before, at (tie) and after",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -90,6 +93,7 @@
   {
    "name": "owner_then_successor#0",
    "description": "a binding after a verified terminal_owner never governs",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -122,6 +126,7 @@
   {
    "name": "owner_not_liftable#0",
    "description": "a recovery record next to a verified terminal_owner lifts nothing",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -159,6 +164,7 @@
   {
    "name": "incident_no_recovery#0",
    "description": "verified terminal_incident at 300, never lifted",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -188,6 +194,7 @@
   {
    "name": "incident_no_recovery#1",
    "description": "verified terminal_incident at 300, never lifted",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -216,6 +223,7 @@
   {
    "name": "incident_recovered#0",
    "description": "incident at 300, recovery with lift mark 300 admits b (B 500)",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -254,6 +262,7 @@
   {
    "name": "incident_recovered#1",
    "description": "incident at 300, recovery with lift mark 300 admits b (B 500)",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -291,6 +300,7 @@
   {
    "name": "incident_recovered#2",
    "description": "incident at 300, recovery with lift mark 300 admits b (B 500)",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -328,6 +338,7 @@
   {
    "name": "incident_recovered#3",
    "description": "incident at 300, recovery with lift mark 300 admits b (B 500)",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -366,6 +377,7 @@
   {
    "name": "incident_recovered#4",
    "description": "incident at 300, recovery with lift mark 300 admits b (B 500)",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -404,6 +416,7 @@
   {
    "name": "rotation_after_recovery#0",
    "description": "after a recovery, ordinary resolution governs: a later rotation c (B 800) of b takes over",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -446,6 +459,7 @@
   {
    "name": "rotation_after_recovery#1",
    "description": "after a recovery, ordinary resolution governs: a later rotation c (B 800) of b takes over",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -488,6 +502,7 @@
   {
    "name": "incident_after_lift#0",
    "description": "a second incident at 700, after the lift mark, closes the identity again",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -532,6 +547,7 @@
   {
    "name": "incident_after_lift#1",
    "description": "a second incident at 700, after the lift mark, closes the identity again",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -575,6 +591,7 @@
   {
    "name": "authority_unverifiable#0",
    "description": "anchor verified at 300, signer authority cannot be checked: decides from its anchor time",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -604,6 +621,7 @@
   {
    "name": "authority_unverifiable#1",
    "description": "anchor verified at 300, signer authority cannot be checked: decides from its anchor time",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -633,6 +651,7 @@
   {
    "name": "authority_unverifiable#2",
    "description": "anchor verified at 300, signer authority cannot be checked: decides from its anchor time",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -662,6 +681,7 @@
   {
    "name": "authority_refuted#0",
    "description": "anchor verified, authority refuted",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -691,6 +711,7 @@
   {
    "name": "unverifiable_beats_verified#0",
    "description": "verified terminal_owner at 200 and an authority-unverifiable record at 300",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -725,6 +746,7 @@
   {
    "name": "unverifiable_beats_verified#1",
    "description": "verified terminal_owner at 200 and an authority-unverifiable record at 300",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -760,6 +782,7 @@
   {
    "name": "anchor_refuted#0",
    "description": "a terminal_owner the registry chain does not show (or anchored on another chain): refuted, no effect",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -789,6 +812,7 @@
   {
    "name": "anchor_refuted_authority_unverifiable#0",
    "description": "an anchor-refuted record is dropped before its authority matters",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -818,6 +842,7 @@
   {
    "name": "history_incomplete#0",
    "description": "the terminal history cannot be established at all",
+   "registry": true,
    "history_through": 0,
    "chain": [
     {
@@ -840,6 +865,7 @@
   {
    "name": "history_incomplete#1",
    "description": "the terminal history cannot be established at all",
+   "registry": true,
    "history_through": 0,
    "chain": [
     {
@@ -862,6 +888,7 @@
   {
    "name": "history_through_prior_state#0",
    "description": "history established through 500 (prior verified state); chain unreadable beyond it",
+   "registry": true,
    "history_through": 500,
    "chain": [
     {
@@ -891,6 +918,7 @@
   {
    "name": "history_through_prior_state#1",
    "description": "history established through 500 (prior verified state); chain unreadable beyond it",
+   "registry": true,
    "history_through": 500,
    "chain": [
     {
@@ -919,6 +947,7 @@
   {
    "name": "history_through_prior_state#2",
    "description": "history established through 500 (prior verified state); chain unreadable beyond it",
+   "registry": true,
    "history_through": 500,
    "chain": [
     {
@@ -946,8 +975,114 @@
    }
   },
   {
+   "name": "checkpoint_boundary#0",
+   "description": "checkpoint block timestamp 500: an artifact at exactly 500 needs a later checkpoint (a later block may share the timestamp)",
+   "registry": true,
+   "history_through": 500,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 499,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "checkpoint_boundary#1",
+   "description": "checkpoint block timestamp 500: an artifact at exactly 500 needs a later checkpoint (a later block may share the timestamp)",
+   "registry": true,
+   "history_through": 500,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 500,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "terminal_history_unverifiable"
+   }
+  },
+  {
+   "name": "no_registry#0",
+   "description": "an identity whose subject names no registry: terminal history empty by construction, artifacts resolve normally",
+   "registry": false,
+   "history_through": 0,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [],
+   "recoveries": [],
+   "artifact_anchor_time": 150,
+   "expected": {
+    "state": "in_force",
+    "binding": "g0"
+   }
+  },
+  {
+   "name": "no_registry#1",
+   "description": "an identity whose subject names no registry: terminal history empty by construction, artifacts resolve normally",
+   "registry": false,
+   "history_through": 0,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
    "name": "revocation_unchanged#0",
    "description": "g1 revoked at 250, terminal_owner at 300: revocation still decides before the terminal",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -978,6 +1113,7 @@
   {
    "name": "revocation_unchanged#1",
    "description": "g1 revoked at 250, terminal_owner at 300: revocation still decides before the terminal",
+   "registry": true,
    "history_through": null,
    "chain": [
     {
@@ -1007,6 +1143,7 @@
   {
    "name": "revocation_unchanged#2",
    "description": "g1 revoked at 250, terminal_owner at 300: revocation still decides before the terminal",
+   "registry": true,
    "history_through": null,
    "chain": [
     {

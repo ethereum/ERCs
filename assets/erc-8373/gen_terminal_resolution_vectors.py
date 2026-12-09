@@ -7,8 +7,10 @@ Three independent evidence inputs per case:
     record is on another chain / has no on-chain position);
   - authority, per record: "verified" | "unverifiable" | "refuted" (signer entitlement at the position; stipulated,
     since which key authenticates an agent_terminal record is OPEN);
-  - completeness, per case: "history_through", the time through which the consumer has established the terminal
-    history (its state, read now or verified before and final). null = established through any t. Standard library.
+  - completeness, per case: "history_through", the timestamp of the authenticated finalized checkpoint block at which
+    the consumer established the terminal history; it covers artifacts anchored strictly before that timestamp. null =
+    established for any t. "registry": false marks an identity whose subject names no registry (history empty by
+    construction). Standard library.
 """
 import json, os
 G = [{"id": "g0", "B": 100}, {"id": "g1", "B": 200}]
@@ -56,6 +58,11 @@ groups = [
  ("history_through_prior_state", "history established through 500 (prior verified state); chain unreadable beyond it", chain(),
   [T("terminal_owner", 300)], [], 500,
   [art(250, "in_force", "g1"), art(400, "authority_revoked"), art(600, "unverifiable", **HU)]),
+ ("checkpoint_boundary", "checkpoint block timestamp 500: an artifact at exactly 500 needs a later checkpoint (a later block may share the timestamp)",
+  chain(), [T("terminal_owner", 300)], [], 500,
+  [art(499, "authority_revoked"), art(500, "unverifiable", **HU)]),
+ ("no_registry", "an identity whose subject names no registry: terminal history empty by construction, artifacts resolve normally",
+  chain(), [], [], 0, [art(150, "in_force", "g0"), art(400, "in_force", "g1")]),
  ("revocation_unchanged", "g1 revoked at 250, terminal_owner at 300: revocation still decides before the terminal",
   [{"id": "g0", "B": 100}, {"id": "g1", "B": 200, "R": 250}], [T("terminal_owner", 300)], [], None,
   [art(240, "in_force", "g1"), art(260, "authority_revoked"), art(400, "authority_revoked")]),
@@ -63,7 +70,7 @@ groups = [
 cases = []
 for gid, desc, ch, terms, recs, through, arts in groups:
     for i, a in enumerate(arts):
-        cases.append({"name": f"{gid}#{i}", "description": desc, "history_through": through, "chain": ch,
+        cases.append({"name": f"{gid}#{i}", "description": desc, "registry": gid != "no_registry", "history_through": through, "chain": ch,
                       "terminal_records": terms, "recoveries": recs, "artifact_anchor_time": a["t"], "expected": a["expected"]})
 out = {"description": "ERC-8373 Terminal records in resolution (proposed, on #2339): how terminal records change the in-force "
        "state an artifact resolves to. Three independent inputs: anchor evidence per record (terminal records are anchored "

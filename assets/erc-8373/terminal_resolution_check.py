@@ -18,13 +18,16 @@ def base(chain, t):
     return {"state": "in_force", "binding": gov["id"]}
 
 
-def resolve(c, completeness_ignored=False, prior_state_ignored=False, anchor_refuted_applies=False,
+def resolve(c, checkpoint_inclusive=False, no_registry_fails=False, completeness_ignored=False, prior_state_ignored=False, anchor_refuted_applies=False,
             anchor_unverified_holds=False, pin_successor=False, tie_exclusive=False, window_reopens=False,
             hold_earlier=False, refuted_applies=False, owner_liftable=False, late_incident_lifted=False,
             verified_first=False, ignore_terminality=False):
     t, chain = c["artifact_anchor_time"], c["chain"]
     through = c.get("history_through")
-    if through is not None and t > through and not completeness_ignored:
+    if not c.get("registry", True) and not no_registry_fails:
+        through = None                                           # no registry chain: history empty by construction
+    covered = through is None or (t <= through if checkpoint_inclusive else t < through)
+    if not covered and not completeness_ignored:
         return {"state": "unverifiable", "reason": "terminal_history_unverifiable"}
     if through is not None and prior_state_ignored:              # mutant: prior verified state is not an input
         return {"state": "unverifiable", "reason": "terminal_history_unverifiable"}
@@ -85,6 +88,8 @@ def run(path, quiet=False, **mut):
 
 
 MUTANTS = (
+    ("an artifact at exactly the checkpoint timestamp counted as covered", {"checkpoint_inclusive": True}),
+    ("an identity with no registry fails the history step", {"no_registry_fails": True}),
     ("incomplete terminal history ignored (fails open)", {"completeness_ignored": True}),
     ("prior verified state not used: established history read as incomplete", {"prior_state_ignored": True}),
     ("a record the registry chain does not show is applied at its claimed time", {"anchor_refuted_applies": True}),
