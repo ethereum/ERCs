@@ -5,7 +5,8 @@ The terminal steps (1, 6, 7) of Successor admission under terminality for a bind
 "Transfers of the identity and terminal-record authority":
   - authority, judged at the record's position: verified -> in the terminal history; refuted -> not in it, affects
     nothing; unverifiable -> history not established, refuse with `unverifiable` (step 1), state unchanged.
-    {entitled_if: before_transfer} resolves by the record's position against the transfer; incomparable -> unverifiable;
+    {entitled_if: before_transfer} resolves by the record's position against the transfer; a record not anchored on
+    the registry's chain (another chainId, or no position) is not a terminal record and is refuted;
   - a record applies to the binding by anchor time, ties included (block numbers stand in for anchor times);
   - terminal_owner -> refuse/refuted; an unlifted terminal_incident -> refuse/refuted unless a fleet recovery is
     presented (a transfer or seller consent is never a lift); otherwise admit (these steps do not block).
@@ -25,7 +26,10 @@ def order(a, b):
     return (ka > kb) - (ka < kb)
 
 
-def authority(rec, transfer, tiebreak=None):
+def authority(rec, transfer, tiebreak=None, off_registry_allowed=False):
+    p, q = rec.get("position"), transfer["position"]
+    if not off_registry_allowed and (not p or p["chainId"] != q["chainId"]):
+        return "refuted"                                # not anchored on the registry's chain: not a terminal record
     a = rec["authority"]
     if isinstance(a, dict):
         o = order(rec["position"], transfer["position"])
@@ -44,7 +48,7 @@ def applies(rec, binding, by_position=False):
     return rec["position"]["blockNumber"] <= binding["position"]["blockNumber"]
 
 
-def gate(records, transfer, binding, presented, transfer_lifts=False, holder_scoped=False, tiebreak=None,
+def gate(records, transfer, binding, presented, transfer_lifts=False, holder_scoped=False, tiebreak=None, off_registry_allowed=False,
          unverifiable_dropped=False, refuted_blocks=False, by_position=False, apply_all=False):
     history = []
     for r in records:
@@ -52,7 +56,7 @@ def gate(records, transfer, binding, presented, transfer_lifts=False, holder_sco
             o = order(r["position"], transfer["position"])
             if o is not None and o < 0:
                 continue                                # mutant: the new holder's chain starts clean
-        a = authority(r, transfer, tiebreak)
+        a = authority(r, transfer, tiebreak, off_registry_allowed)
         if a == "unverifiable":
             if unverifiable_dropped: continue           # mutant: the record that cannot be checked is ignored
             return ("refuse", "unverifiable")
@@ -87,8 +91,8 @@ def run(path, quiet=False, **mut):
 MUTANTS = (
     ("a transfer accepted as a lift", {"transfer_lifts": True}),
     ("terminal records before the transfer ignored (holder-scoped chain)", {"holder_scoped": True}),
-    ("incomparable positions tie-broken: terminal first", {"tiebreak": "terminal"}),
-    ("incomparable positions tie-broken: transfer first", {"tiebreak": "transfer"}),
+    ("a record off the registry's chain is ordered by a tie-break: terminal first", {"off_registry_allowed": True, "tiebreak": "terminal"}),
+    ("a record off the registry's chain holds admission as unverifiable (the old permanent hold)", {"off_registry_allowed": True}),
     ("a record whose authority cannot be checked is ignored", {"unverifiable_dropped": True}),
     ("a record whose authority is refuted still holds admission", {"refuted_blocks": True}),
     ("records applied by strict position instead of anchor time with ties", {"by_position": True}),

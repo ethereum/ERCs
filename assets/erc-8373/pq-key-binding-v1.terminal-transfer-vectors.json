@@ -1,383 +1,383 @@
 {
-  "profile": "pq_key_binding.v1/terminal-transfer",
-  "description": "MODEL-ONLY: authority is given as an input; the cases carry no signatures and exercise no authentication. Transfers of the identity and terminal-record authority: the terminal steps of Successor admission under terminality (steps 1, 6 and 7) for a binding after a verified transfer of the identity at `transfer.position`. `admit` means these steps do not block; the other steps, and how a new owner's binding is admitted at all (OPEN, with #2338), are not exercised. Block numbers stand in for anchor times (same block, same anchor time). A record's `authority` is verified, refuted, unverifiable, or {entitled_if: before_transfer}, resolved by its position against the transfer; incomparable positions are never tie-broken. A refuted record is not in the terminal history; an unverifiable one holds admission at step 1 (known limit). Records apply to the binding by anchor time with ties included.",
-  "transfer": {
+ "profile": "pq_key_binding.v1/terminal-transfer",
+ "description": "MODEL-ONLY: authority is given as an input; the cases carry no signatures and exercise no authentication. Transfers of the identity and terminal-record authority: the terminal steps of Successor admission under terminality (steps 1, 6 and 7) for a binding after a verified transfer of the identity at `transfer.position`. `admit` means these steps do not block; the other steps, and how a new owner's binding is admitted at all (OPEN, with #2338), are not exercised. Block numbers stand in for anchor times (same block, same anchor time). A record's `authority` is verified, refuted, unverifiable, or {entitled_if: before_transfer}, resolved by its position against the transfer; a record anchored off the registry's chain is refuted. A refuted record is not in the terminal history; an unverifiable one holds admission at step 1 (known limit). Records apply to the binding by anchor time with ties included.",
+ "transfer": {
+  "position": {
+   "chainId": 1,
+   "blockNumber": 200,
+   "transactionIndex": 4,
+   "logIndex": 0
+  }
+ },
+ "cases": [
+  {
+   "name": "control: a transfer and no terminal records",
+   "terminal_records": [],
+   "presented": {},
+   "binding": {
     "position": {
+     "chainId": 1,
+     "blockNumber": 250,
+     "transactionIndex": 1,
+     "logIndex": 0
+    }
+   },
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   }
+  },
+  {
+   "name": "unlifted terminal_incident before the transfer; the seller signs consent",
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "position": {
+      "chainId": 1,
+      "blockNumber": 150,
+      "transactionIndex": 1,
+      "logIndex": 0
+     },
+     "authority": "verified",
+     "lifted": false
+    }
+   ],
+   "presented": {
+    "seller_consent": true
+   },
+   "binding": {
+    "position": {
+     "chainId": 1,
+     "blockNumber": 250,
+     "transactionIndex": 1,
+     "logIndex": 0
+    }
+   },
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   }
+  },
+  {
+   "name": "unlifted terminal_incident before the transfer; the transfer is offered as the lift",
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "position": {
+      "chainId": 1,
+      "blockNumber": 150,
+      "transactionIndex": 1,
+      "logIndex": 0
+     },
+     "authority": "verified",
+     "lifted": false
+    }
+   ],
+   "presented": {
+    "transfer_as_lift": true
+   },
+   "binding": {
+    "position": {
+     "chainId": 1,
+     "blockNumber": 250,
+     "transactionIndex": 1,
+     "logIndex": 0
+    }
+   },
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   }
+  },
+  {
+   "name": "terminal_incident before the transfer, already lifted by a fleet recovery",
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "position": {
+      "chainId": 1,
+      "blockNumber": 150,
+      "transactionIndex": 1,
+      "logIndex": 0
+     },
+     "authority": "verified",
+     "lifted": true
+    }
+   ],
+   "presented": {},
+   "binding": {
+    "position": {
+     "chainId": 1,
+     "blockNumber": 250,
+     "transactionIndex": 1,
+     "logIndex": 0
+    }
+   },
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   }
+  },
+  {
+   "name": "unlifted terminal_incident before the transfer; a valid fleet recovery comes with the binding",
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "position": {
+      "chainId": 1,
+      "blockNumber": 150,
+      "transactionIndex": 1,
+      "logIndex": 0
+     },
+     "authority": "verified",
+     "lifted": false
+    }
+   ],
+   "presented": {
+    "fleet_recovery": true
+   },
+   "binding": {
+    "position": {
+     "chainId": 1,
+     "blockNumber": 250,
+     "transactionIndex": 1,
+     "logIndex": 0
+    }
+   },
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   }
+  },
+  {
+   "name": "terminal_owner before the transfer",
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "position": {
+      "chainId": 1,
+      "blockNumber": 150,
+      "transactionIndex": 1,
+      "logIndex": 0
+     },
+     "authority": "verified"
+    }
+   ],
+   "presented": {},
+   "binding": {
+    "position": {
+     "chainId": 1,
+     "blockNumber": 250,
+     "transactionIndex": 1,
+     "logIndex": 0
+    }
+   },
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   }
+  },
+  {
+   "name": "terminal_owner whose authority check cannot run (known limit: holds admission)",
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "position": {
+      "chainId": 1,
+      "blockNumber": 220,
+      "transactionIndex": 1,
+      "logIndex": 0
+     },
+     "authority": "unverifiable"
+    }
+   ],
+   "presented": {},
+   "binding": {
+    "position": {
+     "chainId": 1,
+     "blockNumber": 250,
+     "transactionIndex": 1,
+     "logIndex": 0
+    }
+   },
+   "expected": {
+    "decision": "refuse",
+    "evidence": "unverifiable"
+   }
+  },
+  {
+   "name": "terminal_owner whose authority check ran and failed (forged): not in the terminal history",
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "position": {
+      "chainId": 1,
+      "blockNumber": 220,
+      "transactionIndex": 1,
+      "logIndex": 0
+     },
+     "authority": "refuted"
+    }
+   ],
+   "presented": {},
+   "binding": {
+    "position": {
+     "chainId": 1,
+     "blockNumber": 250,
+     "transactionIndex": 1,
+     "logIndex": 0
+    }
+   },
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   }
+  },
+  {
+   "name": "terminal_owner entitled only before the transfer, anchored before it",
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "position": {
+      "chainId": 1,
+      "blockNumber": 150,
+      "transactionIndex": 1,
+      "logIndex": 0
+     },
+     "authority": {
+      "entitled_if": "before_transfer"
+     }
+    }
+   ],
+   "presented": {},
+   "binding": {
+    "position": {
+     "chainId": 1,
+     "blockNumber": 250,
+     "transactionIndex": 1,
+     "logIndex": 0
+    }
+   },
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   }
+  },
+  {
+   "name": "the same record anchored after the transfer: authority refuted, holds nothing",
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "position": {
+      "chainId": 1,
+      "blockNumber": 220,
+      "transactionIndex": 1,
+      "logIndex": 0
+     },
+     "authority": {
+      "entitled_if": "before_transfer"
+     }
+    }
+   ],
+   "presented": {},
+   "binding": {
+    "position": {
+     "chainId": 1,
+     "blockNumber": 250,
+     "transactionIndex": 1,
+     "logIndex": 0
+    }
+   },
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   }
+  },
+  {
+   "name": "the same record on another chain: not anchored on the registry's chain, so not a terminal record (refuted, holds nothing)",
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "position": {
+      "chainId": 8453,
+      "blockNumber": 150,
+      "transactionIndex": 1,
+      "logIndex": 0
+     },
+     "authority": {
+      "entitled_if": "before_transfer"
+     }
+    }
+   ],
+   "presented": {},
+   "binding": {
+    "position": {
+     "chainId": 1,
+     "blockNumber": 250,
+     "transactionIndex": 1,
+     "logIndex": 0
+    }
+   },
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   }
+  },
+  {
+   "name": "same block: transfer tx 4, binding tx 5, terminal_owner tx 6: applies by anchor time, ties included",
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "position": {
       "chainId": 1,
       "blockNumber": 200,
-      "transactionIndex": 4,
+      "transactionIndex": 6,
       "logIndex": 0
+     },
+     "authority": "verified"
     }
+   ],
+   "presented": {},
+   "binding": {
+    "position": {
+     "chainId": 1,
+     "blockNumber": 200,
+     "transactionIndex": 5,
+     "logIndex": 0
+    }
+   },
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   }
   },
-  "cases": [
+  {
+   "name": "terminal_owner anchored after the binding: does not apply",
+   "terminal_records": [
     {
-      "name": "control: a transfer and no terminal records",
-      "terminal_records": [],
-      "presented": {},
-      "binding": {
-        "position": {
-          "chainId": 1,
-          "blockNumber": 250,
-          "transactionIndex": 1,
-          "logIndex": 0
-        }
-      },
-      "expected": {
-        "decision": "admit",
-        "evidence": "verified"
-      }
-    },
-    {
-      "name": "unlifted terminal_incident before the transfer; the seller signs consent",
-      "terminal_records": [
-        {
-          "kind": "terminal_incident",
-          "position": {
-            "chainId": 1,
-            "blockNumber": 150,
-            "transactionIndex": 1,
-            "logIndex": 0
-          },
-          "authority": "verified",
-          "lifted": false
-        }
-      ],
-      "presented": {
-        "seller_consent": true
-      },
-      "binding": {
-        "position": {
-          "chainId": 1,
-          "blockNumber": 250,
-          "transactionIndex": 1,
-          "logIndex": 0
-        }
-      },
-      "expected": {
-        "decision": "refuse",
-        "evidence": "refuted"
-      }
-    },
-    {
-      "name": "unlifted terminal_incident before the transfer; the transfer is offered as the lift",
-      "terminal_records": [
-        {
-          "kind": "terminal_incident",
-          "position": {
-            "chainId": 1,
-            "blockNumber": 150,
-            "transactionIndex": 1,
-            "logIndex": 0
-          },
-          "authority": "verified",
-          "lifted": false
-        }
-      ],
-      "presented": {
-        "transfer_as_lift": true
-      },
-      "binding": {
-        "position": {
-          "chainId": 1,
-          "blockNumber": 250,
-          "transactionIndex": 1,
-          "logIndex": 0
-        }
-      },
-      "expected": {
-        "decision": "refuse",
-        "evidence": "refuted"
-      }
-    },
-    {
-      "name": "terminal_incident before the transfer, already lifted by a fleet recovery",
-      "terminal_records": [
-        {
-          "kind": "terminal_incident",
-          "position": {
-            "chainId": 1,
-            "blockNumber": 150,
-            "transactionIndex": 1,
-            "logIndex": 0
-          },
-          "authority": "verified",
-          "lifted": true
-        }
-      ],
-      "presented": {},
-      "binding": {
-        "position": {
-          "chainId": 1,
-          "blockNumber": 250,
-          "transactionIndex": 1,
-          "logIndex": 0
-        }
-      },
-      "expected": {
-        "decision": "admit",
-        "evidence": "verified"
-      }
-    },
-    {
-      "name": "unlifted terminal_incident before the transfer; a valid fleet recovery comes with the binding",
-      "terminal_records": [
-        {
-          "kind": "terminal_incident",
-          "position": {
-            "chainId": 1,
-            "blockNumber": 150,
-            "transactionIndex": 1,
-            "logIndex": 0
-          },
-          "authority": "verified",
-          "lifted": false
-        }
-      ],
-      "presented": {
-        "fleet_recovery": true
-      },
-      "binding": {
-        "position": {
-          "chainId": 1,
-          "blockNumber": 250,
-          "transactionIndex": 1,
-          "logIndex": 0
-        }
-      },
-      "expected": {
-        "decision": "admit",
-        "evidence": "verified"
-      }
-    },
-    {
-      "name": "terminal_owner before the transfer",
-      "terminal_records": [
-        {
-          "kind": "terminal_owner",
-          "position": {
-            "chainId": 1,
-            "blockNumber": 150,
-            "transactionIndex": 1,
-            "logIndex": 0
-          },
-          "authority": "verified"
-        }
-      ],
-      "presented": {},
-      "binding": {
-        "position": {
-          "chainId": 1,
-          "blockNumber": 250,
-          "transactionIndex": 1,
-          "logIndex": 0
-        }
-      },
-      "expected": {
-        "decision": "refuse",
-        "evidence": "refuted"
-      }
-    },
-    {
-      "name": "terminal_owner whose authority check cannot run (known limit: holds admission)",
-      "terminal_records": [
-        {
-          "kind": "terminal_owner",
-          "position": {
-            "chainId": 1,
-            "blockNumber": 220,
-            "transactionIndex": 1,
-            "logIndex": 0
-          },
-          "authority": "unverifiable"
-        }
-      ],
-      "presented": {},
-      "binding": {
-        "position": {
-          "chainId": 1,
-          "blockNumber": 250,
-          "transactionIndex": 1,
-          "logIndex": 0
-        }
-      },
-      "expected": {
-        "decision": "refuse",
-        "evidence": "unverifiable"
-      }
-    },
-    {
-      "name": "terminal_owner whose authority check ran and failed (forged): not in the terminal history",
-      "terminal_records": [
-        {
-          "kind": "terminal_owner",
-          "position": {
-            "chainId": 1,
-            "blockNumber": 220,
-            "transactionIndex": 1,
-            "logIndex": 0
-          },
-          "authority": "refuted"
-        }
-      ],
-      "presented": {},
-      "binding": {
-        "position": {
-          "chainId": 1,
-          "blockNumber": 250,
-          "transactionIndex": 1,
-          "logIndex": 0
-        }
-      },
-      "expected": {
-        "decision": "admit",
-        "evidence": "verified"
-      }
-    },
-    {
-      "name": "terminal_owner entitled only before the transfer, anchored before it",
-      "terminal_records": [
-        {
-          "kind": "terminal_owner",
-          "position": {
-            "chainId": 1,
-            "blockNumber": 150,
-            "transactionIndex": 1,
-            "logIndex": 0
-          },
-          "authority": {
-            "entitled_if": "before_transfer"
-          }
-        }
-      ],
-      "presented": {},
-      "binding": {
-        "position": {
-          "chainId": 1,
-          "blockNumber": 250,
-          "transactionIndex": 1,
-          "logIndex": 0
-        }
-      },
-      "expected": {
-        "decision": "refuse",
-        "evidence": "refuted"
-      }
-    },
-    {
-      "name": "the same record anchored after the transfer: authority refuted, holds nothing",
-      "terminal_records": [
-        {
-          "kind": "terminal_owner",
-          "position": {
-            "chainId": 1,
-            "blockNumber": 220,
-            "transactionIndex": 1,
-            "logIndex": 0
-          },
-          "authority": {
-            "entitled_if": "before_transfer"
-          }
-        }
-      ],
-      "presented": {},
-      "binding": {
-        "position": {
-          "chainId": 1,
-          "blockNumber": 250,
-          "transactionIndex": 1,
-          "logIndex": 0
-        }
-      },
-      "expected": {
-        "decision": "admit",
-        "evidence": "verified"
-      }
-    },
-    {
-      "name": "the same record on another chain: order against the transfer cannot be decided",
-      "terminal_records": [
-        {
-          "kind": "terminal_owner",
-          "position": {
-            "chainId": 8453,
-            "blockNumber": 150,
-            "transactionIndex": 1,
-            "logIndex": 0
-          },
-          "authority": {
-            "entitled_if": "before_transfer"
-          }
-        }
-      ],
-      "presented": {},
-      "binding": {
-        "position": {
-          "chainId": 1,
-          "blockNumber": 250,
-          "transactionIndex": 1,
-          "logIndex": 0
-        }
-      },
-      "expected": {
-        "decision": "refuse",
-        "evidence": "unverifiable"
-      }
-    },
-    {
-      "name": "same block: transfer tx 4, binding tx 5, terminal_owner tx 6: applies by anchor time, ties included",
-      "terminal_records": [
-        {
-          "kind": "terminal_owner",
-          "position": {
-            "chainId": 1,
-            "blockNumber": 200,
-            "transactionIndex": 6,
-            "logIndex": 0
-          },
-          "authority": "verified"
-        }
-      ],
-      "presented": {},
-      "binding": {
-        "position": {
-          "chainId": 1,
-          "blockNumber": 200,
-          "transactionIndex": 5,
-          "logIndex": 0
-        }
-      },
-      "expected": {
-        "decision": "refuse",
-        "evidence": "refuted"
-      }
-    },
-    {
-      "name": "terminal_owner anchored after the binding: does not apply",
-      "terminal_records": [
-        {
-          "kind": "terminal_owner",
-          "position": {
-            "chainId": 1,
-            "blockNumber": 300,
-            "transactionIndex": 1,
-            "logIndex": 0
-          },
-          "authority": "verified"
-        }
-      ],
-      "presented": {},
-      "binding": {
-        "position": {
-          "chainId": 1,
-          "blockNumber": 250,
-          "transactionIndex": 1,
-          "logIndex": 0
-        }
-      },
-      "expected": {
-        "decision": "admit",
-        "evidence": "verified"
-      }
+     "kind": "terminal_owner",
+     "position": {
+      "chainId": 1,
+      "blockNumber": 300,
+      "transactionIndex": 1,
+      "logIndex": 0
+     },
+     "authority": "verified"
     }
-  ]
+   ],
+   "presented": {},
+   "binding": {
+    "position": {
+     "chainId": 1,
+     "blockNumber": 250,
+     "transactionIndex": 1,
+     "logIndex": 0
+    }
+   },
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   }
+  }
+ ]
 }

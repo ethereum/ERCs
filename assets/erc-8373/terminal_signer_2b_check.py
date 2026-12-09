@@ -9,6 +9,7 @@ import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from terminal_transfer_check import gate
+from terminal_resolution_check import resolve
 
 
 def records(c, rule, owner_pq_ignored=False, pq_owner_refuted=False, incident_pq_required=False):
@@ -33,6 +34,13 @@ def run(path, quiet=False, **mut):
             n += 1; fails += got != exp
             if not quiet:
                 print(f"{'OK ' if got == exp else 'BAD'} [{rule:<7}] {c['name']:<92} {got[0]:<6} {got[1]}")
+    for c in fx.get("resolution_cases", []):
+        for rule in ("current", "2b"):
+            got = resolve(dict(c, terminal_records=records(c, rule, **mut)))
+            exp = c[f"expected_{rule}"]
+            n += 1; fails += got != exp
+            if not quiet:
+                print(f"{'OK ' if got == exp else 'BAD'} [{rule:<7}] {c['name']:<92} {json.dumps(got)}")
     if not quiet:
         print(f"{n - fails}/{n} checks reproduced (conditional on {fx['conditional_on']})")
     return fails
