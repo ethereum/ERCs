@@ -18,7 +18,7 @@ def base(chain, t):
     return {"state": "in_force", "binding": gov["id"]}
 
 
-def resolve(c, checkpoint_inclusive=False, no_registry_fails=False, completeness_ignored=False, prior_state_ignored=False, anchor_refuted_applies=False,
+def resolve(c, monotonicity_assumed=False, checkpoint_inclusive=False, no_registry_fails=False, completeness_ignored=False, prior_state_ignored=False, anchor_refuted_applies=False,
             anchor_unverified_holds=False, pin_successor=False, tie_exclusive=False, window_reopens=False,
             hold_earlier=False, refuted_applies=False, owner_liftable=False, late_incident_lifted=False,
             verified_first=False, ignore_terminality=False):
@@ -27,6 +27,8 @@ def resolve(c, checkpoint_inclusive=False, no_registry_fails=False, completeness
     if not c.get("registry", True) and not no_registry_fails:
         through = None                                           # no registry chain: history empty by construction
     covered = through is None or (t <= through if checkpoint_inclusive else t < through)
+    if c.get("registry", True) and not c.get("monotonic_timestamps", True) and not monotonicity_assumed:
+        covered = False                                          # no timestamp guarantee: completeness can't be established
     if not covered and not completeness_ignored:
         return {"state": "unverifiable", "reason": "terminal_history_unverifiable"}
     if through is not None and prior_state_ignored:              # mutant: prior verified state is not an input
@@ -88,6 +90,7 @@ def run(path, quiet=False, **mut):
 
 
 MUTANTS = (
+    ("completeness established on a chain without a timestamp guarantee", {"monotonicity_assumed": True}),
     ("an artifact at exactly the checkpoint timestamp counted as covered", {"checkpoint_inclusive": True}),
     ("an identity with no registry fails the history step", {"no_registry_fails": True}),
     ("incomplete terminal history ignored (fails open)", {"completeness_ignored": True}),

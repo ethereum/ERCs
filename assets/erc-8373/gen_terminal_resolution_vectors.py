@@ -10,7 +10,8 @@ Three independent evidence inputs per case:
   - completeness, per case: "history_through", the timestamp of the authenticated finalized checkpoint block at which
     the consumer established the terminal history; it covers artifacts anchored strictly before that timestamp. null =
     established for any t. "registry": false marks an identity whose subject names no registry (history empty by
-    construction). Standard library.
+    construction). "monotonic_timestamps": false marks a registry chain without a non-decreasing-timestamp guarantee, on
+    which completeness cannot be established. Standard library.
 """
 import json, os
 G = [{"id": "g0", "B": 100}, {"id": "g1", "B": 200}]
@@ -61,6 +62,8 @@ groups = [
  ("checkpoint_boundary", "checkpoint block timestamp 500: an artifact at exactly 500 needs a later checkpoint (a later block may share the timestamp)",
   chain(), [T("terminal_owner", 300)], [], 500,
   [art(499, "authority_revoked"), art(500, "unverifiable", **HU)]),
+ ("timestamps_unguaranteed", "a registry chain whose consensus does not guarantee non-decreasing timestamps: completeness cannot be established",
+  chain(), [T("terminal_owner", 300)], [], 500, [art(250, "unverifiable", **HU), art(400, "unverifiable", **HU)]),
  ("no_registry", "an identity whose subject names no registry: terminal history empty by construction, artifacts resolve normally",
   chain(), [], [], 0, [art(150, "in_force", "g0"), art(400, "in_force", "g1")]),
  ("revocation_unchanged", "g1 revoked at 250, terminal_owner at 300: revocation still decides before the terminal",
@@ -70,7 +73,7 @@ groups = [
 cases = []
 for gid, desc, ch, terms, recs, through, arts in groups:
     for i, a in enumerate(arts):
-        cases.append({"name": f"{gid}#{i}", "description": desc, "registry": gid != "no_registry", "history_through": through, "chain": ch,
+        cases.append({"name": f"{gid}#{i}", "description": desc, "registry": gid != "no_registry", "monotonic_timestamps": gid != "timestamps_unguaranteed", "history_through": through, "chain": ch,
                       "terminal_records": terms, "recoveries": recs, "artifact_anchor_time": a["t"], "expected": a["expected"]})
 out = {"description": "ERC-8373 Terminal records in resolution (proposed, on #2339): how terminal records change the in-force "
        "state an artifact resolves to. Three independent inputs: anchor evidence per record (terminal records are anchored "
