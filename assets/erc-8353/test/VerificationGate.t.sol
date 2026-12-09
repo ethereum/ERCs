@@ -149,6 +149,27 @@ contract MarketGateTest is Test {
         gate.verify(id, keccak256("ev2"));
     }
 
+    // ── views / introspection ────────────────────────────────────────────
+
+    function test_unknown_claim_is_none_zero() public view {
+        (IVerificationGate.Status s, uint256 w) = gate.statusOf(keccak256("never offered"));
+        assertEq(uint8(s), uint8(IVerificationGate.Status.None));
+        assertEq(w, 0);
+    }
+
+    function test_supports_erc165() public view {
+        assertEq(type(IVerificationGate).interfaceId, bytes4(0xece43b86)); // value in the ERC
+        assertTrue(gate.supportsInterface(0xece43b86));
+        assertTrue(gate.supportsInterface(0x01ffc9a7));                     // ERC-165 itself
+        assertFalse(gate.supportsInterface(0xffffffff));
+    }
+
+    function test_claim_ids_are_unique() public {
+        bytes32 a = _offer();
+        bytes32 b = _offer();                                               // same subject, hash, offerer
+        assertTrue(a != b);
+    }
+
     // ── revoke ───────────────────────────────────────────────────────────
 
     function test_revoke_burns_stake_and_keeps_record() public {
@@ -193,6 +214,26 @@ contract IdentityGateTest is Test {
         oracle = new MockDepthOracle();
         oracle.set(deepPeer, 4);
         gate = new IdentityGate(oracle, 3);
+    }
+
+    function test_zero_weight_never_promotes_even_at_zero_threshold() public {
+        IdentityGate g0 = new IdentityGate(oracle, 0);
+        vm.prank(issuer);
+        bytes32 id = g0.offer(recipient, keccak256("attestation"), "");
+        vm.prank(anon);
+        g0.verify(id, keccak256("ev"));
+        (IVerificationGate.Status s, ) = g0.statusOf(id);
+        assertEq(uint8(s), uint8(IVerificationGate.Status.Offered));
+    }
+
+    function test_credited_weight_is_fixed_at_verify_time() public {
+        vm.prank(issuer);
+        bytes32 id = gate.offer(recipient, keccak256("attestation"), "");
+        vm.prank(deepPeer);
+        gate.verify(id, keccak256("ev"));
+        oracle.set(deepPeer, 100);                                          // depth changes later
+        (, uint256 w) = gate.statusOf(id);
+        assertEq(w, 4);
     }
 
     function test_zero_stake_conforms() public {
