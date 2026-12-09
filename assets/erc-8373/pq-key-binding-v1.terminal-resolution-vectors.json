@@ -823,6 +823,61 @@
    }
   },
   {
+   "name": "established_unavailable#0",
+   "description": "a terminal_owner verified earlier whose anchor proof cannot be fetched again: still in the history",
+   "history": "verified",
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "authority": "established"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
+   "name": "established_unavailable#1",
+   "description": "a terminal_owner verified earlier whose anchor proof cannot be fetched again: still in the history",
+   "history": "verified",
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "authority": "established"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
    "name": "history_unestablished#0",
    "description": "the terminal records cannot be read at all",
    "history": "unverifiable",

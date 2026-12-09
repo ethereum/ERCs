@@ -17,13 +17,14 @@ def base(chain, t):
     return {"state": "in_force", "binding": gov["id"]}
 
 
-def resolve(c, pin_successor=False, candidate_by_claim=False, candidate_holds_all=False, candidate_unreported=False,
+def resolve(c, established_as_candidate=False, pin_successor=False, candidate_by_claim=False, candidate_holds_all=False, candidate_unreported=False,
             history_ignored=False, tie_exclusive=False, window_reopens=False, hold_earlier=False, refuted_applies=False,
             owner_liftable=False, late_incident_lifted=False, verified_first=False, ignore_terminality=False):
     t, chain = c["artifact_anchor_time"], c["chain"]
     if c.get("history", "verified") != "verified" and not history_ignored:
         return {"state": "unverifiable", "reason": "terminal_history_unverifiable"}
-    recs_all = c["terminal_records"]
+    recs_all = [dict(r, authority=("candidate" if established_as_candidate else "verified"))
+                if r["authority"] == "established" else r for r in c["terminal_records"]]
     cands = [r for r in recs_all if r["authority"] == "candidate"]
     if candidate_holds_all and cands:                         # mutant (option C): an unplaceable record holds everything
         return {"state": "unverifiable", "reason": "terminal_authority_unverifiable"}
@@ -91,6 +92,7 @@ def run(path, quiet=False, **mut):
 
 
 MUTANTS = (
+    ("a record verified earlier becomes a candidate when its proof can't be re-fetched", {"established_as_candidate": True}),
     ("a recovery successor governs for good (later rotations ignored)", {"pin_successor": True}),
     ("an unresolved candidate is applied at its claimed anchor time", {"candidate_by_claim": True}),
     ("an unresolved candidate holds every artifact (option C)", {"candidate_holds_all": True}),
