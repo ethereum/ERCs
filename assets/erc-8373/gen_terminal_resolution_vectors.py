@@ -6,11 +6,13 @@ G = [{"id": "g0", "B": 100}, {"id": "g1", "B": 200}]
 def chain(*extra): return G + list(extra)
 B = {"id": "b", "B": 500}
 def T(kind, t, auth="verified"): return {"kind": kind, "anchor_time": t, "authority": auth}
-def art(t, state, binding=None, reason=None):
+def art(t, state, binding=None, reason=None, cand=0):
     e = {"state": state}
     if binding: e["binding"] = binding
     if reason: e["reason"] = reason
+    if cand: e["unresolved_candidates"] = cand
     return {"t": t, "expected": e}
+C = {"id": "c", "B": 800}
 U = ("unverifiable", None, "terminal_authority_unverifiable")
 groups = [
  ("owner_verified", "verified terminal_owner at 300: before, at (tie) and after", chain(), [T("terminal_owner", 300)], [],
@@ -35,6 +37,17 @@ groups = [
  ("unverifiable_beats_verified", "verified terminal_owner at 200 and an unverifiable record at 300", chain(),
   [T("terminal_owner", 200), T("terminal_incident", 300, "unverifiable")], [],
   [art(250, "authority_revoked"), art(400, *U[:2], reason=U[2])]),
+ ("rotation_after_recovery", "after a recovery, ordinary resolution governs: a later rotation c (B 800) of b takes over",
+  chain(B, C), [T("terminal_incident", 300)], [{"lift_mark": 300, "successor": "b"}],
+  [art(600, "in_force", "b"), art(900, "in_force", "c")]),
+ ("unresolved_candidate", "a terminal_owner whose anchor proof cannot be obtained (claimed 300): not placed, reported on every decision",
+  chain(), [T("terminal_owner", 300, "candidate")], [],
+  [art(250, "in_force", "g1", cand=1), art(400, "in_force", "g1", cand=1)]),
+ ("candidate_next_to_verified", "an unresolved candidate does not mask a verified incident", chain(),
+  [T("terminal_incident", 300), T("terminal_owner", 200, "candidate")], [],
+  [art(400, "authority_revoked", cand=1)]),
+ ("history_unestablished", "the terminal records cannot be read at all", chain(), [], [],
+  [art(150, "unverifiable", reason="terminal_history_unverifiable"), art(400, "unverifiable", reason="terminal_history_unverifiable")]),
  ("revocation_unchanged", "g1 revoked at 250, terminal_owner at 300: revocation still decides before the terminal",
   [{"id": "g0", "B": 100}, {"id": "g1", "B": 200, "R": 250}], [T("terminal_owner", 300)], [],
   [art(240, "in_force", "g1"), art(260, "authority_revoked"), art(400, "authority_revoked")]),
@@ -42,8 +55,8 @@ groups = [
 cases = []
 for gid, desc, ch, terms, recs, arts in groups:
     for i, a in enumerate(arts):
-        cases.append({"name": f"{gid}#{i}", "description": desc, "chain": ch, "terminal_records": terms,
-                      "recoveries": recs, "artifact_anchor_time": a["t"], "expected": a["expected"]})
+        cases.append({"name": f"{gid}#{i}", "description": desc, "history": "unverifiable" if gid == "history_unestablished" else "verified",
+                      "chain": ch, "terminal_records": terms, "recoveries": recs, "artifact_anchor_time": a["t"], "expected": a["expected"]})
 out = {"description": "ERC-8373 Terminal records in resolution (proposed, on #2339): how verified, refuted and unverifiable "
        "terminal records change the in-force state an artifact resolves to. Anchor times stand in for proven anchors; "
        "authority is stipulated per record (which key authenticates an agent_terminal record is OPEN).",
