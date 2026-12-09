@@ -68,26 +68,29 @@ interface IASFBindingRegistry /* is IERC165 */ {
     /// @notice Active -> Suspended under a non-empty set of response requirements, with the response document
     ///         reference (scope, parameters, in-flight handling, duration, who may resume) and the reason
     ///         reference (the evidence or decision behind the transition). Adopter or intervener with RIGHT_SUSPEND;
-    ///         the caller is recorded as `suspendedBy`. A suspension by an intervener is also recorded into the
-    ///         intervener's standing stop against the adopter for the binding's subject and specification: a new
-    ///         stop when none stands, otherwise the union of the response sets (Section 8.5).
-    ///         Suspended -> Suspended by an intervener with RIGHT_SUSPEND widens a suspension that stands: the
-    ///         record's set becomes the union; a record that carried the adopter's own suspension becomes the
-    ///         intervener's, with the intervener's document; a record carrying the intervener's own standing
-    ///         suspension takes a non-zero document it supplies; a record carrying another intervener's standing
-    ///         suspension keeps that intervener's document. A record released by the lift of its owner's stop
-    ///         starts afresh: it becomes the intervener's, with the intervener's set and document. A suspension by
-    ///         an intervener of a Terminated record leaves the record unchanged. In every case the intervener's stop is recorded or widened: neither an existing suspension
-    ///         nor termination blocks an intervener (Section 8.1). The adopter can suspend only an Active record.
+    ///         the caller is recorded as `suspendedBy`. The adopter's suspension is its share of the record; a
+    ///         suspension by an intervener is also recorded into the intervener's standing stop against the adopter
+    ///         for the binding's subject and specification: a new stop when none stands, otherwise the union of the
+    ///         response sets (Section 8.5).
+    ///         Suspended -> Suspended never narrows what the adopter or an intervener holds the record with. The
+    ///         adopter's suspension adds to its share. On a record that interveners hold, an intervener's suspension
+    ///         makes it one of the holders, and the record's set is the adopter's share and its holders' sets; the
+    ///         record keeps its `suspendedBy`, which replaces the document when it supplies a non-zero one. A record
+    ///         that no intervener holds (one carrying the adopter's own suspension, or one whose holders have all
+    ///         withdrawn) starts afresh as the intervener's, with the intervener's set and document and the adopter's
+    ///         share. A suspension by an intervener of a Terminated record leaves the record unchanged. In every case
+    ///         the intervener's stop is recorded or widened: neither an existing suspension nor termination blocks an
+    ///         intervener (Section 8.1). The adopter cannot suspend a Terminated record.
     function suspend(bytes32 bindingId, uint8 restrictions, bytes32 responseRef, bytes32 reasonRef) external;
 
-    /// @notice Suspended -> Active. Adopter or intervener with RIGHT_RESUME, except that a suspension recorded by
-    ///         an intervener can only be lifted by an intervener holding RIGHT_RESUME, never by the adopter, while
-    ///         that intervener's stop stands; once its stop is lifted, the record is released to the adopter for
-    ///         good: the adopter may resume it, and a later recording of the stop does not hold it again. Acts on
-    ///         the record; the standing stop of the account that suspended it is lifted as well only when the record
-    ///         is held by that stop and the caller is that account or the lifter it named. Reverts on a Terminated
-    ///         binding.
+    /// @notice Suspended -> Active. Adopter or intervener with RIGHT_RESUME, except that the adopter does not reopen
+    ///         a record an intervener holds (the intervener's suspension is on the record and its stop has not been
+    ///         lifted since): its resumption then withdraws its own share, the record staying Suspended at its
+    ///         holders' sets, and reverts when that share is empty. Once no intervener holds it, the record is
+    ///         released to the adopter for good, and a later recording of a stop does not hold it again. Acts on the
+    ///         record; the standing stop of the account whose suspension started it is lifted as well only while that
+    ///         account holds the record and when the caller is that account or the lifter it named. Reverts on a
+    ///         Terminated binding.
     function resume(bytes32 bindingId, bytes32 reasonRef) external;
 
     /// @notice Active or Suspended -> Terminated (terminal). Adopter or intervener with RIGHT_TERMINATE. The
@@ -97,8 +100,8 @@ interface IASFBindingRegistry /* is IERC165 */ {
 
     /// @notice Lifts the standing stop of `intervener` against `adopter` for the subject and the specification.
     ///         Only the intervener itself or the lifter it named (`setStopLifter`) may call it; reverts with
-    ///         `InvalidState` when no stop stands. Lifting reopens no record; it releases every record held by the
-    ///         stop to its adopter, for good.
+    ///         `InvalidState` when no stop stands. Lifting reopens no record: the intervener stops holding every
+    ///         record it held, and a record that no intervener holds any more is released to its adopter, for good.
     function liftStop(
         address adopter,
         bytes32 subjectKey,

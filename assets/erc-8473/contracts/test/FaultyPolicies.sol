@@ -5,6 +5,7 @@ import {IERC20} from '@openzeppelin/contracts/token/ERC20/IERC20.sol';
 import {ERC165} from '@openzeppelin/contracts/utils/introspection/ERC165.sol';
 import {IERC165} from '@openzeppelin/contracts/utils/introspection/IERC165.sol';
 
+import {IERC7943Fungible} from 'interfaces/IERC7943Fungible.sol';
 import {IERC8473} from 'interfaces/IERC8473.sol';
 import {IERC8473Policy, TRANSFER_OK} from 'interfaces/IERC8473Policy.sol';
 import {IExampleExecutorToken} from 'interfaces/IExampleExecutorToken.sol';
@@ -269,6 +270,29 @@ contract InstallRecorderPolicy is PermissivePolicy {
     seenPolicy = IERC8473(_token).policy();
     seenPrevious = _previousPolicy;
     seenData = _data;
+  }
+}
+
+/// @notice Permits a `FORCED` movement only if the sender's frozen amount, read during the check, is `EXPECTED`
+contract FrozenReaderPolicy is PermissivePolicy {
+  uint256 public immutable EXPECTED;
+
+  constructor(
+    uint256 _expected
+  ) {
+    EXPECTED = _expected;
+  }
+
+  function checkTransfer(
+    TransferContext calldata _context
+  ) external view override returns (bytes32 _reason) {
+    _reason = TRANSFER_OK;
+    if (
+      _context.kind == TransferKind.FORCED
+        && IERC7943Fungible(_context.token).getFrozenTokens(_context.from) != EXPECTED
+    ) {
+      _reason = keccak256('UNEXPECTED_FROZEN_AMOUNT');
+    }
   }
 }
 

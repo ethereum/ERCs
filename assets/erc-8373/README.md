@@ -23,7 +23,7 @@ them.
 forge test
 ```
 
-Reproduces all 41 published v1 cutoff cases on four fields: `decision`, `evidence`,
+Reproduces all 53 published v1 cutoff cases on four fields: `decision`, `evidence`,
 `resolution_reason` and `rule`. The runner builds each case's own chain, including the ones that
 declare an unavailable chain, an empty chain, an un-anchored binding, a delayed activation, their own consumer cutoff or further revocations. A
 declared state the enforcer cannot be driven into fails the suite rather than being skipped.
@@ -106,13 +106,17 @@ The ERC's Test Cases section lists the normative file per facet and governs. For
 |---|---|---|
 | Binding statement | `pq-key-binding-v0.vectors.json` | No v1 exists. The v0 prefix is the profile it was published under, not a superseded set |
 | Cutoff enforcement | `pq-key-binding-v1.cutoff-vectors.json` | Supersedes `pq-key-binding-v0.cutoff-vectors.json`, which is kept unchanged as the frozen base the v1 profile refines and is not a second target |
+| Holder date (v2 profile) | `pq-key-binding-v2.holder-cutoff-vectors.json` (+ `pq-key-binding-v1.holder-cutoff-ignored-vectors.json`) | `pq_key_binding.v2`. v1 stays frozen as published: the v1 control file checks that a v1 enforcer decides on `C` alone whatever `holder_cutoff` a binding declares. The fixed consumer cutoff `C` and the optional `holder_cutoff`: `C_eff = min(C, H)`, where each statement anchored strictly before the artifact contributes D = max(S, A) (candidate 2026-12-05), a rotation that tries to move the date later, route independence, and a revoked binding's holder date staying applicable (rotation and ordinary revocation never relax it); each vector has a control. Expected outputs were written from the text, and each guard has a vector that fails if it is removed. |
+| Profile fail-closed | `pq-key-binding.unknown-profile-vectors.json` | A profile the enforcer does not implement, or a string that names none (whitespace or `/` only), is refused with evidence `unverifiable` (`unknown_enforcement_profile`), never decided as v1; names match exactly. Under v2 a `holder_cutoff` that is present in a statement anchored before the artifact and is not a strict integer (`true`, `false`, a float, a string, `null`) makes the evidence `unverifiable` (`malformed_holder_cutoff`, v2 vectors 8); a malformed value in a later statement changes nothing for an earlier artifact (v2 vectors 9, non-retroactivity); v1 keeps it opaque. Evidence stays in the tri-state. |
 | Rotation | `pq-key-binding-v1.rotation-vectors.json` (+ `pq-key-binding-v0.rotation.json`) | Supersedes `pq-key-binding-v0.rotation-vectors.json`, kept unchanged |
 | Revocation | `pq-key-binding-v1.revocation-vectors.json` (+ `pq-key-binding-v0.revocation.json`) | Supersedes `pq-key-binding-v0.revocation-vectors.json`, kept unchanged |
+| Revocation order (v2 profile) | `pq-key-binding-v2.revocation-order-vectors.json` | A revocation anchored before the binding's activation boundary (R < B) makes the chain malformed (unverifiable, `revocation_before_activation`), like `activation_before_anchor`; from R onward (an artifact anchored before the binding is pre_baseline under as-of resolution); R = B and R > B are controls |
+| As-of resolution (v2 profile) | `pq-key-binding-v2.revocation-asof-vectors.json` | Under `pq_key_binding.v2` the chain is resolved as it stood at the artifact's anchor time (`as_of` in `cutoff_enforce.py`): a malformation begins at the anchor of the later statement that creates it and never reaches back. Includes the v2 counterpart of v1 cutoff case 18 (pre_baseline at t = 50, malformed from 100). `pre_baseline` is not PQ authority, and this is scoped non-retroactivity over the supplied statements, not proof the history is complete. v1 is unchanged; each case records the v1 whole-chain result beside it (`asof_candidate.py` prints both) |
 | Canonicalization | `pq-key-binding-v1.canonicalization-vectors.json` (+ `.canonicalization.json`) | Current |
 | Recovery classes | `recovery-classes-vectors.json` | Current |
 | Recovery D5 evidence precedence | `recovery-d5-precedence-vectors.json` | Draft: P1, P2 and the original 25 cases |
 | Recovery D5 transitions | `recovery-d5-transition-vectors.json` | 46 cases by chugarchugarr, byte-identical to [erc8373-d5-recovery@be8125c](https://github.com/chugarchugarr/erc8373-d5-recovery/tree/be8125cfa354d95f783ed026aea4ba31b9fb89ce) (unchanged since `101dc73`), CC0-1.0, git blob `03a20af6`, SHA-256 `81e202b1…d1dd` |
-| Recovery commitment | `recovery-commitment-vectors.json` | Draft: 27 cases, Python and Node checkers |
+| Recovery commitment | `recovery-commitment-vectors.json` | Draft: 32 cases, Python and Node checkers; `mutants_recovery_commitment.py` (23 mutants) |
 
 The Python checkers for the normative facets:
 
@@ -120,6 +124,11 @@ The Python checkers for the normative facets:
 python3 cutoff_enforce.py pq-key-binding-v1.cutoff-vectors.json
 python3 cutoff_enforce.py pq-key-binding-v1.rotation-vectors.json
 python3 cutoff_enforce.py pq-key-binding-v1.revocation-vectors.json
+python3 cutoff_enforce.py pq-key-binding-v2.revocation-order-vectors.json
+python3 cutoff_enforce.py pq-key-binding-v2.revocation-asof-vectors.json
+python3 cutoff_enforce.py pq-key-binding-v2.holder-cutoff-vectors.json
+python3 cutoff_enforce.py pq-key-binding-v1.holder-cutoff-ignored-vectors.json
+python3 cutoff_enforce.py pq-key-binding.unknown-profile-vectors.json
 python3 canonicalization_check.py pq-key-binding-v1.canonicalization.json pq-key-binding-v1.canonicalization-vectors.json
 python3 recovery_check.py recovery-classes-vectors.json recovery-d5-precedence-vectors.json recovery-d5-transition-vectors.json
 ```
