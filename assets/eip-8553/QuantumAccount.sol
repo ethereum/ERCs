@@ -53,6 +53,7 @@ contract QuantumAccount is Initializable, ReentrancyGuardTransient {
     event SignedTooLate(uint64 indexed index, uint64 deadline);
     event RecoveryStarted(uint64 at, bytes32 key);
     event RecoveryCancelled();
+    event ExecuteSkipped(uint64 indexed index, bytes32 callsHash);
     event RecoveryFinished(bytes32 key);
     event OwnerChanged(address indexed owner);
 
@@ -142,6 +143,22 @@ contract QuantumAccount is Initializable, ReentrancyGuardTransient {
             emit ExecutionFailed(i, callsHash, reason);
             return false;
         }
+    }
+
+    /// A signed `execute` used up WITHOUT running its calls: the key goes to the `nextKey` that same signature committed to,
+    /// and a pending recovery is cancelled. For a waiting call that can't be sent the normal way (v2, 2026-12-10, from an
+    /// independent review: no second signature with one one-time key, ever). The owner may send it any time; during a
+    /// recovery anyone may (as with `cancelRecovery`), since all it can do is what the signature already allows.
+    function skipExecute(Call[] calldata calls, uint64 deadline, bytes32[] calldata sig, bytes32 nextKey) external nonReentrant {
+        if (msg.sender != owner && recoveryAt == 0) revert NotOwner();
+        uint64 i = index;
+        _useKey(executeDigest(calls, deadline, nextKey), sig, nextKey);
+        emit ExecuteSkipped(i, keccak256(abi.encode(calls)));
+    }
+
+    /// 2 = has skipExecute (pages check this before offering it).
+    function quantumVersion() external pure returns (uint256) {
+        return 2;
     }
 
     /// Only the account itself, from `execute`: runs the batch so a failure undoes all of it.

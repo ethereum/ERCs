@@ -404,6 +404,45 @@ contract QuantumAccountTest is Test {
         assertEq(acct.recoveryAt(), 0);
     }
 
+    // ---- a waiting execute is used up with its own signature, never a second one (v2, 2026-12-10) ----
+
+    function test_skipExecuteCancelsRecoveryWithTheWaitingSignature() public {
+        acct = _create();
+        vm.deal(address(acct), 1 ether);
+        QuantumAccount.Call[] memory calls = _calls1(bob, 0.1 ether, "");
+        uint64 dl = _soon();
+        bytes32 nk = _keyHash(SEED, address(acct), 1);
+        bytes32[] memory sig = _sign(SEED, address(acct), 0, acct.executeDigest(calls, dl, nk));
+        bytes32 rk = _keyHash(SEED2, address(acct), 0);
+        vm.prank(alice);                                   // the attacker with alice's ECDSA key
+        acct.startRecovery(rk);
+        vm.prank(bob);                                     // anyone, during a recovery
+        acct.skipExecute(calls, dl, sig, nk);
+        assertEq(acct.recoveryAt(), 0, "recovery cancelled");
+        assertEq(acct.index(), 1, "key used");
+        assertEq(acct.key(), nk, "the committed next key");
+        assertEq(bob.balance, 0, "calls not run");
+        assertEq(acct.quantumVersion(), 2);
+    }
+
+    function test_skipExecuteOnlyByOwnerOutsideARecoveryAndOnlyTheSignedCall() public {
+        acct = _create();
+        QuantumAccount.Call[] memory calls = _calls1(bob, 0.1 ether, "");
+        uint64 dl = _soon();
+        bytes32 nk = _keyHash(SEED, address(acct), 1);
+        bytes32[] memory sig = _sign(SEED, address(acct), 0, acct.executeDigest(calls, dl, nk));
+        vm.prank(bob);
+        vm.expectRevert(QuantumAccount.NotOwner.selector);
+        acct.skipExecute(calls, dl, sig, nk);
+        QuantumAccount.Call[] memory other = _calls1(bob, 0.2 ether, "");
+        vm.prank(alice);
+        vm.expectRevert(QuantumAccount.BadSignature.selector);
+        acct.skipExecute(other, dl, sig, nk);
+        vm.prank(alice);
+        acct.skipExecute(calls, dl, sig, nk);
+        assertEq(acct.index(), 1);
+    }
+
     // ---- facts and upgrades ----
 
     function test_erc8549Facts() public {
