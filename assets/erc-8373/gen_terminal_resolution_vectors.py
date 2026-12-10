@@ -23,7 +23,7 @@ def art(t, state, binding=None, reason=None):
     if binding: e["binding"] = binding
     if reason: e["reason"] = reason
     return {"t": t, "expected": e}
-UV = dict(reason="terminal_authority_unverifiable"); HU = dict(reason="terminal_history_unverifiable")
+UV = dict(reason="terminal_authority_unverifiable"); HU = dict(reason="terminal_history_unverifiable"); SU = dict(reason="terminal_subtype_unknown")
 groups = [
  ("owner_verified", "verified terminal_owner at 300: before, at (tie) and after", chain(), [T("terminal_owner", 300)], [], None,
   [art(250, "in_force", "g1"), art(300, "authority_revoked"), art(400, "authority_revoked")]),
@@ -50,6 +50,17 @@ groups = [
  ("unverifiable_beats_verified", "verified terminal_owner at 200 and an authority-unverifiable record at 300", chain(),
   [T("terminal_owner", 200), T("terminal_incident", 300, "unverifiable")], [], None,
   [art(250, "authority_revoked"), art(400, "unverifiable", **UV)]),
+ ("subtype_unknown", "a verified record with a subtype this ERC does not define: unverifiable, neither ended nor in force", chain(),
+  [T("terminal_retired_v2", 300)], [], None,
+  [art(250, "in_force", "g1"), art(300, "unverifiable", **SU), art(400, "unverifiable", **SU)]),
+ ("subtype_unknown_refuted", "an unknown subtype whose authority is refuted has no effect", chain(),
+  [T("terminal_retired_v2", 300, "refuted")], [], None, [art(400, "in_force", "g1")]),
+ ("owner_beats_subtype_unknown", "a verified terminal_owner decides before an unknown subtype (admission 6(a) before 6(b))", chain(),
+  [T("terminal_owner", 200), T("terminal_retired_v2", 300)], [], None,
+  [art(250, "authority_revoked"), art(400, "authority_revoked")]),
+ ("subtype_unknown_beats_incident", "an unknown subtype decides before an unlifted terminal_incident (admission 6(b) before 6(c))", chain(),
+  [T("terminal_incident", 200), T("terminal_retired_v2", 300)], [], None,
+  [art(250, "authority_revoked"), art(400, "unverifiable", **SU)]),
  ("anchor_refuted", "a terminal_owner the registry chain does not show (or anchored on another chain): refuted, no effect", chain(),
   [T("terminal_owner", 300, anchor="refuted")], [], None, [art(400, "in_force", "g1")]),
  ("anchor_refuted_authority_unverifiable", "an anchor-refuted record is dropped before its authority matters", chain(),

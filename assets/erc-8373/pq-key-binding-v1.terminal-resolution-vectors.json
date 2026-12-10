@@ -802,6 +802,275 @@
    }
   },
   {
+   "name": "subtype_unknown#0",
+   "description": "a verified record with a subtype this ERC does not define: unverifiable, neither ended nor in force",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_retired_v2",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
+   "name": "subtype_unknown#1",
+   "description": "a verified record with a subtype this ERC does not define: unverifiable, neither ended nor in force",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_retired_v2",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 300,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "terminal_subtype_unknown"
+   }
+  },
+  {
+   "name": "subtype_unknown#2",
+   "description": "a verified record with a subtype this ERC does not define: unverifiable, neither ended nor in force",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_retired_v2",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "terminal_subtype_unknown"
+   }
+  },
+  {
+   "name": "subtype_unknown_refuted#0",
+   "description": "an unknown subtype whose authority is refuted has no effect",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_retired_v2",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "refuted"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
+   "name": "owner_beats_subtype_unknown#0",
+   "description": "a verified terminal_owner decides before an unknown subtype (admission 6(a) before 6(b))",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 200,
+     "anchor": "verified",
+     "authority": "verified"
+    },
+    {
+     "kind": "terminal_retired_v2",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "owner_beats_subtype_unknown#1",
+   "description": "a verified terminal_owner decides before an unknown subtype (admission 6(a) before 6(b))",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 200,
+     "anchor": "verified",
+     "authority": "verified"
+    },
+    {
+     "kind": "terminal_retired_v2",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "subtype_unknown_beats_incident#0",
+   "description": "an unknown subtype decides before an unlifted terminal_incident (admission 6(b) before 6(c))",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 200,
+     "anchor": "verified",
+     "authority": "verified"
+    },
+    {
+     "kind": "terminal_retired_v2",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "subtype_unknown_beats_incident#1",
+   "description": "an unknown subtype decides before an unlifted terminal_incident (admission 6(b) before 6(c))",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 200,
+     "anchor": "verified",
+     "authority": "verified"
+    },
+    {
+     "kind": "terminal_retired_v2",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "terminal_subtype_unknown"
+   }
+  },
+  {
    "name": "anchor_refuted#0",
    "description": "a terminal_owner the registry chain does not show (or anchored on another chain): refuted, no effect",
    "registry": true,

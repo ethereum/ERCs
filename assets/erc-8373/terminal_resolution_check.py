@@ -7,6 +7,7 @@ usage: python3 terminal_resolution_check.py [vectors.json] [--mutants]
 """
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
+KNOWN = ("terminal_owner", "terminal_incident")
 
 
 def base(chain, t):
@@ -21,7 +22,8 @@ def base(chain, t):
 def resolve(c, key_equality=False, monotonicity_assumed=False, checkpoint_inclusive=False, no_registry_fails=False, completeness_ignored=False, prior_state_ignored=False, anchor_refuted_applies=False,
             anchor_unverified_holds=False, pin_successor=False, tie_exclusive=False, window_reopens=False,
             hold_earlier=False, refuted_applies=False, owner_liftable=False, late_incident_lifted=False,
-            verified_first=False, ignore_terminality=False):
+            verified_first=False, ignore_terminality=False, subtype_ignored=False, subtype_as_owner=False,
+            subtype_first=False):
     t, chain = c["artifact_anchor_time"], c["chain"]
     through = c.get("history_through")
     if not c.get("registry", True) and not no_registry_fails:
@@ -61,11 +63,16 @@ def resolve(c, key_equality=False, monotonicity_assumed=False, checkpoint_inclus
     def lifted(r):
         return any((rec["lift_mark"] >= r["anchor_time"] or late_incident_lifted) and
                    (Bof[rec["successor"]] <= t or window_reopens) for rec in c["recoveries"])
-    for r in live:
-        if r["authority"] != "verified":
-            continue
-        if r["kind"] == "terminal_owner" and not (owner_liftable and lifted(r)):
+    ver = [r for r in live if r["authority"] == "verified"]
+    unknown = any(r["kind"] not in KNOWN for r in ver)
+    if unknown and subtype_first and not subtype_ignored:        # mutant: unknown subtype decides before terminal_owner
+        return {"state": "unverifiable", "reason": "terminal_subtype_unknown"}
+    for r in ver:
+        if (r["kind"] == "terminal_owner" or (subtype_as_owner and r["kind"] not in KNOWN)) and not (owner_liftable and lifted(r)):
             return {"state": "authority_revoked"}
+    if unknown and not subtype_ignored:
+        return {"state": "unverifiable", "reason": "terminal_subtype_unknown"}
+    for r in ver:
         if r["kind"] == "terminal_incident" and not lifted(r):
             if key_equality:                                     # mutant: endpoint equality erases the window
                 keyof = {b["id"]: b.get("key") for b in chain}
@@ -113,6 +120,9 @@ MUTANTS = (
     ("a recovery lifts terminal_owner", {"owner_liftable": True}),
     ("an incident after the lift mark counts as lifted", {"late_incident_lifted": True}),
     ("a verified terminal_owner decides before an unverifiable record", {"verified_first": True}),
+    ("an unknown subtype is ignored (the state resolved above stands)", {"subtype_ignored": True}),
+    ("an unknown subtype is read as terminal_owner", {"subtype_as_owner": True}),
+    ("an unknown subtype decides before a verified terminal_owner", {"subtype_first": True}),
 )
 
 if __name__ == "__main__":
