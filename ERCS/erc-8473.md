@@ -36,7 +36,7 @@ Those decisions, about identity, jurisdiction, lock-ups, holder and balance caps
 - Auditors must work out, for each implementation, which operations reach the compliance contract and with what information.
 - Integrators cannot know whether a token's pre-flight answer is computed the same way as the transfer it predicts.
 
-[ERC-3643](./eip-3643.md) defines such a boundary for its own token: a `canTransfer(from, to, amount)` that returns a `bool`, plus `transferred`, `created` and `destroyed` callbacks. Its check is told neither who initiated a movement nor under what authority, and it cannot say why it rejects. ERC-7943 also notes that ERC-3643's `canTransfer` does not perform the send and receive checks ERC-7943 requires.
+[ERC-3643](./eip-3643.md) defines such a boundary for its own token. The token calls its compliance contract's `canTransfer(from, to, amount)`, which returns a `bool`, and its `transferred`, `created` and `destroyed` callbacks. That interface is told neither who initiated a movement nor under what authority, and returns no reason: ERC-3643 leaves the reason and the initiator to implementations. The compliance contract holds the offering rules, while the pause, wallet freezes, the free balance and the identity registry's eligibility are separate checks. That is why ERC-7943 notes that ERC-3643's `canTransfer` does not perform the send and receive checks ERC-7943 requires.
 
 This ERC standardises the boundary behind ERC-7943. Tokens and policies written independently then interoperate, and when both meet this ERC, the guarantees ERC-7943 asks of a token's checks hold.
 
@@ -634,7 +634,7 @@ The kind is the token's statement about authority, and policies have to trust it
 
 ### Holds outside the frozen amount
 
-A policy can keep a hold of its own on part of a balance, such as a lien, by rejecting any movement that would leave the holder with less than the hold. A token that reduces the frozen amount by only the frozen part takes unfrozen tokens first, and held tokens are unfrozen. If the policy lets `FORCED` movements through unjudged, an enforcement action can take the held tokens and leave the freeze over the rest, so that enforcing the hold later either fails or lifts that freeze. Such a policy should judge `FORCED` movements too, counting the frozen amount together with the hold. An enforcement action that needs the held tokens then has the hold released first.
+A policy can keep a hold of its own on part of a balance, such as a lien, by rejecting any movement that would leave the holder with less than the hold. A token that reduces the frozen amount by only the frozen part takes unfrozen tokens first, and held tokens are unfrozen. If the policy lets `FORCED` movements through unjudged, an enforcement action can take the held tokens and leave the freeze over the rest, so that enforcing the hold later either fails or lifts that freeze. Such a policy should judge `FORCED` movements too, counting the frozen amount together with the hold. The frozen amount can exceed the balance, also after a movement that keeps a freeze, so the policy compares before it subtracts. An enforcement action that needs the held tokens then has the hold released first.
 
 ### Signed instructions
 
