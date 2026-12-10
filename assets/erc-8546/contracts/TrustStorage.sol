@@ -37,4 +37,11 @@ abstract contract TrustStorage {
     uint64 internal _dependencyEpoch;
     TrustNativeTypes.RouteTicket internal _routeTicket;
     uint256 internal _entered;
+
+    // Typed holding operations: a register of issuer authorities apart from the command authorities,
+    // holding nonces apart from command nonces, and the holding receipt hash stored under each applied
+    // operation identifier (zero while the identifier is unused).
+    mapping(bytes32 => TrustNativeTypes.Authority) internal _issuerAuthorities;
+    mapping(bytes32 => mapping(uint64 => mapping(uint256 => bool))) internal _usedHoldingNonces;
+    mapping(bytes32 => bytes32) internal _holdingReceipts;
 }

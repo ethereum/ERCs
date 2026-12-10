@@ -3,7 +3,12 @@ pragma solidity 0.8.36;
 
 import {IERC20} from "./interfaces/IERC20.sol";
 import {IERC7943Fungible} from "./interfaces/IERC7943.sol";
-import {IERCTrustKernel, IERCTrustNativeRoute, TrustKernelTypes} from "./generated/IERCTrustKernel.sol";
+import {
+    IERCTrustKernel,
+    IERCTrustNativeRoute,
+    IERCTrustHolding,
+    TrustKernelTypes
+} from "./generated/IERCTrustKernel.sol";
 import {TrustNativeTypes} from "./TrustNativeTypes.sol";
 import {TrustNativeDecision} from "./TrustNativeDecision.sol";
 import {TrustStorage} from "./TrustStorage.sol";
@@ -17,10 +22,11 @@ import {
     TrustInsufficientAllowance
 } from "./TrustErrors.sol";
 
-/// @notice Immutable, unaudited ERC-TRUST native reference candidate implementing kernel version 2.
-/// @dev No proxy, delegatecall, selfdestruct, public mint, or public burn surface exists. The kernel
+/// @notice Immutable, unaudited ERC-TRUST native reference candidate implementing kernel version 3.
+/// @dev No proxy, delegatecall, selfdestruct, public mint, or public burn surface exists; the supply
+///      changes only through the typed holding operations, and no holder burn is offered. The kernel
 ///      types and interfaces are consumed from the generated copy of the normative machine source.
-contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, IERCTrustNativeRoute {
+contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, IERCTrustNativeRoute, IERCTrustHolding {
     using TrustDependencyBinding for TrustNativeTypes.Binding;
 
     bytes4 internal constant ERC165_INTERFACE_ID = 0x01ffc9a7;
@@ -38,10 +44,14 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
     uint16 internal constant REASON_CURRENT_EFFECT = 11;
     uint16 internal constant REASON_FREEZE_DIRECTION = 12;
     uint16 internal constant REASON_NO_STATE_CHANGE = 13;
+    uint16 internal constant REASON_HOLDING_TARGET_ENCUMBERED = 14;
+    uint16 internal constant REASON_HOLDING_AMOUNT_UNAVAILABLE = 15;
     uint16 internal constant REASON_DEPENDENCY_UNAVAILABLE_AT_BIND = 205;
     uint8 internal constant REVERSAL_OPERATION_TAG = 0x80;
+    uint8 internal constant HOLDING_OPERATION_FLAG = 0x40;
     uint256 internal constant ACTION_CALLDATA_LENGTH = 644;
-    uint256 internal constant REVERSAL_CALLDATA_LENGTH = 388;
+    uint256 internal constant REVERSAL_CALLDATA_LENGTH = 420;
+    uint256 internal constant HOLDING_CALLDATA_LENGTH = 452;
     uint256 internal constant NATIVE_ACTION_MASK = 0x3f;
     uint256 internal constant NATIVE_REVERSAL_MASK = 0x07;
 
@@ -108,7 +118,8 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
             && (interfaceId == ERC165_INTERFACE_ID
                 || interfaceId == ERC7943_FUNGIBLE_INTERFACE_ID
                 || interfaceId == type(IERCTrustKernel).interfaceId
-                || interfaceId == type(IERCTrustNativeRoute).interfaceId);
+                || interfaceId == type(IERCTrustNativeRoute).interfaceId
+                || interfaceId == type(IERCTrustHolding).interfaceId);
     }
 
     function balanceOf(address account) external view returns (uint256) {
@@ -162,8 +173,11 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         return frozen > balance ? balance : frozen;
     }
 
+    /// @dev With nothing frozen and no custody backing, the amount is not compared with the balance:
+    ///      that check belongs to the base standard, as ERC-7943 leaves it.
     function canTransfer(address from, address to, uint256 amount) public view returns (bool) {
         if (!canSend(from) || !canReceive(to)) return false;
+        if (_frozen[from] == 0 && _custodyBacking[from] == 0) return true;
         return amount <= _ordinaryAvailable(from);
     }
 
@@ -352,6 +366,37 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
     }
 
     // ---------------------------------------------------------------------
+    // Typed holding operations
+    // ---------------------------------------------------------------------
+
+    function deriveHoldingOperationId(TrustKernelTypes.HoldingRequest calldata request)
+        external
+        view
+        returns (bytes32)
+    {
+        return _holdingHash(request, true);
+    }
+
+    function holdingReceiptHash(bytes32 operationId) external view returns (bytes32) {
+        return _holdingReceipts[operationId];
+    }
+
+    /// @notice ISSUE, REDEEM, or REKEY submitted by an issuer authority. A holding operation belongs to no
+    ///         case and writes only balances, the total supply, its identifier, its holding nonce, and its
+    ///         receipt hash; it changes no regulatory state.
+    function executeHoldingOperation(TrustKernelTypes.HoldingRequest calldata request)
+        external
+        nonReentrant
+        returns (bytes32 receiptHash)
+    {
+        _requireCalldataLength(HOLDING_CALLDATA_LENGTH);
+        uint256 moved = _validateAndAuthorizeHolding(request, msg.sender);
+        bytes32 evidence = _assessHoldingOrRevert(request, moved);
+        _usedHoldingNonces[request.authorityRef][request.authorityEpoch][request.nonce] = true;
+        return _applyHolding(request, moved, evidence);
+    }
+
+    // ---------------------------------------------------------------------
     // Governance and versioned dependency bindings
     // ---------------------------------------------------------------------
 
@@ -362,13 +407,25 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         bytes32 governanceAuthorizationId,
         uint256 governanceNonce
     ) external onlyGovernor {
-        _consumeGovernance(governanceAuthorizationId, governanceNonce);
-        if (account == address(0)) revert TrustZeroAddress();
-        TrustNativeTypes.Authority storage authorityConfig = _authorities[authorityRef];
-        authorityConfig.epoch += 1;
-        authorityConfig.account = account;
-        authorityConfig.active = active;
-        emit TrustAuthorityChanged(authorityRef, account, authorityConfig.epoch, active);
+        uint64 epoch = _updateAuthority(
+            _authorities, authorityRef, account, active, governanceAuthorizationId, governanceNonce
+        );
+        emit TrustAuthorityChanged(authorityRef, account, epoch, active);
+    }
+
+    /// @dev The register of issuer authorities is kept apart from the command authorities under the same
+    ///      rules: every change advances the epoch, so requests built under the previous epoch are stale.
+    function configureIssuerAuthority(
+        bytes32 authorityRef,
+        address account,
+        bool active,
+        bytes32 governanceAuthorizationId,
+        uint256 governanceNonce
+    ) external onlyGovernor {
+        uint64 epoch = _updateAuthority(
+            _issuerAuthorities, authorityRef, account, active, governanceAuthorizationId, governanceNonce
+        );
+        emit TrustIssuerAuthorityChanged(authorityRef, account, epoch, active);
     }
 
     /// @dev Every rebind of any kind advances the global dependency epoch by exactly one and
@@ -398,20 +455,16 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         view
         returns (bytes32 digest)
     {
-        if (request.domain != TrustKernelTypes.DOMAIN) revert TrustInvalidCommand(request.actionId, REASON_DOMAIN);
+        _requireDomain(request.actionId, request.domain);
         if (request.actionId == bytes32(0) || request.actionId != _actionHash(request, true)) {
             revert TrustInvalidCommand(request.actionId, REASON_IDENTIFIER);
         }
         if (_actions[request.actionId].lifecycle != TrustKernelTypes.Lifecycle.NONE) {
             revert TrustReplay(request.actionId);
         }
-        if (block.timestamp < request.validAfter || request.validBefore == 0 || block.timestamp > request.validBefore) {
-            revert TrustInvalidCommand(request.actionId, REASON_TIME);
-        }
-        _requireAuthority(request.actionId, request.authorityRef, request.authorityEpoch, caller);
-        if (request.dependencyRoot != _dependencyRoot || request.dependencyEpoch != _dependencyEpoch) {
-            revert TrustInvalidCommand(request.actionId, REASON_DEPENDENCY_BINDING);
-        }
+        _requireWindow(request.actionId, request.validAfter, request.validBefore);
+        _requireAuthority(_authorities, request.actionId, request.authorityRef, request.authorityEpoch, caller);
+        _requireDependencyPair(request.actionId, request.dependencyRoot, request.dependencyEpoch);
         _requireFreshNonce(request.authorityRef, request.authorityEpoch, request.nonce);
         _validateActionShape(request);
         digest = _actionHash(request, false);
@@ -422,24 +475,26 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         view
         returns (bytes32 digest)
     {
-        if (request.domain != TrustKernelTypes.DOMAIN) {
-            revert TrustInvalidCommand(request.reversalId, REASON_DOMAIN);
-        }
+        _requireDomain(request.reversalId, request.domain);
         if (request.reversalId == bytes32(0) || request.reversalId != _reversalHash(request, true)) {
             revert TrustInvalidCommand(request.reversalId, REASON_IDENTIFIER);
         }
         if (_receipts[request.reversalId].receiptKind != TrustKernelTypes.ReceiptKind.NONE) {
             revert TrustReplay(request.reversalId);
         }
-        if (block.timestamp < request.validAfter || request.validBefore == 0 || block.timestamp > request.validBefore) {
-            revert TrustInvalidCommand(request.reversalId, REASON_TIME);
-        }
-        _requireAuthority(request.reversalId, request.authorityRef, request.authorityEpoch, caller);
-        if (request.dependencyRoot != _dependencyRoot || request.dependencyEpoch != _dependencyEpoch) {
-            revert TrustInvalidCommand(request.reversalId, REASON_DEPENDENCY_BINDING);
-        }
+        _requireWindow(request.reversalId, request.validAfter, request.validBefore);
+        _requireAuthority(_authorities, request.reversalId, request.authorityRef, request.authorityEpoch, caller);
+        _requireDependencyPair(request.reversalId, request.dependencyRoot, request.dependencyEpoch);
         _requireFreshNonce(request.authorityRef, request.authorityEpoch, request.nonce);
-        if (request.provenanceCommitment == bytes32(0)) revert TrustInvalidCommand(request.reversalId, REASON_SHAPE);
+        // The common rule (reason 6): a provenance commitment, and a zero destination unless the reversal is
+        // a RELEASE. Reading the destination here also rejects dirty high bits before any external call.
+        address destination = request.destination;
+        if (
+            request.provenanceCommitment == bytes32(0)
+                || (destination != address(0) && request.reversal != TrustKernelTypes.ReversalKind.RELEASE)
+        ) {
+            revert TrustInvalidCommand(request.reversalId, REASON_SHAPE);
+        }
         TrustKernelTypes.ActionRecord storage original = _actions[request.actionId];
         if (_cases[original.caseId].phase == TrustKernelTypes.CasePhase.TERMINAL) {
             revert TrustTerminal(original.caseId);
@@ -451,14 +506,110 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
             revert TrustInvalidCommand(request.reversalId, REASON_REVERSAL_PAIRING);
         }
         _validateCurrentEffect(request.reversalId, request.actionId, request.reversal, original);
+        // The destination rule of a RELEASE, after the current effect (reason 6): a nonzero destination is
+        // neither the custodian nor the declared prior holder, and only an IDENTITY binding that judges
+        // holders can admit it.
+        if (destination != address(0)) {
+            TrustNativeTypes.CustodyRecord storage custody = _custody[original.caseId];
+            if (
+                destination == custody.custodian || destination == custody.declaredPriorHolder
+                    || !_bindings[TrustKernelTypes.BindingKind.IDENTITY].judgesHolders
+            ) {
+                revert TrustInvalidCommand(request.reversalId, REASON_SHAPE);
+            }
+        }
         digest = _reversalHash(request, false);
     }
 
-    function _requireAuthority(bytes32 commandId, bytes32 authorityRef, uint64 authorityEpoch, address caller)
+    /// @dev Typed holding validation, in order: domain, identifier, replay of the identifier, validity
+    ///      window, issuer authority epoch and account, dependency pair, holding nonce, the field and role
+    ///      rules (reason 6), and the state rules (reasons 14 and 15). Returns the amount the operation
+    ///      moves: the request amount for ISSUE and REDEEM, and the balance of the old wallet for REKEY.
+    function _validateAndAuthorizeHolding(TrustKernelTypes.HoldingRequest calldata request, address caller)
         internal
         view
+        returns (uint256 moved)
     {
-        TrustNativeTypes.Authority storage authority_ = _authorities[authorityRef];
+        bytes32 operationId = request.operationId;
+        _requireDomain(operationId, request.domain);
+        if (operationId == bytes32(0) || operationId != _holdingHash(request, true)) {
+            revert TrustInvalidCommand(operationId, REASON_IDENTIFIER);
+        }
+        if (_holdingReceipts[operationId] != bytes32(0)) revert TrustReplay(operationId);
+        _requireWindow(operationId, request.validAfter, request.validBefore);
+        _requireAuthority(_issuerAuthorities, operationId, request.authorityRef, request.authorityEpoch, caller);
+        _requireDependencyPair(operationId, request.dependencyRoot, request.dependencyEpoch);
+        if (_usedHoldingNonces[request.authorityRef][request.authorityEpoch][request.nonce]) {
+            revert TrustReplay(TrustNativeDecision.holdingNonceKey(
+                    request.authorityRef, request.authorityEpoch, request.nonce
+                ));
+        }
+
+        TrustKernelTypes.HoldingKind operation = request.operation;
+        address account = request.account;
+        address counterparty = request.counterparty;
+        uint256 amount = request.amount;
+        bool rekey = operation == TrustKernelTypes.HoldingKind.REKEY;
+        // Field and role rules (reason 6). Every custody record encumbers a nonzero amount, so an account
+        // is the custodian of an active custody record exactly when it carries custody backing.
+        if (
+            request.referenceCommitment == bytes32(0) || account == address(0) || amount == 0
+                || (rekey
+                        ? counterparty == address(0) || counterparty == account || account == address(this)
+                        || counterparty == address(this) || _custodyBacking[account] != 0
+                        || _custodyBacking[counterparty] != 0
+                        || !_bindings[TrustKernelTypes.BindingKind.IDENTITY].judgesHolders
+                        : counterparty != address(0))
+        ) {
+            revert TrustInvalidCommand(operationId, REASON_SHAPE);
+        }
+
+        // State rules. The old wallet's custody backing is already refused by the role rule above.
+        if (rekey ? _holdsRegulatoryState(account) || _holdsRegulatoryState(counterparty) : _restricted[account]) {
+            revert TrustInvalidCommand(operationId, REASON_HOLDING_TARGET_ENCUMBERED);
+        }
+        moved = rekey ? _balances[account] : amount;
+        if (operation == TrustKernelTypes.HoldingKind.ISSUE
+                ? amount > type(uint256).max - _totalSupply
+                : rekey ? moved < amount : amount > _ordinaryAvailable(account)) {
+            revert TrustInvalidCommand(operationId, REASON_HOLDING_AMOUNT_UNAVAILABLE);
+        }
+    }
+
+    /// @dev The regulatory state a REKEY refuses on either wallet: a restriction flag, a live FREEZE or
+    ///      RESTRICT head, or a nonzero frozen target.
+    function _holdsRegulatoryState(address account) internal view returns (bool) {
+        return _restricted[account] || _freezeHeads[account].actionId != bytes32(0)
+            || _restrictionHeads[account].actionId != bytes32(0) || _frozen[account] != 0;
+    }
+
+    // The checks below are shared by actions, reversals, and holding operations, which apply them in
+    // the same order; commandId is the identifier the failure reports.
+
+    function _requireDomain(bytes32 commandId, bytes32 domain) internal pure {
+        if (domain != TrustKernelTypes.DOMAIN) revert TrustInvalidCommand(commandId, REASON_DOMAIN);
+    }
+
+    function _requireWindow(bytes32 commandId, uint48 validAfter, uint48 validBefore) internal view {
+        if (block.timestamp < validAfter || validBefore == 0 || block.timestamp > validBefore) {
+            revert TrustInvalidCommand(commandId, REASON_TIME);
+        }
+    }
+
+    function _requireDependencyPair(bytes32 commandId, bytes32 root, uint64 epoch) internal view {
+        if (root != _dependencyRoot || epoch != _dependencyEpoch) {
+            revert TrustInvalidCommand(commandId, REASON_DEPENDENCY_BINDING);
+        }
+    }
+
+    function _requireAuthority(
+        mapping(bytes32 => TrustNativeTypes.Authority) storage register,
+        bytes32 commandId,
+        bytes32 authorityRef,
+        uint64 authorityEpoch,
+        address caller
+    ) internal view {
+        TrustNativeTypes.Authority storage authority_ = register[authorityRef];
         if (authority_.epoch != authorityEpoch) revert TrustInvalidCommand(commandId, REASON_AUTHORITY_EPOCH);
         if (!authority_.active || caller != authority_.account) revert TrustUnauthorized(caller, authorityRef);
     }
@@ -634,17 +785,67 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         returns (bytes32 evidence)
     {
         TrustKernelTypes.ActionRecord storage original = _actions[request.actionId];
+        bool release = request.reversal == TrustKernelTypes.ReversalKind.RELEASE;
+        // A RELEASE credits its effective destination: the request's destination when nonzero, otherwise
+        // the declared prior holder, which is the source of the referenced SEIZE.
         address destination =
-            request.reversal == TrustKernelTypes.ReversalKind.RELEASE ? original.source : original.subject;
+            release ? (request.destination == address(0) ? original.source : request.destination) : original.subject;
+        uint8 operation = REVERSAL_OPERATION_TAG | uint8(request.reversal);
         evidence = _assessBinding(
             request.reversalId,
             TrustKernelTypes.BindingKind.POLICY,
             digest,
-            REVERSAL_OPERATION_TAG | uint8(request.reversal),
+            operation,
             original.subject,
             destination,
             original.amount
         );
+        // RELEASE credits an account of the declared prior holder, so it consults IDENTITY about that
+        // account, as every action that credits an account does.
+        if (release) {
+            evidence = _chainEvidence(
+                evidence,
+                _assessBinding(
+                    request.reversalId,
+                    TrustKernelTypes.BindingKind.IDENTITY,
+                    digest,
+                    operation,
+                    original.subject,
+                    destination,
+                    original.amount
+                )
+            );
+        }
+    }
+
+    /// @dev ISSUE consults POLICY and then IDENTITY about the credited account, REKEY consults IDENTITY about
+    ///      the two wallets and the balance it moves, and REDEEM consults no binding. The operation code is
+    ///      0x40 | HoldingKind.
+    function _assessHoldingOrRevert(TrustKernelTypes.HoldingRequest calldata request, uint256 moved)
+        internal
+        view
+        returns (bytes32 evidence)
+    {
+        TrustKernelTypes.HoldingKind operation = request.operation;
+        if (operation == TrustKernelTypes.HoldingKind.REDEEM) return bytes32(0);
+        bytes32 operationId = request.operationId;
+        bytes32 digest = _holdingHash(request, false);
+        uint8 code = HOLDING_OPERATION_FLAG | uint8(operation);
+        address account = request.account;
+        if (operation == TrustKernelTypes.HoldingKind.ISSUE) {
+            evidence =
+                _assessBinding(operationId, TrustKernelTypes.BindingKind.POLICY, digest, code, account, account, moved);
+            evidence = _chainEvidence(
+                evidence,
+                _assessBinding(
+                    operationId, TrustKernelTypes.BindingKind.IDENTITY, digest, code, account, account, moved
+                )
+            );
+        } else {
+            evidence = _assessBinding(
+                operationId, TrustKernelTypes.BindingKind.IDENTITY, digest, code, account, request.counterparty, moved
+            );
+        }
     }
 
     function _assessBinding(
@@ -714,7 +915,8 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
             provenanceCommitment: request.provenanceCommitment,
             authorityRef: request.authorityRef,
             assessmentEvidence: evidence,
-            reversal: uint8(request.reversal)
+            reversal: uint8(request.reversal),
+            destination: request.destination
         });
     }
 
@@ -805,15 +1007,19 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         TrustKernelTypes.ActionRecord storage original = _actions[pending.actionId];
         if (original.lifecycle != TrustKernelTypes.Lifecycle.APPLIED) revert TrustReplay(reversalId);
         TrustKernelTypes.CaseRecord storage caseState = _cases[original.caseId];
-        bytes32 preState = _observation(original.subject, original.source, original.destination, original.caseId);
-        address source;
-        address destination;
+        TrustNativeTypes.CustodyRecord storage custody = _custody[original.caseId];
+        // The receipt's source and destination, which the observation also names: the custodian and the
+        // effective destination for RELEASE, and the subject for UNFREEZE and UNRESTRICT.
+        bool release = pending.reversal == uint8(TrustKernelTypes.ReversalKind.RELEASE);
+        address source = release ? custody.custodian : original.subject;
+        address destination = release
+            ? (pending.destination == address(0) ? custody.declaredPriorHolder : pending.destination)
+            : original.subject;
+        bytes32 preState = _observation(original.subject, source, destination, original.caseId);
 
         if (pending.reversal == uint8(TrustKernelTypes.ReversalKind.UNFREEZE)) {
             bytes32 parent = _popEffect(_effects[pending.actionId], _freezeHeads[original.subject]);
             _frozen[original.subject] = original.priorAmount;
-            source = original.subject;
-            destination = original.subject;
             emit Frozen(original.subject, original.priorAmount);
             if (parent != bytes32(0)) {
                 caseState.headActionId = parent;
@@ -823,16 +1029,11 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         } else if (pending.reversal == uint8(TrustKernelTypes.ReversalKind.UNRESTRICT)) {
             _popEffect(_effects[pending.actionId], _restrictionHeads[original.subject]);
             _restricted[original.subject] = original.priorFlag;
-            source = original.subject;
-            destination = original.subject;
             _closeCase(caseState);
         } else {
-            TrustNativeTypes.CustodyRecord storage custody = _custody[original.caseId];
             _custodyBacking[custody.custodian] -= original.amount;
             custody.active = false;
             custody.encumberedAmount = 0;
-            source = custody.custodian;
-            destination = custody.declaredPriorHolder;
             _move(source, destination, original.amount);
             emit ForcedTransfer(source, destination, original.amount);
             _closeCase(caseState);
@@ -840,7 +1041,7 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         caseState.generation += 1;
 
         original.lifecycle = TrustKernelTypes.Lifecycle.REVERSED;
-        bytes32 postState = _observation(original.subject, original.source, original.destination, original.caseId);
+        bytes32 postState = _observation(original.subject, source, destination, original.caseId);
         receiptHash = _storeReceipt(
             TrustKernelTypes.Receipt({
                 receiptKind: TrustKernelTypes.ReceiptKind.REVERSAL,
@@ -878,6 +1079,87 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         }
         record.receiptHash = receiptHash;
         _receipts[record.commandId] = record;
+    }
+
+    /// @dev Applies a validated and assessed holding operation, stores its receipt hash under the operation
+    ///      identifier, and emits HoldingOperationApplied as the final log. The balances of a zero
+    ///      counterparty read as zero: no path credits the zero address (the constructor, `_move`, and
+    ///      ISSUE all refuse it), so its balance is never written.
+    function _applyHolding(TrustKernelTypes.HoldingRequest calldata request, uint256 moved, bytes32 evidence)
+        internal
+        returns (bytes32 receiptHash)
+    {
+        TrustKernelTypes.HoldingKind operation = request.operation;
+        address account = request.account;
+        address counterparty = request.counterparty;
+        TrustKernelTypes.HoldingReceipt memory record = TrustKernelTypes.HoldingReceipt({
+            operationId: request.operationId,
+            operation: operation,
+            account: account,
+            counterparty: counterparty,
+            amount: moved,
+            referenceCommitment: request.referenceCommitment,
+            authorityRef: request.authorityRef,
+            // The root the operation was validated against, which equals the request's root.
+            dependencyRoot: _dependencyRoot,
+            assessmentEvidence: evidence,
+            stateCommitment: bytes32(0),
+            accountBalanceBefore: _balances[account],
+            accountBalanceAfter: 0,
+            counterpartyBalanceBefore: _balances[counterparty],
+            counterpartyBalanceAfter: 0,
+            totalSupplyBefore: _totalSupply,
+            totalSupplyAfter: 0,
+            receiptHash: bytes32(0)
+        });
+
+        if (operation == TrustKernelTypes.HoldingKind.ISSUE) {
+            _totalSupply += moved;
+            _balances[account] += moved;
+            emit Transfer(address(0), account, moved);
+        } else if (operation == TrustKernelTypes.HoldingKind.REDEEM) {
+            _balances[account] -= moved;
+            _totalSupply -= moved;
+            emit Transfer(account, address(0), moved);
+        } else {
+            _move(account, counterparty, moved);
+            emit ForcedTransfer(account, counterparty, moved);
+        }
+
+        record.accountBalanceAfter = _balances[account];
+        record.counterpartyBalanceAfter = _balances[counterparty];
+        record.totalSupplyAfter = _totalSupply;
+        receiptHash = _holdingReceiptOf(record);
+        _holdingReceipts[record.operationId] = receiptHash;
+        // HoldingOperationApplied carries the receipt fields in declared order: the first three as topics
+        // and fields 3 to 16, consecutive words of the memory receipt, as its data.
+        bytes32 topic = HoldingOperationApplied.selector;
+        assembly ("memory-safe") {
+            log4(add(record, 0x60), 0x1c0, topic, mload(record), mload(add(record, 0x20)), mload(add(record, 0x40)))
+        }
+    }
+
+    /// @dev hashes.stateCommitment and hashes.holdingReceiptHash. The memory receipt holds its fields as
+    ///      consecutive words in declared order: the first ten are the receipt preimage after the domain
+    ///      and the holding receipt tag, and fields 10 to 15 are the state commitment inputs after the
+    ///      domain. Writes stateCommitment and receiptHash into the record.
+    function _holdingReceiptOf(TrustKernelTypes.HoldingReceipt memory record)
+        internal
+        pure
+        returns (bytes32 receiptHash)
+    {
+        bytes32 domain = TrustKernelTypes.DOMAIN;
+        bytes32 tag = TrustKernelTypes.HOLDING_RECEIPT_TAG;
+        assembly ("memory-safe") {
+            let ptr := mload(0x40)
+            mstore(ptr, domain)
+            mcopy(add(ptr, 0x20), add(record, 0x140), 0xc0)
+            mstore(add(record, 0x120), keccak256(ptr, 0xe0))
+            mstore(add(ptr, 0x20), tag)
+            mcopy(add(ptr, 0x40), record, 0x140)
+            receiptHash := keccak256(ptr, 0x180)
+        }
+        record.receiptHash = receiptHash;
     }
 
     function _openOverlay(
@@ -921,14 +1203,16 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         return frozen >= ownPhysical ? 0 : ownPhysical - frozen;
     }
 
+    /// @dev The credit is checked arithmetic: the supply is no longer fixed, so the bound on a balance is the
+    ///      issuance limit of the total supply rather than a constant.
     function _move(address from, address to, uint256 amount) internal {
         if (from == address(0) || to == address(0)) revert TrustZeroAddress();
         uint256 balance = _balances[from];
         if (balance < amount) revert TrustInsufficientBalance(from, balance, amount);
         unchecked {
             _balances[from] = balance - amount;
-            _balances[to] += amount;
         }
+        _balances[to] += amount;
         emit Transfer(from, to, amount);
     }
 
@@ -999,9 +1283,31 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
             mstore(ptr, domain)
             mstore(add(ptr, 0x20), address())
             mstore(add(ptr, 0x40), chainid())
-            calldatacopy(add(ptr, 0x60), request, 0x180)
+            calldatacopy(add(ptr, 0x60), request, 0x1a0)
             if clearId { mstore(add(ptr, 0x80), 0) }
-            result := keccak256(ptr, 0x1e0)
+            result := keccak256(ptr, 0x200)
+        }
+    }
+
+    /// @dev hashes.operationId (clearId) and hashes.holdingHash over the raw calldata words after the
+    ///      domain, the holding operation tag, the endpoint, and the chain id. The tag keeps a holding
+    ///      identifier apart from every command identifier.
+    function _holdingHash(TrustKernelTypes.HoldingRequest calldata request, bool clearId)
+        internal
+        view
+        returns (bytes32 result)
+    {
+        bytes32 domain = TrustKernelTypes.DOMAIN;
+        bytes32 tag = TrustKernelTypes.HOLDING_OPERATION_TAG;
+        assembly ("memory-safe") {
+            let ptr := mload(0x40)
+            mstore(ptr, domain)
+            mstore(add(ptr, 0x20), tag)
+            mstore(add(ptr, 0x40), address())
+            mstore(add(ptr, 0x60), chainid())
+            calldatacopy(add(ptr, 0x80), request, 0x1c0)
+            if clearId { mstore(add(ptr, 0xa0), 0) }
+            result := keccak256(ptr, 0x240)
         }
     }
 
@@ -1151,6 +1457,25 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         _usedGovernanceIds[key] = true;
     }
 
+    /// @dev Registers `account` for `authorityRef` in `register` (the command authorities or the issuer
+    ///      authorities) after consuming the governance authorization, and returns the advanced epoch.
+    function _updateAuthority(
+        mapping(bytes32 => TrustNativeTypes.Authority) storage register,
+        bytes32 authorityRef,
+        address account,
+        bool active,
+        bytes32 governanceAuthorizationId,
+        uint256 governanceNonce
+    ) internal returns (uint64 epoch) {
+        _consumeGovernance(governanceAuthorizationId, governanceNonce);
+        if (account == address(0)) revert TrustZeroAddress();
+        TrustNativeTypes.Authority storage entry = register[authorityRef];
+        epoch = entry.epoch + 1;
+        entry.epoch = epoch;
+        entry.account = account;
+        entry.active = active;
+    }
+
     function _bind(
         TrustKernelTypes.BindingKind kind,
         address dependency,
@@ -1159,20 +1484,27 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         bytes32 commandId
     ) internal {
         if (dependency == address(0)) revert TrustZeroAddress();
-        (bool ok, bytes32 config) = TrustDependencyBinding.readConfiguration(dependency);
+        // The code identifier is read first, as in every consultation, so the configuration call finds the
+        // dependency's address warm (EIP-2929).
         bytes32 code = TrustDependencyBinding.codeId(dependency);
+        (bool ok, bytes32 config) = TrustDependencyBinding.readConfiguration(dependency);
         if (!ok || code == bytes32(0)) {
             revert TrustOperationalFailure(
                 commandId, REASON_DEPENDENCY_UNAVAILABLE_AT_BIND, bytes32(uint256(uint160(dependency)))
             );
         }
+        // Only an IDENTITY dependency can judge holders, and it declares so itself; the declaration is read
+        // once, here, and becomes part of the binding hash and so of the dependency root.
+        bool judgesHolders =
+            kind == TrustKernelTypes.BindingKind.IDENTITY && TrustDependencyBinding.readHolderJudgment(dependency);
         _bindings[kind] = TrustNativeTypes.Binding({
             dependency: dependency,
+            judgesHolders: judgesHolders,
             codeId: code,
             configurationDigest: config,
             schema: schema,
             epoch: epoch,
-            bindingHash: TrustDependencyBinding.compute(kind, dependency, code, config, schema, epoch)
+            bindingHash: TrustDependencyBinding.compute(kind, dependency, code, config, schema, judgesHolders, epoch)
         });
     }
 

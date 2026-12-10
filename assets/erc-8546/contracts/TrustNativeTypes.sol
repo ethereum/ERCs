@@ -12,8 +12,11 @@ library TrustNativeTypes {
     }
 
     /// @dev Per-kind dependency binding of the native profile; bindingHash follows hashes.bindingHash.
+    ///      judgesHolders is read once, when an IDENTITY dependency is bound, and is false for every
+    ///      other kind.
     struct Binding {
         address dependency;
+        bool judgesHolders;
         bytes32 codeId;
         bytes32 configurationDigest;
         bytes32 schema;
@@ -59,13 +62,15 @@ library TrustNativeTypes {
         bytes32 entitlementCommitment;
     }
 
-    /// @dev Validated reversal awaiting its exact-use ERC-7943 route application.
+    /// @dev Validated reversal awaiting its application. destination is the request's destination,
+    ///      zero unless a RELEASE names another account of the declared prior holder.
     struct PendingReversal {
         bytes32 actionId;
         bytes32 provenanceCommitment;
         bytes32 authorityRef;
         bytes32 assessmentEvidence;
         uint8 reversal;
+        address destination;
     }
 
     /// @dev Same-transaction exact-use ticket for the sensitive ERC-7943 selectors.

@@ -3,11 +3,22 @@ pragma solidity 0.8.36;
 
 import {TrustKernelTypes} from "./generated/IERCTrustKernel.sol";
 
-/// @notice Pure kernel-version-2 helpers of the native profile.
+/// @notice Pure kernel-version-3 helpers of the native profile.
 library TrustNativeDecision {
     /// @dev hashes.nonceKey.
     function nonceKey(bytes32 authorityRef, uint64 authorityEpoch, uint256 nonce) internal pure returns (bytes32) {
         return keccak256(abi.encode(TrustKernelTypes.DOMAIN, authorityRef, authorityEpoch, nonce));
+    }
+
+    /// @dev hashes.holdingNonceKey: the holding nonce of the issuer register, kept apart from command nonces.
+    function holdingNonceKey(bytes32 authorityRef, uint64 authorityEpoch, uint256 nonce)
+        internal
+        pure
+        returns (bytes32)
+    {
+        return keccak256(
+            abi.encode(TrustKernelTypes.DOMAIN, TrustKernelTypes.HOLDING_NONCE_TAG, authorityRef, authorityEpoch, nonce)
+        );
     }
 
     /// @dev hashes.dependencyRoot: ordered by BindingKind and tagged.

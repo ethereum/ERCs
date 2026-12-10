@@ -9,3 +9,8 @@ error TrustUnsupported(bytes4 selector);
 error TrustZeroAddress();
 error TrustInsufficientBalance(address account, uint256 balance, uint256 required);
 error TrustInsufficientAllowance(address owner, address spender, uint256 allowance, uint256 required);
+/// @dev A dependency call could not be given its documented gas because the transaction carried too
+///      little. It is never reported as a dependency fault; the caller can retry with more gas.
+///      `gasRequired` is the gas the endpoint needs left at the call (CONSULTATION_GAS_FLOOR), not the
+///      gas the whole transaction needs, which also pays for the work before the call.
+error TrustConsultationGasShortfall(uint256 gasRequired);
