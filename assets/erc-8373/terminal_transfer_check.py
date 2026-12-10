@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Reproduces pq-key-binding-v1.terminal-transfer-vectors.json. Standard library only.
 
-The terminal steps (1, 6, 7) of Successor admission under terminality for a binding after a verified transfer, with
+The terminal steps (2, 6, 7) of Successor admission under terminality for a binding after a verified transfer, with
 "Transfers of the identity and terminal-record authority":
   - authority, judged at the record's position: verified -> in the terminal history; refuted -> not in it, affects
-    nothing; unverifiable -> history not established, refuse with `unverifiable` (step 1), state unchanged.
+    nothing; unverifiable -> history not established, refuse with `unverifiable` (step 2), state unchanged.
     {entitled_if: before_transfer} resolves by the record's position against the transfer; a record not anchored on
     the registry's chain (another chainId, or no position) is not a terminal record and is refuted;
   - a record applies to the binding by anchor time, ties included (block numbers stand in for anchor times);
