@@ -120,9 +120,6 @@ interface IClearSigningRegistry {
     /// @notice Thrown when a MirrorList id was never published via 'publishMirrorLists'.
     error UnknownMirrorList(bytes32 mirrorListId);
 
-    /// @notice The version of this registry deployment.
-    function version() external view returns (string memory);
-
     /// @notice Write the caller's registration records, each for one or more contexts.
     ///         Each attester has at most one record per context. Writing a record replaces the previous one
     ///         at that context as a whole, including every descriptor release it held.
