@@ -1,0 +1,1469 @@
+{
+ "description": "Successor paths: succession (a) for a new owner's binding, F5 (a fleet recovery commits to a PQ key different from the incident binding's) and finality of decision-bearing anchors. Succession: a binding statement with `succession_transfer` is admitted on the succession path, judged only against it: it names the current tip, the verified, final registry transfer at `succession_transfer` makes its classical key the owner after the tip's anchor and at or before its own position, no later transfer away precedes it, its PQ possession verifies, and terminal steps (6) and (7) still apply; nothing is required from the predecessor's PQ key. Positions are [block, transactionIndex, logIndex] on the registry's chain; times mirror ethereum/ERCs#2338 custody cases 8 and 11. successor_paths_check.py reproduces every section; standard library only.",
+ "succession_cases": [
+  {
+   "name": "#2338 case 8 under (a): buyer succession in the sale's block, buyer-key companion after",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": [
+     3000,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   },
+   "note": "the transfer precedes the buyer's anchor within block 3000; no signature from the seller's PQ key is required",
+   "artifact": {
+    "anchor_time": 3200,
+    "pq_companion_key": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e"
+   },
+   "expected_artifact": {
+    "in_force": "buyer-succession",
+    "companion": "valid"
+   }
+  },
+  {
+   "name": "#2338 case 11 under (a): buyer succession, companion under the SELLER's PQ key",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": [
+     3000,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   },
+   "note": "the seller's PQ key does not carry over: the in-force binding is the buyer's",
+   "artifact": {
+    "anchor_time": 3200,
+    "pq_companion_key": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "expected_artifact": {
+    "in_force": "buyer-succession",
+    "companion": "refuted"
+   }
+  },
+  {
+   "name": "standalone buyer genesis (no predecessor) while the seller's chain has a tip",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-genesis",
+    "predecessor": null,
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": [
+     3000,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "the buyer must link to the predecessor tip (step 3); a fresh genesis would start a chain that avoids the terminal history"
+  },
+  {
+   "name": "buyer names a predecessor that is not the tip",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-older",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": [
+     3000,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "step 3"
+  },
+  {
+   "name": "succession transfer to someone else (the escrow), buyer claims it",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": [
+     2000,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "the transfer named must make b's classical key the owner"
+  },
+  {
+   "name": "succession transfer anchored after b",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": [
+     2999,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": [
+     3000,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "entitlement must hold at b's position"
+  },
+  {
+   "name": "buyer sold on before binding: a later transfer away precedes b",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      5
+     ],
+     "from": "0xb0e70000000000000000000000000000000000b1",
+     "to": "0x0dd0000000000000000000000000000000000d01",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": [
+     3000,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "b's classical key is not the owner at b's position"
+  },
+  {
+   "name": "succession transfer not yet final",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "unverifiable"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": [
+     3000,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "unverifiable"
+   },
+   "note": "reason position_not_final"
+  },
+  {
+   "name": "succession transfer evidence fails",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "refuted"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": [
+     3000,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "a forged transfer log"
+  },
+  {
+   "name": "succession transfer before the tip's anchor",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      900,
+      0,
+      0
+     ],
+     "from": "0x0dd0000000000000000000000000000000000d01",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": [
+     900,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "a transfer that precedes the tip is not the ownership change the succession follows"
+  },
+  {
+   "name": "buyer without proof of possession of its PQ key",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "refuted",
+    "continuity_signature": null,
+    "succession_transfer": [
+     3000,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "step 5"
+  },
+  {
+   "name": "terminal_owner applies at t_b: succession does not bypass it",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": [
+     3000,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": true,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "step 6(a)"
+  },
+  {
+   "name": "unlifted terminal_incident, succession only: refused",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": [
+     3000,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": true
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "the recovery path (7) is required; succession does not lift"
+  },
+  {
+   "name": "unlifted terminal_incident, fleet recovery committing to the buyer's keys",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": [
+     3000,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": true
+   },
+   "recovery": {
+    "valid": true,
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e"
+   },
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   },
+   "note": "step 7 with b's keys"
+  },
+  {
+   "name": "unlifted terminal_incident, recovery to the buyer's keys, but the succession transfer is to the escrow",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": [
+     2000,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": true
+   },
+   "recovery": {
+    "valid": true,
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e"
+   },
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "7(j): a recovery does not stand in for ownership entitlement"
+  },
+  {
+   "name": "no incident, a recovery presented with the succession",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": [
+     3000,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": {
+    "valid": true,
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e"
+   },
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "8(a)"
+  },
+  {
+   "name": "ordinary rotation by the seller after the sale (no succession member), seller continuity signature",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "seller-rotation",
+    "predecessor": "seller-genesis",
+    "pos": [
+     2500,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+    "possession": "verified",
+    "continuity_signature": "predecessor_pq",
+    "succession_transfer": null
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   },
+   "note": "CONTROL, recorded as current behaviour, not endorsed: the rotation path does not read transfers; see the OPEN marker on rotation after a transfer"
+  },
+  {
+   "name": "ordinary rotation without continuity signature",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": null
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "8(b)"
+  }
+ ],
+ "recovery_distinct_key_cases": [
+  {
+   "name": "F5: fleet recovery to a new PQ key",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "recovered",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": null
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": true
+   },
+   "recovery": {
+    "valid": true,
+    "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de"
+   },
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   },
+   "note": "7(i)"
+  },
+  {
+   "name": "F5: fleet recovery reusing the incident binding's PQ key",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "recovered",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": null
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": true
+   },
+   "recovery": {
+    "valid": true,
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "7(i): the replacement PQ key MUST differ from the predecessor's"
+  },
+  {
+   "name": "F5 with succession: buyer recovers to the seller's PQ key",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": [
+     3000,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": true
+   },
+   "recovery": {
+    "valid": true,
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "7(i) applies on every path into a recovery"
+  }
+ ],
+ "anchor_finality_cases": [
+  {
+   "name": "all decision-bearing anchors final",
+   "anchors": {
+    "artifact": true,
+    "bindings_at_or_before": [
+     true
+    ],
+    "revocations_at_or_before": [],
+    "after_artifact": []
+   },
+   "expected": {
+    "evidence": "base"
+   },
+   "note": "control: the base decision stands"
+  },
+  {
+   "name": "artifact anchor not final",
+   "anchors": {
+    "artifact": false,
+    "bindings_at_or_before": [
+     true
+    ],
+    "revocations_at_or_before": [],
+    "after_artifact": []
+   },
+   "expected": {
+    "evidence": "unverifiable",
+    "reason": "anchor_not_final"
+   },
+   "note": "cutoff and holder date compare against it"
+  },
+  {
+   "name": "in-force binding anchor not final",
+   "anchors": {
+    "artifact": true,
+    "bindings_at_or_before": [
+     false
+    ],
+    "revocations_at_or_before": [],
+    "after_artifact": []
+   },
+   "expected": {
+    "evidence": "unverifiable",
+    "reason": "anchor_not_final"
+   },
+   "note": "B is not established"
+  },
+  {
+   "name": "earlier binding anchor not final",
+   "anchors": {
+    "artifact": true,
+    "bindings_at_or_before": [
+     false,
+     true
+    ],
+    "revocations_at_or_before": [],
+    "after_artifact": []
+   },
+   "expected": {
+    "evidence": "unverifiable",
+    "reason": "anchor_not_final"
+   },
+   "note": "the chain resolved at the artifact reads it, holder dates included"
+  },
+  {
+   "name": "revocation before the artifact not final",
+   "anchors": {
+    "artifact": true,
+    "bindings_at_or_before": [
+     true
+    ],
+    "revocations_at_or_before": [
+     false
+    ],
+    "after_artifact": []
+   },
+   "expected": {
+    "evidence": "unverifiable",
+    "reason": "anchor_not_final"
+   },
+   "note": "R is not established"
+  },
+  {
+   "name": "statement anchored after the artifact not final",
+   "anchors": {
+    "artifact": true,
+    "bindings_at_or_before": [
+     true
+    ],
+    "revocations_at_or_before": [],
+    "after_artifact": [
+     false
+    ]
+   },
+   "expected": {
+    "evidence": "base"
+   },
+   "note": "not decision-bearing for this artifact"
+  }
+ ]
+}

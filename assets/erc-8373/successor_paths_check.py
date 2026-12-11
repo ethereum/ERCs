@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Reproduces pq-key-binding-v1.successor-paths-vectors.json: succession of ownership (option (a)), F5 (a fleet recovery
+commits to a PQ key different from the incident binding's) and finality of decision-bearing anchors. Standard library only.
+
+Successor admission, the steps these cases exercise:
+  3  b names the current tip and is anchored after it, else refuted;
+  5  b's own PQ possession, else its evidence;
+  6  a terminal_owner applying at t_b -> refuted;
+  7  an unlifted terminal_incident -> a valid fleet recovery committing to b's keys (else refuted), whose pq_pubkey
+     differs from the predecessor's (7)(i), and, for a succession statement, the succession conditions (7)(j);
+  8  otherwise no recovery presented (else refuted), and (b): a succession statement meets the succession conditions,
+     any other statement carries the predecessor-key continuity signature.
+Succession conditions: the transfer at `succession_transfer` exists on the registry's chain and its evidence is verified
+(else that evidence: refuted, or unverifiable while not final); it is to b's classical key; it is after the tip's anchor
+and before b's position; no later transfer away from b's key precedes b. Nothing is required from the predecessor's PQ key.
+
+usage: python3 successor_paths_check.py [vectors.json] [--mutants]
+"""
+import json, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def succession(c, m):
+    b, tip = c["binding"], c["tip"]
+    if m.get("seller_signature_required") and b.get("continuity_signature") != "predecessor_pq":
+        return ("refuse", "refuted")
+    t = next((x for x in c["transfers"] if x["pos"] == b["succession_transfer"]), None)
+    if t is None:
+        return ("refuse", "refuted")
+    if t["evidence"] != "verified" and not m.get("transfer_evidence_trusted"):
+        return ("refuse", t["evidence"])
+    if t["to"].lower() != b["secp256k1_pubkey"].lower() and not m.get("recipient_ignored"):
+        return ("refuse", "refuted")
+    if not (tip["pos"] < t["pos"] < b["pos"]) and not m.get("transfer_order_ignored"):
+        return ("refuse", "refuted")
+    if not m.get("later_transfer_ignored") and any(
+            t["pos"] < x["pos"] < b["pos"] and x["from"].lower() == b["secp256k1_pubkey"].lower() for x in c["transfers"]):
+        return ("refuse", "refuted")
+    return None
+
+
+def admit(c, **m):
+    b, tip, term, rec = c["binding"], c["tip"], c["terminal"], c["recovery"]
+    if not m.get("standalone_genesis") or b["predecessor"] is not None:
+        if b["predecessor"] != tip["id"] or not b["pos"] > tip["pos"]:
+            return ("refuse", "refuted")
+    if b["possession"] != "verified":
+        return ("refuse", b["possession"])
+    if term["terminal_owner"] and not m.get("succession_bypasses_terminal") or \
+       term["terminal_owner"] and m.get("succession_bypasses_terminal") and not b.get("succession_transfer"):
+        return ("refuse", "refuted")
+    if term["unlifted_incident"] and not (m.get("succession_bypasses_terminal") and b.get("succession_transfer")):
+        if not rec or not rec["valid"] or rec["pq_pubkey"] != b["pq_pubkey"]:
+            return ("refuse", "refuted")
+        if rec["pq_pubkey"] == tip["pq_pubkey"] and not m.get("key_reuse_allowed"):
+            return ("refuse", "refuted")
+        if b.get("succession_transfer") and not m.get("recovery_skips_succession"):
+            return succession(c, m) or ("admit", "verified")
+        return ("admit", "verified")
+    if rec:
+        return ("refuse", "refuted")
+    if b.get("succession_transfer"):
+        return succession(c, m) or ("admit", "verified")
+    return ("admit", "verified") if b.get("continuity_signature") == "predecessor_pq" else ("refuse", "refuted")
+
+
+def artifact(c, got, **m):
+    in_force = c["binding"]["id"] if got[0] == "admit" else c["tip"]["id"]
+    key = c["binding"]["pq_pubkey"] if got[0] == "admit" else c["tip"]["pq_pubkey"]
+    if m.get("seller_key_carries"):
+        ok = c["artifact"]["pq_companion_key"] in (key, c["tip"]["pq_pubkey"])
+    else:
+        ok = c["artifact"]["pq_companion_key"] == key
+    return {"in_force": in_force, "companion": "valid" if ok else "refuted"}
+
+
+def finality(c, final_ignored=False, after_counts=False):
+    a = c["anchors"]
+    used = [a["artifact"]] + a["bindings_at_or_before"] + a["revocations_at_or_before"] + (a["after_artifact"] if after_counts else [])
+    if not final_ignored and not all(used):
+        return {"evidence": "unverifiable", "reason": "anchor_not_final"}
+    return {"evidence": "base"}
+
+
+def run(path, quiet=False, **m):
+    fx = json.load(open(path))
+    fin_m = {k: m[k] for k in ("final_ignored", "after_counts") if k in m}
+    adm_m = {k: v for k, v in m.items() if k not in fin_m and k != "seller_key_carries"}
+    fails = n = 0
+    for sec in ("succession_cases", "recovery_distinct_key_cases"):
+        for c in fx[sec]:
+            got = admit(c, **adm_m)
+            ok = got == (c["expected"]["decision"], c["expected"]["evidence"])
+            if "artifact" in c:
+                a = artifact(c, got, **({"seller_key_carries": True} if m.get("seller_key_carries") else {}))
+                ok = ok and a == c["expected_artifact"]
+                got = got + (a["companion"],)
+            n += 1; fails += not ok
+            if not quiet:
+                print(f"{'OK ' if ok else 'BAD'} {c['name']:<108} {' '.join(got)}")
+    for c in fx["anchor_finality_cases"]:
+        got = finality(c, **fin_m)
+        ok = got == c["expected"]
+        n += 1; fails += not ok
+        if not quiet:
+            print(f"{'OK ' if ok else 'BAD'} {c['name']:<108} {json.dumps(got)}")
+    if not quiet:
+        print(f"{n - fails}/{n} cases reproduced")
+    return fails
+
+
+MUTANTS = (
+    ("succession requires the seller's PQ continuity signature", {"seller_signature_required": True}),
+    ("a standalone buyer genesis is accepted (option (b))", {"standalone_genesis": True}),
+    ("the transfer's recipient is not compared with b's classical key", {"recipient_ignored": True}),
+    ("the transfer's order against the tip and b is not checked", {"transfer_order_ignored": True}),
+    ("a later transfer away before b is ignored", {"later_transfer_ignored": True}),
+    ("a transfer that is not final, or forged, is taken as verified", {"transfer_evidence_trusted": True}),
+    ("succession bypasses terminal records", {"succession_bypasses_terminal": True}),
+    ("a recovery skips the succession conditions", {"recovery_skips_succession": True}),
+    ("a fleet recovery may reuse the incident binding's PQ key (F5)", {"key_reuse_allowed": True}),
+    ("the seller's PQ key still validates companions after the sale", {"seller_key_carries": True}),
+    ("anchor finality not required", {"final_ignored": True}),
+    ("anchors after the artifact are treated as decision-bearing", {"after_counts": True}),
+)
+
+if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    path = args[0] if args else os.path.join(HERE, "pq-key-binding-v1.successor-paths-vectors.json")
+    rc = 1 if run(path) else 0
+    if "--mutants" in sys.argv:
+        for name, mm in MUTANTS:
+            killed = run(path, quiet=True, **mm) > 0
+            print(f"mutant {'killed' if killed else 'SURVIVED'}: {name}")
+            rc |= 0 if killed else 1
+    sys.exit(rc)
