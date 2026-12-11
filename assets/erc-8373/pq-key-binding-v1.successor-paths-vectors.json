@@ -1,5 +1,5 @@
 {
- "description": "Successor paths: succession (a) for a new owner's binding, F5 (a fleet recovery commits to a PQ key different from the incident binding's) and finality of decision-bearing anchors. Succession: a binding statement with `succession_transfer` is admitted on the succession path, judged only against it: it names the current tip, the verified, final registry transfer at `succession_transfer` makes its classical key the owner after the tip's anchor and at or before its own position, no later transfer away precedes it, its PQ possession verifies, and terminal steps (6) and (7) still apply; nothing is required from the predecessor's PQ key. Positions are [block, transactionIndex, logIndex] on the registry's chain; times mirror ethereum/ERCs#2338 custody cases 8 and 11. successor_paths_check.py reproduces every section; standard library only.",
+ "description": "Successor paths: succession (a) for a new owner's binding, F5 (a fleet recovery commits to a PQ key different from the incident binding's) and finality of decision-bearing anchors. Succession: a binding statement with `succession_transfer` is admitted on the succession path, judged only against it: it names the current tip, the verified, final registry transfer at `succession_transfer` makes its classical key the owner after the tip's anchor and at or before its own position, no later transfer away precedes it, its PQ possession verifies, and terminal steps (6) and (7) still apply; nothing is required from the predecessor's PQ key. Rotation after a transfer (8)(c): a rotation counts only if its classical key owns the identity at its position; an established non-owner's rotation is refuted and leaves the tip unchanged; unestablished ownership is unverifiable and holds the identity (rotation_resolution_cases). Positions are [block, transactionIndex, logIndex] on the registry's chain; times mirror ethereum/ERCs#2338 custody cases 8 and 11. successor_paths_check.py reproduces every section; standard library only.",
  "succession_cases": [
   {
    "name": "#2338 case 8 under (a): buyer succession in the sale's block, buyer-key companion after",
@@ -63,6 +63,8 @@
     "evidence": "verified"
    },
    "note": "the transfer precedes the buyer's anchor within block 3000; no signature from the seller's PQ key is required",
+   "transfers_complete": true,
+   "registry": true,
    "artifact": {
     "anchor_time": 3200,
     "pq_companion_key": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e"
@@ -134,6 +136,8 @@
     "evidence": "verified"
    },
    "note": "the seller's PQ key does not carry over: the in-force binding is the buyer's",
+   "transfers_complete": true,
+   "registry": true,
    "artifact": {
     "anchor_time": 3200,
     "pq_companion_key": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
@@ -204,7 +208,9 @@
     "decision": "refuse",
     "evidence": "refuted"
    },
-   "note": "the buyer must link to the predecessor tip (step 3); a fresh genesis would start a chain that avoids the terminal history"
+   "note": "the buyer must link to the predecessor tip (step 3); a fresh genesis would start a chain that avoids the terminal history",
+   "transfers_complete": true,
+   "registry": true
   },
   {
    "name": "buyer names a predecessor that is not the tip",
@@ -267,7 +273,9 @@
     "decision": "refuse",
     "evidence": "refuted"
    },
-   "note": "step 3"
+   "note": "step 3",
+   "transfers_complete": true,
+   "registry": true
   },
   {
    "name": "succession transfer to someone else (the escrow), buyer claims it",
@@ -330,7 +338,9 @@
     "decision": "refuse",
     "evidence": "refuted"
    },
-   "note": "the transfer named must make b's classical key the owner"
+   "note": "the transfer named must make b's classical key the owner",
+   "transfers_complete": true,
+   "registry": true
   },
   {
    "name": "succession transfer anchored after b",
@@ -393,7 +403,9 @@
     "decision": "refuse",
     "evidence": "refuted"
    },
-   "note": "entitlement must hold at b's position"
+   "note": "entitlement must hold at b's position",
+   "transfers_complete": true,
+   "registry": true
   },
   {
    "name": "buyer sold on before binding: a later transfer away precedes b",
@@ -466,7 +478,9 @@
     "decision": "refuse",
     "evidence": "refuted"
    },
-   "note": "b's classical key is not the owner at b's position"
+   "note": "b's classical key is not the owner at b's position",
+   "transfers_complete": true,
+   "registry": true
   },
   {
    "name": "succession transfer not yet final",
@@ -529,7 +543,9 @@
     "decision": "refuse",
     "evidence": "unverifiable"
    },
-   "note": "reason position_not_final"
+   "note": "reason position_not_final",
+   "transfers_complete": true,
+   "registry": true
   },
   {
    "name": "succession transfer evidence fails",
@@ -592,7 +608,9 @@
     "decision": "refuse",
     "evidence": "refuted"
    },
-   "note": "a forged transfer log"
+   "note": "a forged transfer log",
+   "transfers_complete": true,
+   "registry": true
   },
   {
    "name": "succession transfer before the tip's anchor",
@@ -665,7 +683,9 @@
     "decision": "refuse",
     "evidence": "refuted"
    },
-   "note": "a transfer that precedes the tip is not the ownership change the succession follows"
+   "note": "a transfer that precedes the tip is not the ownership change the succession follows",
+   "transfers_complete": true,
+   "registry": true
   },
   {
    "name": "buyer without proof of possession of its PQ key",
@@ -728,7 +748,9 @@
     "decision": "refuse",
     "evidence": "refuted"
    },
-   "note": "step 5"
+   "note": "step 5",
+   "transfers_complete": true,
+   "registry": true
   },
   {
    "name": "terminal_owner applies at t_b: succession does not bypass it",
@@ -791,7 +813,9 @@
     "decision": "refuse",
     "evidence": "refuted"
    },
-   "note": "step 6(a)"
+   "note": "step 6(a)",
+   "transfers_complete": true,
+   "registry": true
   },
   {
    "name": "unlifted terminal_incident, succession only: refused",
@@ -854,7 +878,9 @@
     "decision": "refuse",
     "evidence": "refuted"
    },
-   "note": "the recovery path (7) is required; succession does not lift"
+   "note": "the recovery path (7) is required; succession does not lift",
+   "transfers_complete": true,
+   "registry": true
   },
   {
    "name": "unlifted terminal_incident, fleet recovery committing to the buyer's keys",
@@ -920,7 +946,9 @@
     "decision": "admit",
     "evidence": "verified"
    },
-   "note": "step 7 with b's keys"
+   "note": "step 7 with b's keys",
+   "transfers_complete": true,
+   "registry": true
   },
   {
    "name": "unlifted terminal_incident, recovery to the buyer's keys, but the succession transfer is to the escrow",
@@ -986,7 +1014,9 @@
     "decision": "refuse",
     "evidence": "refuted"
    },
-   "note": "7(j): a recovery does not stand in for ownership entitlement"
+   "note": "7(j): a recovery does not stand in for ownership entitlement",
+   "transfers_complete": true,
+   "registry": true
   },
   {
    "name": "no incident, a recovery presented with the succession",
@@ -1052,10 +1082,12 @@
     "decision": "refuse",
     "evidence": "refuted"
    },
-   "note": "8(a)"
+   "note": "8(a)",
+   "transfers_complete": true,
+   "registry": true
   },
   {
-   "name": "ordinary rotation by the seller after the sale (no succession member), seller continuity signature",
+   "name": "seller rotation after the sale (established non-owner), seller continuity signature",
    "tip": {
     "id": "seller-genesis",
     "pos": [
@@ -1108,10 +1140,195 @@
    },
    "recovery": null,
    "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "8(c): the transfer to the escrow at 2000 establishes another owner at 2500; the tip stays at seller-genesis",
+   "transfers_complete": true,
+   "registry": true
+  },
+  {
+   "name": "owner rotation before any transfer",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "owner-rotation",
+    "predecessor": "seller-genesis",
+    "pos": [
+     1500,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+    "possession": "verified",
+    "continuity_signature": "predecessor_pq",
+    "succession_transfer": null
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
     "decision": "admit",
     "evidence": "verified"
    },
-   "note": "CONTROL, recorded as current behaviour, not endorsed: the rotation path does not read transfers; see the OPEN marker on rotation after a transfer"
+   "note": "8(c): the seller still owns the identity at 1500",
+   "transfers_complete": true,
+   "registry": true
+  },
+  {
+   "name": "rotation whose ownership cannot be established (transfer read incomplete)",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "seller-rotation",
+    "predecessor": "seller-genesis",
+    "pos": [
+     2500,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+    "possession": "verified",
+    "continuity_signature": "predecessor_pq",
+    "succession_transfer": null
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "unverifiable"
+   },
+   "note": "8(c): reason rotation_ownership_unverifiable; not ignored, it holds the identity",
+   "transfers_complete": false,
+   "registry": true
+  },
+  {
+   "name": "rotation on an identity whose subject names no registry",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "owner-rotation",
+    "predecessor": "seller-genesis",
+    "pos": [
+     2500,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+    "possession": "verified",
+    "continuity_signature": "predecessor_pq",
+    "succession_transfer": null
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   },
+   "note": "8(c) does not apply: no transfers exist",
+   "transfers_complete": false,
+   "registry": false
   },
   {
    "name": "ordinary rotation without continuity signature",
@@ -1170,7 +1387,9 @@
     "decision": "refuse",
     "evidence": "refuted"
    },
-   "note": "8(b)"
+   "note": "8(b)",
+   "transfers_complete": true,
+   "registry": true
   }
  ],
  "recovery_distinct_key_cases": [
@@ -1234,7 +1453,9 @@
     "decision": "admit",
     "evidence": "verified"
    },
-   "note": "7(i)"
+   "note": "7(i)",
+   "transfers_complete": true,
+   "registry": true
   },
   {
    "name": "F5: fleet recovery reusing the incident binding's PQ key",
@@ -1296,7 +1517,9 @@
     "decision": "refuse",
     "evidence": "refuted"
    },
-   "note": "7(i): the replacement PQ key MUST differ from the predecessor's"
+   "note": "7(i): the replacement PQ key MUST differ from the predecessor's",
+   "transfers_complete": true,
+   "registry": true
   },
   {
    "name": "F5 with succession: buyer recovers to the seller's PQ key",
@@ -1362,7 +1585,9 @@
     "decision": "refuse",
     "evidence": "refuted"
    },
-   "note": "7(i) applies on every path into a recovery"
+   "note": "7(i) applies on every path into a recovery",
+   "transfers_complete": true,
+   "registry": true
   }
  ],
  "anchor_finality_cases": [
@@ -1464,6 +1689,123 @@
     "evidence": "base"
    },
    "note": "not decision-bearing for this artifact"
+  }
+ ],
+ "rotation_resolution_cases": [
+  {
+   "name": "artifact after an owner rotation",
+   "chain": [
+    {
+     "id": "g0",
+     "B": 1000
+    },
+    {
+     "id": "g1",
+     "B": 2500
+    }
+   ],
+   "rotation": {
+    "binding": "g1",
+    "ownership": "owner"
+   },
+   "artifact_anchor_time": 2600,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   },
+   "note": "the rotation is admitted"
+  },
+  {
+   "name": "artifact after a rotation by an established non-owner",
+   "chain": [
+    {
+     "id": "g0",
+     "B": 1000
+    },
+    {
+     "id": "g1",
+     "B": 2500
+    }
+   ],
+   "rotation": {
+    "binding": "g1",
+    "ownership": "non_owner"
+   },
+   "artifact_anchor_time": 2600,
+   "expected": {
+    "state": "in_force",
+    "binding": "g0"
+   },
+   "note": "the rotation is not admitted; resolution ignores it"
+  },
+  {
+   "name": "artifact after a rotation whose ownership is not established",
+   "chain": [
+    {
+     "id": "g0",
+     "B": 1000
+    },
+    {
+     "id": "g1",
+     "B": 2500
+    }
+   ],
+   "rotation": {
+    "binding": "g1",
+    "ownership": "unestablished"
+   },
+   "artifact_anchor_time": 2600,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "rotation_ownership_unverifiable"
+   },
+   "note": "not resolved to g0: the owner may have rotated away from a compromised key"
+  },
+  {
+   "name": "artifact at the rotation's anchor time, ownership not established",
+   "chain": [
+    {
+     "id": "g0",
+     "B": 1000
+    },
+    {
+     "id": "g1",
+     "B": 2500
+    }
+   ],
+   "rotation": {
+    "binding": "g1",
+    "ownership": "unestablished"
+   },
+   "artifact_anchor_time": 2500,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "rotation_ownership_unverifiable"
+   },
+   "note": "at or after, ties included"
+  },
+  {
+   "name": "artifact before a rotation whose ownership is not established",
+   "chain": [
+    {
+     "id": "g0",
+     "B": 1000
+    },
+    {
+     "id": "g1",
+     "B": 2500
+    }
+   ],
+   "rotation": {
+    "binding": "g1",
+    "ownership": "unestablished"
+   },
+   "artifact_anchor_time": 2400,
+   "expected": {
+    "state": "in_force",
+    "binding": "g0"
+   },
+   "note": "an earlier artifact is unaffected"
   }
  ]
 }

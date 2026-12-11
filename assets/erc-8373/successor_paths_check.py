@@ -61,7 +61,44 @@ def admit(c, **m):
         return ("refuse", "refuted")
     if b.get("succession_transfer"):
         return succession(c, m) or ("admit", "verified")
-    return ("admit", "verified") if b.get("continuity_signature") == "predecessor_pq" else ("refuse", "refuted")
+    if b.get("continuity_signature") != "predecessor_pq":
+        return ("refuse", "refuted")
+    return rotation_owner(c, m) or ("admit", "verified")
+
+
+def owner_at(c, pos):
+    owner = c["tip"]["secp256k1_pubkey"]
+    for x in sorted(c["transfers"], key=lambda x: x["pos"]):
+        if c["tip"]["pos"] < x["pos"] < pos and x["evidence"] == "verified":
+            owner = x["to"]
+    return owner
+
+
+def rotation_owner(c, m):
+    """(8)(c) Rotation after a transfer: owner -> pass; established non-owner -> refuted (ignored, tip unchanged);
+    ownership not established -> unverifiable (holds the identity). No registry -> the step does not apply."""
+    if m.get("ownership_ignored") or not c.get("registry", True):
+        return None
+    if not c.get("transfers_complete", True):
+        return ("refuse", "refuted") if m.get("unestablished_ignored") else ("refuse", "unverifiable")
+    if owner_at(c, c["binding"]["pos"]).lower() != c["binding"]["secp256k1_pubkey"].lower():
+        return ("refuse", "unverifiable") if m.get("nonowner_holds") else ("refuse", "refuted")
+    return None
+
+
+def resolve_rotation(c, m):
+    chain, t, own = c["chain"], c["artifact_anchor_time"], c["rotation"]["ownership"]
+    rot = next(x for x in chain if x["id"] == c["rotation"]["binding"])
+    if own == "unestablished" and m.get("unestablished_ignored"):
+        own = "non_owner"
+    if own == "non_owner" and m.get("nonowner_holds"):
+        own = "unestablished"
+    if m.get("ownership_ignored"):
+        own = "owner"
+    if own == "unestablished" and t >= rot["B"]:
+        return {"state": "unverifiable", "reason": "rotation_ownership_unverifiable"}
+    live = [x for x in chain if x["B"] <= t and (own == "owner" or x["id"] != rot["id"])]
+    return {"state": "in_force", "binding": live[-1]["id"]} if live else {"state": "pre_baseline"}
 
 
 def artifact(c, got, **m):
@@ -85,6 +122,7 @@ def finality(c, final_ignored=False, after_counts=False):
 def run(path, quiet=False, **m):
     fx = json.load(open(path))
     fin_m = {k: m[k] for k in ("final_ignored", "after_counts") if k in m}
+    rot_m = {k: m[k] for k in ("ownership_ignored", "unestablished_ignored", "nonowner_holds") if k in m}
     adm_m = {k: v for k, v in m.items() if k not in fin_m and k != "seller_key_carries"}
     fails = n = 0
     for sec in ("succession_cases", "recovery_distinct_key_cases"):
@@ -100,6 +138,12 @@ def run(path, quiet=False, **m):
                 print(f"{'OK ' if ok else 'BAD'} {c['name']:<108} {' '.join(got)}")
     for c in fx["anchor_finality_cases"]:
         got = finality(c, **fin_m)
+        ok = got == c["expected"]
+        n += 1; fails += not ok
+        if not quiet:
+            print(f"{'OK ' if ok else 'BAD'} {c['name']:<108} {json.dumps(got)}")
+    for c in fx.get("rotation_resolution_cases", []):
+        got = resolve_rotation(c, rot_m)
         ok = got == c["expected"]
         n += 1; fails += not ok
         if not quiet:
@@ -122,6 +166,9 @@ MUTANTS = (
     ("the seller's PQ key still validates companions after the sale", {"seller_key_carries": True}),
     ("anchor finality not required", {"final_ignored": True}),
     ("anchors after the artifact are treated as decision-bearing", {"after_counts": True}),
+    ("a rotation's ownership is not checked (the seller can rotate after the sale)", {"ownership_ignored": True}),
+    ("unestablished ownership is ignored instead of unverifiable (the compromised key stays in force)", {"unestablished_ignored": True}),
+    ("an established non-owner's rotation holds the identity instead of being ignored", {"nonowner_holds": True}),
 )
 
 if __name__ == "__main__":
