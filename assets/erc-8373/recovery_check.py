@@ -117,10 +117,10 @@ def admit(state, b, r):
     s = state
     def refuse(evidence, step):
         return "bind_reject", evidence, step, s
-    if s["history"] != V:                                                   # 1 terminal history
-        return refuse(s["history"], "1:terminal_history")
-    if b["anchor_proof"] != V:                                              # 2 successor anchor
-        return refuse(b["anchor_proof"], "2:successor_anchor_proof")
+    if b["anchor_proof"] != V:                                              # 1 successor anchor (t_b proven first)
+        return refuse(b["anchor_proof"], "1:successor_anchor_proof")
+    if s["history"] != V:                                                   # 2 terminal history, complete for t_b
+        return refuse(s["history"], "2:terminal_history")
     if b["subject"] != s["subject"] or b["predecessor"] != s["tip"] or not b["anchor"] > s["tip_anchor"]:
         return refuse(F, "3:linear_successor")                              # 3 linear successor
     if b["canonical"] != V:                                                 # 4 admission rules

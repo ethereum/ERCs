@@ -1,0 +1,123 @@
+{
+ "description": "Terminal-record route (Signature verification): a terminal-record authorization signs SHA-256(UTF-8(\"erc8373.agent_terminal.v1\") || 0x00 || sha256(JCS(record))); the record carries schema, registry, agent_id, subtype and authority_binding, and authority_binding must be the identity's tip at the record's position. Each case gives the record, the tip at its position and the 32-byte message the signer signed (input); `expected` is written by hand, and the two verified messages were computed independently with openssl over the hand-written JCS. The PQ signature over these bytes is verified as for every other role. Domain separation and the signer binding were asked for in Pavlo Tvardovskyi's review of e958a75f (WG 7788/7790).",
+ "cases": [
+  {
+   "name": "terminal_owner, authority is the tip, domain-separated message",
+   "record": {
+    "schema": "erc8373.agent_terminal.v1",
+    "registry": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "agent_id": "8",
+    "subtype": "terminal_owner",
+    "authority_binding": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   },
+   "tip_at_position": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+   "signed_message_hex": "2b03448b4334dbf8a9796400111e75cdc7cfe82bd8224c2670ba2851b4792385",
+   "expected": {
+    "result": "verified",
+    "message": "2b03448b4334dbf8a9796400111e75cdc7cfe82bd8224c2670ba2851b4792385"
+   },
+   "note": "verified; the message is what the PQ signature must verify over"
+  },
+  {
+   "name": "terminal_incident, same rules",
+   "record": {
+    "schema": "erc8373.agent_terminal.v1",
+    "registry": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "agent_id": "8",
+    "subtype": "terminal_incident",
+    "authority_binding": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   },
+   "tip_at_position": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+   "signed_message_hex": "b59099820ef0ec15f99ab28a44b6839decf3c5a695ee10505c5ce754006b9fa5",
+   "expected": {
+    "result": "verified",
+    "message": "b59099820ef0ec15f99ab28a44b6839decf3c5a695ee10505c5ce754006b9fa5"
+   },
+   "note": "verified"
+  },
+  {
+   "name": "authority_binding names an older binding, not the tip at the position",
+   "record": {
+    "schema": "erc8373.agent_terminal.v1",
+    "registry": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "agent_id": "8",
+    "subtype": "terminal_owner",
+    "authority_binding": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+   },
+   "tip_at_position": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+   "signed_message_hex": "3618183fa651cde78888250a0ee223cf40dbbcae07f037bf47cd0c5e43969be8",
+   "expected": {
+    "result": "refuted",
+    "reason": "terminal_authority_not_tip"
+   },
+   "note": "refuted: a superseded key cannot retire the identity"
+  },
+  {
+   "name": "authority_binding missing",
+   "record": {
+    "schema": "erc8373.agent_terminal.v1",
+    "registry": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "agent_id": "8",
+    "subtype": "terminal_owner"
+   },
+   "tip_at_position": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+   "signed_message_hex": "f9db1634a8907fafd209b6a09af7f5a01d1506a244ffa513d94d2e619ad9aaa5",
+   "expected": {
+    "result": "refuted",
+    "reason": "terminal_record_malformed"
+   },
+   "note": "refuted: the signer must be named in the signed bytes"
+  },
+  {
+   "name": "schema is not erc8373.agent_terminal.v1",
+   "record": {
+    "schema": "erc8373.binding.v1",
+    "registry": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "agent_id": "8",
+    "subtype": "terminal_owner",
+    "authority_binding": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   },
+   "tip_at_position": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+   "signed_message_hex": "0bbdffe3b5a077ec85016b71db53813787f7819d1c91363b36595e3ba832116e",
+   "expected": {
+    "result": "refuted",
+    "reason": "terminal_record_malformed"
+   },
+   "note": "refuted"
+  },
+  {
+   "name": "signature over the bare content-address (no domain prefix)",
+   "record": {
+    "schema": "erc8373.agent_terminal.v1",
+    "registry": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "agent_id": "8",
+    "subtype": "terminal_owner",
+    "authority_binding": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   },
+   "tip_at_position": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+   "signed_message_hex": "f95cf271614b6e1b6a15428ee2a551c23c14f5c94de658711bb74498ad688e93",
+   "expected": {
+    "result": "refuted",
+    "reason": "terminal_signature_message_mismatch"
+   },
+   "note": "refuted: a direct-route signature (another role) cannot be presented as a terminal authorization"
+  },
+  {
+   "name": "signature over a different record (subtype swapped after signing)",
+   "record": {
+    "schema": "erc8373.agent_terminal.v1",
+    "registry": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "agent_id": "8",
+    "subtype": "terminal_incident",
+    "authority_binding": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   },
+   "tip_at_position": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+   "signed_message_hex": "2b03448b4334dbf8a9796400111e75cdc7cfe82bd8224c2670ba2851b4792385",
+   "expected": {
+    "result": "refuted",
+    "reason": "terminal_signature_message_mismatch"
+   },
+   "note": "refuted: the message binds the subtype"
+  }
+ ]
+}

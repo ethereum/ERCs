@@ -1,0 +1,1826 @@
+{
+ "description": "ERC-8373 Terminal records in resolution (proposed, on #2339): how terminal records change the in-force state an artifact resolves to. Three independent inputs: anchor evidence per record (terminal records are anchored on the registry's chain), signer authority per record (stipulated; the signer rule is OPEN), and the consumer's terminal-history completeness (history_through). Anchor times stand in for proven, final anchors. held_rotations, when present, lists the anchor times of rotations whose ownership at their position is not established (rule 5).",
+ "profile": "pq_key_binding.v1",
+ "cases": [
+  {
+   "name": "owner_verified#0",
+   "description": "verified terminal_owner at 300: before, at (tie) and after",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
+   "name": "owner_verified#1",
+   "description": "verified terminal_owner at 300: before, at (tie) and after",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 300,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "owner_verified#2",
+   "description": "verified terminal_owner at 300: before, at (tie) and after",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "owner_then_successor#0",
+   "description": "a binding after a verified terminal_owner never governs",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    },
+    {
+     "id": "b",
+     "B": 500
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 600,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "owner_not_liftable#0",
+   "description": "a recovery record next to a verified terminal_owner lifts nothing",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    },
+    {
+     "id": "b",
+     "B": 500
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [
+    {
+     "lift_mark": 300,
+     "successor": "b"
+    }
+   ],
+   "artifact_anchor_time": 600,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "incident_no_recovery#0",
+   "description": "verified terminal_incident at 300, never lifted",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 150,
+   "expected": {
+    "state": "in_force",
+    "binding": "g0"
+   }
+  },
+  {
+   "name": "incident_no_recovery#1",
+   "description": "verified terminal_incident at 300, never lifted",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "incident_recovered#0",
+   "description": "incident at 300, recovery with lift mark 300 admits b (B 500)",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    },
+    {
+     "id": "b",
+     "B": 500
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [
+    {
+     "lift_mark": 300,
+     "successor": "b"
+    }
+   ],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
+   "name": "incident_recovered#1",
+   "description": "incident at 300, recovery with lift mark 300 admits b (B 500)",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    },
+    {
+     "id": "b",
+     "B": 500
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [
+    {
+     "lift_mark": 300,
+     "successor": "b"
+    }
+   ],
+   "artifact_anchor_time": 300,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "incident_recovered#2",
+   "description": "incident at 300, recovery with lift mark 300 admits b (B 500)",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    },
+    {
+     "id": "b",
+     "B": 500
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [
+    {
+     "lift_mark": 300,
+     "successor": "b"
+    }
+   ],
+   "artifact_anchor_time": 450,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "incident_recovered#3",
+   "description": "incident at 300, recovery with lift mark 300 admits b (B 500)",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    },
+    {
+     "id": "b",
+     "B": 500
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [
+    {
+     "lift_mark": 300,
+     "successor": "b"
+    }
+   ],
+   "artifact_anchor_time": 500,
+   "expected": {
+    "state": "in_force",
+    "binding": "b"
+   }
+  },
+  {
+   "name": "incident_recovered#4",
+   "description": "incident at 300, recovery with lift mark 300 admits b (B 500)",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    },
+    {
+     "id": "b",
+     "B": 500
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [
+    {
+     "lift_mark": 300,
+     "successor": "b"
+    }
+   ],
+   "artifact_anchor_time": 600,
+   "expected": {
+    "state": "in_force",
+    "binding": "b"
+   }
+  },
+  {
+   "name": "rotation_after_recovery#0",
+   "description": "after a recovery, ordinary resolution governs: a later rotation c (B 800) of b takes over",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    },
+    {
+     "id": "b",
+     "B": 500
+    },
+    {
+     "id": "c",
+     "B": 800
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [
+    {
+     "lift_mark": 300,
+     "successor": "b"
+    }
+   ],
+   "artifact_anchor_time": 600,
+   "expected": {
+    "state": "in_force",
+    "binding": "b"
+   }
+  },
+  {
+   "name": "rotation_after_recovery#1",
+   "description": "after a recovery, ordinary resolution governs: a later rotation c (B 800) of b takes over",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    },
+    {
+     "id": "b",
+     "B": 500
+    },
+    {
+     "id": "c",
+     "B": 800
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [
+    {
+     "lift_mark": 300,
+     "successor": "b"
+    }
+   ],
+   "artifact_anchor_time": 900,
+   "expected": {
+    "state": "in_force",
+    "binding": "c"
+   }
+  },
+  {
+   "name": "incident_after_lift#0",
+   "description": "a second incident at 700, after the lift mark, closes the identity again",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    },
+    {
+     "id": "b",
+     "B": 500
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    },
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 700,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [
+    {
+     "lift_mark": 300,
+     "successor": "b"
+    }
+   ],
+   "artifact_anchor_time": 650,
+   "expected": {
+    "state": "in_force",
+    "binding": "b"
+   }
+  },
+  {
+   "name": "incident_after_lift#1",
+   "description": "a second incident at 700, after the lift mark, closes the identity again",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    },
+    {
+     "id": "b",
+     "B": 500
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    },
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 700,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [
+    {
+     "lift_mark": 300,
+     "successor": "b"
+    }
+   ],
+   "artifact_anchor_time": 700,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "authority_unverifiable#0",
+   "description": "anchor verified at 300, signer authority cannot be checked: decides from its anchor time",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "unverifiable"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
+   "name": "authority_unverifiable#1",
+   "description": "anchor verified at 300, signer authority cannot be checked: decides from its anchor time",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "unverifiable"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 300,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "terminal_authority_unverifiable"
+   }
+  },
+  {
+   "name": "authority_unverifiable#2",
+   "description": "anchor verified at 300, signer authority cannot be checked: decides from its anchor time",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "unverifiable"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "terminal_authority_unverifiable"
+   }
+  },
+  {
+   "name": "authority_refuted#0",
+   "description": "anchor verified, authority refuted",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "refuted"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
+   "name": "unverifiable_beats_verified#0",
+   "description": "verified terminal_owner at 200 and an authority-unverifiable record at 300",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 200,
+     "anchor": "verified",
+     "authority": "verified"
+    },
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "unverifiable"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "unverifiable_beats_verified#1",
+   "description": "verified terminal_owner at 200 and an authority-unverifiable record at 300",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 200,
+     "anchor": "verified",
+     "authority": "verified"
+    },
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "unverifiable"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "terminal_authority_unverifiable"
+   }
+  },
+  {
+   "name": "subtype_unknown#0",
+   "description": "a verified record with a subtype this ERC does not define: unverifiable, neither ended nor in force",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_retired_v2",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
+   "name": "subtype_unknown#1",
+   "description": "a verified record with a subtype this ERC does not define: unverifiable, neither ended nor in force",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_retired_v2",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 300,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "terminal_subtype_unknown"
+   }
+  },
+  {
+   "name": "subtype_unknown#2",
+   "description": "a verified record with a subtype this ERC does not define: unverifiable, neither ended nor in force",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_retired_v2",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "terminal_subtype_unknown"
+   }
+  },
+  {
+   "name": "subtype_unknown_refuted#0",
+   "description": "an unknown subtype whose authority is refuted has no effect",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_retired_v2",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "refuted"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
+   "name": "owner_beats_subtype_unknown#0",
+   "description": "a verified terminal_owner decides before an unknown subtype (admission 6(a) before 6(b))",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 200,
+     "anchor": "verified",
+     "authority": "verified"
+    },
+    {
+     "kind": "terminal_retired_v2",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "owner_beats_subtype_unknown#1",
+   "description": "a verified terminal_owner decides before an unknown subtype (admission 6(a) before 6(b))",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 200,
+     "anchor": "verified",
+     "authority": "verified"
+    },
+    {
+     "kind": "terminal_retired_v2",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "subtype_unknown_beats_incident#0",
+   "description": "an unknown subtype decides before an unlifted terminal_incident (admission 6(b) before 6(c))",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 200,
+     "anchor": "verified",
+     "authority": "verified"
+    },
+    {
+     "kind": "terminal_retired_v2",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "subtype_unknown_beats_incident#1",
+   "description": "an unknown subtype decides before an unlifted terminal_incident (admission 6(b) before 6(c))",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 200,
+     "anchor": "verified",
+     "authority": "verified"
+    },
+    {
+     "kind": "terminal_retired_v2",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "terminal_subtype_unknown"
+   }
+  },
+  {
+   "name": "anchor_refuted#0",
+   "description": "a terminal_owner the registry chain does not show (or anchored on another chain): refuted, no effect",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "refuted",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
+   "name": "anchor_refuted_authority_unverifiable#0",
+   "description": "an anchor-refuted record is dropped before its authority matters",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "refuted",
+     "authority": "unverifiable"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
+   "name": "history_incomplete#0",
+   "description": "the terminal history cannot be established at all",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": 0,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [],
+   "recoveries": [],
+   "artifact_anchor_time": 150,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "terminal_history_unverifiable"
+   }
+  },
+  {
+   "name": "history_incomplete#1",
+   "description": "the terminal history cannot be established at all",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": 0,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "terminal_history_unverifiable"
+   }
+  },
+  {
+   "name": "history_through_prior_state#0",
+   "description": "history established through 500 (prior verified state); chain unreadable beyond it",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": 500,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
+   "name": "history_through_prior_state#1",
+   "description": "history established through 500 (prior verified state); chain unreadable beyond it",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": 500,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "history_through_prior_state#2",
+   "description": "history established through 500 (prior verified state); chain unreadable beyond it",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": 500,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 600,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "terminal_history_unverifiable"
+   }
+  },
+  {
+   "name": "checkpoint_boundary#0",
+   "description": "checkpoint block timestamp 500: an artifact at exactly 500 needs a later checkpoint (a later block may share the timestamp)",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": 500,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 499,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "checkpoint_boundary#1",
+   "description": "checkpoint block timestamp 500: an artifact at exactly 500 needs a later checkpoint (a later block may share the timestamp)",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": 500,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 500,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "terminal_history_unverifiable"
+   }
+  },
+  {
+   "name": "timestamps_unguaranteed#0",
+   "description": "a registry chain whose consensus does not guarantee non-decreasing timestamps: completeness cannot be established",
+   "registry": true,
+   "monotonic_timestamps": false,
+   "history_through": 500,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "terminal_history_unverifiable"
+   }
+  },
+  {
+   "name": "timestamps_unguaranteed#1",
+   "description": "a registry chain whose consensus does not guarantee non-decreasing timestamps: completeness cannot be established",
+   "registry": true,
+   "monotonic_timestamps": false,
+   "history_through": 500,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "terminal_history_unverifiable"
+   }
+  },
+  {
+   "name": "no_registry#0",
+   "description": "an identity whose subject names no registry: terminal history empty by construction, artifacts resolve normally",
+   "registry": false,
+   "monotonic_timestamps": true,
+   "history_through": 0,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [],
+   "recoveries": [],
+   "artifact_anchor_time": 150,
+   "expected": {
+    "state": "in_force",
+    "binding": "g0"
+   }
+  },
+  {
+   "name": "no_registry#1",
+   "description": "an identity whose subject names no registry: terminal history empty by construction, artifacts resolve normally",
+   "registry": false,
+   "monotonic_timestamps": true,
+   "history_through": 0,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "terminal_records": [],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
+   "name": "same_key_recovery#0",
+   "description": "endpoint equality: the recovered successor carries the same PQ key as the binding in force before the incident; the window still decides",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100,
+     "key": "k0"
+    },
+    {
+     "id": "g1",
+     "B": 200,
+     "key": "k1"
+    },
+    {
+     "id": "b",
+     "B": 500,
+     "key": "k1"
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [
+    {
+     "lift_mark": 300,
+     "successor": "b"
+    }
+   ],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
+   "name": "same_key_recovery#1",
+   "description": "endpoint equality: the recovered successor carries the same PQ key as the binding in force before the incident; the window still decides",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100,
+     "key": "k0"
+    },
+    {
+     "id": "g1",
+     "B": 200,
+     "key": "k1"
+    },
+    {
+     "id": "b",
+     "B": 500,
+     "key": "k1"
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [
+    {
+     "lift_mark": 300,
+     "successor": "b"
+    }
+   ],
+   "artifact_anchor_time": 450,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "same_key_recovery#2",
+   "description": "endpoint equality: the recovered successor carries the same PQ key as the binding in force before the incident; the window still decides",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100,
+     "key": "k0"
+    },
+    {
+     "id": "g1",
+     "B": 200,
+     "key": "k1"
+    },
+    {
+     "id": "b",
+     "B": 500,
+     "key": "k1"
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [
+    {
+     "lift_mark": 300,
+     "successor": "b"
+    }
+   ],
+   "artifact_anchor_time": 600,
+   "expected": {
+    "state": "in_force",
+    "binding": "b"
+   }
+  },
+  {
+   "name": "revocation_unchanged#0",
+   "description": "g1 revoked at 250, terminal_owner at 300: revocation still decides before the terminal",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200,
+     "R": 250
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 240,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
+   "name": "revocation_unchanged#1",
+   "description": "g1 revoked at 250, terminal_owner at 300: revocation still decides before the terminal",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200,
+     "R": 250
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 260,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "revocation_unchanged#2",
+   "description": "g1 revoked at 250, terminal_owner at 300: revocation still decides before the terminal",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200,
+     "R": 250
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "held_rotation#0",
+   "description": "a rotation anchored at 200 whose ownership is not established: artifacts at or after 200 are unverifiable, never resolved to g0",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    }
+   ],
+   "terminal_records": [],
+   "recoveries": [],
+   "artifact_anchor_time": 150,
+   "expected": {
+    "state": "in_force",
+    "binding": "g0"
+   },
+   "held_rotations": [
+    200
+   ]
+  },
+  {
+   "name": "held_rotation#1",
+   "description": "a rotation anchored at 200 whose ownership is not established: artifacts at or after 200 are unverifiable, never resolved to g0",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    }
+   ],
+   "terminal_records": [],
+   "recoveries": [],
+   "artifact_anchor_time": 200,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "rotation_ownership_unverifiable"
+   },
+   "held_rotations": [
+    200
+   ]
+  },
+  {
+   "name": "held_rotation#2",
+   "description": "a rotation anchored at 200 whose ownership is not established: artifacts at or after 200 are unverifiable, never resolved to g0",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    }
+   ],
+   "terminal_records": [],
+   "recoveries": [],
+   "artifact_anchor_time": 300,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "rotation_ownership_unverifiable"
+   },
+   "held_rotations": [
+    200
+   ]
+  },
+  {
+   "name": "held_rotation_after_terminal_owner#0",
+   "description": "terminal_owner at 150, held rotation at 200: rule 2 decides first, the identity stays retired",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 150,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 120,
+   "expected": {
+    "state": "in_force",
+    "binding": "g0"
+   },
+   "held_rotations": [
+    200
+   ]
+  },
+  {
+   "name": "held_rotation_after_terminal_owner#1",
+   "description": "terminal_owner at 150, held rotation at 200: rule 2 decides first, the identity stays retired",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 150,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "authority_revoked"
+   },
+   "held_rotations": [
+    200
+   ]
+  },
+  {
+   "name": "held_rotation_under_incident#0",
+   "description": "unlifted terminal_incident at 150, held rotation at 200: rule 4 decides first",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 150,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "authority_revoked"
+   },
+   "held_rotations": [
+    200
+   ]
+  }
+ ]
+}
