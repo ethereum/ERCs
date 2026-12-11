@@ -9,10 +9,10 @@ interface IClearSigningRegistry {
 
     /// @notice One descriptor file, published for wallets that support one ERC-7730 descriptor schema MAJOR version.
     struct DescriptorRelease {
-        /// The declared canonical hash of the descriptor resolved by the URLs in the record's 'mirrorListId',
+        /// The declared canonical hash of the descriptor resolved by the URIs in the record's 'mirrorListId',
         /// computed as in ERC-8176 "Descriptor Hash Computation": 'includes' resolved, RFC 8785 serialized, Keccak-256.
-        /// A URL serves either the fully resolved descriptor, or one whose relative 'includes' resolve against that URL;
-        /// a URL that cannot resolve them (such as a bare IPFS file CID) must serve the resolved file.
+        /// A URI serves either the fully resolved descriptor, or one whose relative 'includes' resolve against that URI;
+        /// a URI that cannot resolve them (such as a bare IPFS file CID) must serve the resolved file.
         /// The value is used only to ensure immutability of the data served off-chain and is not enforced by the registry.
         bytes32 descriptorHash;
         /// The MAJOR version of the ERC-7730 descriptor schema per the descriptor's '$schema' key.
@@ -24,14 +24,14 @@ interface IClearSigningRegistry {
         /// One release per supported schema MAJOR version, ordered by strictly ascending 'schemaMajor'.
         /// A wallet picks the release matching the schema MAJOR version it supports.
         DescriptorRelease[] releases;
-        /// The ID of an already-published MirrorList of URLs leading to the root descriptors index file.
+        /// The ID of an already-published MirrorList of URIs leading to the root descriptors index file.
         /// The index file is shared by all releases and is keyed by their descriptor hashes.
         bytes32 mirrorListId;
     }
 
     /// @notice Attestation metadata an attester provides in a registration record.
     struct AttestationDetails {
-        /// The ID of an already-published MirrorList of URLs leading to the attestations index file.
+        /// The ID of an already-published MirrorList of URIs leading to the attestations index file.
         bytes32 mirrorListId;
     }
 
@@ -41,7 +41,7 @@ interface IClearSigningRegistry {
         AttestationDetails attestationDetails;
     }
 
-    /// @notice An attester's active record at a context, with its MirrorLists resolved to URLs.
+    /// @notice An attester's active record at a context, with its MirrorLists resolved to URIs.
     struct ResolvedRecord {
         /// The attester that wrote this record.
         address attester;
@@ -49,10 +49,10 @@ interface IClearSigningRegistry {
         bytes32 contextKeyId;
         /// The descriptor releases of the record, ordered by ascending 'schemaMajor'.
         DescriptorRelease[] releases;
-        /// The URLs of the descriptor root index file.
-        string[] descriptorUrls;
-        /// The URLs of the attestations root index file.
-        string[] attestationUrls;
+        /// The URIs of the descriptor root index file.
+        string[] descriptorUris;
+        /// The URIs of the attestations root index file.
+        string[] attestationUris;
     }
 
     /// @notice An attestation format an attester declares to use, with its optional revocation controller.

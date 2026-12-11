@@ -19,15 +19,15 @@
         "entries": {
             "title": "Descriptor entries",
             "type": "object",
-            "description": "Maps each descriptorHash to the absolute URI of the ERC-7730 descriptor JSON file it identifies.",
+            "description": "Maps each descriptorHash to the URI of the ERC-7730 descriptor JSON file it identifies.",
             "propertyNames": {
                 "pattern": "^0x[0-9a-fA-F]{64}$"
             },
             "additionalProperties": {
                 "title": "Descriptor URI",
                 "type": "string",
-                "format": "uri",
-                "description": "An absolute URI using the identical scheme that was used to successfully fetch this index.json itself — see 'Index file schemas and versioning' in ERC-8283. Never a relative path."
+                "format": "uri-reference",
+                "description": "An absolute URI using the identical scheme that was used to successfully fetch this index.json itself — see 'Index file schemas and versioning' in ERC-8283. In the root index.json of a git: or git+https: repository, a path relative to the repository root instead."
             }
         }
     }
