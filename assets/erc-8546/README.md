@@ -1,7 +1,7 @@
 # Reference implementation assets
 
 These files are a non-normative copy of the reference package for this proposal, taken from
-[Oraclizer/erc-trust](https://github.com/Oraclizer/erc-trust/tree/1429563b7be79e5311708ad2124d5f243de7bbd3) at commit `1429563b7be79e5311708ad2124d5f243de7bbd3`.
+[Oraclizer/erc-trust](https://github.com/Oraclizer/erc-trust/tree/ff7774a5d0b2906d526b7c911b3100e902572822) at commit `ff7774a5d0b2906d526b7c911b3100e902572822`.
 They implement kernel version 4 of this proposal. The native token and the ERC-3643 adapter use the common reversal destination checks.
 
 - `contracts/`: the Solidity sources of `implementation/src` in that commit. `TrustToken.sol` is the
@@ -28,6 +28,6 @@ They implement kernel version 4 of this proposal. The native token and the ERC-3
 The ERC-3643 contracts target T-REX 5.0.1 (tag `5.0.1`, commit `7b4fc4f`) and declare the upstream
 functions they call instead of importing them, so no T-REX source is included. The build configuration,
 tests, TypeScript SDK, formal verification artifacts and evidence records stay in the source repository.
-The [verification map](https://github.com/Oraclizer/erc-trust/blob/1429563b7be79e5311708ad2124d5f243de7bbd3/FORMAL_VERIFICATION.md) records what each artifact covers.
+The [verification map](https://github.com/Oraclizer/erc-trust/blob/ff7774a5d0b2906d526b7c911b3100e902572822/FORMAL_VERIFICATION.md) records what each artifact covers.
 The files under `contracts/` and `vectors/` are licensed under the BSD 3-Clause License in `LICENSE`; the
 proposal text and its figure are CC0.
