@@ -59,10 +59,10 @@ interface IClearSigningRegistry {
     struct AttestationFormatSettings {
         /// The declared attestation format identifier, calculated as 'keccak256("erc7730.attestation.<format>")'.
         bytes32 attestationFormatId;
-        /// An optional contract implementing 'IRevocationController' that wallets MAY ask whether an attestation
-        /// of this format was revoked, or address(0) for none, meaning attestations of this format are unrevocable.
-        /// For the EAS off-chain format this is the canonical EAS contract,
-        /// which wallets SHOULD query directly regardless of what is declared here.
+        /// The contract implementing 'IRevocationController' that wallets MUST ask whether an attestation
+        /// of this format was revoked, or address(0) for none, meaning this attester's attestations of this
+        /// format cannot be revoked. This holds for the EAS off-chain format too: a revocation recorded on
+        /// the canonical EAS contract counts only if that contract is declared here.
         address revocationController;
     }
 
@@ -171,9 +171,10 @@ interface IClearSigningRegistry {
     function getAttesterSettings(address attester) external view returns (AttesterSettings memory settings);
 }
 
-/// @title  IRevocationController — optional third-party revocation root for attestations
-/// @notice An attester MAY declare, per attestation format, a contract wallets can ask whether a given
-///         attestation was revoked. The registry never calls a controller and does not interpret
+/// @title  IRevocationController — revocation root for attestations
+/// @notice An attester declares, per attestation format, the contract wallets ask whether a given
+///         attestation was revoked. It is the only source of revocation status for that format, and
+///         without one the attestations of that format cannot be revoked. The registry never calls a controller and does not interpret
 ///         'data': its meaning is defined by the attestation format.
 ///         The signature deliberately matches 'getRevokeOffchain' of the Ethereum Attestation Service,
 ///         so the canonical EAS contract itself is a valid controller for the EAS off-chain format.
