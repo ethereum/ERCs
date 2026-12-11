@@ -84,16 +84,33 @@ groups = [
  ("revocation_unchanged", "g1 revoked at 250, terminal_owner at 300: revocation still decides before the terminal",
   [{"id": "g0", "B": 100}, {"id": "g1", "B": 200, "R": 250}], [T("terminal_owner", 300)], [], None,
   [art(240, "in_force", "g1"), art(260, "authority_revoked"), art(400, "authority_revoked")]),
+ # Rule 5, held rotations (Rotation after a transfer; CryptoGeekPT's G1 at e958a75f): a rotation whose ownership at
+ # its position is not established is never admitted, and holds artifacts at or after its anchor time.
+ ("held_rotation", "a rotation anchored at 200 whose ownership is not established: artifacts at or after 200 are unverifiable, never resolved to g0",
+  [{"id": "g0", "B": 100}], [], [], None,
+  [art(150, "in_force", "g0"), art(200, "unverifiable", reason="rotation_ownership_unverifiable"), art(300, "unverifiable", reason="rotation_ownership_unverifiable")], [200]),
+ ("held_rotation_after_terminal_owner", "terminal_owner at 150, held rotation at 200: rule 2 decides first, the identity stays retired",
+  [{"id": "g0", "B": 100}], [T("terminal_owner", 150)], [], None,
+  [art(120, "in_force", "g0"), art(250, "authority_revoked")], [200]),
+ ("held_rotation_under_incident", "unlifted terminal_incident at 150, held rotation at 200: rule 4 decides first",
+  [{"id": "g0", "B": 100}], [T("terminal_incident", 150)], [], None,
+  [art(250, "authority_revoked")], [200]),
 ]
 cases = []
-for gid, desc, ch, terms, recs, through, arts in groups:
+for g in groups:
+    gid, desc, ch, terms, recs, through, arts = g[:7]
+    held = g[7] if len(g) > 7 else None
     for i, a in enumerate(arts):
-        cases.append({"name": f"{gid}#{i}", "description": desc, "registry": gid != "no_registry", "monotonic_timestamps": gid != "timestamps_unguaranteed", "history_through": through, "chain": ch,
-                      "terminal_records": terms, "recoveries": recs, "artifact_anchor_time": a["t"], "expected": a["expected"]})
+        case = {"name": f"{gid}#{i}", "description": desc, "registry": gid != "no_registry", "monotonic_timestamps": gid != "timestamps_unguaranteed", "history_through": through, "chain": ch,
+                "terminal_records": terms, "recoveries": recs, "artifact_anchor_time": a["t"], "expected": a["expected"]}
+        if held is not None:
+            case["held_rotations"] = held
+        cases.append(case)
 out = {"description": "ERC-8373 Terminal records in resolution (proposed, on #2339): how terminal records change the in-force "
        "state an artifact resolves to. Three independent inputs: anchor evidence per record (terminal records are anchored "
        "on the registry's chain), signer authority per record (stipulated; the signer rule is OPEN), and the consumer's "
-       "terminal-history completeness (history_through). Anchor times stand in for proven, final anchors.",
+       "terminal-history completeness (history_through). Anchor times stand in for proven, final anchors. "
+       "held_rotations, when present, lists the anchor times of rotations whose ownership at their position is not established (rule 5).",
        "profile": "pq_key_binding.v1", "cases": cases}
 p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pq-key-binding-v1.terminal-resolution-vectors.json")
 json.dump(out, open(p, "w"), indent=1); open(p, "a").write("\n")

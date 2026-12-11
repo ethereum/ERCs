@@ -25,7 +25,14 @@ def succession(c, m):
     b, tip = c["binding"], c["tip"]
     if m.get("seller_signature_required") and b.get("continuity_signature") != "predecessor_pq":
         return ("refuse", "refuted")
-    t = next((x for x in c["transfers"] if x["pos"] == b["succession_transfer"]), None)
+    st = b["succession_transfer"]
+    # Member formats: succession_transfer is a position object (modelled here as [block, txIndex, logIndex]).
+    # Anything else is a malformed member: refuted, never an exception (Pavlo, WG 7796/7798).
+    if not (isinstance(st, list) and len(st) == 3 and all(isinstance(v, int) and not isinstance(v, bool) and v >= 0 for v in st)):
+        if not m.get("malformed_coerced"):
+            return ("refuse", "refuted")
+        st = [int(st), 0, 0] if isinstance(st, (int, float)) else st
+    t = next((x for x in c["transfers"] if x["pos"] == st), None)
     if t is None:
         return ("refuse", "refuted")
     if t["evidence"] != "verified" and not m.get("transfer_evidence_trusted"):
@@ -174,6 +181,7 @@ MUTANTS = (
     ("anchors after the artifact are treated as decision-bearing", {"after_counts": True}),
     ("fleet-epoch and recovery-route designation anchors are not required to be final", {"admission_records_ignored": True}),
     ("an incomplete transfer history is accepted for a succession", {"succession_completeness_ignored": True}),
+    ("a malformed succession_transfer (a bare time) is coerced instead of refuted", {"malformed_coerced": True}),
     ("a rotation's ownership is not checked (the seller can rotate after the sale)", {"ownership_ignored": True}),
     ("unestablished ownership is ignored instead of unverifiable (the compromised key stays in force)", {"unestablished_ignored": True}),
     ("an established non-owner's rotation holds the identity instead of being ignored", {"nonowner_holds": True}),

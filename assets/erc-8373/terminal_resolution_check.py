@@ -23,7 +23,7 @@ def resolve(c, key_equality=False, monotonicity_assumed=False, checkpoint_inclus
             anchor_unverified_holds=False, pin_successor=False, tie_exclusive=False, window_reopens=False,
             hold_earlier=False, refuted_applies=False, owner_liftable=False, late_incident_lifted=False,
             verified_first=False, ignore_terminality=False, subtype_ignored=False, subtype_as_owner=False,
-            subtype_first=False):
+            subtype_first=False, hold_ignored=False, hold_first=False, hold_strict=False):
     t, chain = c["artifact_anchor_time"], c["chain"]
     through = c.get("history_through")
     if not c.get("registry", True) and not no_registry_fails:
@@ -63,6 +63,11 @@ def resolve(c, key_equality=False, monotonicity_assumed=False, checkpoint_inclus
     def lifted(r):
         return any((rec["lift_mark"] >= r["anchor_time"] or late_incident_lifted) and
                    (Bof[rec["successor"]] <= t or window_reopens) for rec in c["recoveries"])
+    # Rule 5 (held rotations, Rotation after a transfer): anchor times of rotations whose ownership at their
+    # position is not established; one at or before t makes the artifact unverifiable (CryptoGeekPT's G1).
+    held = [h for h in c.get("held_rotations", []) if (h < t if hold_strict else h <= t)]
+    if held and hold_first and not hold_ignored:                 # mutant: the hold decides before terminal_owner
+        return {"state": "unverifiable", "reason": "rotation_ownership_unverifiable"}
     ver = [r for r in live if r["authority"] == "verified"]
     unknown = any(r["kind"] not in KNOWN for r in ver)
     if unknown and subtype_first and not subtype_ignored:        # mutant: unknown subtype decides before terminal_owner
@@ -81,6 +86,8 @@ def resolve(c, key_equality=False, monotonicity_assumed=False, checkpoint_inclus
                        for rec in c["recoveries"]):
                     return base([b for b in chain if b["id"] not in {x["successor"] for x in c["recoveries"]}], t)
             return {"state": "authority_revoked"}
+    if held and not hold_ignored:
+        return {"state": "unverifiable", "reason": "rotation_ownership_unverifiable"}
     if pin_successor:
         for rec in c["recoveries"]:
             if Bof[rec["successor"]] <= t and any(r["authority"] == "verified" and r["kind"] == "terminal_incident" for r in live):
@@ -123,6 +130,9 @@ MUTANTS = (
     ("an unknown subtype is ignored (the state resolved above stands)", {"subtype_ignored": True}),
     ("an unknown subtype is read as terminal_owner", {"subtype_as_owner": True}),
     ("an unknown subtype decides before a verified terminal_owner", {"subtype_first": True}),
+    ("a held rotation is ignored (the artifact resolves to the binding before it)", {"hold_ignored": True}),
+    ("a held rotation decides before terminal_owner and incident", {"hold_first": True}),
+    ("a held rotation applies only strictly before t (ties excluded)", {"hold_strict": True}),
 )
 
 if __name__ == "__main__":

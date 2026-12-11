@@ -1,5 +1,5 @@
 {
- "description": "ERC-8373 Terminal records in resolution (proposed, on #2339): how terminal records change the in-force state an artifact resolves to. Three independent inputs: anchor evidence per record (terminal records are anchored on the registry's chain), signer authority per record (stipulated; the signer rule is OPEN), and the consumer's terminal-history completeness (history_through). Anchor times stand in for proven, final anchors.",
+ "description": "ERC-8373 Terminal records in resolution (proposed, on #2339): how terminal records change the in-force state an artifact resolves to. Three independent inputs: anchor evidence per record (terminal records are anchored on the registry's chain), signer authority per record (stipulated; the signer rule is OPEN), and the consumer's terminal-history completeness (history_through). Anchor times stand in for proven, final anchors. held_rotations, when present, lists the anchor times of rotations whose ownership at their position is not established (rule 5).",
  "profile": "pq_key_binding.v1",
  "cases": [
   {
@@ -1664,6 +1664,163 @@
    "expected": {
     "state": "authority_revoked"
    }
+  },
+  {
+   "name": "held_rotation#0",
+   "description": "a rotation anchored at 200 whose ownership is not established: artifacts at or after 200 are unverifiable, never resolved to g0",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    }
+   ],
+   "terminal_records": [],
+   "recoveries": [],
+   "artifact_anchor_time": 150,
+   "expected": {
+    "state": "in_force",
+    "binding": "g0"
+   },
+   "held_rotations": [
+    200
+   ]
+  },
+  {
+   "name": "held_rotation#1",
+   "description": "a rotation anchored at 200 whose ownership is not established: artifacts at or after 200 are unverifiable, never resolved to g0",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    }
+   ],
+   "terminal_records": [],
+   "recoveries": [],
+   "artifact_anchor_time": 200,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "rotation_ownership_unverifiable"
+   },
+   "held_rotations": [
+    200
+   ]
+  },
+  {
+   "name": "held_rotation#2",
+   "description": "a rotation anchored at 200 whose ownership is not established: artifacts at or after 200 are unverifiable, never resolved to g0",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    }
+   ],
+   "terminal_records": [],
+   "recoveries": [],
+   "artifact_anchor_time": 300,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "rotation_ownership_unverifiable"
+   },
+   "held_rotations": [
+    200
+   ]
+  },
+  {
+   "name": "held_rotation_after_terminal_owner#0",
+   "description": "terminal_owner at 150, held rotation at 200: rule 2 decides first, the identity stays retired",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 150,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 120,
+   "expected": {
+    "state": "in_force",
+    "binding": "g0"
+   },
+   "held_rotations": [
+    200
+   ]
+  },
+  {
+   "name": "held_rotation_after_terminal_owner#1",
+   "description": "terminal_owner at 150, held rotation at 200: rule 2 decides first, the identity stays retired",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "anchor_time": 150,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "authority_revoked"
+   },
+   "held_rotations": [
+    200
+   ]
+  },
+  {
+   "name": "held_rotation_under_incident#0",
+   "description": "unlifted terminal_incident at 150, held rotation at 200: rule 4 decides first",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 150,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "authority_revoked"
+   },
+   "held_rotations": [
+    200
+   ]
   }
  ]
 }
