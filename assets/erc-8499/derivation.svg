@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="524" viewBox="0 0 760 524" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="628" viewBox="0 0 760 628" role="img" aria-labelledby="title description">
   <title id="title">The derivations of ERC-8499</title>
-  <desc id="description">PBKDF2 turns a BIP-39 phrase and passphrase into the BIP-39 seed S. HKDF-Extract under the fixed salt "HBKD/v1" turns S into the root secret R. A key holder without a phrase optionally uses random input in place of S. HKDF-Expand derives from R the seed of a stateless key and, optionally, the seed of a stateful key and an application secret. The key type's key generation turns a seed into a key pair. The BIP-32 tree, which also starts at S, is not used.</desc>
+  <desc id="description">PBKDF2 turns a BIP-39 phrase and passphrase into the BIP-39 seed S. HKDF-Extract under the fixed salt "HBKD/v1" turns S into the root secret R. A key holder without a phrase optionally uses random input in place of S. HKDF-Expand derives from R a sub-root K under a label, such as the label of a chain, and a sub-root derives further sub-roots the same way. HKDF-Expand derives from K the seed of a stateless key and, optionally, the seed of a stateful key and an application secret. The key type's key generation turns a seed into a key pair. The BIP-32 tree, which also starts at S, is not used.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#24292f"/>
@@ -24,7 +24,7 @@
     .unused { fill: #ffffff; stroke: #8c959f; stroke-width: 1.2; }
     .unused-line { fill: none; stroke: #8c959f; stroke-width: 1.2; }
   </style>
-  <rect width="760" height="524" fill="#ffffff"/>
+  <rect width="760" height="628" fill="#ffffff"/>
 
   <!-- phrase -->
   <rect class="value" x="255" y="16" width="250" height="36" rx="5"/>
@@ -60,43 +60,54 @@
   <text class="name" x="380" y="271">root secret R, 64 bytes</text>
   <path class="line" d="M 380 284 V 303" marker-end="url(#arrow)"/>
 
+  <!-- sub-root -->
+  <rect class="step" x="210" y="304" width="340" height="28" rx="14"/>
+  <text class="mono" x="380" y="322.5">HKDF-Expand(R, 0x04 || ... || label, 64)</text>
+  <path class="line" d="M 380 332 V 351" marker-end="url(#arrow)"/>
+
+  <rect class="value" x="255" y="352" width="250" height="36" rx="5"/>
+  <text class="name" x="380" y="375">sub-root K, 64 bytes</text>
+  <text class="small left" x="517" y="366">label of a chain: slip44:60</text>
+  <text class="small left" x="517" y="383">a sub-root also derives sub-roots</text>
+  <path class="line" d="M 380 388 V 407" marker-end="url(#arrow)"/>
+
   <!-- derived values -->
-  <rect class="step" x="235" y="304" width="290" height="28" rx="14"/>
-  <text class="mono" x="380" y="322.5">HKDF-Expand(R, info, L)</text>
-  <path class="line" d="M 380 332 V 350 H 130 V 369" marker-end="url(#arrow)"/>
-  <path class="line optional" d="M 380 350 V 369" marker-end="url(#arrow)"/>
-  <path class="line optional" d="M 380 350 H 630 V 369" marker-end="url(#arrow)"/>
+  <rect class="step" x="235" y="408" width="290" height="28" rx="14"/>
+  <text class="mono" x="380" y="426.5">HKDF-Expand(K, info, L)</text>
+  <path class="line" d="M 380 436 V 454 H 130 V 473" marker-end="url(#arrow)"/>
+  <path class="line optional" d="M 380 454 V 473" marker-end="url(#arrow)"/>
+  <path class="line optional" d="M 380 454 H 630 V 473" marker-end="url(#arrow)"/>
 
-  <rect class="value" x="20" y="370" width="220" height="80" rx="5"/>
-  <text class="name" x="130" y="393">seed of a stateless key</text>
-  <text class="mono" x="130" y="414">purpose 0x01</text>
-  <text class="small" x="130" y="434">account, key type</text>
+  <rect class="value" x="20" y="474" width="220" height="80" rx="5"/>
+  <text class="name" x="130" y="497">seed of a stateless key</text>
+  <text class="mono" x="130" y="518">purpose 0x01</text>
+  <text class="small" x="130" y="538">account, key type</text>
 
-  <rect class="value optional" x="270" y="370" width="220" height="80" rx="5"/>
-  <text class="name" x="380" y="391">seed of a stateful key</text>
-  <text class="mono" x="380" y="410">purpose 0x02</text>
-  <text class="small" x="380" y="427">account, key type,</text>
-  <text class="small" x="380" y="442">context, instance</text>
+  <rect class="value optional" x="270" y="474" width="220" height="80" rx="5"/>
+  <text class="name" x="380" y="495">seed of a stateful key</text>
+  <text class="mono" x="380" y="514">purpose 0x02</text>
+  <text class="small" x="380" y="531">account, key type,</text>
+  <text class="small" x="380" y="546">context, instance</text>
 
-  <rect class="value optional" x="520" y="370" width="220" height="80" rx="5"/>
-  <text class="name" x="630" y="393">application secret</text>
-  <text class="mono" x="630" y="414">purpose 0x03</text>
-  <text class="small" x="630" y="434">account, label</text>
+  <rect class="value optional" x="520" y="474" width="220" height="80" rx="5"/>
+  <text class="name" x="630" y="497">application secret</text>
+  <text class="mono" x="630" y="518">purpose 0x03</text>
+  <text class="small" x="630" y="538">account, label</text>
 
   <!-- key pairs -->
-  <path class="line" d="M 130 450 V 477" marker-end="url(#arrow)"/>
-  <text class="small left" x="140" y="468">key generation</text>
-  <rect class="value" x="70" y="478" width="120" height="30" rx="5"/>
-  <text x="130" y="498">key pair</text>
+  <path class="line" d="M 130 554 V 581" marker-end="url(#arrow)"/>
+  <text class="small left" x="140" y="572">key generation</text>
+  <rect class="value" x="70" y="582" width="120" height="30" rx="5"/>
+  <text x="130" y="602">key pair</text>
 
-  <path class="line optional" d="M 380 450 V 477" marker-end="url(#arrow)"/>
-  <text class="small left" x="390" y="468">key generation</text>
-  <rect class="value optional" x="320" y="478" width="120" height="30" rx="5"/>
-  <text x="380" y="498">key pair</text>
+  <path class="line optional" d="M 380 554 V 581" marker-end="url(#arrow)"/>
+  <text class="small left" x="390" y="572">key generation</text>
+  <rect class="value optional" x="320" y="582" width="120" height="30" rx="5"/>
+  <text x="380" y="602">key pair</text>
 
   <!-- legend -->
-  <path class="line" d="M 556 485 H 600"/>
-  <text class="small left" x="610" y="489">core</text>
-  <path class="line optional" d="M 556 505 H 600"/>
-  <text class="small left" x="610" y="509">optional</text>
+  <path class="line" d="M 556 589 H 600"/>
+  <text class="small left" x="610" y="593">core</text>
+  <path class="line optional" d="M 556 609 H 600"/>
+  <text class="small left" x="610" y="613">optional</text>
 </svg>
