@@ -1,35 +1,38 @@
 {
- "description": "Successor paths: succession (a) for a new owner's binding, F5 (a fleet recovery commits to a PQ key different from the incident binding's) and finality of decision-bearing anchors. Succession: a binding statement with `succession_transfer` is admitted on the succession path, judged only against it: it names the current tip, the verified, final registry transfer at `succession_transfer` makes its classical key the owner after the tip's anchor and at or before its own position, no later transfer away precedes it, its PQ possession verifies, and terminal steps (6) and (7) still apply; nothing is required from the predecessor's PQ key. Rotation after a transfer (8)(c): a rotation counts only if its classical key owns the identity at its position; an established non-owner's rotation is refuted and leaves the tip unchanged; unestablished ownership is unverifiable and holds the identity (rotation_resolution_cases). Positions are [block, transactionIndex, logIndex] on the registry's chain; times mirror ethereum/ERCs#2338 custody cases 8 and 11. successor_paths_check.py reproduces every section; standard library only.",
+ "description": "Successor paths: succession (a) for a new owner's binding, F5 (a fleet recovery commits to a PQ key different from the incident binding's) and finality of decision-bearing anchors. Succession: a binding statement with `succession_transfer` is admitted on the succession path, judged only against it: it names the current tip, the verified, final registry transfer at `succession_transfer` makes its classical key the owner after the tip's anchor and at or before its own position, no later transfer away precedes it, its PQ possession verifies, and terminal steps (6) and (7) still apply; nothing is required from the predecessor's PQ key. Rotation after a transfer (8)(c): a rotation counts only if its classical key owns the identity at its position; an established non-owner's rotation is refuted and leaves the tip unchanged; unestablished ownership is unverifiable and holds the identity (rotation_resolution_cases). Positions are the Member-formats position object {chainId, blockNumber, transactionIndex, logIndex}; the registry's chain is chainId 1, and positions on different chains are incomparable. A binding's anchor is final unless a case sets anchor_final false (step 1: anchor_not_final); times mirror ethereum/ERCs#2338 custody cases 8 and 11. successor_paths_check.py reproduces every section; standard library only.",
  "succession_cases": [
   {
    "name": "#2338 case 8 under (a): buyer succession in the sale's block, buyer-key companion after",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -38,20 +41,22 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": [
-     3000,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": false,
@@ -78,31 +83,34 @@
    "name": "#2338 case 11 under (a): buyer succession, companion under the SELLER's PQ key",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -111,20 +119,22 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": [
-     3000,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": false,
@@ -151,31 +161,34 @@
    "name": "standalone buyer genesis (no predecessor) while the seller's chain has a tip",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -184,20 +197,22 @@
    "binding": {
     "id": "buyer-genesis",
     "predecessor": null,
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": [
-     3000,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": false,
@@ -216,31 +231,34 @@
    "name": "buyer names a predecessor that is not the tip",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -249,20 +267,22 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-older",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": [
-     3000,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": false,
@@ -281,31 +301,34 @@
    "name": "succession transfer to someone else (the escrow), buyer claims it",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -314,20 +337,22 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": [
-     2000,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 2000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": false,
@@ -346,31 +371,34 @@
    "name": "succession transfer anchored after b",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -379,20 +407,22 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     2999,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 2999,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": [
-     3000,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": false,
@@ -411,41 +441,45 @@
    "name": "buyer sold on before binding: a later transfer away precedes b",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      5
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 5
+     },
      "from": "0xb0e70000000000000000000000000000000000b1",
      "to": "0x0dd0000000000000000000000000000000000d01",
      "evidence": "verified"
@@ -454,20 +488,22 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": [
-     3000,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": false,
@@ -486,31 +522,34 @@
    "name": "succession transfer not yet final",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "unverifiable"
@@ -519,20 +558,22 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": [
-     3000,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": false,
@@ -551,31 +592,34 @@
    "name": "succession transfer evidence fails",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "refuted"
@@ -584,20 +628,22 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": [
-     3000,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": false,
@@ -616,41 +662,45 @@
    "name": "succession transfer before the tip's anchor",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      900,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 900,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x0dd0000000000000000000000000000000000d01",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -659,20 +709,22 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": [
-     900,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 900,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": false,
@@ -691,31 +743,34 @@
    "name": "buyer without proof of possession of its PQ key",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -724,20 +779,22 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "refuted",
     "continuity_signature": null,
-    "succession_transfer": [
-     3000,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": false,
@@ -756,31 +813,34 @@
    "name": "terminal_owner applies at t_b: succession does not bypass it",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -789,20 +849,22 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": [
-     3000,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": true,
@@ -821,31 +883,34 @@
    "name": "unlifted terminal_incident, succession only: refused",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -854,20 +919,22 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": [
-     3000,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": false,
@@ -886,31 +953,34 @@
    "name": "unlifted terminal_incident, fleet recovery committing to the buyer's keys",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -919,20 +989,22 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": [
-     3000,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": false,
@@ -954,31 +1026,34 @@
    "name": "unlifted terminal_incident, recovery to the buyer's keys, but the succession transfer is to the escrow",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -987,20 +1062,22 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": [
-     2000,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 2000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": false,
@@ -1022,31 +1099,34 @@
    "name": "no incident, a recovery presented with the succession",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -1055,20 +1135,22 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": [
-     3000,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": false,
@@ -1090,31 +1172,34 @@
    "name": "succession with an incomplete transfer history",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -1123,20 +1208,22 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": [
-     3000,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": false,
@@ -1155,31 +1242,34 @@
    "name": "succession on the recovery path with an incomplete transfer history",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -1188,20 +1278,22 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": [
-     3000,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": false,
@@ -1223,31 +1315,34 @@
    "name": "CONTROL: incomplete history, but the named transfer goes to someone else",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -1256,20 +1351,22 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": [
-     2000,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 2000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": false,
@@ -1288,31 +1385,34 @@
    "name": "succession_transfer given as a bare time instead of a position",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -1321,11 +1421,12 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
@@ -1349,31 +1450,34 @@
    "name": "seller rotation after the sale (established non-owner), seller continuity signature",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -1382,11 +1486,12 @@
    "binding": {
     "id": "seller-rotation",
     "predecessor": "seller-genesis",
-    "pos": [
-     2500,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 2500,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
     "possession": "verified",
@@ -1410,31 +1515,34 @@
    "name": "owner rotation before any transfer",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -1443,11 +1551,12 @@
    "binding": {
     "id": "owner-rotation",
     "predecessor": "seller-genesis",
-    "pos": [
-     1500,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1500,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
     "possession": "verified",
@@ -1471,31 +1580,34 @@
    "name": "rotation whose ownership cannot be established (transfer read incomplete)",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -1504,11 +1616,12 @@
    "binding": {
     "id": "seller-rotation",
     "predecessor": "seller-genesis",
-    "pos": [
-     2500,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 2500,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
     "possession": "verified",
@@ -1532,31 +1645,34 @@
    "name": "rotation on an identity whose subject names no registry",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -1565,11 +1681,12 @@
    "binding": {
     "id": "owner-rotation",
     "predecessor": "seller-genesis",
-    "pos": [
-     2500,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 2500,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
     "possession": "verified",
@@ -1593,31 +1710,34 @@
    "name": "ordinary rotation without continuity signature",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -1626,11 +1746,12 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
@@ -1649,6 +1770,505 @@
    "note": "8(b)",
    "transfers_complete": true,
    "registry": true
+  },
+  {
+   "name": "succession_transfer on another chain (chainId 10), same block, index and log",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": {
+     "chainId": 10,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "(i): the registry's chain (chainId 1) shows no transfer at that position; positions on different chains are incomparable and never matched on the remaining fields (Pavlo, WG 7806)",
+   "transfers_complete": true,
+   "registry": true
+  },
+  {
+   "name": "successor anchored on another chain (chainId 10)",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": {
+     "chainId": 10,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "(iii): the transfer must lie before b's position on the registry's chain; a position on chainId 10 is incomparable with it, and an incomparable order is never resolved by a tie-break",
+   "transfers_complete": true,
+   "registry": true
+  },
+  {
+   "name": "succession_transfer position object without chainId",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": {
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "Member formats: all four members are required; a missing chainId is malformed, never defaulted to the registry's chain",
+   "transfers_complete": true,
+   "registry": true
+  },
+  {
+   "name": "successor anchor not final",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "anchor_final": false
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "unverifiable",
+    "reason": "anchor_not_final"
+   },
+   "note": "step 1 / Finality of decision-bearing anchors: t_b is not established, so nothing that uses it is decided; otherwise this is case 8, which admits (Pavlo, WG 7806)",
+   "transfers_complete": true,
+   "registry": true
+  },
+  {
+   "name": "successor anchor not final, and it names a non-tip predecessor",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-older",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "anchor_final": false
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "unverifiable",
+    "reason": "anchor_not_final"
+   },
+   "note": "step 1 decides before step 3: an unestablished anchor time cannot be ordered against the tip",
+   "transfers_complete": true,
+   "registry": true
+  },
+  {
+   "name": "CONTROL: successor anchor final, non-tip predecessor",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-older",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "anchor_final": true
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "step 3 decides once step 1 passes",
+   "transfers_complete": true,
+   "registry": true
+  },
+  {
+   "name": "successor anchor not final on the recovery path",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "anchor_final": false
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": true
+   },
+   "recovery": {
+    "valid": true,
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e"
+   },
+   "expected": {
+    "decision": "refuse",
+    "evidence": "unverifiable",
+    "reason": "anchor_not_final"
+   },
+   "note": "step 1 precedes (7): a recovery does not make b's anchor final",
+   "transfers_complete": true,
+   "registry": true
   }
  ],
  "recovery_distinct_key_cases": [
@@ -1656,31 +2276,34 @@
    "name": "F5: fleet recovery to a new PQ key, by the owner before any sale",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -1689,11 +2312,12 @@
    "binding": {
     "id": "recovered",
     "predecessor": "seller-genesis",
-    "pos": [
-     1500,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1500,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
     "possession": "verified",
@@ -1720,31 +2344,34 @@
    "name": "F5: fleet recovery reusing the incident binding's PQ key",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -1753,11 +2380,12 @@
    "binding": {
     "id": "recovered",
     "predecessor": "seller-genesis",
-    "pos": [
-     1500,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1500,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
     "possession": "verified",
@@ -1784,31 +2412,34 @@
    "name": "F5 with succession: buyer recovers to the seller's PQ key",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -1817,20 +2448,22 @@
    "binding": {
     "id": "buyer-succession",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": [
-     3000,
-     0,
-     0
-    ]
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
    },
    "terminal": {
     "terminal_owner": false,
@@ -1852,31 +2485,34 @@
    "name": "seller's fleet recovery after the sale (established non-owner)",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -1885,11 +2521,12 @@
    "binding": {
     "id": "recovered",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
     "possession": "verified",
@@ -1916,31 +2553,34 @@
    "name": "fleet recovery whose ownership cannot be established (transfer read incomplete)",
    "tip": {
     "id": "seller-genesis",
-    "pos": [
-     1000,
-     0,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
    },
    "transfers": [
     {
-     "pos": [
-      2000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0x5e11e40000000000000000000000000000000a01",
      "to": "0xe5c40000000000000000000000000000000000e1",
      "evidence": "verified"
     },
     {
-     "pos": [
-      3000,
-      0,
-      0
-     ],
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
      "from": "0xe5c40000000000000000000000000000000000e1",
      "to": "0xb0e70000000000000000000000000000000000b1",
      "evidence": "verified"
@@ -1949,11 +2589,12 @@
    "binding": {
     "id": "recovered",
     "predecessor": "seller-genesis",
-    "pos": [
-     3000,
-     1,
-     0
-    ],
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
     "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
     "possession": "verified",

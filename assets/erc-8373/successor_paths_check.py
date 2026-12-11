@@ -3,6 +3,7 @@
 commits to a PQ key different from the incident binding's) and finality of decision-bearing anchors. Standard library only.
 
 Successor admission, the steps these cases exercise:
+  1  b's anchor is final, else unverifiable (anchor_not_final): t_b is not established;
   3  b names the current tip and is anchored after it, else refuted;
   5  b's own PQ possession, else its evidence;
   6  a terminal_owner applying at t_b -> refuted;
@@ -20,6 +21,25 @@ usage: python3 successor_paths_check.py [vectors.json] [--mutants]
 """
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
+REG = 1  # the registry's chain (chainId) in these vectors
+_POS = ("chainId", "blockNumber", "transactionIndex", "logIndex")
+
+
+def valid_pos(p):
+    """Member formats: exactly the four members, each a non-negative integer (booleans excluded)."""
+    return isinstance(p, dict) and set(p) == set(_POS) and all(
+        isinstance(p[k], int) and not isinstance(p[k], bool) and p[k] >= 0 for k in _POS)
+
+
+def key(p):
+    return (p["blockNumber"], p["transactionIndex"], p["logIndex"])
+
+
+def before(a, b, chain_ignored=False):
+    """a strictly before b; None when the positions are on different chains (incomparable, never tie-broken)."""
+    if a["chainId"] != b["chainId"] and not chain_ignored:
+        return None
+    return key(a) < key(b)
 
 
 def succession(c, m):
@@ -27,36 +47,50 @@ def succession(c, m):
     if m.get("seller_signature_required") and b.get("continuity_signature") != "predecessor_pq":
         return ("refuse", "refuted")
     st = b["succession_transfer"]
-    # Member formats: succession_transfer is a position object (modelled here as [block, txIndex, logIndex]).
-    # Anything else is a malformed member: refuted, never an exception (Pavlo, WG 7796/7798).
-    if not (isinstance(st, list) and len(st) == 3 and all(isinstance(v, int) and not isinstance(v, bool) and v >= 0 for v in st)):
-        if not m.get("malformed_coerced"):
+    # Member formats: succession_transfer is the position object {chainId, blockNumber, transactionIndex, logIndex}.
+    # Anything else is a malformed member: refuted, never coerced, never an exception (Pavlo, WG 7796/7798).
+    if not valid_pos(st):
+        if m.get("malformed_coerced") and isinstance(st, int) and not isinstance(st, bool):
+            st = {"chainId": REG, "blockNumber": st, "transactionIndex": 0, "logIndex": 0}
+        elif m.get("missing_chainid_defaulted") and isinstance(st, dict) and "chainId" not in st:
+            st = dict(st, chainId=REG)
+        if not valid_pos(st):
             return ("refuse", "refuted")
-        st = [int(st), 0, 0] if isinstance(st, (int, float)) else st
-    t = next((x for x in c["transfers"] if x["pos"] == st), None)
+    # (i) the registry's chain shows a transfer at exactly that position, chainId included (Pavlo, WG 7806).
+    ci = m.get("chainid_ignored")
+    t = next((x for x in c["transfers"] if (key(x["pos"]) == key(st) if ci else x["pos"] == st)), None)
     if t is None:
         return ("refuse", "refuted")
     if t["evidence"] != "verified" and not m.get("transfer_evidence_trusted"):
         return ("refuse", t["evidence"])
     if t["to"].lower() != b["secp256k1_pubkey"].lower() and not m.get("recipient_ignored"):
         return ("refuse", "refuted")
-    if not (tip["pos"] < t["pos"] < b["pos"]) and not m.get("transfer_order_ignored"):
+    # (iii) after the tip's anchor and before b's, on the registry's chain: incomparable positions are refuted.
+    if not (before(tip["pos"], t["pos"], ci) is True and before(t["pos"], b["pos"], ci) is True) \
+            and not m.get("transfer_order_ignored"):
         return ("refuse", "refuted")
     # (iv) is only decidable on a complete read: a partial history is unverifiable, never admitted
     # (Pavlo, WG 7788, review of e958a75f: this guard was missing and the succession admitted).
     if not c.get("transfers_complete", True) and not m.get("succession_completeness_ignored"):
         return ("refuse", "unverifiable")
     if not m.get("later_transfer_ignored") and any(
-            t["pos"] < x["pos"] < b["pos"] and x["from"].lower() == b["secp256k1_pubkey"].lower() for x in c["transfers"]):
+            key(t["pos"]) < key(x["pos"]) < key(b["pos"]) and x["from"].lower() == b["secp256k1_pubkey"].lower() for x in c["transfers"]):
         return ("refuse", "refuted")
     return None
 
 
 def admit(c, **m):
     b, tip, term, rec = c["binding"], c["tip"], c["terminal"], c["recovery"]
+    # step 1: b's anchor establishes t_b only once final; nothing later uses t_b before this (Pavlo, WG 7806).
+    unfinal = not b.get("anchor_final", True) and not m.get("successor_anchor_final_ignored")
+    if unfinal and not m.get("successor_anchor_after_linear"):
+        return ("refuse", "unverifiable", "anchor_not_final")
+    # step 3 orders anchor times (the anchors' own timestamps), modelled here by the position's block, index and log.
     if not m.get("standalone_genesis") or b["predecessor"] is not None:
-        if b["predecessor"] != tip["id"] or not b["pos"] > tip["pos"]:
+        if b["predecessor"] != tip["id"] or not key(b["pos"]) > key(tip["pos"]):
             return ("refuse", "refuted")
+    if unfinal:
+        return ("refuse", "unverifiable", "anchor_not_final")
     if b["possession"] != "verified":
         return ("refuse", b["possession"])
     if term["terminal_owner"] and not m.get("succession_bypasses_terminal") or \
@@ -85,8 +119,8 @@ def admit(c, **m):
 
 def owner_at(c, pos):
     owner = c["tip"]["secp256k1_pubkey"]
-    for x in sorted(c["transfers"], key=lambda x: x["pos"]):
-        if c["tip"]["pos"] < x["pos"] < pos and x["evidence"] == "verified":
+    for x in sorted(c["transfers"], key=lambda x: key(x["pos"])):
+        if key(c["tip"]["pos"]) < key(x["pos"]) < key(pos) and x["evidence"] == "verified":
             owner = x["to"]
     return owner
 
@@ -146,7 +180,7 @@ def run(path, quiet=False, **m):
     for sec in ("succession_cases", "recovery_distinct_key_cases"):
         for c in fx[sec]:
             got = admit(c, **adm_m)
-            ok = got == (c["expected"]["decision"], c["expected"]["evidence"])
+            ok = got == tuple(c["expected"][k] for k in ("decision", "evidence", "reason") if k in c["expected"])
             if "artifact" in c:
                 a = artifact(c, got, **({"seller_key_carries": True} if m.get("seller_key_carries") else {}))
                 ok = ok and a == c["expected_artifact"]
@@ -187,6 +221,10 @@ MUTANTS = (
     ("fleet-epoch and recovery-route designation anchors are not required to be final", {"admission_records_ignored": True}),
     ("an incomplete transfer history is accepted for a succession", {"succession_completeness_ignored": True}),
     ("a malformed succession_transfer (a bare time) is coerced instead of refuted", {"malformed_coerced": True}),
+    ("succession positions are matched and ordered without their chainId (another chain's transfer or anchor counts)", {"chainid_ignored": True}),
+    ("a succession_transfer without chainId is read as the registry's chain", {"missing_chainid_defaulted": True}),
+    ("a successor anchor that is not final is treated as final (step 1)", {"successor_anchor_final_ignored": True}),
+    ("successor anchor finality is checked after linear succession (step 3 decides first)", {"successor_anchor_after_linear": True}),
     ("a recovery without succession_transfer skips the ownership check (seller recovers after the sale)", {"recovery_skips_ownership": True}),
     ("a rotation's ownership is not checked (the seller can rotate after the sale)", {"ownership_ignored": True}),
     ("unestablished ownership is ignored instead of unverifiable (the compromised key stays in force)", {"unestablished_ignored": True}),
