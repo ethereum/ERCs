@@ -10,7 +10,9 @@ import {
 } from "../VerifiableInference.sol";
 
 /// @title AsyncSettlementVerifier
-/// @notice Reference `IAsyncInferenceVerifier` supporting both bonded optimistic assertions and Merkle-batched validity proofs.
+/// @notice Reference `IAsyncInferenceVerifier` supporting bonded assertions and Merkle-batched validity proofs.
+/// @dev A designated `challengerAuthority` decides disputes, so bonded assertions report `SignerAttested`, not
+/// `Optimistic`. Reporting `Optimistic` needs a permissionless fraud proof.
 contract AsyncSettlementVerifier is IAsyncInferenceVerifier {
     struct OptimisticAssertion {
         address asserter;
@@ -68,8 +70,9 @@ contract AsyncSettlementVerifier is IAsyncInferenceVerifier {
 
     /// @inheritdoc IInferenceVerifier
     function supportedAssuranceClasses() external pure override returns (uint8) {
-        return (uint8(1) << uint8(AssuranceClass.ValidityProof))
-            | (uint8(1) << uint8(AssuranceClass.WrappedValidityProof)) | (uint8(1) << uint8(AssuranceClass.Optimistic));
+        uint8 validity = uint8(1) << uint8(AssuranceClass.ValidityProof);
+        uint8 wrapped = uint8(1) << uint8(AssuranceClass.WrappedValidityProof);
+        return validity | wrapped | (uint8(1) << uint8(AssuranceClass.SignerAttested));
     }
 
     /// @inheritdoc IAsyncInferenceVerifier
@@ -95,7 +98,7 @@ contract AsyncSettlementVerifier is IAsyncInferenceVerifier {
         });
 
         settlementRef = dataCommitment == bytes32(0) ? claimDigest : dataCommitment;
-        emit InferenceSettlementInitiated(claimDigest, AssuranceClass.Optimistic, resolvesAt, settlementRef);
+        emit InferenceSettlementInitiated(claimDigest, AssuranceClass.SignerAttested, resolvesAt, settlementRef);
     }
 
     /// @notice Finalizes an unchallenged optimistic assertion after `resolvesAt` and refunds the bond.
@@ -109,7 +112,7 @@ contract AsyncSettlementVerifier is IAsyncInferenceVerifier {
         a.bond = 0;
 
         bytes32 ref = a.dataCommitment == bytes32(0) ? claimDigest : a.dataCommitment;
-        emit InferenceClaimSettled(claimDigest, AssuranceClass.Optimistic, ref);
+        emit InferenceClaimSettled(claimDigest, AssuranceClass.SignerAttested, ref);
 
         (bool ok,) = a.asserter.call{value: bondAmount}("");
         if (!ok) revert BondTransferFailed();
@@ -170,7 +173,7 @@ contract AsyncSettlementVerifier is IAsyncInferenceVerifier {
             return (SettlementStatus.Disputed, AssuranceClass.Unverified, 0);
         }
         if (a.status == SettlementStatus.Settled || block.timestamp >= a.resolvesAt) {
-            return (SettlementStatus.Settled, AssuranceClass.Optimistic, a.resolvesAt);
+            return (SettlementStatus.Settled, AssuranceClass.SignerAttested, a.resolvesAt);
         }
         return (SettlementStatus.Pending, AssuranceClass.Unverified, a.resolvesAt);
     }

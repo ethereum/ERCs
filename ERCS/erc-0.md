@@ -38,9 +38,9 @@ The following enumerations MUST be ABI-encoded as `uint8` wherever their respect
 | `AssuranceClass` | Value | Guarantee established |
 | :--- | ---: | :--- |
 | `Unverified` | `0` | None; reserved for failed checks, unset records, and local test mocks. |
-| `ValidityProof` | `1` | Direct mathematical validity proof of model evaluation under circuit assumptions. |
-| `WrappedValidityProof` | `2` | Validity proof of an outer zkVM or recursion circuit running an inner inference verifier. |
-| `Optimistic` | `3` | Bonded assertion finalized after an unchallenged fraud-proof dispute window. |
+| `ValidityProof` | `1` | Validity proof of model evaluation, checked by the verifier contract with no zkVM or recursion layer in between, under the proof system's assumptions. |
+| `WrappedValidityProof` | `2` | Validity proof whose soundness rests on a zkVM or recursion layer, whether its program runs an inner inference verifier or evaluates the model itself. |
+| `Optimistic` | `3` | Bonded assertion finalized after a challenge window in which any party can win a dispute through contract-checked evidence. |
 | `TeeAttested` | `4` | Hardware enclave signature backed by a verified measurement and attestation quote. |
 | `SignerAttested` | `5` | Signature from an authorized EOA, multisig, or staked operator committee. |
 
@@ -65,6 +65,13 @@ actionContext(consumer, actionId) = keccak256(abi.encode(ACTION_CONTEXT_TYPEHASH
 
 Single-use action-bound claims MUST use a non-zero `context` binding `block.chainid`, `consumer`, and `actionId`, and SHOULD compute it with `actionContext`. Reusable content-addressed claims over immutable inputs MUST set `context = bytes32(0)`. Stateful per-action gates MUST require a non-zero `context`, or else enforce `(inputCommitment, outputCommitment)` uniqueness in storage.
 
+Each commitment MUST be computed, inside the proven computation or by the verifier contract, from the data the inner verification actually reads. A verifier MUST NOT copy a commitment from a value the prover supplies.
+
+- `modelCommitment` MUST cover every file or parameter the inner verifier reads to check the model, including weights or their commitment, verifying keys, lookup and leaf tables, per-layer calibration, and setup or ceremony files. A native model identifier that leaves any of them out MUST NOT serve as `modelCommitment` on its own. A RECOMMENDED form is `keccak256(abi.encode(systemId, innerVerifierCommitment, nativeModelCommitment, pinnedFilesHash))`.
+- `inputCommitment` MUST commit to the input the inner verifier checked. When the inner verifier reads the input from the proof, the verifier MUST check that input against `inputCommitment`.
+- `policyCommitment` MUST cover every parameter the inner verifier checks or takes from the proof, not only numerical policy: token ranges, context window, end-of-sequence handling, expected segment or link counts, and any default the prover chose.
+- `outputCommitment` MUST bind the output length or its terminating token, so a truncated output cannot verify as a shorter one.
+
 Verifiers over prime scalar fields `F_r` with `r < 2^256` (including BN254 via [EIP-196](./eip-196.md) and [EIP-197](./eip-197.md), and BLS12-381 via [EIP-2537](./eip-2537.md)) MUST NOT reduce `uint256(claimDigest) mod r` unchecked. They MUST either split `claimDigest` into canonical limbs `< r` (`hi = uint256(claimDigest) >> 128`, `lo = uint256(claimDigest) & ((1 << 128) - 1)` for `r > 2^128`) while checking `limb < r`, or commit `claimDigest` inside a hashed public-values journal retaining at least `253` bits of preimage resistance. The verifier MUST check that the proof public inputs or journal bind the full `claimDigest`.
 
 ### Core synchronous verifier (`IInferenceVerifier`, `0x3479cc03`)
@@ -79,6 +86,8 @@ function supportedAssuranceClasses() external view returns (uint8 mask);
 1. `verifyInference` MUST be `view` or `pure` (`STATICCALL`-safe). On failure it MUST return `(false, AssuranceClass.Unverified)` or revert.
 2. A verifier MUST return only a supported, nonzero assurance class on success. Bit `0` of `supportedAssuranceClasses()` MUST be `0`.
 3. EIP-712 `SignerAttested` and `TeeAttested` verifiers SHOULD verify signatures over `\x19\x01 || domainSeparator || claimDigest` (binding `chainId` and `verifyingContract = address(this)`). Verifiers recovering a secp256k1 signer MUST enforce the [EIP-2](./eip-2.md) lower-half `s` bound (`uint256(s) <= 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0`). Signer-attested verifiers SHOULD support [ERC-1271](./eip-1271.md) contract signers.
+4. A verifier MAY accept a proof's native public values in `evidence`. It MUST then verify the proof against those values, recompute from them every claim field they cover, check the remaining `modelCommitment` and `policyCommitment` against pinned values, rebuild `claimDigest`, and fail unless the result equals the `claimDigest` argument. Fields the native values do not cover, such as `context`, MAY come from `evidence`, since the caller's `claimDigest` binds them. A verifier MUST NOT accept a claim or digest from `evidence` without this recomputation.
+5. A verifier SHOULD publish, with its deployment, a soundness descriptor: the inner verifier or program commitment, the outer program verification key, any trusted setup, and the soundness level the inner system states, or that it states none. Consumers need not enforce the descriptor on-chain.
 
 ### Optional asynchronous verifier (`IAsyncInferenceVerifier`, `0x5f497785`)
 
@@ -96,7 +105,9 @@ function getSettlementStatus(bytes32 claimDigest, bytes calldata evidence) exter
 1. `supportsInterface` MUST return `true` for `0x01ffc9a7`, `0x3479cc03`, and `0x5f497785`.
 2. `verifyInference` MUST NOT return `valid == true` while status is `None`, `Pending`, or `Disputed`. Once `Settled`, `getSettlementStatus` MUST return `(SettlementStatus.Settled, assurance, finalizedAt)` and `verifyInference` MUST return `(true, assurance)`.
 3. Batch-only verifiers MAY revert in `initiateSettlement` with `DirectInitiationUnsupported()`, emit `InferenceClaimSettled(bytes32(0), assurance, batchRoot)` upon batch verification, and verify Merkle witnesses in `evidence`.
-4. Optimistic verifiers MUST enforce `resolvesAt > block.timestamp` at initiation, and MUST permit a valid fraud proof to prevent finalization during the challenge window. A blob-backed dispute MUST finish before the chain's minimum blob retention period expires, measured from blob inclusion.
+4. Optimistic verifiers MUST enforce `resolvesAt > block.timestamp` at initiation, and MUST permit a valid fraud proof to prevent finalization during the challenge window.
+5. A verifier MUST NOT report `Optimistic` unless any party can win a dispute during the challenge window with evidence that contract code checks. A verifier in which a designated address decides disputes MUST report `SignerAttested`.
+6. At initiation, an optimistic asserter MUST commit to the data a challenger needs, for example through a hash or blob versioned hashes in `payload`. A blob-backed dispute MUST finish before the chain's minimum blob retention period expires, measured from blob inclusion. When the data is held off-chain, the verifier MUST let a challenger demand the disputed part on-chain and MUST reject the assertion if the asserter does not post it before a response deadline inside the challenge window. Otherwise the verifier MUST NOT report `Optimistic`.
 
 ### Optional proof-gated consumer (`IInferenceActionGate`, `0x3aa454ab`)
 
@@ -148,9 +159,15 @@ A uniform 256-bit `keccak256` digest exceeds the BN254 scalar modulus (`r = 2188
 
 Small quantized Halo2-KZG tensor classifiers can still skip in-circuit `keccak256` by passing `abi.encode(claim, publicInputElements, publicOutputElements, snarkProof)` inside `evidence`. The Solidity adapter checks `hashClaim(claim) == claimDigest` along with the pinned `(modelCommitment, policyCommitment)`, hashes the field elements on-chain against `(inputCommitment, outputCommitment)`, and passes native field elements plus `toFieldLimbs128(claim.context)` to the SNARK verifier.
 
+The same pattern covers proofs whose program is pinned upstream and commits its own public values, such as a zkVM program that evaluates the model and commits hashes of the weights, the prompt, and the reply. Rule 4 of `IInferenceVerifier` lets an adapter verify the proof against those values, check the weights hash against the pinned model, hash the prompt and reply into `inputCommitment` and `outputCommitment`, and rebuild `claimDigest`. The cost is calldata for the native values (for example token IDs) and a few hashes. The alternatives either change the prover's program to commit `claimDigest`, which changes its verification key, or wrap the proof in a second zkVM program, which adds a full proving layer for a hashing step.
+
 ### Assurance classes and asynchronous settlement
 
 Returning `AssuranceClass` alongside `valid` lets consumers select which trust assumptions their application accepts. A wrapped proof depends on the inner verifier, the program that runs it, and the outer proof system. Enclave attestations depend on the attestation chain and measured program. Signer attestations depend on the authorized keys and signing policy. The enum identifies the mechanism and leaves acceptance to the consumer.
+
+The class names the outer mechanism, not the strength of what sits inside it. Two `WrappedValidityProof` verifiers can rest on an inner verifier with a stated soundness level, one with none stated, a trusted setup ceremony, or a zkVM program that evaluates the model directly. The soundness descriptor in rule 5 of `IInferenceVerifier` makes that difference visible without adding it to the on-chain interface. `Optimistic` is restricted to permissionless disputes because a bonded assertion that one address can veto rests on that address, which is what `SignerAttested` already expresses.
+
+Five properties of a proof system decide its route to a verifier: proof size, which rules out direct on-chain verification for current language-model provers; whether the proof is already a zkVM proof; otherwise, the inner verifier's CPU time and peak memory inside a zkVM; whether the proof splits into segments, which decides whether an optimistic dispute can narrow to one segment or needs a full proof of rejection; and which inputs the inner verifier takes from the proof or the prover instead of the caller. The last property is what the commitment rules close, by mapping each such input onto `modelCommitment`, `inputCommitment`, `outputCommitment`, or `policyCommitment`.
 
 The synchronous interface lets stateless verifiers validate compact evidence directly. The optional asynchronous interface lets a verifier first finalize a batch or complete a dispute window. A caller can then use the same `verifyInference` entry point to check a settled record or present a batch inclusion witness.
 
@@ -175,7 +192,7 @@ A conforming implementation produces the following identifiers and digest.
 
 [ZkVmWrappedVerifier.sol](../assets/eip-0/reference/ZkVmWrappedVerifier.sol) adapts wrapped zkVM proofs. The [signer verifier](../assets/eip-0/reference/Eip712SignerVerifier.sol) checks EIP-712 attestations from externally owned accounts. [AsyncSettlementVerifier.sol](../assets/eip-0/reference/AsyncSettlementVerifier.sol) demonstrates asynchronous settlement and Merkle inclusion. [ReferenceWithdrawalGate.sol](../assets/eip-0/reference/ReferenceWithdrawalGate.sol) implements an ETH withdrawal gate with reserved-balance accounting, assurance bitmask checks, a minimum fallback review period, and timelocked configuration epochs.
 
-The asynchronous example delegates dispute and batch decisions to privileged addresses. A production verifier needs a fraud-proof mechanism or batch proof validation before it can report the corresponding assurance class. The wrapped example requires an underlying proof verifier and a pinned verification key.
+The asynchronous example delegates dispute and batch decisions to privileged addresses, so its bonded assertions report `SignerAttested`. A production verifier needs a permissionless fraud-proof mechanism before it can report `Optimistic`, and batch proof validation before it can report a validity class for a batch. The wrapped example requires an underlying proof verifier, a pinned verification key, and a guest program that commits `claimDigest` as its public values; a program that commits its own public values needs an adapter under rule 4 of `IInferenceVerifier`.
 
 ## Security Considerations
 
@@ -186,6 +203,10 @@ The assurance class determines what a verified claim establishes about evaluatio
 ### Bytecode trust and assurance spoofing
 
 `STATICCALL` blocks state mutation during verification. A verifier can still make read-only callbacks or falsely return `(true, AssuranceClass.ValidityProof)`. A verifier behind an upgradeable proxy can also change the behaviour of an already queued epoch. Governance must audit `verifier` bytecode before activation, keep bit `0` (`Unverified`) cleared in the assurance mask, enforce `configDelay > 0`, and isolate pending actions by `configEpoch`.
+
+### Commitment coverage and prover-chosen inputs
+
+A commitment that omits a file the inner verifier reads lets two configurations verify under one `modelCommitment`. A verifier that reads the prompt, the context window, or the decoding policy from the proof lets the prover choose them. A verifier that accepts a digest from `evidence` without recomputing it checks nothing about the claim. The commitment rules and rule 4 of `IInferenceVerifier` close each of these, and implementers need to check them against what their inner verifier actually reads.
 
 ### Field aliasing and proof malleability
 
