@@ -1404,16 +1404,19 @@
             "title": "A customEncoding node",
             "oneOf": [
                 {
-                    "$ref": "#/$customEncoding/uint"
+                    "$ref": "#/$customEncoding/packed_uint"
                 },
                 {
-                    "$ref": "#/$customEncoding/bytes"
+                    "$ref": "#/$customEncoding/packed_int"
                 },
                 {
-                    "$ref": "#/$customEncoding/address"
+                    "$ref": "#/$customEncoding/packed_address"
                 },
                 {
-                    "$ref": "#/$customEncoding/bool"
+                    "$ref": "#/$customEncoding/packed_bool"
+                },
+                {
+                    "$ref": "#/$customEncoding/packed_bytes"
                 },
                 {
                     "$ref": "#/$customEncoding/object"
@@ -1423,49 +1426,126 @@
                 }
             ]
         },
-        "uint": {
+        "primitiveNode": {
+            "title": "A primitive customEncoding node",
+            "description": "A layout node that decodes to a single value. Only a primitive node can be a switch expression.",
+            "oneOf": [
+                {
+                    "$ref": "#/$customEncoding/packed_uint"
+                },
+                {
+                    "$ref": "#/$customEncoding/packed_int"
+                },
+                {
+                    "$ref": "#/$customEncoding/packed_address"
+                },
+                {
+                    "$ref": "#/$customEncoding/packed_bool"
+                },
+                {
+                    "$ref": "#/$customEncoding/packed_bytes"
+                }
+            ]
+        },
+        "packed_uint": {
             "type": "object",
+            "description": "An unsigned big-endian integer of `length` bytes, with no padding.",
             "properties": {
                 "type": {
-                    "const": "uint"
+                    "const": "packed_uint"
                 },
-                "bytes": {
+                "length": {
+                    "description": "Width of the integer in bytes.",
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 32
-                },
-                "endian": {
-                    "enum": [
-                        "be",
-                        "le"
-                    ]
-                },
-                "mask": {
-                    "type": "string",
-                    "pattern": "^0x[0-9a-fA-F]+$|^0b[01]+$"
                 }
             },
             "required": [
                 "type",
-                "bytes"
+                "length"
             ],
             "additionalProperties": false
         },
-        "bytes": {
+        "packed_int": {
+            "type": "object",
+            "description": "A two's-complement big-endian signed integer of `length` bytes, with no padding.",
+            "properties": {
+                "type": {
+                    "const": "packed_int"
+                },
+                "length": {
+                    "description": "Width of the integer in bytes.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 32
+                }
+            },
+            "required": [
+                "type",
+                "length"
+            ],
+            "additionalProperties": false
+        },
+        "packed_address": {
+            "type": "object",
+            "description": "An address: 20 packed bytes, or a 32-byte ABI-style word whose 12 high bytes MUST be zero.",
+            "properties": {
+                "type": {
+                    "const": "packed_address"
+                },
+                "length": {
+                    "description": "Width in bytes: 20 or 32.",
+                    "enum": [
+                        20,
+                        32
+                    ]
+                }
+            },
+            "required": [
+                "type",
+                "length"
+            ],
+            "additionalProperties": false
+        },
+        "packed_bool": {
+            "type": "object",
+            "description": "A boolean of `length` bytes: the integer 0 is false, 1 is true, any other value is invalid.",
+            "properties": {
+                "type": {
+                    "const": "packed_bool"
+                },
+                "length": {
+                    "description": "Width of the boolean in bytes.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 32
+                }
+            },
+            "required": [
+                "type",
+                "length"
+            ],
+            "additionalProperties": false
+        },
+        "packed_bytes": {
             "type": "object",
             "properties": {
                 "type": {
-                    "const": "bytes"
+                    "const": "packed_bytes"
                 },
                 "length": {
                     "type": "integer",
-                    "minimum": 0
+                    "minimum": 0,
+                    "description": "Fixed number of bytes."
                 },
                 "lengthFrom": {
-                    "type": "string"
+                    "description": "Path `~.<name>` to a preceding sibling packed_uint entry of the same object whose value is the number of bytes.",
+                    "type": "string",
+                    "pattern": "^~\\.[A-Za-z_][A-Za-z0-9_]*$"
                 },
                 "toEnd": {
-                    "description": "If true, the node consumes all remaining bytes of its buffer, so it MUST be the last entry of its enclosing object.",
+                    "description": "The node consumes all remaining bytes of its buffer, so it MUST be the last entry of its enclosing object.",
                     "const": true
                 }
             },
@@ -1489,38 +1569,8 @@
                         "toEnd"
                     ]
                 }
-            ]
-        },
-        "address": {
-            "type": "object",
-            "properties": {
-                "type": {
-                    "const": "address"
-                },
-                "bytes": {
-                    "enum": [
-                        20,
-                        32
-                    ]
-                }
-            },
-            "required": [
-                "type",
-                "bytes"
             ],
-            "additionalProperties": false
-        },
-        "bool": {
-            "type": "object",
-            "properties": {
-                "type": {
-                    "const": "bool"
-                }
-            },
-            "required": [
-                "type"
-            ],
-            "additionalProperties": false
+            "description": "A run of bytes that the layout does not decode further. Exactly one of length, lengthFrom or toEnd."
         },
         "object": {
             "type": "object",
@@ -1545,7 +1595,7 @@
                             },
                             "schema": {
                                 "$ref": "#/$customEncoding/node",
-                                "description": "The byte layout of the entry. MAY be omitted when `format` is one of addressName, amount, tokenAmount, date, duration, unit, enum, chainId, nftName, which imply a layout (32-byte address for addressName, 32-byte uint for the others)."
+                                "description": "The byte layout of the entry. MAY be omitted when `format` is one of addressName, amount, tokenAmount, date, duration, unit, enum, chainId, nftName, which imply a layout ({type: packed_address, length: 32} for addressName, {type: packed_uint, length: 32} for the others)."
                             },
                             "visible": {
                                 "$ref": "#/$format/rules"
@@ -1598,7 +1648,8 @@
                 "type",
                 "entries"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "description": "Named entries decoded one after another, in declaration order."
         },
         "sequence": {
             "type": "object",
@@ -1614,7 +1665,8 @@
                 "type",
                 "element"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "description": "Repeats `element` until the buffer is exhausted. Each element MUST consume at least one byte."
         },
         "fieldSwitch": {
             "title": "switch used as a field-format-specification key (sibling-path-sourced form)",
@@ -1642,7 +1694,7 @@
                             "additionalProperties": false
                         },
                         {
-                            "$ref": "#/$customEncoding/node"
+                            "$ref": "#/$customEncoding/primitiveNode"
                         }
                     ]
                 },
@@ -1774,7 +1826,7 @@
                             "additionalProperties": false
                         },
                         {
-                            "$ref": "#/$customEncoding/node"
+                            "$ref": "#/$customEncoding/primitiveNode"
                         }
                     ]
                 },
