@@ -1,5 +1,5 @@
 ---
-eip: 0
+eip: 8551
 title: Verifiable Inference and Action Gating
 description: Contracts can verify off-chain model inference claims and gate actions using explicit assurance classes.
 author: Abdelhamid Bakhta (@AbdelStark)
