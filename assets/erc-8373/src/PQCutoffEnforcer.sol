@@ -27,6 +27,8 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
         uint64 revokedAt; // 0 while live
         bool terminal;
         bool malformed; // activation precedes its own anchor, which cannot reopen the past
+        bool holderDeclared; // the statement carries `holder_cutoff`
+        uint64 holderCutoff; // its value; read only by the pq_key_binding.v2 profile
         bytes pqPubkey;
     }
 
@@ -37,7 +39,7 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
     /// @notice The classical address whose transactions anchor this identity's bindings.
     address public immutable classicalAddress;
 
-    Binding[] private _chain;
+    Binding[] internal _chain;
     mapping(bytes32 => uint256) private _indexPlusOne;
 
     /// @notice Whether a chain has been loaded at all.
@@ -114,6 +116,22 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
         bool activationDeclared,
         uint64 declaredActivation
     ) public {
+        registerBindingWithHolderDate(contentAddress, predecessor, pqPubkey, activationDeclared, declaredActivation, false, 0);
+    }
+
+    /// @notice Admit a binding that may declare `holder_cutoff`.
+    /// @dev    The holder date is a statement member, so it is supplied with the binding and never
+    ///         changed afterwards. This contract stores it and does not read it: under
+    ///         `pq_key_binding.v1` it is opaque to enforcement. `PQCutoffEnforcerV2` reads it.
+    function registerBindingWithHolderDate(
+        bytes32 contentAddress,
+        bytes32 predecessor,
+        bytes calldata pqPubkey,
+        bool activationDeclared,
+        uint64 declaredActivation,
+        bool holderDeclared,
+        uint64 holderCutoff
+    ) public {
         if (_indexPlusOne[contentAddress] != 0) revert AlreadyRegistered(contentAddress);
 
         uint64 anchorTime = anchorRegistry.anchorTimeOf(contentAddress);
@@ -179,6 +197,8 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
                 revokedAt: 0,
                 terminal: false,
                 malformed: malformed,
+                holderDeclared: holderDeclared,
+                holderCutoff: holderCutoff,
                 pqPubkey: pqPubkey
             })
         );
@@ -258,7 +278,7 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
     ///         first admits the back catalogue and the second refuses it even before the cutoff.
     ///         Returning bytes32(0) for both, which this contract used to do, is exactly that
     ///         collapse.
-    function _resolve(uint64 anchorTime) internal view returns (bytes32 binding, PQReason reason) {
+    function _resolve(uint64 anchorTime) internal view virtual returns (bytes32 binding, PQReason reason) {
         if (!chainLoaded) return (bytes32(0), PQReason.ChainUnavailable);
         if (_chain.length == 0) return (bytes32(0), PQReason.NoBindingsInChain);
 
@@ -350,12 +370,13 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
         // that signal outranks the consumer's cutoff, so a post-revocation artifact is refused
         // even when it falls on the classical-only side.
         (bytes32 binding, PQReason reason) = _resolve(anchorTime);
+        uint64 cEff = _effectiveCutoff(anchorTime);
 
         if (binding == bytes32(0)) {
             // Only the back catalogue is admitted, and only before the cutoff. The other four
             // refuse, two of them determinately and two because nothing could be established.
             if (reason == PQReason.PreBaseline) {
-                return anchorTime < cutoff
+                return anchorTime < cEff
                     ? (PQDecision.Admit, PQEvidence.Verified, reason, PQRule.PreBaselineLegacyAdmit)
                     : (PQDecision.Refuse, PQEvidence.Refuted, reason, PQRule.PostCutoffNoValidCompanion);
             }
@@ -382,7 +403,7 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
         }
 
         // "proven anchored before the consumer's cutoff". Strictly before.
-        if (anchorTime < cutoff) {
+        if (anchorTime < cEff) {
             return (PQDecision.Admit, PQEvidence.Verified, reason, PQRule.AnchoredBeforeCutoff);
         }
 
@@ -415,6 +436,23 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
         emit ArtifactSettled(
             artifactContentAddress, inForceBindingAt(anchorTime), decision, evidence, reason, rule, anchorTime
         );
+    }
+
+    // ── Profile ──────────────────────────────────────────────────────────────
+
+    /// @notice The enforcement profile this consumer applies, fixed by its deployment.
+    function profile() public pure virtual returns (string memory) {
+        return "pq_key_binding.v1";
+    }
+
+    /// @notice The cutoff this consumer applies to an artifact anchored at `anchorTime`.
+    /// @dev    Under `pq_key_binding.v1` it is `cutoff` for every artifact.
+    function effectiveCutoffAt(uint64 anchorTime) external view returns (uint64) {
+        return _effectiveCutoff(anchorTime);
+    }
+
+    function _effectiveCutoff(uint64) internal view virtual returns (uint64) {
+        return cutoff;
     }
 
     // ── ERC-165 ──────────────────────────────────────────────────────────────

@@ -13,7 +13,10 @@ them.
 |------|------------|
 | `src/IPQKeyBindingConsumer.sol` | The consumer interface, the anchor-substrate and companion-verifier interfaces, and four enums |
 | `src/PQCutoffEnforcer.sol` | Reference enforcer |
+| `src/PQCutoffEnforcerV2.sol` | The same enforcer under `pq_key_binding.v2`: `C_eff = min(C, H)` with the holder date, and resolution as of the artifact's anchor time |
+| `test/AsOfVectors.t.sol` | Drives the v2 enforcer with `pq-key-binding-v2.revocation-asof-vectors.json` and `pq-key-binding-v2.revocation-order-vectors.json` |
 | `test/CutoffVectors.t.sol` | Drives the enforcer with `pq-key-binding-v1.cutoff-vectors.json` |
+| `test/HolderDateVectors.t.sol` | Drives both profiles with `pq-key-binding-v2.holder-cutoff-vectors.json` and `pq-key-binding-v1.holder-cutoff-ignored-vectors.json` |
 | `test/PQCutoffEnforcer.t.sol` | Unit tests for the rule, the chain, and access control |
 | `test/VectorChain.sol` | Reads a case's declared chain without flattening its four shapes |
 
@@ -27,6 +30,17 @@ Reproduces all 53 published v1 cutoff cases on four fields: `decision`, `evidenc
 `resolution_reason` and `rule`. The runner builds each case's own chain, including the ones that
 declare an unavailable chain, an empty chain, an un-anchored binding, a delayed activation, their own consumer cutoff or further revocations. A
 declared state the enforcer cannot be driven into fails the suite rather than being skipped.
+
+The holder date is a separate contract, so a v1 deployment stays frozen: `PQCutoffEnforcer` stores
+`holder_cutoff` and never reads it, and `PQCutoffEnforcerV2` applies it. Both reproduce the holder-date
+files `cutoff_enforce.py` runs, on the four fields plus `resolved`, `C`, `H` and `C_eff`. The six v2
+cases with a non-integer `holder_cutoff` are not run, since on-chain the member is a `uint64` and that
+shape cannot be presented; the test pins that count.
+
+`PQCutoffEnforcerV2` also resolves each artifact against the chain as it stood at its anchor time, so
+a malformation reaches only artifacts anchored at or after the statement that creates it. It
+reproduces all 30 as-of cases and all 6 revocation-order cases on the four fields plus `resolved`.
+`unverifiable_reason` is not compared: on-chain every malformation is `ChainMalformed`.
 
 ## Design notes
 
