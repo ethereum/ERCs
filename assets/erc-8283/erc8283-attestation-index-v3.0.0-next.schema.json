@@ -19,14 +19,14 @@
         "entries": {
             "title": "Attestation entries",
             "type": "object",
-            "description": "Maps each descriptorHash to its renditions.",
+            "description": "Maps each descriptorHash to its attestations, one per attestation format.",
             "propertyNames": {
                 "pattern": "^0x[0-9a-f]{64}$"
             },
             "additionalProperties": {
-                "title": "Attestation renditions",
+                "title": "Attestations by format",
                 "type": "object",
-                "description": "Maps each rendition's attestationFormatId to the URI of its signed attestation blob.",
+                "description": "Maps each attestationFormatId to the URI of its signed attestation blob.",
                 "propertyNames": {
                     "pattern": "^0x[0-9a-f]{64}$"
                 },
