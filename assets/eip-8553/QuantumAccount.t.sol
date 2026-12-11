@@ -366,7 +366,7 @@ contract QuantumAccountTest is Test {
     function test_recoveryAfter30Days() public {
         acct = _create();
         vm.deal(address(acct), 1 ether);
-        bytes32 newKey = _keyHash(SEED2, address(acct), 0);
+        bytes32 newKey = _keyHash(SEED2, address(acct), 1);   // a new phrase, at the NEXT index
         vm.prank(mallory);
         vm.expectRevert(QuantumAccount.NotOwner.selector);
         acct.startRecovery(newKey);
@@ -379,6 +379,7 @@ contract QuantumAccountTest is Test {
         vm.prank(alice);
         acct.finishRecovery();
         assertEq(acct.key(), newKey);
+        assertEq(acct.index(), 1, "recovery moves to the next index: no index serves two keys");
         assertTrue(_exec(SEED2, _calls1(bob, 0.1 ether, ""), _soon()));
         assertEq(bob.balance, 0.1 ether);
     }

@@ -187,7 +187,8 @@ contract QuantumAccount is Initializable, ReentrancyGuardTransient {
         return keccak256(abi.encode(CANCEL, block.chainid, address(this), address(this), index, key, deadline, nextKey));
     }
 
-    /// Lost the phrase: install `newKey` (key #index of a NEW phrase) after 30 days, unless a one-time signature cancels.
+    /// Lost the phrase: install `newKey` (key #index+1 of a NEW phrase: recovery moves to the next index) after 30 days,
+    /// unless a one-time signature cancels.
     function startRecovery(bytes32 newKey) external onlyOwner {
         if (newKey == 0) revert ZeroKey();
         recoveryAt = uint64(block.timestamp) + RECOVERY_DELAY;
@@ -198,7 +199,9 @@ contract QuantumAccount is Initializable, ReentrancyGuardTransient {
     function finishRecovery() external onlyOwner {
         if (recoveryAt == 0) revert NoRecovery();
         if (block.timestamp < recoveryAt) revert RecoveryNotReady(recoveryAt);
+        // the new key goes to the NEXT index, so no index (and no key context) ever serves two keys
         key = recoveryKey;
+        ++index;
         recoveryAt = 0;
         recoveryKey = 0;
         emit RecoveryFinished(key);
