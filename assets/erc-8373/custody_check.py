@@ -61,31 +61,59 @@ def _bypass(art, bindings, mode):
     return art
 
 
-def check_succession_links(bindings, identity):
+_POS_KEYS = frozenset(("chainId", "blockNumber", "transactionIndex", "logIndex"))
+
+
+def _valid_position(obj):
+    """Canonical #2361 Member-formats position object: exact 4 non-negative int keys (booleans excluded)."""
+    return (isinstance(obj, dict) and frozenset(obj.keys()) == _POS_KEYS
+            and all(isinstance(obj[k], int) and not isinstance(obj[k], bool) and obj[k] >= 0 for k in _POS_KEYS))
+
+
+def check_succession_links(bindings, identity, enforce_tip=True, reject_malformed=True):
     """Verify Succession (a) linkage (aligned with #2361): any binding declaring `succession_transfer` must name
-    an earlier predecessor in `bindings` (`predecessor_content_address`), reference a transfer in `identity` to its
-    own classical key between the predecessor's anchor and its own anchor block, with no later transfer away before it."""
+    the current tip in `bindings` (`predecessor_content_address`), carry a canonical position object
+    `{chainId, blockNumber, transactionIndex, logIndex}` (malformed values return False deterministically, never
+    raising TypeError), and reference a transfer in `identity` to its own classical key between the predecessor's
+    anchor and its own anchor block, with no later transfer away before it."""
     by_ca = {}
+    tip_id = None
     for b in bindings:
         if "succession_transfer" in b:
             pred_id = b.get("predecessor_content_address")
-            if not pred_id or pred_id not in by_ca:
+            if not isinstance(pred_id, str) or pred_id not in by_ca:
+                return False
+            if enforce_tip and pred_id != tip_id:
                 return False
             pred = by_ca[pred_id]
             st = b["succession_transfer"]
+            if not _valid_position(st):
+                if reject_malformed:
+                    return False
+                if isinstance(st, int) and not isinstance(st, bool) and st >= 0:
+                    st = {"chainId": 1, "blockNumber": st, "transactionIndex": 0, "logIndex": 0}
+                else:
+                    return False
             trs = identity["transfers"]
-            t_hit = next((x for x in trs if x["time"] == st and x["to"].lower() == b["secp256k1_pubkey"].lower()), None)
-            if t_hit is None or not (pred["binding_anchor_time"] < st <= b["binding_anchor_time"]):
+            t_hit = next((x for x in trs if x.get("position") == st and x["to"].lower() == b["secp256k1_pubkey"].lower()), None)
+            if t_hit is None:
                 return False
-            if any(st < x["time"] <= b["binding_anchor_time"] and x["from"].lower() == b["secp256k1_pubkey"].lower() for x in trs):
+            st_time = t_hit["time"]
+            if not (pred["binding_anchor_time"] < st_time <= b["binding_anchor_time"]):
                 return False
-        by_ca[b.get("content_address", b["name"])] = b
+            if any(st_time < x["time"] <= b["binding_anchor_time"] and x["from"].lower() == b["secp256k1_pubkey"].lower() for x in trs):
+                return False
+        cid = b.get("content_address", b["name"])
+        by_ca[cid] = b
+        tip_id = cid
     return True
 
 
-def run(path, transfer_revokes=False, companion_bypass=None, drop_succession=False, **mut):
+def run(path, transfer_revokes=False, companion_bypass=None, drop_succession=False,
+        enforce_tip=True, reject_malformed=True, **mut):
     fx = json.load(open(path))
     fails = 0
+    baseline = not mut and not transfer_revokes and not companion_bypass and not drop_succession and enforce_tip and reject_malformed
     for c in fx["cases"]:
         bindings = c.get("bindings", fx["bindings"])
         b73 = bindings
@@ -97,14 +125,17 @@ def run(path, transfer_revokes=False, companion_bypass=None, drop_succession=Fal
             b73 = [{**b, "content_address": b["name"]} if "revoked_at" in b else b for b in b73]
         art = _bypass(c["artifact"], b73, companion_bypass) if companion_bypass else c["artifact"]
         got = ce.decide(b73, c.get("consumer_cutoff", fx["consumer_cutoff"]), art, c.get("profile", fx["profile"]))
-        ok73 = all(got.get(k) == v for k, v in c["expected"].items()) and check_succession_links(b73, c["identity"])
+        exp_suc = c.get("expected_succession_valid", True)
+        suc_ok = check_succession_links(b73, c["identity"], enforce_tip=enforce_tip, reject_malformed=reject_malformed)
+        ok73 = all(got.get(k) == v for k, v in c["expected"].items()) and (suc_ok == exp_suc)
         a = erc8547_authority(bindings, c["identity"], c["artifact"]["anchor_time"], **mut)
         ok47 = a == c["erc8547_anchor_time_authority"]
         fails += not (ok73 and ok47)
-        if not mut and not transfer_revokes and not companion_bypass and not drop_succession:
-            print(f"{'OK ' if ok73 and ok47 else 'BAD'} {c['name']:<70} 8373 {got['resolved'] or '-':<17} {got['decision']:<6} | 8547 {a}")
-    if not mut and not transfer_revokes and not companion_bypass and not drop_succession:
-        print(f"{len(fx['cases']) - fails}/{len(fx['cases'])} cases reproduced (ERC-8373 result and informative ERC-8547 authority)")
+        if baseline:
+            dec_lbl = got["decision"] if suc_ok else "REFUSE"
+            print(f"{'OK ' if ok73 and ok47 else 'BAD'} {c['name']:<78} 8373 {got['resolved'] or '-':<24} {dec_lbl:<6} | 8547 {a}")
+    if baseline:
+        print(f"{len(fx['cases']) - fails}/{len(fx['cases'])} cases reproduced (ERC-8373 result, succession linkage, and informative ERC-8547 authority)")
     return fails
 
 
@@ -119,7 +150,9 @@ if __name__ == "__main__":
                         ("the transfer that made the owner ends its own binding", {"inbound_ends": True}),
                         ("a consumer that skips the companion check", {"companion_bypass": "skip"}),
                         ("a consumer that accepts a companion under any PQ key", {"companion_bypass": "anykey"}),
-                        ("a succession binding is ignored (seller binding stays in force)", {"drop_succession": True})):
+                        ("a succession binding is ignored (seller binding stays in force)", {"drop_succession": True}),
+                        ("a succession naming a superseded non-tip predecessor is accepted", {"enforce_tip": False}),
+                        ("a malformed succession_transfer (bare time) is coerced instead of refuted", {"reject_malformed": False})):
             killed = run(path, **m) > 0
             print(f"mutant {'killed' if killed else 'SURVIVED'}: {name}")
             rc |= 0 if killed else 1

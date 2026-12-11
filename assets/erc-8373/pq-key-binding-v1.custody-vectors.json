@@ -364,7 +364,13 @@
             "time": 3000,
             "from": "0xe5c40000000000000000000000000000000000e1",
             "to": "0xb0e70000000000000000000000000000000000b1",
-            "why": "sale settled to the buyer, who has no binding"
+            "why": "sale settled to the buyer, who has no binding",
+            "position": {
+              "chainId": 1,
+              "blockNumber": 3000,
+              "transactionIndex": 0,
+              "logIndex": 0
+            }
           }
         ]
       },
@@ -401,12 +407,17 @@
         {
           "name": "buyer-succession",
           "predecessor_content_address": "seller-genesis",
-          "succession_transfer": 3000,
+          "succession_transfer": {
+            "chainId": 1,
+            "blockNumber": 3000,
+            "transactionIndex": 0,
+            "logIndex": 0
+          },
           "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
           "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
           "algorithm": "SLH-DSA-SHA2-192s",
           "binding_anchor_time": 3000,
-          "note": "succession (a) matching #2361: the buyer names seller-genesis in predecessor_content_address and references the verified succession_transfer at 3000 (anchored in the sale's own block after the transfer; no seller PQ signature required)"
+          "note": "succession (a) matching #2361: buyer names current tip seller-genesis in predecessor_content_address and references canonical succession_transfer position object {chainId, blockNumber, transactionIndex, logIndex} (no seller PQ signature required)"
         }
       ],
       "identity": {
@@ -422,7 +433,13 @@
             "time": 3000,
             "from": "0xe5c40000000000000000000000000000000000e1",
             "to": "0xb0e70000000000000000000000000000000000b1",
-            "why": "sale settled to the buyer, who anchors its binding at the same time"
+            "why": "sale settled to the buyer, who anchors its binding at the same time",
+            "position": {
+              "chainId": 1,
+              "blockNumber": 3000,
+              "transactionIndex": 0,
+              "logIndex": 0
+            }
           }
         ]
       },
@@ -549,12 +566,17 @@
         {
           "name": "buyer-succession",
           "predecessor_content_address": "seller-genesis",
-          "succession_transfer": 3000,
+          "succession_transfer": {
+            "chainId": 1,
+            "blockNumber": 3000,
+            "transactionIndex": 0,
+            "logIndex": 0
+          },
           "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
           "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
           "algorithm": "SLH-DSA-SHA2-192s",
           "binding_anchor_time": 3000,
-          "note": "succession (a) matching #2361: the buyer names seller-genesis in predecessor_content_address and references the verified succession_transfer at 3000 (anchored in the sale's own block after the transfer; no seller PQ signature required)"
+          "note": "succession (a) matching #2361: buyer names current tip seller-genesis in predecessor_content_address and references canonical succession_transfer position object {chainId, blockNumber, transactionIndex, logIndex} (no seller PQ signature required)"
         }
       ],
       "identity": {
@@ -570,7 +592,13 @@
             "time": 3000,
             "from": "0xe5c40000000000000000000000000000000000e1",
             "to": "0xb0e70000000000000000000000000000000000b1",
-            "why": "sale settled to the buyer, who anchors its binding at the same time"
+            "why": "sale settled to the buyer, who anchors its binding at the same time",
+            "position": {
+              "chainId": 1,
+              "blockNumber": 3000,
+              "transactionIndex": 0,
+              "logIndex": 0
+            }
           }
         ]
       },
@@ -592,6 +620,150 @@
       },
       "erc8547_anchor_time_authority": true,
       "note": "under succession (a) (aligned with #2361): once buyer-succession is in force, the companion must verify under buyer-succession's PQ key; the seller's predecessor PQ key does not carry over through a sale"
+    },
+    {
+      "name": "NEGATIVE: succession naming a superseded non-tip predecessor",
+      "bindings": [
+        {
+          "name": "seller-genesis",
+          "content_address": "seller-genesis",
+          "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+          "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+          "algorithm": "SLH-DSA-SHA2-192s",
+          "binding_anchor_time": 1000
+        },
+        {
+          "name": "seller-rot-1",
+          "content_address": "seller-rot-1",
+          "predecessor_content_address": "seller-genesis",
+          "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+          "pq_pubkey": "7f3c7f3c7f3c7f3c7f3c7f3c7f3c7f3c7f3c7f3c7f3c7f3c7f3c7f3c7f3c7f3c7f3c7f3c7f3c7f3c7f3c7f3c7f3c7f3c",
+          "algorithm": "SLH-DSA-SHA2-192s",
+          "binding_anchor_time": 1500
+        },
+        {
+          "name": "buyer-bad-succession",
+          "content_address": "buyer-bad-succession",
+          "predecessor_content_address": "seller-genesis",
+          "succession_transfer": {
+            "chainId": 1,
+            "blockNumber": 3000,
+            "transactionIndex": 0,
+            "logIndex": 0
+          },
+          "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+          "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+          "algorithm": "SLH-DSA-SHA2-192s",
+          "binding_anchor_time": 3000
+        }
+      ],
+      "identity": {
+        "initial_owner": "0x5e11e40000000000000000000000000000000a01",
+        "transfers": [
+          {
+            "time": 2000,
+            "from": "0x5e11e40000000000000000000000000000000a01",
+            "to": "0xe5c40000000000000000000000000000000000e1",
+            "why": "escrow-style listing"
+          },
+          {
+            "time": 3000,
+            "position": {
+              "chainId": 1,
+              "blockNumber": 3000,
+              "transactionIndex": 0,
+              "logIndex": 0
+            },
+            "from": "0xe5c40000000000000000000000000000000000e1",
+            "to": "0xb0e70000000000000000000000000000000000b1",
+            "why": "sale settled to buyer"
+          }
+        ]
+      },
+      "artifact": {
+        "anchor_time": 3200,
+        "anchored": true,
+        "pq_companion": {
+          "present": true,
+          "valid": true,
+          "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e"
+        }
+      },
+      "expected": {
+        "resolved": "buyer-bad-succession",
+        "resolution_reason": "resolved_at_anchor_time",
+        "rule": "valid_pq_companion",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      },
+      "expected_succession_valid": false,
+      "erc8547_anchor_time_authority": true,
+      "note": "Succession (a) requires predecessor_content_address to name the CURRENT tip (seller-rot-1), not a superseded historical binding (seller-genesis); custody_check.py refuses this chain deterministically (aligned with #2361 step 3). cutoff_enforce.py does not read identity/succession_transfer so its chain-only expected column stays intact."
+    },
+    {
+      "name": "NEGATIVE: malformed succession_transfer (bare scalar timestamp instead of position object)",
+      "bindings": [
+        {
+          "name": "seller-genesis",
+          "content_address": "seller-genesis",
+          "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+          "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+          "algorithm": "SLH-DSA-SHA2-192s",
+          "binding_anchor_time": 1000
+        },
+        {
+          "name": "buyer-malformed-succession",
+          "content_address": "buyer-malformed-succession",
+          "predecessor_content_address": "seller-genesis",
+          "succession_transfer": 3000,
+          "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+          "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+          "algorithm": "SLH-DSA-SHA2-192s",
+          "binding_anchor_time": 3000
+        }
+      ],
+      "identity": {
+        "initial_owner": "0x5e11e40000000000000000000000000000000a01",
+        "transfers": [
+          {
+            "time": 2000,
+            "from": "0x5e11e40000000000000000000000000000000a01",
+            "to": "0xe5c40000000000000000000000000000000000e1",
+            "why": "escrow-style listing"
+          },
+          {
+            "time": 3000,
+            "position": {
+              "chainId": 1,
+              "blockNumber": 3000,
+              "transactionIndex": 0,
+              "logIndex": 0
+            },
+            "from": "0xe5c40000000000000000000000000000000000e1",
+            "to": "0xb0e70000000000000000000000000000000000b1",
+            "why": "sale settled to buyer"
+          }
+        ]
+      },
+      "artifact": {
+        "anchor_time": 3200,
+        "anchored": true,
+        "pq_companion": {
+          "present": true,
+          "valid": true,
+          "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e"
+        }
+      },
+      "expected": {
+        "resolved": "buyer-malformed-succession",
+        "resolution_reason": "resolved_at_anchor_time",
+        "rule": "valid_pq_companion",
+        "evidence": "verified",
+        "decision": "ADMIT"
+      },
+      "expected_succession_valid": false,
+      "erc8547_anchor_time_authority": true,
+      "note": "Canonical wire format (aligned with #2361): succession_transfer MUST be a position object {chainId, blockNumber, transactionIndex, logIndex} with non-negative integer members; a bare scalar timestamp is deterministically refused (never coerced and never raises TypeError)."
     }
   ]
 }
