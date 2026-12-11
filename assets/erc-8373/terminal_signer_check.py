@@ -2,8 +2,12 @@
 """Reproduces pq-key-binding-v1.terminal-signer-vectors.json with the unchanged gate() of terminal_transfer_check.py and
 resolve() of terminal_resolution_check.py. The signer rule is applied first: a terminal_owner record not signed by the
 PQ key of the binding in force at its position is refuted; a terminal_incident record signed by the classical key alone
-is refuted unless an independently established fleet recovery route covers the identity (`fleet_route`). A record that
-passes keeps its other authority checks. Standard library only.
+is refuted unless an independently established fleet recovery route covers the identity (`fleet_route`). On both routes
+`authority_binding` must name the identity's tip at the record's position, else refuted. A classical-only record is then
+authenticated by its anchoring transaction, whose sender must own the identity at the record's position (its `authority`:
+refuted for an established non-owner, unverifiable when ownership cannot be established); the route never stands in for
+that. A record that carries a signature is judged by it alone: one that fails (`binding_pq_invalid`) is refuted, never
+re-judged as classical-only (Pavlo, WG 7826). A record that passes keeps its other authority checks. Standard library only.
 
 usage: python3 terminal_signer_check.py [vectors.json] [--mutants]
 """
@@ -14,8 +18,16 @@ from terminal_transfer_check import gate
 from terminal_resolution_check import resolve
 
 
-def signer_ok(r, route, owner_pq_ignored=False, route_ignored=False, route_for_owner=False, incident_pq_required=False):
-    pq = r["signed_by"] == "binding_pq"
+def signer_ok(r, route, owner_pq_ignored=False, route_ignored=False, route_for_owner=False, incident_pq_required=False,
+              classical_binding_unchecked=False, failed_signature_downgrades=False, **_):
+    signer = r["signed_by"]
+    if signer == "binding_pq_invalid" and failed_signature_downgrades:
+        signer = "classical"                            # mutant: a failing signature is re-judged as classical-only
+    pq = signer == "binding_pq"
+    if r.get("authority_binding", "tip") != "tip" and not (classical_binding_unchecked and signer == "classical"):
+        return False                                    # authority_binding names a binding other than the tip
+    if signer == "binding_pq_invalid":
+        return False
     if r["kind"] == "terminal_owner":
         return pq or owner_pq_ignored or (route_for_owner and route)
     if r["kind"] == "terminal_incident":
@@ -25,8 +37,16 @@ def signer_ok(r, route, owner_pq_ignored=False, route_ignored=False, route_for_o
     return True
 
 
-def records(c, **mut):
-    return [r if signer_ok(r, c["fleet_route"], **mut) else dict(r, authority="refuted") for r in c["terminal_records"]]
+def records(c, route_authenticates_classical=False, **mut):
+    out = []
+    for r in c["terminal_records"]:
+        if not signer_ok(r, c["fleet_route"], **mut):
+            out.append(dict(r, authority="refuted"))
+        elif route_authenticates_classical and r["signed_by"] == "classical" and c["fleet_route"]:
+            out.append(dict(r, authority="verified"))   # mutant: the route alone authenticates, owner at position skipped
+        else:
+            out.append(r)
+    return out
 
 
 def run(path, quiet=False, **mut):
@@ -53,6 +73,9 @@ MUTANTS = (
     ("a classical-only terminal_incident counts without a fleet route (S4 rule not applied)", {"route_ignored": True}),
     ("a fleet route also authorizes a classical-only terminal_owner", {"route_for_owner": True}),
     ("terminal_incident requires the PQ key even with a fleet route", {"incident_pq_required": True}),
+    ("a classical-only record's authority_binding is not checked", {"classical_binding_unchecked": True}),
+    ("a record whose PQ signature fails is re-judged as classical-only", {"failed_signature_downgrades": True}),
+    ("a fleet route authenticates a classical-only incident without the owner-at-position check", {"route_authenticates_classical": True}),
 )
 
 if __name__ == "__main__":

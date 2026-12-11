@@ -1,5 +1,5 @@
 {
- "description": "Terminal-record signer (2b, with the S4 rule). A terminal_owner record is authorized only if it is signed by the PQ key of the binding in force at its position, in addition to its author being entitled at that position. A terminal_incident record is authorized if signed by that PQ key, or, signed by the classical key alone, only where an independently established fleet recovery route covers the identity at its position (`fleet_route`). A record failing its signer rule is refuted and holds nothing. Positions are from the eip7702-rescue attack run (Echo-Merlini/independent-runs runs/2026-12-09-eip7702-rescue-vs-8373, chain 31337). `cases` run the terminal steps of successor admission with gate() of terminal_transfer_check.py; `resolution_cases` run Terminal records in resolution with resolve() of terminal_resolution_check.py; both unchanged. Supersedes pq-key-binding-v1.terminal-signer-2b-conditional-vectors.json; S4 changes from that file: a classical-only incident with no route is refuted.",
+ "description": "Terminal-record signer (2b, with the S4 rule). A terminal_owner record is authorized only if it is signed by the PQ key of the binding in force at its position, in addition to its author being entitled at that position. A terminal_incident record is authorized if signed by that PQ key, or, signed by the classical key alone, only where an independently established fleet recovery route covers the identity at its position (`fleet_route`). Every terminal record names the identity's tip at its position in `authority_binding` (`tip`; `other` is refuted). A classical-only record is authenticated by its anchoring transaction only if the sender owns the identity at the record's position (`authority`: entitled before the transfer, refuted after it, `unverifiable` when ownership cannot be established). A record that carries a signature is judged by it alone: `binding_pq_invalid` (a signature that fails) is refuted, never re-judged as classical-only. A record failing its signer rule is refuted and holds nothing. Positions are from the eip7702-rescue attack run (Echo-Merlini/independent-runs runs/2026-12-09-eip7702-rescue-vs-8373, chain 31337). `cases` run the terminal steps of successor admission with gate() of terminal_transfer_check.py; `resolution_cases` run Terminal records in resolution with resolve() of terminal_resolution_check.py; both unchanged. Supersedes pq-key-binding-v1.terminal-signer-2b-conditional-vectors.json; S4 changes from that file: a classical-only incident with no route is refuted.",
  "cases": [
   {
    "name": "S2 stolen classical key anchors terminal_owner just before the rescue",
@@ -16,6 +16,7 @@
     {
      "kind": "terminal_owner",
      "signed_by": "classical",
+     "authority_binding": "tip",
      "authority": {
       "entitled_if": "before_transfer"
      },
@@ -57,6 +58,7 @@
     {
      "kind": "terminal_owner",
      "signed_by": "binding_pq",
+     "authority_binding": "tip",
      "authority": {
       "entitled_if": "before_transfer"
      },
@@ -98,6 +100,7 @@
     {
      "kind": "terminal_owner",
      "signed_by": "classical",
+     "authority_binding": "tip",
      "authority": {
       "entitled_if": "before_transfer"
      },
@@ -139,6 +142,7 @@
     {
      "kind": "terminal_owner",
      "signed_by": "binding_pq",
+     "authority_binding": "tip",
      "authority": {
       "entitled_if": "before_transfer"
      },
@@ -180,6 +184,7 @@
     {
      "kind": "terminal_incident",
      "signed_by": "classical",
+     "authority_binding": "tip",
      "authority": {
       "entitled_if": "before_transfer"
      },
@@ -221,6 +226,7 @@
     {
      "kind": "terminal_incident",
      "signed_by": "classical",
+     "authority_binding": "tip",
      "authority": {
       "entitled_if": "before_transfer"
      },
@@ -262,6 +268,7 @@
     {
      "kind": "terminal_incident",
      "signed_by": "classical",
+     "authority_binding": "tip",
      "authority": {
       "entitled_if": "before_transfer"
      },
@@ -305,6 +312,7 @@
     {
      "kind": "terminal_incident",
      "signed_by": "binding_pq",
+     "authority_binding": "tip",
      "authority": {
       "entitled_if": "before_transfer"
      },
@@ -330,6 +338,256 @@
     "evidence": "refuted"
    },
    "note": "a PQ-signed incident counts without a route; with no route nothing can lift it"
+  },
+  {
+   "name": "S5 classical-only terminal_incident with a fleet route, authority_binding names a superseded binding",
+   "fleet_route": true,
+   "transfer": {
+    "position": {
+     "chainId": 31337,
+     "blockNumber": 9,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
+   },
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "signed_by": "classical",
+     "authority_binding": "other",
+     "authority": {
+      "entitled_if": "before_transfer"
+     },
+     "position": {
+      "chainId": 31337,
+      "blockNumber": 8,
+      "transactionIndex": 0,
+      "logIndex": 0
+     }
+    }
+   ],
+   "binding": {
+    "position": {
+     "chainId": 31337,
+     "blockNumber": 10,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
+   },
+   "presented": {},
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   },
+   "note": "authority_binding MUST name the tip at the record's position on both routes; a record naming another binding is refuted and holds nothing"
+  },
+  {
+   "name": "S5-pq PQ-signed terminal_incident whose authority_binding names a superseded binding",
+   "fleet_route": false,
+   "transfer": {
+    "position": {
+     "chainId": 31337,
+     "blockNumber": 9,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
+   },
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "signed_by": "binding_pq",
+     "authority_binding": "other",
+     "authority": {
+      "entitled_if": "before_transfer"
+     },
+     "position": {
+      "chainId": 31337,
+      "blockNumber": 8,
+      "transactionIndex": 0,
+      "logIndex": 0
+     }
+    }
+   ],
+   "binding": {
+    "position": {
+     "chainId": 31337,
+     "blockNumber": 10,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
+   },
+   "presented": {},
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   },
+   "note": "control: the PQ route already required the tip (Terminal-record route)"
+  },
+  {
+   "name": "S6 classical-only terminal_incident with a fleet route, sent by the former owner after the transfer",
+   "fleet_route": true,
+   "transfer": {
+    "position": {
+     "chainId": 31337,
+     "blockNumber": 9,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
+   },
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "signed_by": "classical",
+     "authority_binding": "tip",
+     "authority": {
+      "entitled_if": "before_transfer"
+     },
+     "position": {
+      "chainId": 31337,
+      "blockNumber": 9,
+      "transactionIndex": 1,
+      "logIndex": 0
+     }
+    }
+   ],
+   "binding": {
+    "position": {
+     "chainId": 31337,
+     "blockNumber": 10,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
+   },
+   "presented": {},
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   },
+   "note": "an anchoring transaction authenticates only if its sender owns the identity at the record's position; the transfers establish another owner there: refuted"
+  },
+  {
+   "name": "S7 classical-only terminal_incident with a fleet route, ownership at its position not established",
+   "fleet_route": true,
+   "transfer": {
+    "position": {
+     "chainId": 31337,
+     "blockNumber": 9,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
+   },
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "signed_by": "classical",
+     "authority_binding": "tip",
+     "authority": "unverifiable",
+     "position": {
+      "chainId": 31337,
+      "blockNumber": 8,
+      "transactionIndex": 0,
+      "logIndex": 0
+     }
+    }
+   ],
+   "binding": {
+    "position": {
+     "chainId": 31337,
+     "blockNumber": 10,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
+   },
+   "presented": {},
+   "expected": {
+    "decision": "refuse",
+    "evidence": "unverifiable"
+   },
+   "note": "the transfer read cannot establish the sender's ownership at the record's position: terminal_authority_unverifiable, which holds admission at step 2"
+  },
+  {
+   "name": "S8 terminal_incident carrying a PQ signature that fails, with a fleet route",
+   "fleet_route": true,
+   "transfer": {
+    "position": {
+     "chainId": 31337,
+     "blockNumber": 9,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
+   },
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "signed_by": "binding_pq_invalid",
+     "authority_binding": "tip",
+     "authority": {
+      "entitled_if": "before_transfer"
+     },
+     "position": {
+      "chainId": 31337,
+      "blockNumber": 8,
+      "transactionIndex": 0,
+      "logIndex": 0
+     }
+    }
+   ],
+   "binding": {
+    "position": {
+     "chainId": 31337,
+     "blockNumber": 10,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
+   },
+   "presented": {},
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   },
+   "note": "a record that carries a signature is judged by it alone: a failing signature is refuted, never re-judged as classical-only under the route"
+  },
+  {
+   "name": "S8-owner terminal_owner carrying a PQ signature that fails",
+   "fleet_route": false,
+   "transfer": {
+    "position": {
+     "chainId": 31337,
+     "blockNumber": 9,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
+   },
+   "terminal_records": [
+    {
+     "kind": "terminal_owner",
+     "signed_by": "binding_pq_invalid",
+     "authority_binding": "tip",
+     "authority": {
+      "entitled_if": "before_transfer"
+     },
+     "position": {
+      "chainId": 31337,
+      "blockNumber": 8,
+      "transactionIndex": 0,
+      "logIndex": 0
+     }
+    }
+   ],
+   "binding": {
+    "position": {
+     "chainId": 31337,
+     "blockNumber": 10,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
+   },
+   "presented": {},
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   },
+   "note": "control: a failing signature never retires an identity"
   }
  ],
  "resolution_cases": [
@@ -353,7 +611,8 @@
      "anchor_time": 300,
      "anchor": "verified",
      "authority": "verified",
-     "signed_by": "classical"
+     "signed_by": "classical",
+     "authority_binding": "tip"
     }
    ],
    "artifact_anchor_time": 400,
@@ -390,7 +649,8 @@
      "anchor_time": 300,
      "anchor": "verified",
      "authority": "verified",
-     "signed_by": "binding_pq"
+     "signed_by": "binding_pq",
+     "authority_binding": "tip"
     }
    ],
    "artifact_anchor_time": 400,
@@ -426,7 +686,8 @@
      "anchor_time": 300,
      "anchor": "verified",
      "authority": "verified",
-     "signed_by": "classical"
+     "signed_by": "classical",
+     "authority_binding": "tip"
     }
    ],
    "artifact_anchor_time": 400,
@@ -463,7 +724,8 @@
      "anchor_time": 300,
      "anchor": "verified",
      "authority": "verified",
-     "signed_by": "classical"
+     "signed_by": "classical",
+     "authority_binding": "tip"
     }
    ],
    "artifact_anchor_time": 400,
@@ -500,7 +762,8 @@
      "anchor_time": 300,
      "anchor": "verified",
      "authority": "verified",
-     "signed_by": "classical"
+     "signed_by": "classical",
+     "authority_binding": "tip"
     }
    ],
    "artifact_anchor_time": 400,
@@ -536,7 +799,8 @@
      "anchor_time": 300,
      "anchor": "verified",
      "authority": "verified",
-     "signed_by": "binding_pq"
+     "signed_by": "binding_pq",
+     "authority_binding": "tip"
     }
    ],
    "artifact_anchor_time": 400,
@@ -572,7 +836,8 @@
      "anchor_time": 300,
      "anchor": "verified",
      "authority": "verified",
-     "signed_by": "binding_pq"
+     "signed_by": "binding_pq",
+     "authority_binding": "tip"
     }
    ],
    "artifact_anchor_time": 250,
@@ -584,6 +849,82 @@
     "binding": "g1"
    },
    "fleet_route": false,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
+   "name": "S5 resolution: classical-only terminal_incident at 300 with a fleet route naming a superseded binding, artifact at 400",
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "history_through": null,
+   "recoveries": [],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified",
+     "signed_by": "classical",
+     "authority_binding": "other"
+    }
+   ],
+   "artifact_anchor_time": 400,
+   "expected_current": {
+    "state": "authority_revoked"
+   },
+   "expected_2b": {
+    "state": "in_force",
+    "binding": "g1"
+   },
+   "fleet_route": true,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
+   "name": "S8 resolution: terminal_incident at 300 with a failing PQ signature and a fleet route, artifact at 400",
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    }
+   ],
+   "history_through": null,
+   "recoveries": [],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified",
+     "signed_by": "binding_pq_invalid",
+     "authority_binding": "tip"
+    }
+   ],
+   "artifact_anchor_time": 400,
+   "expected_current": {
+    "state": "authority_revoked"
+   },
+   "expected_2b": {
+    "state": "in_force",
+    "binding": "g1"
+   },
+   "fleet_route": true,
    "expected": {
     "state": "in_force",
     "binding": "g1"
