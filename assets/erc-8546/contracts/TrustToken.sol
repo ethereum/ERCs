@@ -46,6 +46,8 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
     uint16 internal constant REASON_NO_STATE_CHANGE = 13;
     uint16 internal constant REASON_HOLDING_TARGET_ENCUMBERED = 14;
     uint16 internal constant REASON_HOLDING_AMOUNT_UNAVAILABLE = 15;
+    uint16 internal constant REASON_FREEZE_TOTAL_OUT_OF_RANGE = 16;
+    uint16 internal constant REASON_CASE_AUTHORITY = 17;
     uint16 internal constant REASON_DEPENDENCY_UNAVAILABLE_AT_BIND = 205;
     uint8 internal constant REVERSAL_OPERATION_TAG = 0x80;
     uint8 internal constant HOLDING_OPERATION_FLAG = 0x40;
@@ -158,19 +160,15 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
     }
 
     function canSend(address account) public view returns (bool) {
-        return account != address(0) && !_restricted[account];
+        return account != address(0) && _restrictionCounts[account] == 0;
     }
 
     function canReceive(address account) public view returns (bool) {
-        return account != address(0) && !_restricted[account];
+        return account != address(0) && _restrictionCounts[account] == 0;
     }
 
-    /// @dev The stored absolute target may exceed the balance after a disposition in another case;
-    ///      the observed frozen amount saturates at the current balance.
     function getFrozenTokens(address account) external view returns (uint256) {
-        uint256 frozen = _frozen[account];
-        uint256 balance = _balances[account];
-        return frozen > balance ? balance : frozen;
+        return _reportedFrozen(account, _frozen[account]);
     }
 
     /// @dev With nothing frozen and no custody backing, the amount is not compared with the balance:
@@ -283,7 +281,10 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         bytes memory data;
         bytes4 selector;
         if (request.action == TrustKernelTypes.ActionKind.FREEZE) {
-            data = abi.encodeCall(IERC7943Fungible.setFrozenTokens, (request.subject, request.amount));
+            uint256 target = _freezeTotalAfter(request.subject, request.caseId, request.amount);
+            data = abi.encodeCall(
+                IERC7943Fungible.setFrozenTokens, (request.subject, _reportedFrozen(request.subject, target))
+            );
             selector = IERC7943Fungible.setFrozenTokens.selector;
         } else {
             data =
@@ -310,7 +311,8 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         _consumeReversalAuthorization(request);
         _pendingReversals[request.reversalId] = _pendingReversalOf(request, evidence);
         TrustKernelTypes.ActionRecord storage original = _actions[request.actionId];
-        bytes memory data = abi.encodeCall(IERC7943Fungible.setFrozenTokens, (original.subject, original.priorAmount));
+        bytes memory data =
+            abi.encodeCall(IERC7943Fungible.setFrozenTokens, (original.subject, _reportedAfterUnfreeze(original)));
         _prepareRoute(
             request.reversalId,
             IERC7943Fungible.setFrozenTokens.selector,
@@ -330,7 +332,7 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
             TrustKernelTypes.ActionRecord storage record = _actions[ticket.commandId];
             if (
                 record.action != TrustKernelTypes.ActionKind.FREEZE || record.subject != account
-                    || record.amount != amount
+                    || _reportedFrozen(account, _freezeTotalAfter(account, record.caseId, record.amount)) != amount
             ) {
                 revert TrustRouteMismatch(_routeId());
             }
@@ -340,7 +342,7 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         if (ticket.routeKind == TrustNativeTypes.RouteKind.REVERSAL) {
             TrustNativeTypes.PendingReversal memory pending = _pendingReversals[ticket.commandId];
             TrustKernelTypes.ActionRecord storage original = _actions[pending.actionId];
-            if (original.subject != account || original.priorAmount != amount) {
+            if (original.subject != account || _reportedAfterUnfreeze(original) != amount) {
                 revert TrustRouteMismatch(_routeId());
             }
             delete _pendingReversals[ticket.commandId];
@@ -506,6 +508,10 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
             revert TrustInvalidCommand(request.reversalId, REASON_REVERSAL_PAIRING);
         }
         _validateCurrentEffect(request.reversalId, request.actionId, request.reversal, original);
+        if (request.reversal != TrustKernelTypes.ReversalKind.RELEASE && request.authorityRef != original.authorityRef)
+        {
+            revert TrustInvalidCommand(request.reversalId, REASON_CASE_AUTHORITY);
+        }
         // The destination rule of a RELEASE, after the current effect (reason 6): a nonzero destination is
         // neither the custodian nor the declared prior holder, and only an IDENTITY binding that judges
         // holders can admit it.
@@ -565,7 +571,9 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         }
 
         // State rules. The old wallet's custody backing is already refused by the role rule above.
-        if (rekey ? _holdsRegulatoryState(account) || _holdsRegulatoryState(counterparty) : _restricted[account]) {
+        if (rekey
+                ? _holdsRegulatoryState(account) || _holdsRegulatoryState(counterparty)
+                : _restrictionCounts[account] != 0) {
             revert TrustInvalidCommand(operationId, REASON_HOLDING_TARGET_ENCUMBERED);
         }
         moved = rekey ? _balances[account] : amount;
@@ -576,11 +584,8 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         }
     }
 
-    /// @dev The regulatory state a REKEY refuses on either wallet: a restriction flag, a live FREEZE or
-    ///      RESTRICT head, or a nonzero frozen target.
     function _holdsRegulatoryState(address account) internal view returns (bool) {
-        return _restricted[account] || _freezeHeads[account].actionId != bytes32(0)
-            || _restrictionHeads[account].actionId != bytes32(0) || _frozen[account] != 0;
+        return _restrictionCounts[account] != 0 || _frozen[account] != 0;
     }
 
     // The checks below are shared by actions, reversals, and holding operations, which apply them in
@@ -637,9 +642,12 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
             ) {
                 revert TrustInvalidCommand(request.actionId, REASON_SHAPE);
             }
-            _requireOverlayAdmissible(request.actionId, caseState, _freezeHeads[request.subject]);
-            if (request.amount <= _frozen[request.subject]) {
+            uint256 priorTarget = _requireOverlayAdmissible(request, caseState, TrustKernelTypes.CaseFamily.FREEZE);
+            if (request.amount <= priorTarget) {
                 revert TrustInvalidCommand(request.actionId, REASON_FREEZE_DIRECTION);
+            }
+            if (request.amount - priorTarget > type(uint256).max - _frozen[request.subject]) {
+                revert TrustInvalidCommand(request.actionId, REASON_FREEZE_TOTAL_OUT_OF_RANGE);
             }
         } else if (action == TrustKernelTypes.ActionKind.RESTRICT) {
             if (
@@ -648,11 +656,10 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
             ) {
                 revert TrustInvalidCommand(request.actionId, REASON_SHAPE);
             }
-            TrustNativeTypes.EffectHead storage head = _restrictionHeads[request.subject];
-            if (head.actionId != bytes32(0) && caseState.headActionId == head.actionId) {
+            _requireOverlayAdmissible(request, caseState, TrustKernelTypes.CaseFamily.RESTRICT);
+            if (caseState.phase == TrustKernelTypes.CasePhase.OPEN) {
                 revert TrustInvalidCommand(request.actionId, REASON_NO_STATE_CHANGE);
             }
-            _requireOverlayAdmissible(request.actionId, caseState, head);
         } else {
             if (
                 request.source == address(0) || request.destination == address(0)
@@ -704,20 +711,20 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         }
     }
 
-    /// @dev Overlay families: a subject has one live head per family across all cases. Opening
-    ///      requires a fresh case; an amendment requires the subject's live head to be this case's head.
     function _requireOverlayAdmissible(
-        bytes32 actionId,
+        TrustKernelTypes.ActionRequest calldata request,
         TrustKernelTypes.CaseRecord storage caseState,
-        TrustNativeTypes.EffectHead storage head
-    ) internal view {
-        if (head.actionId == bytes32(0)) {
-            if (caseState.phase != TrustKernelTypes.CasePhase.NONE) {
-                revert TrustInvalidCommand(actionId, REASON_CASE_CONFLICT);
-            }
-        } else if (caseState.headActionId != head.actionId) {
-            revert TrustInvalidCommand(actionId, REASON_CASE_CONFLICT);
+        TrustKernelTypes.CaseFamily family
+    ) internal view returns (uint256 priorTarget) {
+        if (caseState.phase == TrustKernelTypes.CasePhase.NONE) return 0;
+        TrustKernelTypes.ActionRecord storage head = _actions[caseState.headActionId];
+        if (caseState.family != family || head.subject != request.subject) {
+            revert TrustInvalidCommand(request.actionId, REASON_CASE_CONFLICT);
         }
+        if (head.authorityRef != request.authorityRef) {
+            revert TrustInvalidCommand(request.actionId, REASON_CASE_AUTHORITY);
+        }
+        return head.amount;
     }
 
     function _assessOrRevert(TrustKernelTypes.ActionRequest calldata request, bytes32 digest)
@@ -930,15 +937,15 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         bytes32 preState = _observation(request.subject, request.source, request.destination, request.caseId);
 
         if (request.action == TrustKernelTypes.ActionKind.FREEZE) {
-            record.priorAmount = _frozen[request.subject];
-            _pushEffect(request.actionId, _freezeHeads[request.subject]);
-            _frozen[request.subject] = request.amount;
-            emit Frozen(request.subject, request.amount);
+            TrustNativeTypes.EffectHead storage head = _overlayHeads[request.caseId];
+            record.priorAmount = _actions[head.actionId].amount;
+            _frozen[request.subject] += request.amount - record.priorAmount;
+            _pushEffect(request.actionId, head);
+            emit Frozen(request.subject, _reportedFrozen(request.subject, _frozen[request.subject]));
             _openOverlay(caseState, TrustKernelTypes.CaseFamily.FREEZE, request.actionId);
         } else if (request.action == TrustKernelTypes.ActionKind.RESTRICT) {
-            record.priorFlag = _restricted[request.subject];
-            _pushEffect(request.actionId, _restrictionHeads[request.subject]);
-            _restricted[request.subject] = true;
+            _pushEffect(request.actionId, _overlayHeads[request.caseId]);
+            _restrictionCounts[request.subject] += 1;
             _openOverlay(caseState, TrustKernelTypes.CaseFamily.RESTRICT, request.actionId);
         } else if (request.action == TrustKernelTypes.ActionKind.SEIZE) {
             _requireUnbacked(request.source, request.amount, request.actionId);
@@ -951,13 +958,18 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
                 active: true
             });
             _custodyBacking[request.custodian] += request.amount;
+            emit Frozen(request.custodian, _reportedFrozen(request.custodian, _frozen[request.custodian]));
             emit ForcedTransfer(request.source, request.custodian, request.amount);
             caseState.phase = TrustKernelTypes.CasePhase.OPEN;
             caseState.family = TrustKernelTypes.CaseFamily.CUSTODY;
             caseState.headActionId = request.actionId;
         } else {
             bool consumedCustody = _consumeMatchingCustody(request);
-            if (!consumedCustody) _requireUnbacked(request.source, request.amount, request.actionId);
+            if (consumedCustody) {
+                emit Frozen(request.source, _reportedFrozen(request.source, _frozen[request.source]));
+            } else {
+                _requireUnbacked(request.source, request.amount, request.actionId);
+            }
             _move(request.source, request.destination, request.amount);
             if (request.action == TrustKernelTypes.ActionKind.RECOVER) {
                 _consumedEntitlements[request.entitlementCommitment] = true;
@@ -1018,22 +1030,23 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         bytes32 preState = _observation(original.subject, source, destination, original.caseId);
 
         if (pending.reversal == uint8(TrustKernelTypes.ReversalKind.UNFREEZE)) {
-            bytes32 parent = _popEffect(_effects[pending.actionId], _freezeHeads[original.subject]);
-            _frozen[original.subject] = original.priorAmount;
-            emit Frozen(original.subject, original.priorAmount);
+            bytes32 parent = _popEffect(_effects[pending.actionId], _overlayHeads[original.caseId]);
+            _frozen[original.subject] -= original.amount - original.priorAmount;
+            emit Frozen(original.subject, _reportedFrozen(original.subject, _frozen[original.subject]));
             if (parent != bytes32(0)) {
                 caseState.headActionId = parent;
             } else {
                 _closeCase(caseState);
             }
         } else if (pending.reversal == uint8(TrustKernelTypes.ReversalKind.UNRESTRICT)) {
-            _popEffect(_effects[pending.actionId], _restrictionHeads[original.subject]);
-            _restricted[original.subject] = original.priorFlag;
+            _popEffect(_effects[pending.actionId], _overlayHeads[original.caseId]);
+            _restrictionCounts[original.subject] -= 1;
             _closeCase(caseState);
         } else {
             _custodyBacking[custody.custodian] -= original.amount;
             custody.active = false;
             custody.encumberedAmount = 0;
+            emit Frozen(source, _reportedFrozen(source, _frozen[source]));
             _move(source, destination, original.amount);
             emit ForcedTransfer(source, destination, original.amount);
             _closeCase(caseState);
@@ -1194,6 +1207,21 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         _move(from, to, amount);
     }
 
+    // The ERC-7943 projection fits one word even when the exact target and backing sum does not.
+    function _reportedFrozen(address account, uint256 target) internal view returns (uint256) {
+        uint256 backing = _custodyBacking[account];
+        return backing > type(uint256).max - target ? type(uint256).max : target + backing;
+    }
+
+    function _freezeTotalAfter(address account, bytes32 caseId, uint256 target) internal view returns (uint256) {
+        uint256 priorTarget = _actions[_overlayHeads[caseId].actionId].amount;
+        return _frozen[account] + (target - priorTarget);
+    }
+
+    function _reportedAfterUnfreeze(TrustKernelTypes.ActionRecord storage original) internal view returns (uint256) {
+        return _reportedFrozen(original.subject, _frozen[original.subject] - (original.amount - original.priorAmount));
+    }
+
     function _ordinaryAvailable(address account) internal view returns (uint256) {
         uint256 balance = _balances[account];
         uint256 backing = _custodyBacking[account];
@@ -1342,9 +1370,8 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
     }
 
     /// @dev Profile-defined observation preimage documented with the runtime identity: supply, the
-    ///      subject's balance, frozen target, and restriction flag, the source's and destination's
-    ///      balance and custody backing, the case's custody record, the subject's overlay heads, and
-    ///      the case record.
+    ///      subject's balance, aggregate frozen target and restriction count, the source's and destination's
+    ///      balance and custody backing, and the affected case's custody, overlay head and case record.
     function _observation(address subject, address source, address destination, bytes32 caseId)
         internal
         view
@@ -1356,7 +1383,7 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
                 subject,
                 _balances[subject],
                 _frozen[subject],
-                _restricted[subject],
+                _restrictionCounts[subject],
                 source,
                 _balances[source],
                 _custodyBacking[source],
@@ -1364,8 +1391,7 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
                 _balances[destination],
                 _custodyBacking[destination],
                 _custody[caseId],
-                _freezeHeads[subject],
-                _restrictionHeads[subject],
+                _overlayHeads[caseId],
                 _cases[caseId]
             )
         );
@@ -1405,12 +1431,10 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
             return;
         }
         if (_effects[actionId].generation == 0) revert TrustInvalidCommand(reversalId, REASON_CURRENT_EFFECT);
-        TrustNativeTypes.EffectHead storage head = reversal == TrustKernelTypes.ReversalKind.UNFREEZE
-            ? _freezeHeads[original.subject]
-            : _restrictionHeads[original.subject];
+        TrustNativeTypes.EffectHead storage head = _overlayHeads[original.caseId];
         bool stateMatches = reversal == TrustKernelTypes.ReversalKind.UNFREEZE
-            ? _frozen[original.subject] == original.amount
-            : _restricted[original.subject];
+            ? _frozen[original.subject] >= original.amount
+            : _restrictionCounts[original.subject] != 0;
         if (head.actionId != actionId || !stateMatches) {
             revert TrustInvalidCommand(reversalId, REASON_CURRENT_EFFECT);
         }
@@ -1424,7 +1448,7 @@ contract TrustToken is TrustStorage, IERC20, IERC7943Fungible, IERCTrustKernel, 
         head.generation = effect.generation;
     }
 
-    /// @dev Pops the subject's live head back to the reversed action's parent and returns that parent.
+    /// @dev Pops the case's live head back to the reversed action's parent and returns that parent.
     function _popEffect(TrustNativeTypes.EffectRecord storage originalEffect, TrustNativeTypes.EffectHead storage head)
         internal
         returns (bytes32 parent)

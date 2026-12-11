@@ -14,10 +14,9 @@ abstract contract TrustStorage {
     mapping(address => uint256) internal _balances;
     mapping(address => mapping(address => uint256)) internal _allowances;
     mapping(address => uint256) internal _frozen;
-    mapping(address => bool) internal _restricted;
+    mapping(address => uint256) internal _restrictionCounts;
     mapping(address => uint256) internal _custodyBacking;
-    mapping(address => TrustNativeTypes.EffectHead) internal _freezeHeads;
-    mapping(address => TrustNativeTypes.EffectHead) internal _restrictionHeads;
+    mapping(bytes32 => TrustNativeTypes.EffectHead) internal _overlayHeads;
 
     mapping(bytes32 => TrustNativeTypes.Authority) internal _authorities;
     mapping(bytes32 => mapping(uint64 => mapping(uint256 => bool))) internal _usedNonces;

@@ -26,6 +26,7 @@ contract ERC3643V5Adapter is IERCTrustKernel, IERCTrustHolding, ITrexV5ModuleEnd
     uint16 private constant REASON_CURRENT_EFFECT = 11;
     uint16 private constant REASON_FREEZE_DIRECTION = 12;
     uint16 private constant REASON_NO_STATE_CHANGE = 13;
+    uint16 private constant REASON_CASE_AUTHORITY = 17;
     uint16 private constant REASON_IDENTITY_DENIED = 101;
     uint16 private constant REASON_TOPOLOGY = 300;
     uint16 private constant REASON_UPSTREAM_STATE_NOT_OWNED = 304;
@@ -193,15 +194,15 @@ contract ERC3643V5Adapter is IERCTrustKernel, IERCTrustHolding, ITrexV5ModuleEnd
 
     function ownedState(address account) external view returns (uint256, uint256, bool) {
         TrexV5ProfileTypes.OwnedState storage owned = _rules.owned[account];
-        return (owned.frozenTarget, owned.appliedFrozen, owned.restricted);
+        return (owned.frozenTarget, owned.appliedFrozen, owned.restrictionCount != 0);
     }
 
     function isRestricted(address account) external view returns (bool) {
-        return _rules.owned[account].restricted;
+        return _rules.owned[account].restrictionCount != 0;
     }
 
     function ordinaryTransferLimit(address account) external view returns (uint256) {
-        if (_rules.owned[account].restricted) return 0;
+        if (_rules.owned[account].restrictionCount != 0) return 0;
         if (_rules.owned[account].frozenTarget == 0 && _custodyBacking[account] == 0) return type(uint256).max;
         return _ordinaryAvailable(account, ITrexV5Token(token).balanceOf(account));
     }
@@ -271,7 +272,10 @@ contract ERC3643V5Adapter is IERCTrustKernel, IERCTrustHolding, ITrexV5ModuleEnd
         _requireAuthority(_authorities, id, request.authorityRef, request.authorityEpoch);
         _requireDependencyPair(id, request.dependencyRoot, request.dependencyEpoch);
         _requireFreshNonce(request.authorityRef, request.authorityEpoch, request.nonce);
-        if (request.provenanceCommitment == bytes32(0)) revert TrustInvalidCommand(id, REASON_SHAPE);
+        bool release = request.reversal == TrustKernelTypes.ReversalKind.RELEASE;
+        if (request.provenanceCommitment == bytes32(0) || (!release && request.destination != address(0))) {
+            revert TrustInvalidCommand(id, REASON_SHAPE);
+        }
 
         TrustKernelTypes.ActionRecord storage original = _rules.actions[request.actionId];
         if (_rules.cases[original.caseId].phase == TrustKernelTypes.CasePhase.TERMINAL) {
@@ -284,8 +288,13 @@ contract ERC3643V5Adapter is IERCTrustKernel, IERCTrustHolding, ITrexV5ModuleEnd
             revert TrustInvalidCommand(id, REASON_REVERSAL_PAIRING);
         }
         _validateCurrentEffect(id, request.actionId, request.reversal, original);
-        bool release = request.reversal == TrustKernelTypes.ReversalKind.RELEASE;
-        if (request.destination != address(0) && (!release || request.destination == original.custodian)) {
+        if (!release && request.authorityRef != original.authorityRef) {
+            revert TrustInvalidCommand(id, REASON_CASE_AUTHORITY);
+        }
+        if (
+            request.destination != address(0)
+                && (request.destination == original.custodian || request.destination == original.source)
+        ) {
             revert TrustInvalidCommand(id, REASON_SHAPE);
         }
         _requireExecutionTopology(id);
@@ -340,7 +349,7 @@ contract ERC3643V5Adapter is IERCTrustKernel, IERCTrustHolding, ITrexV5ModuleEnd
         returns (bool restricted, bool regulated, bool custodian, uint256 capacity)
     {
         return (
-            _rules.owned[account].restricted,
+            _rules.owned[account].restrictionCount != 0,
             _holdsRegulatoryState(account),
             _custodyBacking[account] != 0,
             _ordinaryAvailable(account, balance)
@@ -348,9 +357,8 @@ contract ERC3643V5Adapter is IERCTrustKernel, IERCTrustHolding, ITrexV5ModuleEnd
     }
 
     function _holdsRegulatoryState(address account) private view returns (bool) {
-        return _rules.owned[account].restricted || _rules.owned[account].frozenTarget != 0
-            || _rules.freezeHeads[account].actionId != bytes32(0)
-            || _rules.restrictionHeads[account].actionId != bytes32(0);
+        TrexV5ProfileTypes.OwnedState storage owned = _rules.owned[account];
+        return owned.restrictionCount != 0 || owned.frozenTarget != 0;
     }
 
     function _releaseDestination(
@@ -402,12 +410,11 @@ contract ERC3643V5Adapter is IERCTrustKernel, IERCTrustHolding, ITrexV5ModuleEnd
             return;
         }
         if (_rules.effects[actionId].generation == 0) revert TrustInvalidCommand(reversalId, REASON_CURRENT_EFFECT);
-        TrexV5ProfileTypes.EffectHead storage head = reversal == TrustKernelTypes.ReversalKind.UNFREEZE
-            ? _rules.freezeHeads[original.subject]
-            : _rules.restrictionHeads[original.subject];
+        TrexV5ProfileTypes.EffectHead storage head = _rules.overlayHeads[original.caseId];
+        TrexV5ProfileTypes.OwnedState storage owned = _rules.owned[original.subject];
         bool stateMatches = reversal == TrustKernelTypes.ReversalKind.UNFREEZE
-            ? _rules.owned[original.subject].frozenTarget == original.amount
-            : _rules.owned[original.subject].restricted;
+            ? owned.frozenTarget >= original.amount
+            : owned.restrictionCount != 0;
         if (head.actionId != actionId || !stateMatches) {
             revert TrustInvalidCommand(reversalId, REASON_CURRENT_EFFECT);
         }
@@ -417,7 +424,7 @@ contract ERC3643V5Adapter is IERCTrustKernel, IERCTrustHolding, ITrexV5ModuleEnd
         TrexV5ProfileTypes.OwnedState storage owned = _rules.owned[account];
         if (
             _upstreamFrozen(commandId, account) != owned.appliedFrozen
-                || _upstreamRestricted(commandId, account) != owned.restricted
+                || _upstreamRestricted(commandId, account) != (owned.restrictionCount != 0)
         ) {
             revert TrustOperationalFailure(commandId, REASON_UPSTREAM_STATE_NOT_OWNED, _addressRef(account));
         }
@@ -461,15 +468,15 @@ contract ERC3643V5Adapter is IERCTrustKernel, IERCTrustHolding, ITrexV5ModuleEnd
 
         if (request.action == TrustKernelTypes.ActionKind.FREEZE) {
             TrexV5ProfileTypes.OwnedState storage owned = _rules.owned[request.subject];
-            record.priorAmount = owned.frozenTarget;
-            _pushEffect(request.actionId, _rules.freezeHeads[request.subject]);
-            owned.frozenTarget = request.amount;
+            TrexV5ProfileTypes.EffectHead storage head = _rules.overlayHeads[request.caseId];
+            record.priorAmount = _rules.actions[head.actionId].amount;
+            owned.frozenTarget += request.amount - record.priorAmount;
+            _pushEffect(request.actionId, head);
             _syncFrozen(request.actionId, request.subject);
             _openOverlay(caseState, TrustKernelTypes.CaseFamily.FREEZE, request.actionId);
         } else if (request.action == TrustKernelTypes.ActionKind.RESTRICT) {
-            record.priorFlag = _rules.owned[request.subject].restricted;
-            _pushEffect(request.actionId, _rules.restrictionHeads[request.subject]);
-            _setRestricted(request.actionId, request.subject, true);
+            _pushEffect(request.actionId, _rules.overlayHeads[request.caseId]);
+            _updateRestriction(request.actionId, request.subject, true);
             _openOverlay(caseState, TrustKernelTypes.CaseFamily.RESTRICT, request.actionId);
         } else if (request.action == TrustKernelTypes.ActionKind.SEIZE) {
             _requireUnbacked(request.actionId, request.source, request.amount);
@@ -542,8 +549,8 @@ contract ERC3643V5Adapter is IERCTrustKernel, IERCTrustHolding, ITrexV5ModuleEnd
         bytes32 preState = _observation(request.reversalId, original.subject, source, destination, original.caseId);
 
         if (request.reversal == TrustKernelTypes.ReversalKind.UNFREEZE) {
-            bytes32 parent = _popEffect(_rules.effects[request.actionId], _rules.freezeHeads[original.subject]);
-            _rules.owned[original.subject].frozenTarget = original.priorAmount;
+            bytes32 parent = _popEffect(_rules.effects[request.actionId], _rules.overlayHeads[original.caseId]);
+            _rules.owned[original.subject].frozenTarget -= original.amount - original.priorAmount;
             _syncFrozen(request.reversalId, original.subject);
             if (parent != bytes32(0)) {
                 caseState.headActionId = parent;
@@ -551,8 +558,8 @@ contract ERC3643V5Adapter is IERCTrustKernel, IERCTrustHolding, ITrexV5ModuleEnd
                 _closeCase(caseState);
             }
         } else if (request.reversal == TrustKernelTypes.ReversalKind.UNRESTRICT) {
-            _popEffect(_rules.effects[request.actionId], _rules.restrictionHeads[original.subject]);
-            _setRestricted(request.reversalId, original.subject, original.priorFlag);
+            _popEffect(_rules.effects[request.actionId], _rules.overlayHeads[original.caseId]);
+            _updateRestriction(request.reversalId, original.subject, false);
             _closeCase(caseState);
         } else {
             TrexV5ProfileTypes.CustodyRecord storage custody = _custody[original.caseId];
@@ -813,7 +820,7 @@ contract ERC3643V5Adapter is IERCTrustKernel, IERCTrustHolding, ITrexV5ModuleEnd
         }
         if (
             _upstreamBalance(id, account) != expectedBalance || _upstreamFrozen(id, account) != expectedFrozen
-                || _upstreamRestricted(id, account) != _rules.owned[account].restricted
+                || _upstreamRestricted(id, account) != (_rules.owned[account].restrictionCount != 0)
         ) {
             revert TrustOperationalFailure(id, REASON_UPSTREAM_POSTSTATE_MISMATCH, _addressRef(account));
         }
@@ -826,11 +833,23 @@ contract ERC3643V5Adapter is IERCTrustKernel, IERCTrustHolding, ITrexV5ModuleEnd
         _verifySupply(id, supply);
     }
 
-    function _setRestricted(bytes32 id, address account, bool flag) private {
+    function _updateRestriction(bytes32 id, address account, bool add) private {
+        TrexV5ProfileTypes.OwnedState storage owned = _rules.owned[account];
+        bool wasRestricted = owned.restrictionCount != 0;
+        if (add) {
+            owned.restrictionCount += 1;
+        } else {
+            owned.restrictionCount -= 1;
+        }
+        bool restricted = owned.restrictionCount != 0;
+        if (restricted == wasRestricted) {
+            _syncFrozen(id, account);
+            return;
+        }
+
         uint256 balance = _upstreamBalance(id, account);
         uint256 supply = _upstreamSupply(id);
-        _rules.owned[account].restricted = flag;
-        _callVoid(id, abi.encodeCall(ITrexV5Token.setAddressFrozen, (account, flag)));
+        _callVoid(id, abi.encodeCall(ITrexV5Token.setAddressFrozen, (account, restricted)));
         _verifyAndSync(id, account, balance);
         _verifySupply(id, supply);
     }
@@ -999,8 +1018,7 @@ contract ERC3643V5Adapter is IERCTrustKernel, IERCTrustHolding, ITrexV5ModuleEnd
                 destination,
                 _accountObservation(id, destination),
                 _custody[caseId],
-                _rules.freezeHeads[subject],
-                _rules.restrictionHeads[subject],
+                _rules.overlayHeads[caseId],
                 _rules.cases[caseId],
                 _seal.manifestHash
             )
@@ -1015,7 +1033,7 @@ contract ERC3643V5Adapter is IERCTrustKernel, IERCTrustHolding, ITrexV5ModuleEnd
                 _upstreamBalance(id, account),
                 owned.frozenTarget,
                 _upstreamFrozen(id, account),
-                owned.restricted,
+                owned.restrictionCount,
                 _upstreamRestricted(id, account),
                 _custodyBacking[account]
             )
@@ -1025,14 +1043,14 @@ contract ERC3643V5Adapter is IERCTrustKernel, IERCTrustHolding, ITrexV5ModuleEnd
     function _validateActionShape(TrustKernelTypes.ActionRequest calldata request) private view {
         TrustKernelTypes.CaseRecord storage caseState = _rules.cases[request.caseId];
         TrexV5ProfileTypes.CustodyRecord storage custody = _custody[request.caseId];
-        bool freeze = request.action == TrustKernelTypes.ActionKind.FREEZE;
-        address account = request.subject;
+        TrustKernelTypes.ActionRecord storage head = _rules.actions[caseState.headActionId];
         TrexV5ProfileChecks.ActionState memory state = TrexV5ProfileChecks.ActionState({
             phase: caseState.phase,
             family: caseState.family,
-            caseHead: caseState.headActionId,
-            subjectHead: freeze ? _rules.freezeHeads[account].actionId : _rules.restrictionHeads[account].actionId,
-            frozenTarget: _rules.owned[account].frozenTarget,
+            headSubject: head.subject,
+            headAuthority: head.authorityRef,
+            headAmount: head.amount,
+            frozenTarget: _rules.owned[request.subject].frozenTarget,
             custodian: custody.custodian,
             priorHolder: custody.declaredPriorHolder,
             encumberedAmount: custody.encumberedAmount,

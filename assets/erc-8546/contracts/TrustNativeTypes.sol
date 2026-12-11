@@ -30,7 +30,7 @@ library TrustNativeTypes {
         bool active;
     }
 
-    /// @dev Per-subject live head of an overlay family (FREEZE or RESTRICT). The head is identified by
+    /// @dev Live head of one FREEZE or RESTRICT case. The head is identified by
     ///      the action itself; the action record and the effect record are immutable once written, so
     ///      no separate hash of their fields is stored.
     struct EffectHead {

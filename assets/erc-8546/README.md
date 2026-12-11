@@ -1,11 +1,8 @@
 # Reference implementation assets
 
 These files are a non-normative copy of the reference package for this proposal, taken from
-[Oraclizer/erc-trust](https://github.com/Oraclizer/erc-trust/tree/bcfa1777c4c12671efe4afbbc1c70631a32c419c) at commit `bcfa177`.
-They implement kernel version 3 of this proposal. The ERC-3643 adapter departs from two rules of this
-version, which the native token follows: it checks a nonzero `destination` of an `UNFREEZE` or
-`UNRESTRICT` after the current effect rather than with the common rule, and it does not reject a `RELEASE`
-whose nonzero `destination` is the declared prior holder.
+[Oraclizer/erc-trust](https://github.com/Oraclizer/erc-trust/tree/1429563b7be79e5311708ad2124d5f243de7bbd3) at commit `1429563b7be79e5311708ad2124d5f243de7bbd3`.
+They implement kernel version 4 of this proposal. The native token and the ERC-3643 adapter use the common reversal destination checks.
 
 - `contracts/`: the Solidity sources of `implementation/src` in that commit. `TrustToken.sol` is the
   native endpoint. `TrustDependencyBinding.sol` is the boundary to the four bound dependencies,
@@ -23,13 +20,14 @@ whose nonzero `destination` is the declared prior holder.
   `TrexV5CreationStore.sol`, and `TrexV5EmptyIdentityFactory.sol`, the identity factory of the suite, which
   binds no wallet. `ITrexV5.sol`, `TrexV5SuiteWiring.sol`, and `TrexV5TrustModules.sol` declare the
   T-REX 5.0.1 functions and module types that these contracts call.
-- `vectors/conformance-v3.json`: the conformance vectors for the kernel interface in this proposal, kernel
-  version 3.
+- `vectors/conformance-v4.json`: the conformance vectors for the kernel interface in this proposal, kernel
+  version 4.
 - `case-lifecycle.svg`: the figure of the Specification section, drawn from the case transition table. It
   is part of the proposal text and is CC0.
 
 The ERC-3643 contracts target T-REX 5.0.1 (tag `5.0.1`, commit `7b4fc4f`) and declare the upstream
 functions they call instead of importing them, so no T-REX source is included. The build configuration,
 tests, TypeScript SDK, formal verification artifacts and evidence records stay in the source repository.
+The [verification map](https://github.com/Oraclizer/erc-trust/blob/1429563b7be79e5311708ad2124d5f243de7bbd3/FORMAL_VERIFICATION.md) records what each artifact covers.
 The files under `contracts/` and `vectors/` are licensed under the BSD 3-Clause License in `LICENSE`; the
 proposal text and its figure are CC0.

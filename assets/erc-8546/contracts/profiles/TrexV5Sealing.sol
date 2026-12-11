@@ -12,7 +12,6 @@ import {TrexV5ProfileChecks} from "./TrexV5ProfileChecks.sol";
 library TrexV5Sealing {
     uint16 private constant SEAL_INVALID = 302;
     uint16 private constant IMPORT_MISMATCH = 303;
-    bytes32 private constant IMPORT_TAG = keccak256("ERC-TRUST/v3/erc3643-partial/import");
 
     event RegulatoryStateImported(
         bytes32 indexed caseId,
@@ -183,7 +182,10 @@ library TrexV5Sealing {
         address previous;
         for (uint256 i; i < entries.length; ++i) {
             TrexV5ProfileTypes.ImportEntry calldata entry = entries[i];
-            if (entry.account <= previous || (entry.frozenAmount == 0 && !entry.restricted)) {
+            if (
+                entry.account <= previous || entry.authorityRef == bytes32(0)
+                    || (entry.frozenAmount == 0 && !entry.restricted)
+            ) {
                 revert IERCTrustKernel.TrustOperationalFailure(bytes32(0), IMPORT_MISMATCH, _reference(entry.account));
             }
             uint256 frozen = context.checks
@@ -193,7 +195,7 @@ library TrexV5Sealing {
             if (frozen != entry.frozenAmount || restricted != entry.restricted) {
                 revert IERCTrustKernel.TrustOperationalFailure(bytes32(0), IMPORT_MISMATCH, _reference(entry.account));
             }
-            state.owned[entry.account] = TrexV5ProfileTypes.OwnedState(frozen, frozen, restricted);
+            state.owned[entry.account] = TrexV5ProfileTypes.OwnedState(frozen, frozen, restricted ? 1 : 0);
             if (frozen != 0) _importCase(state, entry, manifest, true);
             if (restricted) _importCase(state, entry, manifest, false);
             previous = entry.account;
@@ -209,9 +211,17 @@ library TrexV5Sealing {
         TrustKernelTypes.CaseFamily family = freeze
             ? TrustKernelTypes.CaseFamily.FREEZE
             : TrustKernelTypes.CaseFamily.RESTRICT;
-        bytes32 caseId =
-            keccak256(abi.encode(TrustKernelTypes.DOMAIN, IMPORT_TAG, manifest, entry.account, uint8(family)));
-        bytes32 actionId = keccak256(abi.encode(TrustKernelTypes.DOMAIN, IMPORT_TAG, caseId));
+        bytes32 caseId = keccak256(
+            abi.encode(
+                TrustKernelTypes.DOMAIN,
+                TrustKernelTypes.ERC3643_PARTIAL_IMPORT_TAG,
+                manifest,
+                entry.account,
+                uint8(family)
+            )
+        );
+        bytes32 actionId =
+            keccak256(abi.encode(TrustKernelTypes.DOMAIN, TrustKernelTypes.ERC3643_PARTIAL_IMPORT_TAG, caseId));
         TrustKernelTypes.ActionRecord storage record = state.actions[actionId];
         record.action = freeze ? TrustKernelTypes.ActionKind.FREEZE : TrustKernelTypes.ActionKind.RESTRICT;
         record.lifecycle = TrustKernelTypes.Lifecycle.APPLIED;
@@ -219,10 +229,10 @@ library TrexV5Sealing {
         record.source = entry.account;
         record.amount = freeze ? entry.frozenAmount : 0;
         record.caseId = caseId;
+        record.authorityRef = entry.authorityRef;
         record.dependencyEpoch = 1;
 
-        TrexV5ProfileTypes.EffectHead storage head =
-            freeze ? state.freezeHeads[entry.account] : state.restrictionHeads[entry.account];
+        TrexV5ProfileTypes.EffectHead storage head = state.overlayHeads[caseId];
         head.actionId = actionId;
         head.generation = 1;
         state.effects[actionId].generation = 1;

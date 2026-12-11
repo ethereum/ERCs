@@ -20,12 +20,15 @@ contract TrexV5ProfileChecks {
     uint16 private constant REASON_CASE_CONFLICT = 10;
     uint16 private constant REASON_FREEZE_DIRECTION = 12;
     uint16 private constant REASON_NO_STATE_CHANGE = 13;
+    uint16 private constant REASON_FREEZE_TOTAL_OUT_OF_RANGE = 16;
+    uint16 private constant REASON_CASE_AUTHORITY = 17;
 
     struct ActionState {
         TrustKernelTypes.CasePhase phase;
         TrustKernelTypes.CaseFamily family;
-        bytes32 caseHead;
-        bytes32 subjectHead;
+        address headSubject;
+        bytes32 headAuthority;
+        uint256 headAmount;
         uint256 frozenTarget;
         address custodian;
         address priorHolder;
@@ -114,19 +117,25 @@ contract TrexV5ProfileChecks {
                     || request.custodian != address(0)
                     || (action == TrustKernelTypes.ActionKind.RESTRICT && request.amount != 0)
             ) revert IERCTrustKernel.TrustInvalidCommand(id, REASON_SHAPE);
-            if (
-                action == TrustKernelTypes.ActionKind.RESTRICT && state.subjectHead != bytes32(0)
-                    && state.caseHead == state.subjectHead
-            ) {
-                revert IERCTrustKernel.TrustInvalidCommand(id, REASON_NO_STATE_CHANGE);
+            bool freeze = action == TrustKernelTypes.ActionKind.FREEZE;
+            if (state.phase == TrustKernelTypes.CasePhase.OPEN) {
+                TrustKernelTypes.CaseFamily family =
+                    freeze ? TrustKernelTypes.CaseFamily.FREEZE : TrustKernelTypes.CaseFamily.RESTRICT;
+                if (state.family != family || state.headSubject != request.subject) {
+                    revert IERCTrustKernel.TrustInvalidCommand(id, REASON_CASE_CONFLICT);
+                }
+                if (state.headAuthority != request.authorityRef) {
+                    revert IERCTrustKernel.TrustInvalidCommand(id, REASON_CASE_AUTHORITY);
+                }
+                if (!freeze) revert IERCTrustKernel.TrustInvalidCommand(id, REASON_NO_STATE_CHANGE);
             }
-            if (state.subjectHead == bytes32(0)
-                    ? state.phase != TrustKernelTypes.CasePhase.NONE
-                    : state.caseHead != state.subjectHead) {
-                revert IERCTrustKernel.TrustInvalidCommand(id, REASON_CASE_CONFLICT);
-            }
-            if (action == TrustKernelTypes.ActionKind.FREEZE && request.amount <= state.frozenTarget) {
-                revert IERCTrustKernel.TrustInvalidCommand(id, REASON_FREEZE_DIRECTION);
+            if (freeze) {
+                if (request.amount <= state.headAmount) {
+                    revert IERCTrustKernel.TrustInvalidCommand(id, REASON_FREEZE_DIRECTION);
+                }
+                if (request.amount - state.headAmount > type(uint256).max - state.frozenTarget) {
+                    revert IERCTrustKernel.TrustInvalidCommand(id, REASON_FREEZE_TOTAL_OUT_OF_RANGE);
+                }
             }
         } else {
             _validateMovement(request, state);

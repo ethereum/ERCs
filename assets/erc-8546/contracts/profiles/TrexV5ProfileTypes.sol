@@ -15,6 +15,7 @@ library TrexV5ProfileTypes {
         address account;
         uint256 frozenAmount;
         bool restricted;
+        bytes32 authorityRef;
     }
 
     /// @dev Versioned configuration of one upstream contract.
@@ -39,14 +40,14 @@ library TrexV5ProfileTypes {
     }
 
     /// @dev Adapter-owned upstream state of one account: the absolute frozen target, the frozen
-    ///      amount the adapter last verified upstream, and the address freeze flag.
+    ///      amount the adapter last verified upstream, and the number of open restriction cases.
     struct OwnedState {
         uint256 frozenTarget;
         uint256 appliedFrozen;
-        bool restricted;
+        uint256 restrictionCount;
     }
 
-    /// @dev Per-subject live head of an overlay family (FREEZE or RESTRICT). The head is identified by
+    /// @dev Live head of one FREEZE or RESTRICT case. The head is identified by
     ///      the action itself; the action record and the effect record are immutable once written, so
     ///      no separate hash of their fields is stored.
     struct EffectHead {
@@ -85,7 +86,6 @@ library TrexV5ProfileTypes {
         mapping(bytes32 => TrustKernelTypes.ActionRecord) actions;
         mapping(bytes32 => TrustKernelTypes.CaseRecord) cases;
         mapping(bytes32 => EffectRecord) effects;
-        mapping(address => EffectHead) freezeHeads;
-        mapping(address => EffectHead) restrictionHeads;
+        mapping(bytes32 => EffectHead) overlayHeads;
     }
 }
