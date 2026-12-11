@@ -25,7 +25,7 @@ contract AgentCoordination is IAgentCoordination {
     );
 
     /// @notice Domain name used in EIP-712 signatures
-    string public constant DOMAIN_NAME = "ERC-8001-Core";
+    string public constant DOMAIN_NAME = "ERC-8001";
 
     /// @notice Domain version
     string public constant DOMAIN_VERSION = "1";
@@ -45,7 +45,7 @@ contract AgentCoordination is IAgentCoordination {
     struct CoordinationState {
         address proposer;
         bytes32 payloadHash;
-        Status status; // 0=PROPOSED,1=READY,2=EXECUTED,3=CANCELLED,4=EXPIRED
+        Status status; // stored lifecycle status; Expired is derived in getCoordinationStatus
         uint64 expiry;
         uint64 minAcceptanceExpiry; // Track earliest acceptance expiry
         address[] participants;
@@ -141,18 +141,26 @@ contract AgentCoordination is IAgentCoordination {
      * @notice Verify signature from EOA or ERC-1271 contract
      */
     function _isValidSig(address signer, bytes32 digest, bytes memory signature) internal view returns (bool) {
-        if (signer.code.length == 0) {
-            // EOA verification
+        bool delegatedEoa = _isEip7702Delegated(signer);
+        if (signer.code.length == 0 || delegatedEoa) {
+            // EOA, including an EIP-7702 delegated EOA whose key still signs
             (address recovered, ECDSA.RecoverError err) = digest.tryRecover(signature);
-            return err == ECDSA.RecoverError.NoError && recovered == signer;
-        } else {
-            // ERC-1271 smart contract wallet
-            try IERC1271(signer).isValidSignature(digest, signature) returns (bytes4 magic) {
-                return magic == IERC1271.isValidSignature.selector;
-            } catch {
-                return false;
-            }
+            if (err == ECDSA.RecoverError.NoError && recovered == signer) return true;
+            if (!delegatedEoa) return false;
         }
+        // ERC-1271: contract accounts, and EIP-7702 delegates that implement it
+        try IERC1271(signer).isValidSignature(digest, signature) returns (bytes4 magic) {
+            return magic == IERC1271.isValidSignature.selector;
+        } catch {
+            return false;
+        }
+    }
+
+    /// @dev EIP-7702 delegation indicator: code == 0xef0100 || address (23 bytes)
+    function _isEip7702Delegated(address a) internal view returns (bool) {
+        if (a.code.length != 23) return false;
+        bytes memory c = a.code;
+        return c[0] == 0xef && c[1] == 0x01 && c[2] == 0x00;
     }
 
     // ============ EIP-712 Introspection ============
@@ -291,7 +299,7 @@ contract AgentCoordination is IAgentCoordination {
         // Validate state
         require(st.proposer != address(0), "Unknown intent");
         require(st.status == Status.Proposed, "Not proposed");
-        require(block.timestamp <= st.expiry, "Intent expired");
+        require(block.timestamp < st.expiry, "Intent expired");
 
         // Validate attestation
         require(attestation.intentHash == intentHash, "Intent hash mismatch");
@@ -339,7 +347,7 @@ contract AgentCoordination is IAgentCoordination {
         // Validate state
         require(st.proposer != address(0), "Unknown intent");
         require(st.status == Status.Ready, "Not ready");
-        require(block.timestamp <= st.expiry, "Intent expired");
+        require(block.timestamp < st.expiry, "Intent expired");
 
         // Verify payload
         bytes32 pHash = getPayloadHash(payload);
@@ -347,7 +355,7 @@ contract AgentCoordination is IAgentCoordination {
 
         // Verify all acceptances are still valid
         // Use cached minAcceptanceExpiry for gas optimization
-        require(block.timestamp <= st.minAcceptanceExpiry, "Acceptance expired");
+        require(block.timestamp < st.minAcceptanceExpiry, "Acceptance expired");
 
         // Mark as executed before external calls (CEI pattern)
         st.status = Status.Executed;
@@ -393,15 +401,21 @@ contract AgentCoordination is IAgentCoordination {
         require(st.status < Status.Executed, "Already executed");
 
         // Only proposer can cancel before expiry; anyone can clean up after
-        require(msg.sender == st.proposer || block.timestamp > st.expiry, "Not authorised");
+        require(msg.sender == st.proposer || block.timestamp >= st.expiry, "Not authorised");
 
-        Status finalStatus = block.timestamp > st.expiry ? Status.Expired : Status.Cancelled;
-        st.status = finalStatus;
+        st.status = Status.Cancelled;
 
-        emit CoordinationCancelled(intentHash, msg.sender, reason, uint8(finalStatus));
+        emit CoordinationCancelled(intentHash, msg.sender, reason, uint8(Status.Cancelled));
     }
 
     // ============ View Functions ============
+
+    /// @dev Spec: an intent that is past expiry and was neither executed nor cancelled is Expired.
+    function _currentStatus(CoordinationState storage st) internal view returns (Status) {
+        Status s = st.status;
+        if ((s == Status.Proposed || s == Status.Ready) && block.timestamp >= st.expiry) return Status.Expired;
+        return s;
+    }
 
     function getCoordinationStatus(bytes32 intentHash)
     external
@@ -416,7 +430,7 @@ contract AgentCoordination is IAgentCoordination {
     {
         CoordinationState storage st = states[intentHash];
 
-        status = st.status;
+        status = _currentStatus(st);
         proposer = st.proposer;
         participants = st.participants;
         expiry = st.expiry;
@@ -452,7 +466,7 @@ contract AgentCoordination is IAgentCoordination {
         CoordinationState storage st = states[intentHash];
 
         return (
-            st.status,
+            _currentStatus(st),
             st.proposer,
             st.payloadHash,
             st.expiry,
