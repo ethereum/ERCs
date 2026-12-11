@@ -10,6 +10,7 @@ import {MockDefaultRegistry, MockRegistry, MockToken} from "./mocks/Mocks.sol";
 
 contract SimpleCreditLineRecoveryTest is Test {
     event Defaulted(uint256 indexed loanId, uint256 indexed agentId, address indexed owner, uint256 principal);
+    event LineSet(uint256 indexed agentId, uint256 limit, uint16 feeBps);
     event DefaultSettled(
         uint256 indexed loanId, uint256 indexed agentId, address indexed payer, uint256 amount, uint256 recordId
     );
@@ -123,6 +124,22 @@ contract SimpleCreditLineRecoveryTest is Test {
         assertEq(r.loanRef, ref);
         assertEq(r.curedAt, 0);
         assertEq(lender.settlementDue(loanId), due); // principal and fee recorded at the draw
+    }
+
+    function test_markDefault_emitsLineSetWithAZeroLimit_throughTheCoreDefault() public {
+        vm.prank(owner);
+        uint256 loanId = lender.borrow(AGENT, 10e6, 7 days, wallet, type(uint256).max);
+        vm.warp(lender.loanInfo(loanId).defaultableAt);
+        vm.expectEmit(true, true, true, true, address(lender));
+        emit LineSet(AGENT, 0, FEE_BPS); // from super.markDefault
+        vm.expectEmit(true, true, true, true, address(lender));
+        emit Defaulted(loanId, AGENT, owner, 10e6);
+        lender.markDefault(loanId);
+
+        (uint256 limit,, uint16 feeBps) = lender.lines(AGENT);
+        assertEq(limit, 0);
+        assertEq(feeBps, FEE_BPS);
+        assertEq(lender.defaultRecordOf(loanId), 1); // and recorded, in the same call
     }
 
     function test_markDefault_revertsWhenTheRegistryRefuses_andTheLoanStaysActive() public {

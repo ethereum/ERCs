@@ -194,6 +194,7 @@ contract SimpleCreditLine is IAgentCreditLine, IERC165 {
         Line storage line = lines[loan.agentId];
         line.outstanding -= loan.principal;
         line.limit = 0; // a defaulted agent gets no new credit here
+        emit LineSet(loan.agentId, 0, line.feeBps);
 
         emit Defaulted(loanId, loan.agentId, loan.owner, loan.principal);
     }
