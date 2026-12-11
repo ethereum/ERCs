@@ -12,7 +12,8 @@ Successor admission, the steps these cases exercise:
      any other statement carries the predecessor-key continuity signature.
 Succession conditions: the transfer at `succession_transfer` exists on the registry's chain and its evidence is verified
 (else that evidence: refuted, or unverifiable while not final); it is to b's classical key; it is after the tip's anchor
-and before b's position; no later transfer away from b's key precedes b. Nothing is required from the predecessor's PQ key.
+and before b's position; the transfers read between the two are complete (else unverifiable, transfer_history_unverifiable);
+no later transfer away from b's key precedes b. Nothing is required from the predecessor's PQ key.
 
 usage: python3 successor_paths_check.py [vectors.json] [--mutants]
 """
@@ -33,6 +34,10 @@ def succession(c, m):
         return ("refuse", "refuted")
     if not (tip["pos"] < t["pos"] < b["pos"]) and not m.get("transfer_order_ignored"):
         return ("refuse", "refuted")
+    # (iv) is only decidable on a complete read: a partial history is unverifiable, never admitted
+    # (Pavlo, WG 7788, review of e958a75f: this guard was missing and the succession admitted).
+    if not c.get("transfers_complete", True) and not m.get("succession_completeness_ignored"):
+        return ("refuse", "unverifiable")
     if not m.get("later_transfer_ignored") and any(
             t["pos"] < x["pos"] < b["pos"] and x["from"].lower() == b["secp256k1_pubkey"].lower() for x in c["transfers"]):
         return ("refuse", "refuted")
@@ -111,9 +116,10 @@ def artifact(c, got, **m):
     return {"in_force": in_force, "companion": "valid" if ok else "refuted"}
 
 
-def finality(c, final_ignored=False, after_counts=False):
+def finality(c, final_ignored=False, after_counts=False, admission_records_ignored=False):
     a = c["anchors"]
-    used = [a["artifact"]] + a["bindings_at_or_before"] + a["revocations_at_or_before"] + (a["after_artifact"] if after_counts else [])
+    used = [a["artifact"]] + a["bindings_at_or_before"] + a["revocations_at_or_before"] + ([] if admission_records_ignored else a.get("admission_records", [])) \
+        + (a["after_artifact"] if after_counts else [])
     if not final_ignored and not all(used):
         return {"evidence": "unverifiable", "reason": "anchor_not_final"}
     return {"evidence": "base"}
@@ -121,7 +127,7 @@ def finality(c, final_ignored=False, after_counts=False):
 
 def run(path, quiet=False, **m):
     fx = json.load(open(path))
-    fin_m = {k: m[k] for k in ("final_ignored", "after_counts") if k in m}
+    fin_m = {k: m[k] for k in ("final_ignored", "after_counts", "admission_records_ignored") if k in m}
     rot_m = {k: m[k] for k in ("ownership_ignored", "unestablished_ignored", "nonowner_holds") if k in m}
     adm_m = {k: v for k, v in m.items() if k not in fin_m and k != "seller_key_carries"}
     fails = n = 0
@@ -166,6 +172,8 @@ MUTANTS = (
     ("the seller's PQ key still validates companions after the sale", {"seller_key_carries": True}),
     ("anchor finality not required", {"final_ignored": True}),
     ("anchors after the artifact are treated as decision-bearing", {"after_counts": True}),
+    ("fleet-epoch and recovery-route designation anchors are not required to be final", {"admission_records_ignored": True}),
+    ("an incomplete transfer history is accepted for a succession", {"succession_completeness_ignored": True}),
     ("a rotation's ownership is not checked (the seller can rotate after the sale)", {"ownership_ignored": True}),
     ("unestablished ownership is ignored instead of unverifiable (the compromised key stays in force)", {"unestablished_ignored": True}),
     ("an established non-owner's rotation holds the identity instead of being ignored", {"nonowner_holds": True}),

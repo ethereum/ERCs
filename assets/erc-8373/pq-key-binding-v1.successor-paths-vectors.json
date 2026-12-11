@@ -1087,6 +1087,204 @@
    "registry": true
   },
   {
+   "name": "succession with an incomplete transfer history",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": [
+     3000,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "unverifiable"
+   },
+   "note": "(iv): transfer_history_unverifiable; a partial read never admits (Pavlo, WG 7788)",
+   "transfers_complete": false,
+   "registry": true
+  },
+  {
+   "name": "succession on the recovery path with an incomplete transfer history",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": [
+     3000,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": true
+   },
+   "recovery": {
+    "valid": true,
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e"
+   },
+   "expected": {
+    "decision": "refuse",
+    "evidence": "unverifiable"
+   },
+   "note": "(7)(j) applies (iv) too",
+   "transfers_complete": false,
+   "registry": true
+  },
+  {
+   "name": "CONTROL: incomplete history, but the named transfer goes to someone else",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": [
+     2000,
+     0,
+     0
+    ]
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "(ii) decides before (iv): a refuting fact already established is not masked by the incomplete read",
+   "transfers_complete": false,
+   "registry": true
+  },
+  {
    "name": "seller rotation after the sale (established non-owner), seller continuity signature",
    "tip": {
     "id": "seller-genesis",
@@ -1672,6 +1870,64 @@
     "reason": "anchor_not_final"
    },
    "note": "R is not established"
+  },
+  {
+   "name": "fleet seed_epoch_rotation record setting the current epoch not final",
+   "anchors": {
+    "artifact": true,
+    "bindings_at_or_before": [
+     true
+    ],
+    "revocations_at_or_before": [],
+    "after_artifact": [],
+    "admission_records": [
+     false
+    ]
+   },
+   "expected": {
+    "evidence": "unverifiable",
+    "reason": "anchor_not_final"
+   },
+   "note": "(7)(g) compares against the current fleet epoch; Pavlo's finality audit (WG 7788)"
+  },
+  {
+   "name": "recovery-route designation anchor not final",
+   "anchors": {
+    "artifact": true,
+    "bindings_at_or_before": [
+     true
+    ],
+    "revocations_at_or_before": [],
+    "after_artifact": [],
+    "admission_records": [
+     true,
+     false
+    ]
+   },
+   "expected": {
+    "evidence": "unverifiable",
+    "reason": "anchor_not_final"
+   },
+   "note": "decides whether a classical-only terminal_incident counts"
+  },
+  {
+   "name": "fleet epoch and route designation both final",
+   "anchors": {
+    "artifact": true,
+    "bindings_at_or_before": [
+     true
+    ],
+    "revocations_at_or_before": [],
+    "after_artifact": [],
+    "admission_records": [
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "evidence": "base"
+   },
+   "note": "control"
   },
   {
    "name": "statement anchored after the artifact not final",
