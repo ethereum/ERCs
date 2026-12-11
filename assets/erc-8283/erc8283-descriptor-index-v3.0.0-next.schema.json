@@ -21,7 +21,7 @@
             "type": "object",
             "description": "Maps each descriptorHash to the URI of the ERC-7730 descriptor JSON file it identifies.",
             "propertyNames": {
-                "pattern": "^0x[0-9a-fA-F]{64}$"
+                "pattern": "^0x[0-9a-f]{64}$"
             },
             "additionalProperties": {
                 "title": "Descriptor URI",

@@ -21,14 +21,14 @@
             "type": "object",
             "description": "Maps each descriptorHash to its renditions.",
             "propertyNames": {
-                "pattern": "^0x[0-9a-fA-F]{64}$"
+                "pattern": "^0x[0-9a-f]{64}$"
             },
             "additionalProperties": {
                 "title": "Attestation renditions",
                 "type": "object",
                 "description": "Maps each rendition's attestationFormatId to the URI of its signed attestation blob.",
                 "propertyNames": {
-                    "pattern": "^0x[0-9a-fA-F]{64}$"
+                    "pattern": "^0x[0-9a-f]{64}$"
                 },
                 "additionalProperties": {
                     "title": "Attestation blob URI",
