@@ -36,35 +36,35 @@
                                     {
                                         "name": "operation",
                                         "schema": {
-                                            "type": "uint",
-                                            "bytes": 1
+                                            "type": "packed_uint",
+                                            "length": 1
                                         }
                                     },
                                     {
                                         "name": "to",
                                         "schema": {
-                                            "type": "address",
-                                            "bytes": 20
+                                            "type": "packed_address",
+                                            "length": 20
                                         }
                                     },
                                     {
                                         "name": "value",
                                         "schema": {
-                                            "type": "uint",
-                                            "bytes": 32
+                                            "type": "packed_uint",
+                                            "length": 32
                                         }
                                     },
                                     {
                                         "name": "dataLength",
                                         "schema": {
-                                            "type": "uint",
-                                            "bytes": 32
+                                            "type": "packed_uint",
+                                            "length": 32
                                         }
                                     },
                                     {
                                         "name": "data",
                                         "schema": {
-                                            "type": "bytes",
+                                            "type": "packed_bytes",
                                             "lengthFrom": "~.dataLength"
                                         },
                                         "label": "A Safe multi-call sub-call data",

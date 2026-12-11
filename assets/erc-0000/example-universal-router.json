@@ -39,8 +39,8 @@
                         "params": {
                             "type": "sequence",
                             "element": {
-                                "type": "uint",
-                                "bytes": 1
+                                "type": "packed_uint",
+                                "length": 1
                             }
                         }
                     },

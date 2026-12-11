@@ -53,7 +53,7 @@
                                     "name": "transactionId",
                                     "offset": 4,
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 8
                                     },
                                     "visible": "never"
@@ -66,8 +66,8 @@
                                 {
                                     "name": "destinationChainId",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 4
+                                        "type": "packed_uint",
+                                        "length": 4
                                     },
                                     "label": "Destination chain",
                                     "format": "chainId"
@@ -75,8 +75,8 @@
                                 {
                                     "name": "nonce",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 4
+                                        "type": "packed_uint",
+                                        "length": 4
                                     },
                                     "label": "Nonce",
                                     "format": "raw"
@@ -84,8 +84,8 @@
                                 {
                                     "name": "maxSlippage",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 4
+                                        "type": "packed_uint",
+                                        "length": 4
                                     },
                                     "label": "Max slippage",
                                     "format": "unit",
@@ -117,7 +117,7 @@
                                     "name": "transactionId",
                                     "offset": 4,
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 8
                                     },
                                     "visible": "never"
@@ -130,8 +130,8 @@
                                 {
                                     "name": "destinationChainId",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 4
+                                        "type": "packed_uint",
+                                        "length": 4
                                     },
                                     "label": "Destination chain",
                                     "format": "chainId"
@@ -144,8 +144,8 @@
                                 {
                                     "name": "amount",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 16
+                                        "type": "packed_uint",
+                                        "length": 16
                                     },
                                     "label": "Amount sent",
                                     "format": "tokenAmount",
@@ -156,8 +156,8 @@
                                 {
                                     "name": "nonce",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 4
+                                        "type": "packed_uint",
+                                        "length": 4
                                     },
                                     "label": "Nonce",
                                     "format": "raw"
@@ -165,8 +165,8 @@
                                 {
                                     "name": "maxSlippage",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 4
+                                        "type": "packed_uint",
+                                        "length": 4
                                     },
                                     "label": "Max slippage",
                                     "format": "unit",
@@ -269,7 +269,7 @@
                                     "name": "transactionId",
                                     "offset": 4,
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 8
                                     },
                                     "visible": "never"
@@ -282,8 +282,8 @@
                                 {
                                     "name": "destinationChainId",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 4
+                                        "type": "packed_uint",
+                                        "length": 4
                                     },
                                     "label": "Destination chain",
                                     "format": "chainId"
@@ -291,8 +291,8 @@
                                 {
                                     "name": "bonderFee",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 16
+                                        "type": "packed_uint",
+                                        "length": 16
                                     },
                                     "label": "Bonder fee",
                                     "format": "tokenAmount",
@@ -306,8 +306,8 @@
                                 {
                                     "name": "amountOutMin",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 16
+                                        "type": "packed_uint",
+                                        "length": 16
                                     },
                                     "label": "Min received after source swap",
                                     "format": "tokenAmount",
@@ -341,7 +341,7 @@
                                     "name": "transactionId",
                                     "offset": 4,
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 8
                                     },
                                     "visible": "never"
@@ -354,8 +354,8 @@
                                 {
                                     "name": "destinationChainId",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 4
+                                        "type": "packed_uint",
+                                        "length": 4
                                     },
                                     "label": "Destination chain",
                                     "format": "chainId"
@@ -368,8 +368,8 @@
                                 {
                                     "name": "amount",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 16
+                                        "type": "packed_uint",
+                                        "length": 16
                                     },
                                     "label": "Amount sent",
                                     "format": "tokenAmount",
@@ -380,8 +380,8 @@
                                 {
                                     "name": "bonderFee",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 16
+                                        "type": "packed_uint",
+                                        "length": 16
                                     },
                                     "label": "Bonder fee",
                                     "format": "tokenAmount",
@@ -392,8 +392,8 @@
                                 {
                                     "name": "amountOutMin",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 16
+                                        "type": "packed_uint",
+                                        "length": 16
                                     },
                                     "label": "Min received after source swap",
                                     "format": "tokenAmount",
@@ -404,8 +404,8 @@
                                 {
                                     "name": "destinationAmountOutMin",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 16
+                                        "type": "packed_uint",
+                                        "length": 16
                                     },
                                     "label": "Min received on destination",
                                     "format": "tokenAmount",
@@ -416,8 +416,8 @@
                                 {
                                     "name": "destinationDeadline",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 4
+                                        "type": "packed_uint",
+                                        "length": 4
                                     },
                                     "label": "Destination swap deadline",
                                     "format": "date",
@@ -579,7 +579,7 @@
                                     "name": "transactionId",
                                     "offset": 4,
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 8
                                     },
                                     "visible": "never"
@@ -592,8 +592,8 @@
                                 {
                                     "name": "destinationChainId",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 4
+                                        "type": "packed_uint",
+                                        "length": 4
                                     },
                                     "label": "Destination chain",
                                     "format": "chainId"
@@ -601,8 +601,8 @@
                                 {
                                     "name": "destinationAmountOutMin",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 16
+                                        "type": "packed_uint",
+                                        "length": 16
                                     },
                                     "label": "Min received on destination",
                                     "format": "tokenAmount",
@@ -621,8 +621,8 @@
                                 {
                                     "name": "relayerFee",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 16
+                                        "type": "packed_uint",
+                                        "length": 16
                                     },
                                     "label": "Relayer fee",
                                     "format": "tokenAmount",
@@ -661,7 +661,7 @@
                                     "name": "transactionId",
                                     "offset": 4,
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 8
                                     },
                                     "visible": "never"
@@ -674,8 +674,8 @@
                                 {
                                     "name": "destinationChainId",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 4
+                                        "type": "packed_uint",
+                                        "length": 4
                                     },
                                     "label": "Destination chain",
                                     "format": "chainId"
@@ -688,8 +688,8 @@
                                 {
                                     "name": "amount",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 16
+                                        "type": "packed_uint",
+                                        "length": 16
                                     },
                                     "label": "Amount sent",
                                     "format": "tokenAmount",
@@ -700,8 +700,8 @@
                                 {
                                     "name": "destinationAmountOutMin",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 16
+                                        "type": "packed_uint",
+                                        "length": 16
                                     },
                                     "label": "Min received on destination",
                                     "format": "tokenAmount",
@@ -717,8 +717,8 @@
                                 {
                                     "name": "relayerFee",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 16
+                                        "type": "packed_uint",
+                                        "length": 16
                                     },
                                     "label": "Relayer fee",
                                     "format": "tokenAmount",
@@ -855,7 +855,7 @@
                                     "name": "transactionId",
                                     "offset": 4,
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 8
                                     },
                                     "visible": "never"
@@ -863,7 +863,7 @@
                                 {
                                     "name": "depositor",
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 32
                                     },
                                     "label": "Refund address",
@@ -872,7 +872,7 @@
                                 {
                                     "name": "receiver",
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 32
                                     },
                                     "label": "Recipient",
@@ -881,7 +881,7 @@
                                 {
                                     "name": "receivingAssetId",
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 32
                                     },
                                     "label": "Token received",
@@ -890,8 +890,8 @@
                                 {
                                     "name": "outputAmount",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 32
+                                        "type": "packed_uint",
+                                        "length": 32
                                     },
                                     "label": "Amount received",
                                     "format": "raw"
@@ -899,8 +899,8 @@
                                 {
                                     "name": "destinationChainId",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 8
+                                        "type": "packed_uint",
+                                        "length": 8
                                     },
                                     "label": "Destination chain",
                                     "format": "chainId"
@@ -908,7 +908,7 @@
                                 {
                                     "name": "exclusiveRelayer",
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 32
                                     },
                                     "label": "Exclusive relayer",
@@ -918,8 +918,8 @@
                                 {
                                     "name": "quoteTimestamp",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 4
+                                        "type": "packed_uint",
+                                        "length": 4
                                     },
                                     "label": "Quote timestamp",
                                     "format": "date",
@@ -930,8 +930,8 @@
                                 {
                                     "name": "fillDeadline",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 4
+                                        "type": "packed_uint",
+                                        "length": 4
                                     },
                                     "label": "Fill deadline",
                                     "format": "date",
@@ -943,15 +943,15 @@
                                 {
                                     "name": "exclusivityParameter",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 4
+                                        "type": "packed_uint",
+                                        "length": 4
                                     },
                                     "visible": "never"
                                 },
                                 {
                                     "name": "message",
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "toEnd": true
                                     },
                                     "label": "Message executed on destination",
@@ -980,7 +980,7 @@
                                     "name": "transactionId",
                                     "offset": 4,
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 8
                                     },
                                     "visible": "never"
@@ -988,7 +988,7 @@
                                 {
                                     "name": "depositor",
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 32
                                     },
                                     "label": "Refund address",
@@ -997,7 +997,7 @@
                                 {
                                     "name": "receiver",
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 32
                                     },
                                     "label": "Recipient",
@@ -1006,7 +1006,7 @@
                                 {
                                     "name": "sendingAssetId",
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 32
                                     },
                                     "label": "Token sent",
@@ -1015,7 +1015,7 @@
                                 {
                                     "name": "receivingAssetId",
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 32
                                     },
                                     "label": "Token received",
@@ -1024,8 +1024,8 @@
                                 {
                                     "name": "inputAmount",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 16
+                                        "type": "packed_uint",
+                                        "length": 16
                                     },
                                     "label": "Amount sent",
                                     "format": "raw"
@@ -1033,8 +1033,8 @@
                                 {
                                     "name": "outputAmount",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 32
+                                        "type": "packed_uint",
+                                        "length": 32
                                     },
                                     "label": "Amount received",
                                     "format": "raw"
@@ -1042,8 +1042,8 @@
                                 {
                                     "name": "destinationChainId",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 8
+                                        "type": "packed_uint",
+                                        "length": 8
                                     },
                                     "label": "Destination chain",
                                     "format": "chainId"
@@ -1051,7 +1051,7 @@
                                 {
                                     "name": "exclusiveRelayer",
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 32
                                     },
                                     "label": "Exclusive relayer",
@@ -1061,8 +1061,8 @@
                                 {
                                     "name": "quoteTimestamp",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 4
+                                        "type": "packed_uint",
+                                        "length": 4
                                     },
                                     "label": "Quote timestamp",
                                     "format": "date",
@@ -1073,8 +1073,8 @@
                                 {
                                     "name": "fillDeadline",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 4
+                                        "type": "packed_uint",
+                                        "length": 4
                                     },
                                     "label": "Fill deadline",
                                     "format": "date",
@@ -1086,15 +1086,15 @@
                                 {
                                     "name": "exclusivityParameter",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 4
+                                        "type": "packed_uint",
+                                        "length": 4
                                     },
                                     "visible": "never"
                                 },
                                 {
                                     "name": "message",
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "toEnd": true
                                     },
                                     "label": "Message executed on destination",

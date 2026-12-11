@@ -38,35 +38,35 @@
                                 {
                                     "name": "callType",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 1
+                                        "type": "packed_uint",
+                                        "length": 1
                                     }
                                 },
                                 {
                                     "name": "execType",
                                     "schema": {
-                                        "type": "uint",
-                                        "bytes": 1
+                                        "type": "packed_uint",
+                                        "length": 1
                                     }
                                 },
                                 {
                                     "name": "unused",
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 4
                                     }
                                 },
                                 {
                                     "name": "modeSelector",
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 4
                                     }
                                 },
                                 {
                                     "name": "modePayload",
                                     "schema": {
-                                        "type": "bytes",
+                                        "type": "packed_bytes",
                                         "length": 22
                                     }
                                 }
@@ -89,21 +89,21 @@
                                             {
                                                 "name": "target",
                                                 "schema": {
-                                                    "type": "address",
-                                                    "bytes": 20
+                                                    "type": "packed_address",
+                                                    "length": 20
                                                 }
                                             },
                                             {
                                                 "name": "value",
                                                 "schema": {
-                                                    "type": "uint",
-                                                    "bytes": 32
+                                                    "type": "packed_uint",
+                                                    "length": 32
                                                 }
                                             },
                                             {
                                                 "name": "callData",
                                                 "schema": {
-                                                    "type": "bytes",
+                                                    "type": "packed_bytes",
                                                     "toEnd": true
                                                 },
                                                 "label": "Execution",
@@ -140,14 +140,14 @@
                                             {
                                                 "name": "target",
                                                 "schema": {
-                                                    "type": "address",
-                                                    "bytes": 20
+                                                    "type": "packed_address",
+                                                    "length": 20
                                                 }
                                             },
                                             {
                                                 "name": "callData",
                                                 "schema": {
-                                                    "type": "bytes",
+                                                    "type": "packed_bytes",
                                                     "toEnd": true
                                                 },
                                                 "label": "Execution",
