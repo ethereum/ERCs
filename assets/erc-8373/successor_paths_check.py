@@ -7,7 +7,8 @@ Successor admission, the steps these cases exercise:
   5  b's own PQ possession, else its evidence;
   6  a terminal_owner applying at t_b -> refuted;
   7  an unlifted terminal_incident -> a valid fleet recovery committing to b's keys (else refuted), whose pq_pubkey
-     differs from the predecessor's (7)(i), and, for a succession statement, the succession conditions (7)(j);
+     differs from the predecessor's (7)(i), and, for a succession statement, the succession conditions (7)(j); any
+     other recovery is bound by ownership at its position (7)(k), as a rotation is at (8)(c);
   8  otherwise no recovery presented (else refuted), and (b): a succession statement meets the succession conditions,
      any other statement carries the predecessor-key continuity signature.
 Succession conditions: the transfer at `succession_transfer` exists on the registry's chain and its evidence is verified
@@ -68,6 +69,10 @@ def admit(c, **m):
             return ("refuse", "refuted")
         if b.get("succession_transfer") and not m.get("recovery_skips_succession"):
             return succession(c, m) or ("admit", "verified")
+        # (7)(k): a recovery without succession_transfer is still bound by ownership at its position
+        # (chuggieotis, review of 007aa896): a seller cannot recover an identity it has sold.
+        if not m.get("recovery_skips_ownership"):
+            return rotation_owner(c, m) or ("admit", "verified")
         return ("admit", "verified")
     if rec:
         return ("refuse", "refuted")
@@ -182,6 +187,7 @@ MUTANTS = (
     ("fleet-epoch and recovery-route designation anchors are not required to be final", {"admission_records_ignored": True}),
     ("an incomplete transfer history is accepted for a succession", {"succession_completeness_ignored": True}),
     ("a malformed succession_transfer (a bare time) is coerced instead of refuted", {"malformed_coerced": True}),
+    ("a recovery without succession_transfer skips the ownership check (seller recovers after the sale)", {"recovery_skips_ownership": True}),
     ("a rotation's ownership is not checked (the seller can rotate after the sale)", {"ownership_ignored": True}),
     ("unestablished ownership is ignored instead of unverifiable (the compromised key stays in force)", {"unestablished_ignored": True}),
     ("an established non-owner's rotation holds the identity instead of being ignored", {"nonowner_holds": True}),

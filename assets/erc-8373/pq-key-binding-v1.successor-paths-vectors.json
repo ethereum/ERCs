@@ -1653,7 +1653,7 @@
  ],
  "recovery_distinct_key_cases": [
   {
-   "name": "F5: fleet recovery to a new PQ key",
+   "name": "F5: fleet recovery to a new PQ key, by the owner before any sale",
    "tip": {
     "id": "seller-genesis",
     "pos": [
@@ -1690,8 +1690,8 @@
     "id": "recovered",
     "predecessor": "seller-genesis",
     "pos": [
-     3000,
-     1,
+     1500,
+     0,
      0
     ],
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
@@ -1712,7 +1712,7 @@
     "decision": "admit",
     "evidence": "verified"
    },
-   "note": "7(i)",
+   "note": "7(i) and 7(k): the seller still owns the identity at 1500",
    "transfers_complete": true,
    "registry": true
   },
@@ -1754,8 +1754,8 @@
     "id": "recovered",
     "predecessor": "seller-genesis",
     "pos": [
-     3000,
-     1,
+     1500,
+     0,
      0
     ],
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
@@ -1846,6 +1846,134 @@
    },
    "note": "7(i) applies on every path into a recovery",
    "transfers_complete": true,
+   "registry": true
+  },
+  {
+   "name": "seller's fleet recovery after the sale (established non-owner)",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "recovered",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": null
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": true
+   },
+   "recovery": {
+    "valid": true,
+    "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de"
+   },
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "7(k): the transfers establish the buyer as owner at 3000; the seller cannot recover a sold identity (chuggieotis, review of 007aa896). The former F5 positive fixture had exactly this shape",
+   "transfers_complete": true,
+   "registry": true
+  },
+  {
+   "name": "fleet recovery whose ownership cannot be established (transfer read incomplete)",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": [
+     1000,
+     0,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": [
+      2000,
+      0,
+      0
+     ],
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": [
+      3000,
+      0,
+      0
+     ],
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "recovered",
+    "predecessor": "seller-genesis",
+    "pos": [
+     3000,
+     1,
+     0
+    ],
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": null
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": true
+   },
+   "recovery": {
+    "valid": true,
+    "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de"
+   },
+   "expected": {
+    "decision": "refuse",
+    "evidence": "unverifiable"
+   },
+   "note": "7(k): rotation_ownership_unverifiable; the incident stays unlifted and the epoch is not consumed",
+   "transfers_complete": false,
    "registry": true
   }
  ],
