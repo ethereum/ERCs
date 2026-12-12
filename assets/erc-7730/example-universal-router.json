@@ -58,27 +58,27 @@
                                         "intent": "Execute swap with exact input and minimum output",
                                         "fields": [
                                             {
-                                                "path": "recipient",
+                                                "path": "~.recipient",
                                                 "label": "Recipient",
                                                 "format": "addressName"
                                             },
                                             {
-                                                "path": "amountIn",
+                                                "path": "~.amountIn",
                                                 "label": "Amount in",
                                                 "format": "raw"
                                             },
                                             {
-                                                "path": "amountOutMinimum",
+                                                "path": "~.amountOutMinimum",
                                                 "label": "Minimum amount out",
                                                 "format": "raw"
                                             },
                                             {
-                                                "path": "path",
+                                                "path": "~.path",
                                                 "label": "Swap path",
                                                 "format": "raw"
                                             },
                                             {
-                                                "path": "payerIsUser",
+                                                "path": "~.payerIsUser",
                                                 "label": "Pay from wallet",
                                                 "format": "raw"
                                             }
@@ -90,21 +90,21 @@
                                         "intent": "Sweep remaining balance",
                                         "fields": [
                                             {
-                                                "path": "token",
+                                                "path": "~.token",
                                                 "label": "Token",
                                                 "format": "addressName"
                                             },
                                             {
-                                                "path": "recipient",
+                                                "path": "~.recipient",
                                                 "label": "Recipient",
                                                 "format": "addressName"
                                             },
                                             {
-                                                "path": "amountMinimum",
+                                                "path": "~.amountMinimum",
                                                 "label": "Minimum amount",
                                                 "format": "tokenAmount",
                                                 "params": {
-                                                    "tokenPath": "token"
+                                                    "tokenPath": "~.token"
                                                 }
                                             }
                                         ]
