@@ -1,0 +1,92 @@
+{
+    "$schema": "./erc7730-v2.schema.json",
+    "context": {
+        "$id": "Safe MultiSendCallOnly 1.3.0",
+        "contract": {
+            "deployments": [
+                {
+                    "chainId": 1,
+                    "address": "0x40A2aCCbd92BCA938b02010E17A5b8929b49130D"
+                }
+            ]
+        }
+    },
+    "metadata": {
+        "owner": "Safe",
+        "contractName": "MultiSendCallOnly",
+        "info": {
+            "url": "https://github.com/safe-global/safe-smart-account"
+        }
+    },
+    "display": {
+        "formats": {
+            "multiSend(bytes transactions)": {
+                "$id": "MultiSend Batch",
+                "intent": "Execute batch",
+                "fields": [
+                    {
+                        "path": "transactions",
+                        "label": "Batched calls",
+                        "format": "customEncoding",
+                        "params": {
+                            "type": "sequence",
+                            "element": {
+                                "type": "object",
+                                "entries": [
+                                    {
+                                        "name": "operation",
+                                        "schema": {
+                                            "type": "packed_uint",
+                                            "length": 1
+                                        }
+                                    },
+                                    {
+                                        "name": "to",
+                                        "schema": {
+                                            "type": "packed_address",
+                                            "length": 20
+                                        }
+                                    },
+                                    {
+                                        "name": "value",
+                                        "schema": {
+                                            "type": "packed_uint",
+                                            "length": 32
+                                        }
+                                    },
+                                    {
+                                        "name": "dataLength",
+                                        "schema": {
+                                            "type": "packed_uint",
+                                            "length": 32
+                                        }
+                                    },
+                                    {
+                                        "name": "data",
+                                        "schema": {
+                                            "type": "packed_bytes",
+                                            "lengthPath": "~.dataLength"
+                                        },
+                                        "label": "A Safe multi-call sub-call data",
+                                        "format": "calldata",
+                                        "params": {
+                                            "calleePath": "~.to",
+                                            "amountPath": "~.value",
+                                            "operation": {
+                                                "expression": "~.operation",
+                                                "cases": {
+                                                    "0x01": "DELEGATECALL",
+                                                    "$default": "CALL"
+                                                }
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                ]
+            }
+        }
+    }
+}

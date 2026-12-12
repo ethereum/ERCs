@@ -1,57 +1,47 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "type": "object",
     "description": "ERC7730 Clear Signing Specification Schema. Specification located at https://github.com/LedgerHQ/clear-signing-erc7730-registry/tree/master/specs",
-
     "properties": {
-
         "$schema": {
             "title": "Schema",
             "type": "string",
             "format": "uri-reference",
             "description": "The schema that the document should conform to. This should be the URL of a version of the clear signing JSON schemas available under https://github.com/LedgerHQ/clear-signing-erc7730-registry/tree/master/specs"
         },
-
         "$comment": {
             "title": "Schema",
             "type": "string",
             "description": "An optional comment string that can be used to document the purpose of the file."
         },
-
         "includes": {
             "title": "External includes",
             "type": "string",
             "format": "uri-reference",
             "description": "An URL of another ERC 7730 file that should be merged into this one. Includes are merged into this file before analysis. This can be used to manage interfaces definitions without redundancy."
         },
-
         "context": {
             "$ref": "#/$context/main"
         },
-
         "metadata": {
             "$ref": "#/$metadata/main"
         },
-
         "display": {
             "$ref": "#/$display/main"
         }
     },
     "additionalProperties": false,
-
-    "$context" : {
-        "main" : {
+    "$context": {
+        "main": {
             "title": "Binding Context Section",
             "type": "object",
             "description": "The binding context is a set of constraints that are used to bind the ERC7730 file to a specific structured data being displayed. Currently, supported contexts include contract-specific constraints or EIP712 message specific constraints.",
-
             "properties": {
-                "$id" : {
+                "$id": {
                     "$ref": "#/$definitions/id"
                 }
             },
-
             "oneOf": [
                 {
                     "$ref": "#/$context/contract"
@@ -62,16 +52,13 @@
             ],
             "unevaluatedProperties": false
         },
-
         "contract": {
             "type": "object",
-
             "properties": {
                 "contract": {
                     "title": "Contract Binding Context",
                     "type": "object",
                     "description": "The contract binding context is a set constraints that are used to bind the ERC7730 file to a specific smart contract.",
-
                     "properties": {
                         "abi": {
                             "description": "[Deprecated] ABI definition bound to this file. Continue providing it for backward compatibility only; new specs should rely on display formats."
@@ -99,7 +86,6 @@
                             ],
                             "additionalProperties": false
                         }
-
                     },
                     "additionalProperties": false
                 }
@@ -108,16 +94,14 @@
                 "contract"
             ]
         },
-
         "EIP712": {
             "type": "object",
             "properties": {
-                "eip712" : {
+                "eip712": {
                     "title": "EIP 712 Binding",
                     "type": "object",
                     "description": "The EIP-712 binding context is a set of constraints that must be verified by the message being signed.",
-
-                    "properties" : {
+                    "properties": {
                         "schemas": {
                             "description": "[Deprecated] Schema definition bound to this file. Continue providing it for backward compatibility only; new specs should rely on display formats."
                         },
@@ -125,7 +109,6 @@
                             "title": "EIP 712 Domain Binding constraint",
                             "type": "object",
                             "description": "Each value of the domain constraint MUST match the corresponding eip 712 message domain value.",
-
                             "properties": {
                                 "name": {
                                     "type": "string"
@@ -160,7 +143,6 @@
                 "eip712"
             ]
         },
-
         "deployments": {
             "title": "Deployments constraint",
             "type": "array",
@@ -179,51 +161,40 @@
             }
         }
     },
-
     "$metadata": {
         "main": {
             "title": "Metadata Section",
             "type": "object",
             "description": "The metadata section contains information about constant values relevant in the scope of the current contract / message (as matched by the `context` section)",
-
             "properties": {
-
                 "owner": {
                     "title": "Owner display name",
                     "type": "string",
                     "description": "The display name of the owner or target of the contract / message to be clear signed."
                 },
-
                 "contractName": {
                     "title": "Contract Name",
                     "type": "string",
                     "description": "The name of the contract targeted by the transaction or message."
                 },
-
                 "info": {
                     "$ref": "#/$metadata/info"
                 },
-
                 "token": {
                     "$ref": "#/$metadata/token"
                 },
-
                 "constants": {
                     "$ref": "#/$metadata/constants"
                 },
-
                 "enums": {
                     "$ref": "#/$metadata/enums"
                 }
             }
-
         },
-
-        "info" : {
+        "info": {
             "title": "Main contract's owner detailed information",
             "type": "object",
             "description": "The owner info section contains detailed information about the owner or target of the contract / message to be clear signed.",
-
             "properties": {
                 "deploymentDate": {
                     "title": "Deployment date of the contract / message",
@@ -243,12 +214,10 @@
             ],
             "additionalProperties": false
         },
-
-        "token" : {
+        "token": {
             "title": "Token Description",
             "type": "object",
             "description": "A description of an ERC20 token exported by this format, that should be trusted. Not mandatory if the corresponding metadata can be fetched from the contract itself.",
-
             "properties": {
                 "name": {
                     "title": "Token Name",
@@ -271,39 +240,38 @@
                 "decimals"
             ],
             "additionalProperties": false
-
         },
-
         "constants": {
             "title": "Constant values",
             "type": "object",
             "description": "A set of values that can be used in format parameters. Can be referenced with a path expression like $.metadata.constants.CONSTANT_NAME",
             "additionalProperties": {
-                "type": ["string", "integer", "number", "boolean", "null"]
+                "type": [
+                    "string",
+                    "integer",
+                    "number",
+                    "boolean",
+                    "null"
+                ]
             }
         },
-
-        "enums" : {
+        "enums": {
             "title": "Enums",
             "type": "object",
             "description": "A set of enums that are used to format fields replacing values with human readable strings.",
-
             "additionalProperties": {
                 "title": "Enumeration",
                 "type": "object",
                 "description": "A set of values that will be used to replace a field value with a human readable string. Enumeration keys are the field values and enumeration values are the displayable strings",
-
                 "additionalProperties": {
                     "type": "string"
                 }
             }
         },
-
         "maps": {
             "title": "Maps",
             "type": "object",
             "description": "A set of maps that are used to manage context dependant constants. Maps can be used in place of constants, and the correpsonding constant is based on the map key resolved value. Each key is a map name that can be used as a reference.",
-
             "additionalProperties": {
                 "type": "object",
                 "properties": {
@@ -316,9 +284,14 @@
                         "title": "Map Values",
                         "type": "object",
                         "description": "A set of values that can be used as constants based on the resolved key. Each key is a possible key value, and each value is the corresponding constant value.",
-
                         "additionalProperties": {
-                            "type": ["string", "integer", "number", "boolean", "null"]
+                            "type": [
+                                "string",
+                                "integer",
+                                "number",
+                                "boolean",
+                                "null"
+                            ]
                         }
                     },
                     "unresolvedProperties": false
@@ -326,15 +299,12 @@
             }
         }
     },
-
     "$display": {
         "main": {
             "title": "Display Formatting Info Section",
             "type": "object",
             "description": "The display section contains all the information needed to format the data in a human readable way. It contains the constants and formatters used to display the data contained in the bound structure.",
-
             "properties": {
-
                 "definitions": {
                     "type": "object",
                     "title": "Common Formatter Definitions",
@@ -343,38 +313,62 @@
                         "$ref": "#/$format/field"
                     }
                 },
-
                 "formats": {
                     "title": "List of field formats",
                     "description": "The list includes formatting info for each field of a structure. For contract bindings, entries are keyed by the full function signature with parameter names; for EIP712 bindings, entries are keyed by the string returned by EIP 712 encodeType on the primary type.",
                     "type": "object",
                     "propertyNames": {
-                        "pattern": "^\\s*[A-Za-z_][A-Za-z0-9_:]*\\s*\\(.*\\)$"
-                    },
-
-                    "additionalProperties": {
-                        "title": "A structured data format specification",
-                        "description": "A structured data format specification contains formatting information of fields in a single type of message.",
-                        "type": "object",
-
-                        "properties": {
-                            "$id": {
-                                "$ref": "#/$definitions/id"
+                        "anyOf": [
+                            {
+                                "pattern": "^\\s*[A-Za-z_][A-Za-z0-9_:]*\\s*\\(.*\\)$"
                             },
-                            "intent": {
-                                "$ref": "#/$display/intent"
-                            },
-                            "interpolatedIntent": {
-                                "$ref": "#/$display/interpolatedIntent"
-                            },
-                            "fields": {
-                                "$ref": "#/$display/fields"
+                            {
+                                "const": "$fallback"
                             }
-                        },
-                        "required": [
-                            "intent"
-                        ],
-                        "additionalProperties": false
+                        ]
+                    },
+                    "additionalProperties": {
+                        "oneOf": [
+                            {
+                                "title": "A structured data format specification",
+                                "description": "A structured data format specification contains formatting information of fields in a single type of message.",
+                                "type": "object",
+                                "properties": {
+                                    "$id": {
+                                        "$ref": "#/$definitions/id"
+                                    },
+                                    "intent": {
+                                        "$ref": "#/$display/intent"
+                                    },
+                                    "interpolatedIntent": {
+                                        "$ref": "#/$display/interpolatedIntent"
+                                    },
+                                    "fields": {
+                                        "$ref": "#/$display/fields"
+                                    }
+                                },
+                                "additionalProperties": false,
+                                "required": [
+                                    "intent"
+                                ]
+                            },
+                            {
+                                "title": "A structured data format specification, redirected via a top-level switch",
+                                "type": "object",
+                                "properties": {
+                                    "$id": {
+                                        "$ref": "#/$definitions/id"
+                                    },
+                                    "switch": {
+                                        "$ref": "#/$customEncoding/topLevelSwitch"
+                                    }
+                                },
+                                "required": [
+                                    "switch"
+                                ],
+                                "additionalProperties": false
+                            }
+                        ]
                     }
                 }
             },
@@ -404,7 +398,6 @@
                         "pattern": "\\S"
                     }
                 }
-
             ]
         },
         "interpolatedIntent": {
@@ -416,7 +409,6 @@
             "title": "Field Formats set",
             "type": "array",
             "description": "An array containing the ordered definitions of fields formats. See the specification for more details.",
-
             "items": {
                 "oneOf": [
                     {
@@ -436,7 +428,6 @@
             "title": "A group of field formats, allowing recursivity in the schema and control over grouping and iteration.",
             "description": "A set of field formats used to group whole definitions for structures for instance. This allows nesting definitions of formats, but note that support for deep nesting will be device dependent.",
             "type": "object",
-
             "properties": {
                 "$id": {
                     "$ref": "#/$definitions/id"
@@ -453,7 +444,10 @@
                     "title": "Group arrays iteration mode",
                     "description": "Specifies how iteration over arrays in the group should be handled. Sequential mode displays elements grouped by array, ie arr_0[0] ... arr_0[N] arr_1[0] ... arr_1[M]. Bundled mode displays elements of the arrays grouped by index, ie arr_0[0] arr_1[0] arr_0[1] arr_1[1] ... arr_0[N] arr_1[N]. In bundled mode, all arrays MUST be of the same length.",
                     "type": "string",
-                    "enum": [ "sequential", "bundled" ]
+                    "enum": [
+                        "sequential",
+                        "bundled"
+                    ]
                 },
                 "fields": {
                     "$ref": "#/$display/fields"
@@ -485,7 +479,9 @@
                 "params": {
                     "description": "Parameters override. These values takes precedence over the ones in the definition itself",
                     "type": "object",
-                    "additionalProperties": { "type": "string" }
+                    "additionalProperties": {
+                        "type": "string"
+                    }
                 },
                 "separator": {
                     "description": "Separator override for the referenced definition.",
@@ -500,16 +496,22 @@
                     "$ref": "#/$format/encryptionParameters"
                 }
             },
-            "required": [ "$ref" ],
+            "required": [
+                "$ref"
+            ],
             "allOf": [
                 {
-                    "not": { "required": [ "path", "value" ] }
+                    "not": {
+                        "required": [
+                            "path",
+                            "value"
+                        ]
+                    }
                 }
             ],
             "additionalProperties": false
         }
     },
-
     "$format": {
         "path": {
             "title": "Path",
@@ -518,15 +520,18 @@
         },
         "value": {
             "title": "Value",
-            "type": ["string", "integer", "number", "boolean"],
+            "type": [
+                "string",
+                "integer",
+                "number",
+                "boolean"
+            ],
             "description": "A literal value on which the format should be applied instead of looking up a field in the structured data."
         },
-
         "field": {
             "title": "Field formatter",
             "description": "A field formatter contains formatting information of a single field in a message.",
             "type": "object",
-
             "properties": {
                 "$id": {
                     "$ref": "#/$definitions/id"
@@ -551,6 +556,12 @@
                     "type": "string",
                     "$ref": "#/$format/names"
                 },
+                "name": {
+                    "title": "Field Name",
+                    "description": "Optional. Declares a value equal to the output of this field's format, readable by a later field through a path.",
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                },
                 "separator": {
                     "title": "Field Separator",
                     "description": "An optional separator string that will be used to separate multiple values when the field is an array. A separator use the interpolated string format with one specific parameter {index} replaced by the index of the element in the array.",
@@ -559,94 +570,243 @@
                 "encryption": {
                     "$ref": "#/$format/encryptionParameters",
                     "description": "If present, the field value is encrypted. The format specifies how to display the decrypted value."
-                  }
+                },
+                "switch": {
+                    "$ref": "#/$customEncoding/fieldSwitch"
+                },
+                "interaction": {
+                    "$ref": "#/$customEncoding/interaction"
+                }
             },
-            "allOf" : [
+            "allOf": [
                 {
-                    "not": { "required": [ "path", "value" ] }
-                },
-                {
-                    "if": { "properties": { "format": { "const": "addressName" } } },
-                    "then": {
-                        "properties": {
-                            "params": { "$ref": "#/$format/addressNameParameters" }
-                        }
+                    "not": {
+                        "required": [
+                            "path",
+                            "value"
+                        ]
                     }
                 },
                 {
-                    "if": { "properties": { "format": { "const": "interoperableAddressName" } } },
+                    "$ref": "#/$format/formatParams"
+                },
+                {
+                    "not": {
+                        "required": [
+                            "interaction",
+                            "format"
+                        ]
+                    },
+                    "$comment": "interaction is mutually exclusive with format (see the interaction section of ERC-7730)."
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "format": {
+                                "const": "customEncoding"
+                            }
+                        },
+                        "required": [
+                            "format"
+                        ]
+                    },
                     "then": {
                         "properties": {
-                            "params": { "$ref": "#/$format/interoperableAddressNameParameters" }
-                        }
+                            "params": {
+                                "$ref": "#/$customEncoding/node"
+                            }
+                        },
+                        "required": [
+                            "params"
+                        ]
                     }
                 },
                 {
-                    "if": { "properties": { "format": { "const": "calldata" } } },
-                    "then": {
-                        "properties": {
-                            "params": { "$ref": "#/$format/calldataParameters" }
-                        }
-                    }
+                    "not": {
+                        "required": [
+                            "switch",
+                            "format"
+                        ]
+                    },
+                    "$comment": "switch is mutually exclusive with format (see the switch section of ERC-7730)."
                 },
                 {
-                    "if": { "properties": { "format": { "const": "amount" } } },
-                    "then": {
-                        "properties": {
-                            "params": { "$ref": "#/$format/amountParameters" }
-                        }
-                    }
-                },
-                {
-                    "if": { "properties": { "format": { "const": "tokenAmount" } } },
-                    "then": {
-                        "properties": {
-                            "params": { "$ref": "#/$format/tokenAmountParameters" }
-                        }
-                    }
-                },
-                {
-                    "if": { "properties": { "format": { "const": "tokenTicker" } } },
-                    "then": {
-                        "properties": {
-                            "params": { "$ref": "#/$format/tokenTickerParameters" }
-                        }
-                    }
-                },
-                {
-                    "if": { "properties": { "format": { "const": "nftName" } } },
-                    "then": {
-                        "properties": {
-                            "params": { "$ref": "#/$format/nftNameParameters" }
-                        }
-                    }
-                },
-                {
-                    "if": { "properties": { "format": { "const": "date" } } },
-                    "then": {
-                        "properties": {
-                            "params": { "$ref": "#/$format/dateParameters" }
-                        }
-                    }
-                },
-                {
-                    "if": { "properties": { "format": { "const": "unit" } } },
-                    "then": {
-                        "properties": {
-                            "params": { "$ref": "#/$format/unitParameters" }
-                        }
-                    }
-                },
-                {
-                    "if": { "properties": { "format": { "const": "enum" } } },
-                    "then": {
-                        "properties": {
-                            "params": { "$ref": "#/$format/enumParameters" }
-                        }
-                    }
+                    "not": {
+                        "required": [
+                            "switch",
+                            "interaction"
+                        ]
+                    },
+                    "$comment": "switch is mutually exclusive with interaction (see the switch section of ERC-7730)."
                 }
             ],
             "unevaluatedProperties": false
+        },
+        "formatParams": {
+            "title": "Format parameters",
+            "description": "The rules that bind the params of a field, of an object entry or of a switch case to its format: each format accepts only its own parameters.",
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "format": {
+                                "const": "addressName"
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "params": {
+                                "$ref": "#/$format/addressNameParameters"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "format": {
+                                "const": "interoperableAddressName"
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "params": {
+                                "$ref": "#/$format/interoperableAddressNameParameters"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "format": {
+                                "const": "calldata"
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "params": {
+                                "$ref": "#/$format/calldataParameters"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "format": {
+                                "const": "amount"
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "params": {
+                                "$ref": "#/$format/amountParameters"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "format": {
+                                "const": "tokenAmount"
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "params": {
+                                "$ref": "#/$format/tokenAmountParameters"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "format": {
+                                "const": "tokenTicker"
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "params": {
+                                "$ref": "#/$format/tokenTickerParameters"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "format": {
+                                "const": "nftName"
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "params": {
+                                "$ref": "#/$format/nftNameParameters"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "format": {
+                                "const": "date"
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "params": {
+                                "$ref": "#/$format/dateParameters"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "format": {
+                                "const": "unit"
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "params": {
+                                "$ref": "#/$format/unitParameters"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "format": {
+                                "const": "enum"
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "params": {
+                                "$ref": "#/$format/enumParameters"
+                            }
+                        }
+                    }
+                }
+            ]
         },
         "rules": {
             "title": "Display Rule",
@@ -654,46 +814,63 @@
             "oneOf": [
                 {
                     "type": "string",
-                    "enum": ["always", "never", "optional"],
+                    "enum": [
+                        "always",
+                        "never",
+                        "optional"
+                    ],
                     "description": "Simple display rule: 'always' means always display, 'never' means always skip display, 'optional' means display only if wallet can."
                 },
                 {
-                "type": "object",
-                "properties": {
-                    "ifNotIn": {
-                        "type": "array",
-                        "description": "Display the field only if its value is NOT in this list.",
-                        "items": {
-                            "type": ["string", "number", "boolean", "null"]
+                    "type": "object",
+                    "properties": {
+                        "ifNotIn": {
+                            "type": "array",
+                            "description": "Display the field only if its value is NOT in this list.",
+                            "items": {
+                                "type": [
+                                    "string",
+                                    "number",
+                                    "boolean",
+                                    "null"
+                                ]
+                            },
+                            "minItems": 1
                         },
-                        "minItems": 1
+                        "mustMatch": {
+                            "type": "array",
+                            "description": "Always skip display, but value MUST match one of these values.",
+                            "items": {
+                                "type": [
+                                    "string",
+                                    "number",
+                                    "boolean",
+                                    "null"
+                                ]
+                            },
+                            "minItems": 1
+                        }
                     },
-                    "mustMatch": {
-                        "type": "array",
-                        "description": "Always skip display, but value MUST match one of these values.",
-                        "items": {
-                            "type": ["string", "number", "boolean", "null"]
-                        },
-                        "minItems": 1
-                    }
-                },
-                "additionalProperties": false,
-                "allOf": [
-                    {
-                    "not": {
-                        "required": ["ifNotIn", "mustMatch"]
-                    }
-                    }
-                ],
-                "description": "Conditional display rules. Either 'ifNotIn' or 'mustMatch' must be defined, but not both."
+                    "additionalProperties": false,
+                    "allOf": [
+                        {
+                            "not": {
+                                "required": [
+                                    "ifNotIn",
+                                    "mustMatch"
+                                ]
+                            }
+                        }
+                    ],
+                    "description": "Conditional display rules. Either 'ifNotIn' or 'mustMatch' must be defined, but not both."
                 }
-            ]    
+            ]
         },
         "mapReference": {
             "title": "Map Reference",
             "type": "object",
             "properties": {
-                "map": { 
+                "map": {
                     "type": "string",
                     "description": "The path to the referenced map."
                 },
@@ -724,7 +901,6 @@
                     "title": "bytes format",
                     "const": "calldata",
                     "description": "The field is itself a calldata embedded in main call. Another ERC 7730 should be used to parse this field. If not available or not supported, the wallet MAY display a hash of the embedded calldata instead."
-
                 },
                 {
                     "title": "integer format",
@@ -770,10 +946,15 @@
                     "title": "integer format",
                     "const": "interoperableAddressName",
                     "description": "The field should be displayed as a trusted name or as an EIP-7930 Interoperable Address human readable format. List of trusted sources can be optionally specified in parameters."
+                },
+                {
+                    "title": "customEncoding format",
+                    "const": "customEncoding",
+                    "description": "The field is a value whose layout is not ABI-encoded. `params` holds the customEncoding node that describes the layout (see the customEncoding section of ERC-7730)."
                 }
             ]
         },
-        "addressNameParameters" : {
+        "addressNameParameters": {
             "title": "Address Names Formatting Parameters",
             "type": "object",
             "properties": {
@@ -783,7 +964,13 @@
                     "description": "The types of address to display. Restrict allowable sources of names and MAY lead to additional checks from wallets.",
                     "items": {
                         "type": "string",
-                        "enum": [ "wallet", "eoa", "contract", "token", "collection" ]
+                        "enum": [
+                            "wallet",
+                            "eoa",
+                            "contract",
+                            "token",
+                            "collection"
+                        ]
                     }
                 },
                 "sources": {
@@ -813,16 +1000,23 @@
             },
             "additionalProperties": false
         },
-        "calldataParameters" : {
+        "calldataParameters": {
             "title": "Embedded Calldata Formatting Parameters",
             "type": "object",
             "properties": {
                 "callee": {
                     "title": "Callee Address",
-                    "type": ["string", "object"],
+                    "type": [
+                        "string",
+                        "object"
+                    ],
                     "anyOf": [
-                        { "type": "string" },
-                        { "$ref": "#/$format/mapReference" }
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "$ref": "#/$format/mapReference"
+                        }
                     ],
                     "description": "The address of the contract being called by this embedded calldata."
                 },
@@ -833,10 +1027,17 @@
                 },
                 "selector": {
                     "title": "Called Selector (Optional)",
-                    "type": ["string", "object"],
+                    "type": [
+                        "string",
+                        "object"
+                    ],
                     "anyOf": [
-                        { "type": "string" },
-                        { "$ref": "#/$format/mapReference" }
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "$ref": "#/$format/mapReference"
+                        }
                     ],
                     "description": "The selector being called, if not contained in the calldata. Hex string representation."
                 },
@@ -847,10 +1048,17 @@
                 },
                 "amount": {
                     "title": "Amount (Optional)",
-                    "type": ["integer", "object"],
+                    "type": [
+                        "integer",
+                        "object"
+                    ],
                     "anyOf": [
-                        { "type": "integer" },
-                        { "$ref": "#/$format/mapReference" }
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "$ref": "#/$format/mapReference"
+                        }
                     ],
                     "description": "The associated amount in native currency, if the calldata can be associated with a container value."
                 },
@@ -861,10 +1069,17 @@
                 },
                 "spender": {
                     "title": "Spender Path (Optional)",
-                    "type": ["string", "object"],
+                    "type": [
+                        "string",
+                        "object"
+                    ],
                     "anyOf": [
-                        { "type": "string" },
-                        { "$ref": "#/$format/mapReference" }
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "$ref": "#/$format/mapReference"
+                        }
                     ],
                     "description": "The associated spender, if the calldata can be associated with a container value."
                 },
@@ -875,10 +1090,17 @@
                 },
                 "chainId": {
                     "title": "Chain ID",
-                    "type": ["integer", "object"],
+                    "type": [
+                        "integer",
+                        "object"
+                    ],
                     "anyOf": [
-                        { "type": "integer" },
-                        { "$ref": "#/$format/mapReference" }
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "$ref": "#/$format/mapReference"
+                        }
                     ],
                     "description": "Optional. The chain ID of the called contract, if it differs from the current contract's chain."
                 },
@@ -886,18 +1108,64 @@
                     "title": "Chain ID Path",
                     "type": "string",
                     "description": "Optional. The path to the chain ID of the called contract, if it differs from the current contract's chain."
+                },
+                "operation": {
+                    "$ref": "#/$customEncoding/operationParam"
                 }
             },
             "anyOf": [
-                {"required": ["callee"]},
-                {"required": ["calleePath"]}
+                {
+                    "required": [
+                        "callee"
+                    ]
+                },
+                {
+                    "required": [
+                        "calleePath"
+                    ]
+                }
             ],
             "allOf": [
-                {"not": { "required": ["callee", "calleePath"] }},
-                {"not": { "required": ["selector", "selectorPath"] }},
-                {"not": { "required": ["amount", "amountPath"] }},
-                {"not": { "required": ["spender", "spenderPath"] }},
-                {"not": { "required": ["chainId", "chainIdPath"] }}
+                {
+                    "not": {
+                        "required": [
+                            "callee",
+                            "calleePath"
+                        ]
+                    }
+                },
+                {
+                    "not": {
+                        "required": [
+                            "selector",
+                            "selectorPath"
+                        ]
+                    }
+                },
+                {
+                    "not": {
+                        "required": [
+                            "amount",
+                            "amountPath"
+                        ]
+                    }
+                },
+                {
+                    "not": {
+                        "required": [
+                            "spender",
+                            "spenderPath"
+                        ]
+                    }
+                },
+                {
+                    "not": {
+                        "required": [
+                            "chainId",
+                            "chainIdPath"
+                        ]
+                    }
+                }
             ],
             "additionalProperties": false
         },
@@ -924,10 +1192,17 @@
             "properties": {
                 "token": {
                     "title": "Token",
-                    "type": ["string", "object"],
+                    "type": [
+                        "string",
+                        "object"
+                    ],
                     "anyOf": [
-                        { "type": "string" },
-                        { "$ref": "#/$format/mapReference" }
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "$ref": "#/$format/mapReference"
+                        }
                     ],
                     "description": "The token address, or a path to a constant in the ERC 7730 file."
                 },
@@ -964,10 +1239,17 @@
                 },
                 "chainId": {
                     "title": "Chain ID",
-                    "type": ["integer", "object"],
+                    "type": [
+                        "integer",
+                        "object"
+                    ],
                     "anyOf": [
-                        { "type": "integer" },
-                        { "$ref": "#/$format/mapReference" }
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "$ref": "#/$format/mapReference"
+                        }
                     ],
                     "description": "Optional. The chain on which the token is deployed (constant, or a map reference). When present, the wallet SHOULD resolve token metadata (ticker, decimals) for this chain. Useful for cross-chain swap clear signing where the same token address may refer to different chains."
                 },
@@ -978,8 +1260,22 @@
                 }
             },
             "allOf": [
-                { "not": { "required": ["token", "tokenPath"] } },
-                { "not": { "required": ["chainId", "chainIdPath"] } }
+                {
+                    "not": {
+                        "required": [
+                            "token",
+                            "tokenPath"
+                        ]
+                    }
+                },
+                {
+                    "not": {
+                        "required": [
+                            "chainId",
+                            "chainIdPath"
+                        ]
+                    }
+                }
             ],
             "additionalProperties": false
         },
@@ -989,10 +1285,17 @@
             "properties": {
                 "chainId": {
                     "title": "Chain ID",
-                    "type": ["integer", "object"],
+                    "type": [
+                        "integer",
+                        "object"
+                    ],
                     "anyOf": [
-                        { "type": "integer" },
-                        { "$ref": "#/$format/mapReference" }
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "$ref": "#/$format/mapReference"
+                        }
                     ],
                     "description": "Optional. The chain on which the token is deployed (constant, or a map reference). When present, the wallet SHOULD resolve the token ticker for this chain. Useful for cross-chain swap clear signing."
                 },
@@ -1003,20 +1306,34 @@
                 }
             },
             "allOf": [
-                { "not": { "required": ["chainId", "chainIdPath"] } }
+                {
+                    "not": {
+                        "required": [
+                            "chainId",
+                            "chainIdPath"
+                        ]
+                    }
+                }
             ],
             "additionalProperties": false
         },
-        "nftNameParameters" : {
+        "nftNameParameters": {
             "title": "NFT Names Formatting Parameters",
             "type": "object",
             "properties": {
                 "collection": {
                     "title": "Collection Address",
-                    "type": ["string", "object"],
+                    "type": [
+                        "string",
+                        "object"
+                    ],
                     "anyOf": [
-                        { "type": "string" },
-                        { "$ref": "#/$format/mapReference" }
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "$ref": "#/$format/mapReference"
+                        }
                     ],
                     "description": "The collection address, or a path to a constant in the ERC 7730 file."
                 },
@@ -1027,11 +1344,22 @@
                 }
             },
             "anyOf": [
-                {"required": ["collection"]},
-                {"required": ["collectionPath"]}
+                {
+                    "required": [
+                        "collection"
+                    ]
+                },
+                {
+                    "required": [
+                        "collectionPath"
+                    ]
+                }
             ],
             "not": {
-                "required": ["collection", "collectionPath"]
+                "required": [
+                    "collection",
+                    "collectionPath"
+                ]
             },
             "additionalProperties": false
         },
@@ -1054,7 +1382,6 @@
             ],
             "additionalProperties": false
         },
-
         "unitParameters": {
             "title": "Unit Formatting Parameters",
             "type": "object",
@@ -1080,7 +1407,6 @@
             ],
             "additionalProperties": false
         },
-
         "enumParameters": {
             "title": "Enum Formatting Parameters",
             "type": "object",
@@ -1089,6 +1415,12 @@
                     "title": "Enum reference",
                     "type": "string",
                     "description": "The internal path to the enum definition used to convert this value."
+                },
+                "mask": {
+                    "title": "Mask",
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]+$|^0b[01]+$",
+                    "description": "Optional. A hex or 0b binary mask applied to the integer before the enum keys are looked up."
                 }
             },
             "required": [
@@ -1096,7 +1428,7 @@
             ],
             "additionalProperties": false
         },
-        "interoperableAddressNameParameters" : {
+        "interoperableAddressNameParameters": {
             "title": "Interoperable Address Names Formatting Parameters",
             "type": "object",
             "properties": {
@@ -1106,7 +1438,13 @@
                     "description": "The types of address to display. Restrict allowable sources of names and MAY lead to additional checks from wallets.",
                     "items": {
                         "type": "string",
-                        "enum": [ "wallet", "eoa", "contract", "token", "collection" ]
+                        "enum": [
+                            "wallet",
+                            "eoa",
+                            "contract",
+                            "token",
+                            "collection"
+                        ]
                     }
                 },
                 "sources": {
@@ -1140,30 +1478,928 @@
             "title": "Encrypted Value Parameters",
             "type": "object",
             "properties": {
-              "scheme": {
-                "type": "string",
-                "description": "The encryption scheme used to produce the handle."
-              },
-              "plaintextType": {
-                "type": "string",
-                "description": "Solidity type of the decrypted value (the handle does not encode this)."
-              },
-              "fallbackLabel": {
-                "type": "string",
-                "description": "Optional label to display when decryption is not possible. Defaults to \"[Encrypted]\"."
-              }
+                "scheme": {
+                    "type": "string",
+                    "description": "The encryption scheme used to produce the handle."
+                },
+                "plaintextType": {
+                    "type": "string",
+                    "description": "Solidity type of the decrypted value (the handle does not encode this)."
+                },
+                "fallbackLabel": {
+                    "type": "string",
+                    "description": "Optional label to display when decryption is not possible. Defaults to \"[Encrypted]\"."
+                }
             },
-            "required": ["scheme"],
+            "required": [
+                "scheme"
+            ],
             "additionalProperties": false
         }
-
     },
-
     "$definitions": {
         "id": {
             "title": "ID",
             "type": "string",
             "description": "An internal identifier that can be used either for clarity specifying what the element is or as a reference in device specific sections."
+        }
+    },
+    "$customEncoding": {
+        "node": {
+            "title": "A customEncoding node",
+            "oneOf": [
+                {
+                    "$ref": "#/$customEncoding/packed_uint"
+                },
+                {
+                    "$ref": "#/$customEncoding/packed_int"
+                },
+                {
+                    "$ref": "#/$customEncoding/packed_address"
+                },
+                {
+                    "$ref": "#/$customEncoding/packed_bool"
+                },
+                {
+                    "$ref": "#/$customEncoding/packed_bytes"
+                },
+                {
+                    "$ref": "#/$customEncoding/object"
+                },
+                {
+                    "$ref": "#/$customEncoding/sequence"
+                }
+            ]
+        },
+        "primitiveNode": {
+            "title": "A primitive customEncoding node",
+            "description": "A layout node that decodes to a single value. Only a primitive node can be a switch expression.",
+            "oneOf": [
+                {
+                    "$ref": "#/$customEncoding/packed_uint"
+                },
+                {
+                    "$ref": "#/$customEncoding/packed_address"
+                },
+                {
+                    "$ref": "#/$customEncoding/packed_bool"
+                },
+                {
+                    "$ref": "#/$customEncoding/packed_bytes"
+                }
+            ]
+        },
+        "packed_uint": {
+            "type": "object",
+            "description": "An unsigned big-endian integer of `length` bytes, with no padding.",
+            "properties": {
+                "type": {
+                    "const": "packed_uint"
+                },
+                "length": {
+                    "description": "Width of the integer in bytes.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 32
+                }
+            },
+            "required": [
+                "type",
+                "length"
+            ],
+            "additionalProperties": false
+        },
+        "packed_int": {
+            "type": "object",
+            "description": "A two's-complement big-endian signed integer of `length` bytes, with no padding.",
+            "properties": {
+                "type": {
+                    "const": "packed_int"
+                },
+                "length": {
+                    "description": "Width of the integer in bytes.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 32
+                }
+            },
+            "required": [
+                "type",
+                "length"
+            ],
+            "additionalProperties": false
+        },
+        "packed_address": {
+            "type": "object",
+            "description": "An address: 20 packed bytes, or a 32-byte ABI-style word whose 12 high bytes MUST be zero.",
+            "properties": {
+                "type": {
+                    "const": "packed_address"
+                },
+                "length": {
+                    "description": "Width in bytes: 20 or 32.",
+                    "enum": [
+                        20,
+                        32
+                    ]
+                }
+            },
+            "required": [
+                "type",
+                "length"
+            ],
+            "additionalProperties": false
+        },
+        "packed_bool": {
+            "type": "object",
+            "description": "A boolean of `length` bytes: the integer 0 is false, 1 is true, any other value is invalid.",
+            "properties": {
+                "type": {
+                    "const": "packed_bool"
+                },
+                "length": {
+                    "description": "Width of the boolean in bytes.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 32
+                }
+            },
+            "required": [
+                "type",
+                "length"
+            ],
+            "additionalProperties": false
+        },
+        "packed_bytes": {
+            "type": "object",
+            "properties": {
+                "type": {
+                    "const": "packed_bytes"
+                },
+                "length": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Fixed number of bytes."
+                },
+                "lengthPath": {
+                    "description": "Path to the number of bytes, an unsigned integer that is known when this node is decoded.",
+                    "type": "string"
+                },
+                "toEnd": {
+                    "description": "The node consumes all remaining bytes of its buffer, so it MUST be the last entry of its enclosing object.",
+                    "const": true
+                }
+            },
+            "required": [
+                "type"
+            ],
+            "additionalProperties": false,
+            "oneOf": [
+                {
+                    "required": [
+                        "length"
+                    ]
+                },
+                {
+                    "required": [
+                        "lengthPath"
+                    ]
+                },
+                {
+                    "required": [
+                        "toEnd"
+                    ]
+                }
+            ],
+            "description": "A run of bytes that the layout does not decode further. Exactly one of length, lengthPath or toEnd."
+        },
+        "object": {
+            "type": "object",
+            "properties": {
+                "type": {
+                    "const": "object"
+                },
+                "entries": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                            },
+                            "offset": {
+                                "description": "Number of bytes to skip from the current position in the buffer before decoding this entry. Skipped bytes are consumed but not decoded. Defaults to 0.",
+                                "type": "integer",
+                                "minimum": 0,
+                                "default": 0
+                            },
+                            "schema": {
+                                "$ref": "#/$customEncoding/node",
+                                "description": "The byte layout of the entry. MAY be omitted when `format` is one of addressName, amount, tokenAmount, date, duration, unit, enum, chainId, nftName, which imply a layout ({type: packed_address, length: 32} for addressName, {type: packed_uint, length: 32} for the others)."
+                            },
+                            "visible": {
+                                "$ref": "#/$format/rules"
+                            },
+                            "label": {
+                                "type": "string"
+                            },
+                            "format": {
+                                "$ref": "#/$customEncoding/entryFormat"
+                            },
+                            "params": {
+                                "type": "object"
+                            }
+                        },
+                        "required": [
+                            "name"
+                        ],
+                        "additionalProperties": false,
+                        "allOf": [
+                            {
+                                "if": {
+                                    "required": [
+                                        "schema"
+                                    ],
+                                    "properties": {
+                                        "schema": {
+                                            "required": [
+                                                "type"
+                                            ],
+                                            "properties": {
+                                                "type": {
+                                                    "enum": [
+                                                        "object",
+                                                        "sequence"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "then": {
+                                    "not": {
+                                        "anyOf": [
+                                            {
+                                                "required": [
+                                                    "format"
+                                                ]
+                                            },
+                                            {
+                                                "required": [
+                                                    "params"
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            },
+                            {
+                                "if": {
+                                    "required": [
+                                        "format"
+                                    ]
+                                },
+                                "then": {
+                                    "$ref": "#/$format/formatParams"
+                                }
+                            },
+                            {
+                                "if": {
+                                    "required": [
+                                        "schema"
+                                    ],
+                                    "properties": {
+                                        "schema": {
+                                            "required": [
+                                                "type"
+                                            ],
+                                            "properties": {
+                                                "type": {
+                                                    "enum": [
+                                                        "packed_uint",
+                                                        "packed_int"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "then": {
+                                    "properties": {
+                                        "format": {
+                                            "enum": [
+                                                "raw",
+                                                "amount",
+                                                "tokenAmount",
+                                                "date",
+                                                "duration",
+                                                "unit",
+                                                "enum",
+                                                "chainId",
+                                                "nftName"
+                                            ]
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "if": {
+                                    "required": [
+                                        "schema"
+                                    ],
+                                    "properties": {
+                                        "schema": {
+                                            "required": [
+                                                "type"
+                                            ],
+                                            "properties": {
+                                                "type": {
+                                                    "enum": [
+                                                        "packed_address"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "then": {
+                                    "properties": {
+                                        "format": {
+                                            "enum": [
+                                                "raw",
+                                                "addressName",
+                                                "tokenTicker",
+                                                "interoperableAddressName"
+                                            ]
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "if": {
+                                    "required": [
+                                        "schema"
+                                    ],
+                                    "properties": {
+                                        "schema": {
+                                            "required": [
+                                                "type"
+                                            ],
+                                            "properties": {
+                                                "type": {
+                                                    "enum": [
+                                                        "packed_bool"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "then": {
+                                    "properties": {
+                                        "format": {
+                                            "enum": [
+                                                "raw"
+                                            ]
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "if": {
+                                    "required": [
+                                        "schema"
+                                    ],
+                                    "properties": {
+                                        "schema": {
+                                            "required": [
+                                                "type"
+                                            ],
+                                            "properties": {
+                                                "type": {
+                                                    "enum": [
+                                                        "packed_bytes"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "then": {
+                                    "properties": {
+                                        "format": {
+                                            "enum": [
+                                                "raw",
+                                                "calldata"
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "anyOf": [
+                            {
+                                "required": [
+                                    "schema"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "format"
+                                ],
+                                "properties": {
+                                    "format": {
+                                        "enum": [
+                                            "addressName",
+                                            "amount",
+                                            "tokenAmount",
+                                            "date",
+                                            "duration",
+                                            "unit",
+                                            "enum",
+                                            "chainId",
+                                            "nftName"
+                                        ]
+                                    }
+                                }
+                            }
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "type",
+                "entries"
+            ],
+            "additionalProperties": false,
+            "description": "Named entries decoded one after another, in declaration order."
+        },
+        "sequence": {
+            "type": "object",
+            "properties": {
+                "type": {
+                    "const": "sequence"
+                },
+                "element": {
+                    "allOf": [
+                        {
+                            "$ref": "#/$customEncoding/node"
+                        },
+                        {
+                            "not": {
+                                "anyOf": [
+                                    {
+                                        "properties": {
+                                            "type": {
+                                                "const": "sequence"
+                                            }
+                                        },
+                                        "required": [
+                                            "type"
+                                        ]
+                                    },
+                                    {
+                                        "properties": {
+                                            "type": {
+                                                "const": "packed_bytes"
+                                            },
+                                            "toEnd": {
+                                                "const": true
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "toEnd"
+                                        ]
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "type",
+                "element"
+            ],
+            "additionalProperties": false,
+            "description": "Repeats `element` until the buffer is exhausted. Each element MUST consume at least one byte. The element MUST NOT run to the end of its buffer: a sequence or a packed_bytes with toEnd is rejected here, and the spec states the remaining placement rules."
+        },
+        "fieldSwitch": {
+            "title": "switch used as a field-format-specification key (sibling-path-sourced form)",
+            "type": "object",
+            "properties": {
+                "expression": {
+                    "oneOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "object",
+                            "properties": {
+                                "path": {
+                                    "type": "string"
+                                },
+                                "mask": {
+                                    "type": "string",
+                                    "pattern": "^0x[0-9a-fA-F]+$|^0b[01]+$"
+                                }
+                            },
+                            "required": [
+                                "path"
+                            ],
+                            "additionalProperties": false
+                        },
+                        {
+                            "$ref": "#/$customEncoding/primitiveNode"
+                        }
+                    ]
+                },
+                "cases": {
+                    "$ref": "#/$customEncoding/switchCases"
+                }
+            },
+            "required": [
+                "expression",
+                "cases"
+            ],
+            "additionalProperties": false
+        },
+        "switchCases": {
+            "title": "A switch cases map, including the reserved $default key",
+            "type": "object",
+            "additionalProperties": {
+                "$ref": "#/$customEncoding/switchCaseValue"
+            },
+            "propertyNames": {
+                "anyOf": [
+                    {
+                        "pattern": "^0x([0-9a-fA-F]{2})+$"
+                    },
+                    {
+                        "const": "$default"
+                    }
+                ]
+            }
+        },
+        "switchCaseValue": {
+            "oneOf": [
+                {
+                    "const": "reject"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "format": {
+                            "const": "customEncoding"
+                        },
+                        "params": {
+                            "$ref": "#/$customEncoding/node"
+                        }
+                    },
+                    "required": [
+                        "format",
+                        "params"
+                    ],
+                    "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "switch": {
+                            "$ref": "#/$customEncoding/fieldSwitch"
+                        }
+                    },
+                    "required": [
+                        "switch"
+                    ],
+                    "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "format": {
+                            "$ref": "#/$customEncoding/entryFormat"
+                        },
+                        "params": {
+                            "type": "object"
+                        }
+                    },
+                    "required": [
+                        "format"
+                    ],
+                    "additionalProperties": false,
+                    "allOf": [
+                        {
+                            "$ref": "#/$format/formatParams"
+                        }
+                    ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "label": {
+                            "type": "string"
+                        },
+                        "intent": {
+                            "enum": [
+                                "info",
+                                "warning"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "label"
+                    ],
+                    "additionalProperties": false
+                },
+                {
+                    "title": "Tuple-signature-key shorthand: decode as standard ABI using this Solidity tuple type, then apply intent/fields inline",
+                    "type": "object",
+                    "minProperties": 1,
+                    "maxProperties": 1,
+                    "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                            "intent": {
+                                "$ref": "#/$display/intent"
+                            },
+                            "fields": {
+                                "$ref": "#/$display/fields"
+                            }
+                        },
+                        "required": [
+                            "fields"
+                        ],
+                        "additionalProperties": false
+                    },
+                    "propertyNames": {
+                        "pattern": "^\\(.*\\)(\\[\\])?$"
+                    }
+                }
+            ]
+        },
+        "topLevelSwitch": {
+            "title": "switch at the top of a structured data format specification",
+            "type": "object",
+            "properties": {
+                "expression": {
+                    "oneOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "object",
+                            "properties": {
+                                "path": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "path"
+                            ],
+                            "additionalProperties": false
+                        },
+                        {
+                            "$ref": "#/$customEncoding/primitiveNode"
+                        }
+                    ]
+                },
+                "cases": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "oneOf": [
+                            {
+                                "const": "reject"
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "switch": {
+                                        "$ref": "#/$customEncoding/topLevelSwitch"
+                                    }
+                                },
+                                "required": [
+                                    "switch"
+                                ],
+                                "additionalProperties": false
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "interaction": {
+                                        "$ref": "#/$customEncoding/interaction"
+                                    }
+                                },
+                                "required": [
+                                    "interaction"
+                                ],
+                                "additionalProperties": false
+                            },
+                            {
+                                "title": "A case that directly decodes and displays its own data, same shape as an ordinary format entry",
+                                "type": "object",
+                                "properties": {
+                                    "intent": {
+                                        "$ref": "#/$display/intent"
+                                    },
+                                    "interpolatedIntent": {
+                                        "$ref": "#/$display/interpolatedIntent"
+                                    },
+                                    "fields": {
+                                        "$ref": "#/$display/fields"
+                                    }
+                                },
+                                "required": [
+                                    "fields"
+                                ],
+                                "additionalProperties": false
+                            }
+                        ]
+                    },
+                    "propertyNames": {
+                        "anyOf": [
+                            {
+                                "pattern": "^0x([0-9a-fA-F]{2})+$"
+                            },
+                            {
+                                "const": "$default"
+                            }
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "expression",
+                "cases"
+            ],
+            "additionalProperties": false
+        },
+        "interaction": {
+            "title": "interaction: a call synthesized from already-decoded pieces",
+            "type": "object",
+            "properties": {
+                "callee": {
+                    "$ref": "#/$format/calldataParameters/properties/callee"
+                },
+                "calleePath": {
+                    "$ref": "#/$format/calldataParameters/properties/calleePath"
+                },
+                "signature": {
+                    "type": "string"
+                },
+                "args": {
+                    "type": "array",
+                    "items": {
+                        "oneOf": [
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "path": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "path"
+                                ],
+                                "additionalProperties": false
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "value": {}
+                                },
+                                "required": [
+                                    "value"
+                                ],
+                                "additionalProperties": false
+                            }
+                        ]
+                    }
+                },
+                "amount": {
+                    "$ref": "#/$format/calldataParameters/properties/amount"
+                },
+                "amountPath": {
+                    "$ref": "#/$format/calldataParameters/properties/amountPath"
+                },
+                "spender": {
+                    "$ref": "#/$format/calldataParameters/properties/spender"
+                },
+                "spenderPath": {
+                    "$ref": "#/$format/calldataParameters/properties/spenderPath"
+                },
+                "operation": {
+                    "$ref": "#/$customEncoding/operationParam"
+                }
+            },
+            "required": [
+                "signature",
+                "args"
+            ],
+            "oneOf": [
+                {
+                    "required": [
+                        "callee"
+                    ]
+                },
+                {
+                    "required": [
+                        "calleePath"
+                    ]
+                }
+            ],
+            "not": {
+                "anyOf": [
+                    {
+                        "required": [
+                            "amount",
+                            "amountPath"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "spender",
+                            "spenderPath"
+                        ]
+                    }
+                ]
+            },
+            "additionalProperties": false
+        },
+        "operationParam": {
+            "title": "operation: the EVM operation used to execute an embedded call, for format:calldata",
+            "oneOf": [
+                {
+                    "enum": [
+                        "CALL",
+                        "DELEGATECALL",
+                        "CREATE",
+                        "CREATE2",
+                        "CALLCODE"
+                    ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "expression": {
+                            "oneOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "path": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "path"
+                                    ],
+                                    "additionalProperties": false
+                                }
+                            ]
+                        },
+                        "cases": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "enum": [
+                                    "CALL",
+                                    "DELEGATECALL",
+                                    "CREATE",
+                                    "CREATE2",
+                                    "CALLCODE"
+                                ]
+                            },
+                            "propertyNames": {
+                                "anyOf": [
+                                    {
+                                        "pattern": "^0x([0-9a-fA-F]{2})+$"
+                                    },
+                                    {
+                                        "const": "$default"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    "required": [
+                        "expression",
+                        "cases"
+                    ],
+                    "additionalProperties": false
+                }
+            ]
+        },
+        "entryFormat": {
+            "title": "A format usable on an object entry",
+            "$ref": "#/$format/names",
+            "not": {
+                "const": "customEncoding"
+            },
+            "description": "Any format except customEncoding: an entry that holds a nested structure declares it with `schema`."
         }
     }
 }
