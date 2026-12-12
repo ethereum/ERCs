@@ -1566,9 +1566,6 @@
                     "$ref": "#/$customEncoding/packed_uint"
                 },
                 {
-                    "$ref": "#/$customEncoding/packed_int"
-                },
-                {
                     "$ref": "#/$customEncoding/packed_address"
                 },
                 {
