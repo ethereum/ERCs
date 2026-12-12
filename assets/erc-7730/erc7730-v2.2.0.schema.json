@@ -1556,7 +1556,7 @@
                     "$ref": "#/$customEncoding/sequence"
                 }
             ],
-            "description": "Same as a node, and a packed_bytes may also take lengthFrom, which points at a preceding sibling entry of the object."
+            "description": "Same as a node, and a packed_bytes may also take lengthPath, which points at a preceding sibling entry of the object."
         },
         "primitiveNode": {
             "title": "A primitive customEncoding node",
@@ -1671,7 +1671,7 @@
                     "minimum": 0,
                     "description": "Fixed number of bytes."
                 },
-                "lengthFrom": {
+                "lengthPath": {
                     "description": "Path `~.<name>` to a preceding sibling packed_uint entry of the same object whose value is the number of bytes.",
                     "type": "string",
                     "pattern": "^~\\.[A-Za-z_][A-Za-z0-9_]*$"
@@ -1693,7 +1693,7 @@
                 },
                 {
                     "required": [
-                        "lengthFrom"
+                        "lengthPath"
                     ]
                 },
                 {
@@ -1702,15 +1702,15 @@
                     ]
                 }
             ],
-            "description": "A run of bytes that the layout does not decode further. Exactly one of length, lengthFrom or toEnd."
+            "description": "A run of bytes that the layout does not decode further. Exactly one of length, lengthPath or toEnd."
         },
         "packed_bytesPlain": {
-            "title": "packed_bytes without lengthFrom",
-            "description": "A packed_bytes with length or toEnd. lengthFrom is only valid directly in the schema of an object entry.",
+            "title": "packed_bytes without lengthPath",
+            "description": "A packed_bytes with length or toEnd. lengthPath is only valid directly in the schema of an object entry.",
             "$ref": "#/$customEncoding/packed_bytes",
             "not": {
                 "required": [
-                    "lengthFrom"
+                    "lengthPath"
                 ]
             }
         },
