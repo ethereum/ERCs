@@ -3,7 +3,14 @@
   "title": "Acceptance case 5: a January bill found in March, restated into January; February re-issued; the same correction never counted twice",
   "streamId": "9",
   "chartId": "0x6d5bb82f9c9858164fb30ebbd9cfd24fab67b67824bf4a31e8f611d2132fdf5e",
-  "policyId": "0x0e9ec251a58011ed8a319392e0aa31d6b9fbff4227fe73984950b4f7be5535f1",
+  "policy": "atb:policy:base-usd-accrual-fifo@1",
+  "policyId": "0xd1c09c9f3e560686fa1340d4237be2e74e86a340c63a0a0d865817561ef3dcf9",
+  "authorization": {
+    "kind": "definition-controller",
+    "verified": true,
+    "document": "atb:authorization:example:agent-r",
+    "basis": "verified-onchain"
+  },
   "unitOfAccount": "0xc4ae21aac0c6549d71dd96035b7e0bdb6c79ebdba8891b666115bc976d16a29e",
   "series": {
     "USDC": {
@@ -267,9 +274,11 @@
       "quantityRoot": "0x4612dc6404f2d5d067eed3013a22b5e0e038155b9c2688d17e0c732f2a14570b",
       "debitTotal": "19000",
       "creditTotal": "19000",
-      "documentHash": "0x4427f41a5fb74b92744a75474fdf757bfff96e758d8698ed5917e04fdb6689fa",
-      "closeHash": "0x6e9ceb9edf44c480fa87cbf48d291a89918382430f42ddb7fea38ddf9f41e1ad",
+      "documentHash": "0xb66a38919ac2d0b5d52b02307ddb138acb94df5f3d3da4b3f236faa9d9b8b845",
+      "closeHash": "0x139eb06ce22bded4cf6634e8f7e7171beec5a616d81ef9c07085c17b1605d49f",
       "affected": false,
+      "closedAt": 1769990400,
+      "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
       "trialBalance": [
         {
           "account": "4000",
@@ -314,6 +323,22 @@
           "closing": "110000000"
         }
       ],
+      "lotTable": {
+        "method": "fifo",
+        "accounts": [
+          "1400"
+        ],
+        "rows": [],
+        "disposals": [],
+        "tieOut": [
+          {
+            "account": "1400",
+            "lotCost": "0",
+            "balance": "0",
+            "ties": true
+          }
+        ]
+      },
       "statements": {
         "position": {
           "assets": {
@@ -407,6 +432,7 @@
       },
       "notes": {
         "rightsRestrictionsCommitments": {
+          "determinable": true,
           "ownedFree": "110.00",
           "ownedRestricted": "0.00",
           "heldForOthers": "0.00",
@@ -420,6 +446,7 @@
         },
         "capacity": [],
         "measurementGaps": [],
+        "disclosureGaps": [],
         "coverage": null,
         "consolidation": null
       },
@@ -452,8 +479,12 @@
           "measurement": "financial",
           "unitOfAccount": "USD",
           "amountDecimals": 2,
-          "policy": "atb:policy:base-usd-accrual@1",
-          "policyId": "0x0e9ec251a58011ed8a319392e0aa31d6b9fbff4227fe73984950b4f7be5535f1",
+          "policy": "atb:policy:base-usd-accrual-fifo@1",
+          "policyId": "0xd1c09c9f3e560686fa1340d4237be2e74e86a340c63a0a0d865817561ef3dcf9",
+          "policyProfile": {
+            "kind": "base",
+            "name": "USD, accrual, FIFO cost lots"
+          },
           "chart": "atb:chart:base@1",
           "chartId": "0x6d5bb82f9c9858164fb30ebbd9cfd24fab67b67824bf4a31e8f611d2132fdf5e"
         },
@@ -474,7 +505,8 @@
         "roots": {
           "journalRoot": "0xa7c60e3949631f9a9e556181f885d3936f99e14e072c079a5a8c9d30ab2801b3",
           "trialBalanceRoot": "0x8e25c9b3a00f33509fcbd6652f52817217460a9117c2cc7169c88743e3cf9318",
-          "quantityRoot": "0x4612dc6404f2d5d067eed3013a22b5e0e038155b9c2688d17e0c732f2a14570b"
+          "quantityRoot": "0x4612dc6404f2d5d067eed3013a22b5e0e038155b9c2688d17e0c732f2a14570b",
+          "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000"
         },
         "totals": {
           "postingCount": 3,
@@ -877,6 +909,7 @@
         },
         "notes": {
           "rightsRestrictionsCommitments": {
+            "determinable": true,
             "ownedFree": "110.00",
             "ownedRestricted": "0.00",
             "heldForOthers": "0.00",
@@ -890,8 +923,25 @@
           },
           "capacity": [],
           "measurementGaps": [],
+          "disclosureGaps": [],
           "coverage": null,
           "consolidation": null
+        },
+        "lotTable": {
+          "method": "fifo",
+          "accounts": [
+            "1400"
+          ],
+          "rows": [],
+          "disposals": [],
+          "tieOut": [
+            {
+              "account": "1400",
+              "lotCost": "0",
+              "balance": "0",
+              "ties": true
+            }
+          ]
         },
         "indicators": {
           "freeLiquidFunds": "110.00",
@@ -907,7 +957,9 @@
         },
         "authorization": {
           "kind": "definition-controller",
-          "document": "atb:authorization:example:agent-r"
+          "verified": true,
+          "document": "atb:authorization:example:agent-r",
+          "basis": "verified-onchain"
         }
       }
     },
@@ -917,7 +969,7 @@
       "periodStart": 1769904000,
       "periodEnd": 1772323200,
       "cutoff": 5,
-      "prevCloseHash": "0x6e9ceb9edf44c480fa87cbf48d291a89918382430f42ddb7fea38ddf9f41e1ad",
+      "prevCloseHash": "0x139eb06ce22bded4cf6634e8f7e7171beec5a616d81ef9c07085c17b1605d49f",
       "revises": "0x0000000000000000000000000000000000000000000000000000000000000000",
       "activity": 1,
       "journalRoot": "0xe63b77678f392b104b1be418e35aaf79c519e00047136a0856e05adc44ea61a8",
@@ -926,9 +978,11 @@
       "quantityRoot": "0x24e2313556d32191dd4f4c854c7c1b688d7b6ead98ea39b825364195fbf98ac1",
       "debitTotal": "5500",
       "creditTotal": "5500",
-      "documentHash": "0xa9dd6c0520c34f39b45bc324983c42cd5313694c6ffbbca5626ec436b311823e",
-      "closeHash": "0xc46780e39fa18264e5767a13a141bb38c837a97203240a197b715f521c449318",
+      "documentHash": "0xe0202ce27cb99a2d8be0e6ed28f2ddcc5c48b6272d430d28d2c9252fe00b87a0",
+      "closeHash": "0xa96ec06a5a4f03caaf4ac7d0da0c701cafde281777232051d2bf2873ea84fb7d",
       "affected": true,
+      "closedAt": 1772409600,
+      "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
       "trialBalance": [
         {
           "account": "4000",
@@ -973,6 +1027,22 @@
           "closing": "115000000"
         }
       ],
+      "lotTable": {
+        "method": "fifo",
+        "accounts": [
+          "1400"
+        ],
+        "rows": [],
+        "disposals": [],
+        "tieOut": [
+          {
+            "account": "1400",
+            "lotCost": "0",
+            "balance": "0",
+            "ties": true
+          }
+        ]
+      },
       "statements": {
         "position": {
           "assets": {
@@ -1060,6 +1130,7 @@
       },
       "notes": {
         "rightsRestrictionsCommitments": {
+          "determinable": true,
           "ownedFree": "115.00",
           "ownedRestricted": "0.00",
           "heldForOthers": "0.00",
@@ -1073,6 +1144,7 @@
         },
         "capacity": [],
         "measurementGaps": [],
+        "disclosureGaps": [],
         "coverage": null,
         "consolidation": null
       },
@@ -1105,8 +1177,12 @@
           "measurement": "financial",
           "unitOfAccount": "USD",
           "amountDecimals": 2,
-          "policy": "atb:policy:base-usd-accrual@1",
-          "policyId": "0x0e9ec251a58011ed8a319392e0aa31d6b9fbff4227fe73984950b4f7be5535f1",
+          "policy": "atb:policy:base-usd-accrual-fifo@1",
+          "policyId": "0xd1c09c9f3e560686fa1340d4237be2e74e86a340c63a0a0d865817561ef3dcf9",
+          "policyProfile": {
+            "kind": "base",
+            "name": "USD, accrual, FIFO cost lots"
+          },
           "chart": "atb:chart:base@1",
           "chartId": "0x6d5bb82f9c9858164fb30ebbd9cfd24fab67b67824bf4a31e8f611d2132fdf5e"
         },
@@ -1118,7 +1194,7 @@
           "activity": "active"
         },
         "succession": {
-          "prevCloseHash": "0x6e9ceb9edf44c480fa87cbf48d291a89918382430f42ddb7fea38ddf9f41e1ad",
+          "prevCloseHash": "0x139eb06ce22bded4cf6634e8f7e7171beec5a616d81ef9c07085c17b1605d49f",
           "revises": "0x0000000000000000000000000000000000000000000000000000000000000000"
         },
         "unitVersion": 1,
@@ -1127,7 +1203,8 @@
         "roots": {
           "journalRoot": "0xe63b77678f392b104b1be418e35aaf79c519e00047136a0856e05adc44ea61a8",
           "trialBalanceRoot": "0xbd940db04dfb04063d9663e84722c2010154d2da4c307280ee291380751c6aca",
-          "quantityRoot": "0x24e2313556d32191dd4f4c854c7c1b688d7b6ead98ea39b825364195fbf98ac1"
+          "quantityRoot": "0x24e2313556d32191dd4f4c854c7c1b688d7b6ead98ea39b825364195fbf98ac1",
+          "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000"
         },
         "totals": {
           "postingCount": 2,
@@ -1524,6 +1601,7 @@
         },
         "notes": {
           "rightsRestrictionsCommitments": {
+            "determinable": true,
             "ownedFree": "115.00",
             "ownedRestricted": "0.00",
             "heldForOthers": "0.00",
@@ -1537,8 +1615,25 @@
           },
           "capacity": [],
           "measurementGaps": [],
+          "disclosureGaps": [],
           "coverage": null,
           "consolidation": null
+        },
+        "lotTable": {
+          "method": "fifo",
+          "accounts": [
+            "1400"
+          ],
+          "rows": [],
+          "disposals": [],
+          "tieOut": [
+            {
+              "account": "1400",
+              "lotCost": "0",
+              "balance": "0",
+              "ties": true
+            }
+          ]
         },
         "indicators": {
           "freeLiquidFunds": "115.00",
@@ -1554,7 +1649,9 @@
         },
         "authorization": {
           "kind": "definition-controller",
-          "document": "atb:authorization:example:agent-r"
+          "verified": true,
+          "document": "atb:authorization:example:agent-r",
+          "basis": "verified-onchain"
         }
       }
     },
@@ -1565,7 +1662,7 @@
       "periodEnd": 1769904000,
       "cutoff": 6,
       "prevCloseHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
-      "revises": "0x6e9ceb9edf44c480fa87cbf48d291a89918382430f42ddb7fea38ddf9f41e1ad",
+      "revises": "0x139eb06ce22bded4cf6634e8f7e7171beec5a616d81ef9c07085c17b1605d49f",
       "activity": 1,
       "journalRoot": "0x353c255533a9b094202d01ae24bc671a3fd48496949085890839711ccf19795d",
       "postingCount": 4,
@@ -1573,9 +1670,11 @@
       "quantityRoot": "0x4612dc6404f2d5d067eed3013a22b5e0e038155b9c2688d17e0c732f2a14570b",
       "debitTotal": "22000",
       "creditTotal": "22000",
-      "documentHash": "0x81fcf18f419ea03e4289312865feea9e671c620a6cc9bd124d0c668d34eb3ed5",
-      "closeHash": "0x804501b05952ff4dee646f5c030e49b0e2abe95f4d1fd5a01c12220d7ef64146",
+      "documentHash": "0xb0df4c288fa8939e7806a412c1bf6d668cbae4e25fd734a6126122004691f2dd",
+      "closeHash": "0x16a605468b66b115a73b37fed554dbab9b2d7ed38b652a4e521d36cb0b6fe2ab",
       "affected": false,
+      "closedAt": 1773100800,
+      "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
       "trialBalance": [
         {
           "account": "4000",
@@ -1627,6 +1726,22 @@
           "closing": "110000000"
         }
       ],
+      "lotTable": {
+        "method": "fifo",
+        "accounts": [
+          "1400"
+        ],
+        "rows": [],
+        "disposals": [],
+        "tieOut": [
+          {
+            "account": "1400",
+            "lotCost": "0",
+            "balance": "0",
+            "ties": true
+          }
+        ]
+      },
       "statements": {
         "position": {
           "assets": {
@@ -1726,6 +1841,7 @@
       },
       "notes": {
         "rightsRestrictionsCommitments": {
+          "determinable": true,
           "ownedFree": "110.00",
           "ownedRestricted": "0.00",
           "heldForOthers": "0.00",
@@ -1739,6 +1855,7 @@
         },
         "capacity": [],
         "measurementGaps": [],
+        "disclosureGaps": [],
         "coverage": null,
         "consolidation": null
       },
@@ -1771,8 +1888,12 @@
           "measurement": "financial",
           "unitOfAccount": "USD",
           "amountDecimals": 2,
-          "policy": "atb:policy:base-usd-accrual@1",
-          "policyId": "0x0e9ec251a58011ed8a319392e0aa31d6b9fbff4227fe73984950b4f7be5535f1",
+          "policy": "atb:policy:base-usd-accrual-fifo@1",
+          "policyId": "0xd1c09c9f3e560686fa1340d4237be2e74e86a340c63a0a0d865817561ef3dcf9",
+          "policyProfile": {
+            "kind": "base",
+            "name": "USD, accrual, FIFO cost lots"
+          },
           "chart": "atb:chart:base@1",
           "chartId": "0x6d5bb82f9c9858164fb30ebbd9cfd24fab67b67824bf4a31e8f611d2132fdf5e"
         },
@@ -1785,7 +1906,7 @@
         },
         "succession": {
           "prevCloseHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
-          "revises": "0x6e9ceb9edf44c480fa87cbf48d291a89918382430f42ddb7fea38ddf9f41e1ad"
+          "revises": "0x139eb06ce22bded4cf6634e8f7e7171beec5a616d81ef9c07085c17b1605d49f"
         },
         "unitVersion": 1,
         "boundaryHash": "0xaded4a635c8effcdf14e893ecbbd83d22def085bd1b80052d11ed8b2817ecfce",
@@ -1793,7 +1914,8 @@
         "roots": {
           "journalRoot": "0x353c255533a9b094202d01ae24bc671a3fd48496949085890839711ccf19795d",
           "trialBalanceRoot": "0x6350dda49cda3799fb5187f25f0838dc70001313ad3d50376eb075744bda5781",
-          "quantityRoot": "0x4612dc6404f2d5d067eed3013a22b5e0e038155b9c2688d17e0c732f2a14570b"
+          "quantityRoot": "0x4612dc6404f2d5d067eed3013a22b5e0e038155b9c2688d17e0c732f2a14570b",
+          "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000"
         },
         "totals": {
           "postingCount": 4,
@@ -2202,6 +2324,7 @@
         },
         "notes": {
           "rightsRestrictionsCommitments": {
+            "determinable": true,
             "ownedFree": "110.00",
             "ownedRestricted": "0.00",
             "heldForOthers": "0.00",
@@ -2215,8 +2338,25 @@
           },
           "capacity": [],
           "measurementGaps": [],
+          "disclosureGaps": [],
           "coverage": null,
           "consolidation": null
+        },
+        "lotTable": {
+          "method": "fifo",
+          "accounts": [
+            "1400"
+          ],
+          "rows": [],
+          "disposals": [],
+          "tieOut": [
+            {
+              "account": "1400",
+              "lotCost": "0",
+              "balance": "0",
+              "ties": true
+            }
+          ]
         },
         "indicators": {
           "freeLiquidFunds": "110.00",
@@ -2232,7 +2372,9 @@
         },
         "authorization": {
           "kind": "definition-controller",
-          "document": "atb:authorization:example:agent-r"
+          "verified": true,
+          "document": "atb:authorization:example:agent-r",
+          "basis": "verified-onchain"
         },
         "openingBridge": []
       }
@@ -2243,8 +2385,8 @@
       "periodStart": 1769904000,
       "periodEnd": 1772323200,
       "cutoff": 6,
-      "prevCloseHash": "0x804501b05952ff4dee646f5c030e49b0e2abe95f4d1fd5a01c12220d7ef64146",
-      "revises": "0xc46780e39fa18264e5767a13a141bb38c837a97203240a197b715f521c449318",
+      "prevCloseHash": "0x16a605468b66b115a73b37fed554dbab9b2d7ed38b652a4e521d36cb0b6fe2ab",
+      "revises": "0xa96ec06a5a4f03caaf4ac7d0da0c701cafde281777232051d2bf2873ea84fb7d",
       "activity": 1,
       "journalRoot": "0xe63b77678f392b104b1be418e35aaf79c519e00047136a0856e05adc44ea61a8",
       "postingCount": 2,
@@ -2252,9 +2394,11 @@
       "quantityRoot": "0x24e2313556d32191dd4f4c854c7c1b688d7b6ead98ea39b825364195fbf98ac1",
       "debitTotal": "5500",
       "creditTotal": "5500",
-      "documentHash": "0x7a4c05ea96dcbd9a573efc0cbe2f7ae1143f0cd4e3bd1876a03ca06e5a337e84",
-      "closeHash": "0x50baa8e8eda3a03ae546cdae816a471f154da617fb0010fd13c4a11836425c9d",
+      "documentHash": "0x2c463c26ed033d1c600d2bb79e1fac78939785bc05b424806281691e3be29db1",
+      "closeHash": "0x3b9de322ba8b8821df9295b2154be024b8c2df60557c7e7310aa01ab99bbdb9e",
       "affected": false,
+      "closedAt": 1773273600,
+      "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
       "trialBalance": [
         {
           "account": "4000",
@@ -2306,6 +2450,22 @@
           "closing": "115000000"
         }
       ],
+      "lotTable": {
+        "method": "fifo",
+        "accounts": [
+          "1400"
+        ],
+        "rows": [],
+        "disposals": [],
+        "tieOut": [
+          {
+            "account": "1400",
+            "lotCost": "0",
+            "balance": "0",
+            "ties": true
+          }
+        ]
+      },
       "statements": {
         "position": {
           "assets": {
@@ -2399,6 +2559,7 @@
       },
       "notes": {
         "rightsRestrictionsCommitments": {
+          "determinable": true,
           "ownedFree": "115.00",
           "ownedRestricted": "0.00",
           "heldForOthers": "0.00",
@@ -2412,6 +2573,7 @@
         },
         "capacity": [],
         "measurementGaps": [],
+        "disclosureGaps": [],
         "coverage": null,
         "consolidation": null
       },
@@ -2455,8 +2617,12 @@
           "measurement": "financial",
           "unitOfAccount": "USD",
           "amountDecimals": 2,
-          "policy": "atb:policy:base-usd-accrual@1",
-          "policyId": "0x0e9ec251a58011ed8a319392e0aa31d6b9fbff4227fe73984950b4f7be5535f1",
+          "policy": "atb:policy:base-usd-accrual-fifo@1",
+          "policyId": "0xd1c09c9f3e560686fa1340d4237be2e74e86a340c63a0a0d865817561ef3dcf9",
+          "policyProfile": {
+            "kind": "base",
+            "name": "USD, accrual, FIFO cost lots"
+          },
           "chart": "atb:chart:base@1",
           "chartId": "0x6d5bb82f9c9858164fb30ebbd9cfd24fab67b67824bf4a31e8f611d2132fdf5e"
         },
@@ -2468,8 +2634,8 @@
           "activity": "active"
         },
         "succession": {
-          "prevCloseHash": "0x804501b05952ff4dee646f5c030e49b0e2abe95f4d1fd5a01c12220d7ef64146",
-          "revises": "0xc46780e39fa18264e5767a13a141bb38c837a97203240a197b715f521c449318"
+          "prevCloseHash": "0x16a605468b66b115a73b37fed554dbab9b2d7ed38b652a4e521d36cb0b6fe2ab",
+          "revises": "0xa96ec06a5a4f03caaf4ac7d0da0c701cafde281777232051d2bf2873ea84fb7d"
         },
         "unitVersion": 1,
         "boundaryHash": "0xaded4a635c8effcdf14e893ecbbd83d22def085bd1b80052d11ed8b2817ecfce",
@@ -2477,7 +2643,8 @@
         "roots": {
           "journalRoot": "0xe63b77678f392b104b1be418e35aaf79c519e00047136a0856e05adc44ea61a8",
           "trialBalanceRoot": "0x5c2fa040f22fa7e703bb7fc8709b6e4f6640a83d71252057d0415ce9612122bc",
-          "quantityRoot": "0x24e2313556d32191dd4f4c854c7c1b688d7b6ead98ea39b825364195fbf98ac1"
+          "quantityRoot": "0x24e2313556d32191dd4f4c854c7c1b688d7b6ead98ea39b825364195fbf98ac1",
+          "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000"
         },
         "totals": {
           "postingCount": 2,
@@ -2880,6 +3047,7 @@
         },
         "notes": {
           "rightsRestrictionsCommitments": {
+            "determinable": true,
             "ownedFree": "115.00",
             "ownedRestricted": "0.00",
             "heldForOthers": "0.00",
@@ -2893,8 +3061,25 @@
           },
           "capacity": [],
           "measurementGaps": [],
+          "disclosureGaps": [],
           "coverage": null,
           "consolidation": null
+        },
+        "lotTable": {
+          "method": "fifo",
+          "accounts": [
+            "1400"
+          ],
+          "rows": [],
+          "disposals": [],
+          "tieOut": [
+            {
+              "account": "1400",
+              "lotCost": "0",
+              "balance": "0",
+              "ties": true
+            }
+          ]
         },
         "indicators": {
           "freeLiquidFunds": "115.00",
@@ -2910,7 +3095,9 @@
         },
         "authorization": {
           "kind": "definition-controller",
-          "document": "atb:authorization:example:agent-r"
+          "verified": true,
+          "document": "atb:authorization:example:agent-r",
+          "basis": "verified-onchain"
         },
         "openingBridge": [
           {
@@ -2932,7 +3119,7 @@
       "periodStart": 1772323200,
       "periodEnd": 1775001600,
       "cutoff": 7,
-      "prevCloseHash": "0x50baa8e8eda3a03ae546cdae816a471f154da617fb0010fd13c4a11836425c9d",
+      "prevCloseHash": "0x3b9de322ba8b8821df9295b2154be024b8c2df60557c7e7310aa01ab99bbdb9e",
       "revises": "0x0000000000000000000000000000000000000000000000000000000000000000",
       "activity": 1,
       "journalRoot": "0xf6c3571b83eb4952295cf5e1ecf46fa704798fc226dae8d7360acb2021ce2dca",
@@ -2941,9 +3128,11 @@
       "quantityRoot": "0xfef29de81caf32338edd03eadd5aef4c12dace18d6169b594bcf14cc384a46e6",
       "debitTotal": "3000",
       "creditTotal": "3000",
-      "documentHash": "0x8b816d0f757c3e73e101056ae9532f1e45579fbdc708376f60d75a6b98cd1595",
-      "closeHash": "0xb101046b36eb84b15b95c76df27c2d88ba6002f3ffbe6799d1ceed93ed0844fd",
+      "documentHash": "0xa474246b1b6b955ec79603ddac599bcd4593afb29245680202014bfdd352337e",
+      "closeHash": "0x6376e9dade3ac5fa96982b186118642cbfed1aace9e50ca192887bf40968141b",
       "affected": false,
+      "closedAt": 1775088000,
+      "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
       "trialBalance": [
         {
           "account": "4000",
@@ -2995,6 +3184,22 @@
           "closing": "85000000"
         }
       ],
+      "lotTable": {
+        "method": "fifo",
+        "accounts": [
+          "1400"
+        ],
+        "rows": [],
+        "disposals": [],
+        "tieOut": [
+          {
+            "account": "1400",
+            "lotCost": "0",
+            "balance": "0",
+            "ties": true
+          }
+        ]
+      },
       "statements": {
         "position": {
           "assets": {
@@ -3066,6 +3271,7 @@
       },
       "notes": {
         "rightsRestrictionsCommitments": {
+          "determinable": true,
           "ownedFree": "85.00",
           "ownedRestricted": "0.00",
           "heldForOthers": "0.00",
@@ -3079,6 +3285,7 @@
         },
         "capacity": [],
         "measurementGaps": [],
+        "disclosureGaps": [],
         "coverage": null,
         "consolidation": null
       },
@@ -3111,8 +3318,12 @@
           "measurement": "financial",
           "unitOfAccount": "USD",
           "amountDecimals": 2,
-          "policy": "atb:policy:base-usd-accrual@1",
-          "policyId": "0x0e9ec251a58011ed8a319392e0aa31d6b9fbff4227fe73984950b4f7be5535f1",
+          "policy": "atb:policy:base-usd-accrual-fifo@1",
+          "policyId": "0xd1c09c9f3e560686fa1340d4237be2e74e86a340c63a0a0d865817561ef3dcf9",
+          "policyProfile": {
+            "kind": "base",
+            "name": "USD, accrual, FIFO cost lots"
+          },
           "chart": "atb:chart:base@1",
           "chartId": "0x6d5bb82f9c9858164fb30ebbd9cfd24fab67b67824bf4a31e8f611d2132fdf5e"
         },
@@ -3124,7 +3335,7 @@
           "activity": "active"
         },
         "succession": {
-          "prevCloseHash": "0x50baa8e8eda3a03ae546cdae816a471f154da617fb0010fd13c4a11836425c9d",
+          "prevCloseHash": "0x3b9de322ba8b8821df9295b2154be024b8c2df60557c7e7310aa01ab99bbdb9e",
           "revises": "0x0000000000000000000000000000000000000000000000000000000000000000"
         },
         "unitVersion": 1,
@@ -3133,7 +3344,8 @@
         "roots": {
           "journalRoot": "0xf6c3571b83eb4952295cf5e1ecf46fa704798fc226dae8d7360acb2021ce2dca",
           "trialBalanceRoot": "0x57e3dc958fe99531d0c6580a6bbf16bdcfbd453f8a6e4c9e7b66f8dca5abcae6",
-          "quantityRoot": "0xfef29de81caf32338edd03eadd5aef4c12dace18d6169b594bcf14cc384a46e6"
+          "quantityRoot": "0xfef29de81caf32338edd03eadd5aef4c12dace18d6169b594bcf14cc384a46e6",
+          "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000"
         },
         "totals": {
           "postingCount": 1,
@@ -3514,6 +3726,7 @@
         },
         "notes": {
           "rightsRestrictionsCommitments": {
+            "determinable": true,
             "ownedFree": "85.00",
             "ownedRestricted": "0.00",
             "heldForOthers": "0.00",
@@ -3527,8 +3740,25 @@
           },
           "capacity": [],
           "measurementGaps": [],
+          "disclosureGaps": [],
           "coverage": null,
           "consolidation": null
+        },
+        "lotTable": {
+          "method": "fifo",
+          "accounts": [
+            "1400"
+          ],
+          "rows": [],
+          "disposals": [],
+          "tieOut": [
+            {
+              "account": "1400",
+              "lotCost": "0",
+              "balance": "0",
+              "ties": true
+            }
+          ]
         },
         "indicators": {
           "freeLiquidFunds": "85.00",
@@ -3544,8 +3774,37 @@
         },
         "authorization": {
           "kind": "definition-controller",
-          "document": "atb:authorization:example:agent-r"
+          "verified": true,
+          "document": "atb:authorization:example:agent-r",
+          "basis": "verified-onchain"
         }
+      }
+    }
+  ],
+  "statusTimeline": [
+    {
+      "at": "2026-03-05T00:00:00Z",
+      "statuses": {
+        "1v1": "final",
+        "2v1": "final"
+      }
+    },
+    {
+      "at": "2026-03-11T00:00:00Z",
+      "statuses": {
+        "1v1": "superseded",
+        "2v1": "provisional",
+        "1v2": "final"
+      }
+    },
+    {
+      "at": "2026-04-03T00:00:00Z",
+      "statuses": {
+        "1v1": "superseded",
+        "2v1": "superseded",
+        "1v2": "final",
+        "2v2": "final",
+        "3v1": "final"
       }
     }
   ],

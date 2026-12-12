@@ -3,7 +3,14 @@
   "title": "Acceptance case 1: an agent whose model bill is settled by its sponsor",
   "streamId": "1",
   "chartId": "0x6d5bb82f9c9858164fb30ebbd9cfd24fab67b67824bf4a31e8f611d2132fdf5e",
-  "policyId": "0x0e9ec251a58011ed8a319392e0aa31d6b9fbff4227fe73984950b4f7be5535f1",
+  "policy": "atb:policy:base-usd-accrual-fifo@1",
+  "policyId": "0xd1c09c9f3e560686fa1340d4237be2e74e86a340c63a0a0d865817561ef3dcf9",
+  "authorization": {
+    "kind": "definition-controller",
+    "verified": true,
+    "document": "atb:authorization:example:foga",
+    "basis": "verified-onchain"
+  },
   "unitOfAccount": "0xc4ae21aac0c6549d71dd96035b7e0bdb6c79ebdba8891b666115bc976d16a29e",
   "series": {
     "USDC": {
@@ -218,9 +225,11 @@
       "quantityRoot": "0xf22060ae5ed103a65450d90b66d790b0de73fb0f50878265e13c414cfa4cfc29",
       "debitTotal": "44000",
       "creditTotal": "44000",
-      "documentHash": "0xefc9d3732f1321d35366e2b742084e871f860ca455fceec8c6e0e2dc944e11a2",
-      "closeHash": "0x6599b5f312b9518dc77e67a7115703428550d7f3752c539be421f6647abec14a",
+      "documentHash": "0x1c07b9a79cd1ad9275543a120da6174df7651c0d6b6c16fc4979be02ff5feef1",
+      "closeHash": "0x514b926a0c42517b90e05b9d58d90f39922ebe0e4da7bd8963edb29c1c4ab507",
       "affected": false,
+      "closedAt": null,
+      "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
       "trialBalance": [
         {
           "account": "4000",
@@ -279,6 +288,22 @@
           "closing": "100000000"
         }
       ],
+      "lotTable": {
+        "method": "fifo",
+        "accounts": [
+          "1400"
+        ],
+        "rows": [],
+        "disposals": [],
+        "tieOut": [
+          {
+            "account": "1400",
+            "lotCost": "0",
+            "balance": "0",
+            "ties": true
+          }
+        ]
+      },
       "statements": {
         "position": {
           "assets": {
@@ -377,6 +402,7 @@
       },
       "notes": {
         "rightsRestrictionsCommitments": {
+          "determinable": true,
           "ownedFree": "120.00",
           "ownedRestricted": "0.00",
           "heldForOthers": "0.00",
@@ -396,6 +422,7 @@
         },
         "capacity": [],
         "measurementGaps": [],
+        "disclosureGaps": [],
         "coverage": {
           "wallets": [
             "agent settlement wallet"
@@ -436,8 +463,12 @@
           "measurement": "financial",
           "unitOfAccount": "USD",
           "amountDecimals": 2,
-          "policy": "atb:policy:base-usd-accrual@1",
-          "policyId": "0x0e9ec251a58011ed8a319392e0aa31d6b9fbff4227fe73984950b4f7be5535f1",
+          "policy": "atb:policy:base-usd-accrual-fifo@1",
+          "policyId": "0xd1c09c9f3e560686fa1340d4237be2e74e86a340c63a0a0d865817561ef3dcf9",
+          "policyProfile": {
+            "kind": "base",
+            "name": "USD, accrual, FIFO cost lots"
+          },
           "chart": "atb:chart:base@1",
           "chartId": "0x6d5bb82f9c9858164fb30ebbd9cfd24fab67b67824bf4a31e8f611d2132fdf5e"
         },
@@ -458,7 +489,8 @@
         "roots": {
           "journalRoot": "0x1af70f8f028a6ce52028d9bddeafb3ff669e8f63e2327552a34ce5e627d98796",
           "trialBalanceRoot": "0x6b0260715c58d7ad655155dc6143e6a00e1d6f1a7e8d1ca54701e5d1755562d1",
-          "quantityRoot": "0xf22060ae5ed103a65450d90b66d790b0de73fb0f50878265e13c414cfa4cfc29"
+          "quantityRoot": "0xf22060ae5ed103a65450d90b66d790b0de73fb0f50878265e13c414cfa4cfc29",
+          "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000"
         },
         "totals": {
           "postingCount": 6,
@@ -866,6 +898,7 @@
         },
         "notes": {
           "rightsRestrictionsCommitments": {
+            "determinable": true,
             "ownedFree": "120.00",
             "ownedRestricted": "0.00",
             "heldForOthers": "0.00",
@@ -885,6 +918,7 @@
           },
           "capacity": [],
           "measurementGaps": [],
+          "disclosureGaps": [],
           "coverage": {
             "wallets": [
               "agent settlement wallet"
@@ -895,6 +929,22 @@
             "unknown": []
           },
           "consolidation": null
+        },
+        "lotTable": {
+          "method": "fifo",
+          "accounts": [
+            "1400"
+          ],
+          "rows": [],
+          "disposals": [],
+          "tieOut": [
+            {
+              "account": "1400",
+              "lotCost": "0",
+              "balance": "0",
+              "ties": true
+            }
+          ]
         },
         "indicators": {
           "freeLiquidFunds": "100.00",
@@ -910,10 +960,13 @@
         },
         "authorization": {
           "kind": "definition-controller",
-          "document": "atb:authorization:example:foga"
+          "verified": true,
+          "document": "atb:authorization:example:foga",
+          "basis": "verified-onchain"
         }
       }
     }
   ],
+  "statusTimeline": [],
   "violations": []
 }

@@ -1,0 +1,396 @@
+{
+  "atb": "1.0",
+  "kind": "journal",
+  "case": "case-5b-next-period-while-affected",
+  "title": "Acceptance case 5b: March is closed while February is affected; February and March are re-issued later",
+  "description": "The facts of case 5, but the registry does not hold the stream back: January v2 is recorded on 10 March, March v1 is closed on 2 April from February v1 while February is still affected, February v2 follows on 20 May and March v2 on 21 May. Under the base policy (re-issue grace of 30 days) the reader reports February v1 and March v1 as provisional until 9 April and overdue after, and every latest version as final once March v2 is recorded. On chain, isAffected returns false for March v1 until February v2 exists, because it only compares with the previous period; the reader walks the chain of prevCloseHash and sees that March v1 carries from an affected close.",
+  "stream": {
+    "streamId": 12,
+    "unit": {
+      "registry": "0x0000000000000000000000000000000000008454",
+      "unitId": 12,
+      "version": 1,
+      "boundaryHash": "unit:agent-s"
+    },
+    "basis": "self",
+    "authorization": {
+      "kind": "definition-controller",
+      "document": "atb:authorization:example:agent-s"
+    },
+    "measurement": "financial",
+    "unitOfAccount": "USD",
+    "amountDecimals": 2,
+    "openedFrom": "2026-01-01T00:00:00Z"
+  },
+  "series": {
+    "USDC": "eip155:11155111/erc20:0x1c7d4b196cb0c7b01d743fbc6116a902379c7238"
+  },
+  "postings": [
+    {
+      "ref": "c5b-jan-0",
+      "period": 1,
+      "occurredAt": "2026-01-01T00:00:00Z",
+      "kind": "carry-over",
+      "amounts": [
+        {
+          "account": "1000",
+          "amount": "100.00"
+        },
+        {
+          "account": "3000",
+          "amount": "-100.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "100000000",
+          "crossing": "in"
+        }
+      ]
+    },
+    {
+      "ref": "c5b-jan-1",
+      "period": 1,
+      "occurredAt": "2026-01-10T00:00:00Z",
+      "kind": "normal",
+      "cashActivity": "operating",
+      "amounts": [
+        {
+          "account": "1000",
+          "amount": "50.00"
+        },
+        {
+          "account": "4000",
+          "amount": "-50.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "50000000",
+          "crossing": "in"
+        }
+      ]
+    },
+    {
+      "ref": "c5b-jan-2",
+      "period": 1,
+      "occurredAt": "2026-01-20T00:00:00Z",
+      "kind": "normal",
+      "cashActivity": "operating",
+      "amounts": [
+        {
+          "account": "5000",
+          "amount": "40.00"
+        },
+        {
+          "account": "1000",
+          "amount": "-40.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "-40000000",
+          "crossing": "out"
+        }
+      ]
+    },
+    {
+      "ref": "c5b-feb-1",
+      "period": 2,
+      "occurredAt": "2026-02-10T00:00:00Z",
+      "kind": "normal",
+      "cashActivity": "operating",
+      "amounts": [
+        {
+          "account": "1000",
+          "amount": "30.00"
+        },
+        {
+          "account": "4000",
+          "amount": "-30.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "30000000",
+          "crossing": "in"
+        }
+      ]
+    },
+    {
+      "ref": "c5b-feb-2",
+      "period": 2,
+      "occurredAt": "2026-02-20T00:00:00Z",
+      "kind": "normal",
+      "cashActivity": "operating",
+      "amounts": [
+        {
+          "account": "5000",
+          "amount": "25.00"
+        },
+        {
+          "account": "1000",
+          "amount": "-25.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "-25000000",
+          "crossing": "out"
+        }
+      ]
+    },
+    {
+      "ref": "c5b-jan-restate",
+      "period": 1,
+      "occurredAt": "2026-01-28T00:00:00Z",
+      "kind": "restatement",
+      "correctionRef": "corr:jan-inference-bill-5b",
+      "memo": "January provider bill of 30 found in March; dated January; restated into January",
+      "amounts": [
+        {
+          "account": "5000",
+          "amount": "30.00"
+        },
+        {
+          "account": "2000",
+          "amount": "-30.00"
+        }
+      ],
+      "dimensions": {
+        "provider": "model provider A",
+        "counterparty": "model provider A"
+      },
+      "measurement": {
+        "basis": "invoice",
+        "source": "INV-0128 dated 2026-01-28, received 2026-03-05"
+      },
+      "evidence": [
+        {
+          "claim": "occurrence",
+          "source": "counterparty",
+          "ref": "INV-0128"
+        },
+        {
+          "claim": "amount",
+          "source": "counterparty",
+          "ref": "INV-0128"
+        }
+      ]
+    },
+    {
+      "ref": "c5b-mar-1",
+      "period": 3,
+      "occurredAt": "2026-03-06T00:00:00Z",
+      "kind": "normal",
+      "cashActivity": "operating",
+      "memo": "The January bill is paid; the expense was already recognized by the restatement",
+      "amounts": [
+        {
+          "account": "2000",
+          "amount": "30.00"
+        },
+        {
+          "account": "1000",
+          "amount": "-30.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "-30000000",
+          "crossing": "out"
+        }
+      ],
+      "dimensions": {
+        "provider": "model provider A",
+        "settles": "corr:jan-inference-bill-5b"
+      }
+    }
+  ],
+  "closes": [
+    {
+      "period": 1,
+      "periodEnd": "2026-02-01T00:00:00Z",
+      "cutoff": 3,
+      "activity": "active",
+      "closedAt": "2026-02-02T00:00:00Z"
+    },
+    {
+      "period": 2,
+      "periodEnd": "2026-03-01T00:00:00Z",
+      "cutoff": 5,
+      "activity": "active",
+      "closedAt": "2026-03-02T00:00:00Z"
+    },
+    {
+      "openRevision": 1,
+      "cutoff": 5
+    },
+    {
+      "period": 1,
+      "revises": true,
+      "cutoff": 6,
+      "activity": "active",
+      "closedAt": "2026-03-10T00:00:00Z"
+    },
+    {
+      "period": 3,
+      "periodEnd": "2026-04-01T00:00:00Z",
+      "cutoff": 7,
+      "activity": "active",
+      "closedAt": "2026-04-02T00:00:00Z"
+    },
+    {
+      "openRevision": 2,
+      "cutoff": 7
+    },
+    {
+      "period": 2,
+      "revises": true,
+      "cutoff": 7,
+      "activity": "active",
+      "closedAt": "2026-05-20T00:00:00Z"
+    },
+    {
+      "openRevision": 3,
+      "cutoff": 7
+    },
+    {
+      "period": 3,
+      "revises": true,
+      "cutoff": 7,
+      "activity": "active",
+      "closedAt": "2026-05-21T00:00:00Z"
+    }
+  ],
+  "expected": {
+    "closes": [
+      {
+        "period": 1,
+        "version": 1,
+        "result": {
+          "netResult": "10.00"
+        }
+      },
+      {
+        "period": 2,
+        "version": 1,
+        "result": {
+          "netResult": "5.00"
+        },
+        "affectedAfterRestatement": true
+      },
+      {
+        "period": 1,
+        "version": 2,
+        "result": {
+          "netResult": "-20.00"
+        }
+      },
+      {
+        "period": 3,
+        "version": 1,
+        "result": {
+          "netResult": "0.00"
+        },
+        "affectedAfterRestatement": true
+      },
+      {
+        "period": 2,
+        "version": 2,
+        "result": {
+          "netResult": "5.00"
+        },
+        "openingBridge": {
+          "2000": {
+            "previousOpening": "0.00",
+            "opening": "-30.00"
+          }
+        }
+      },
+      {
+        "period": 3,
+        "version": 2,
+        "result": {
+          "netResult": "0.00"
+        },
+        "trialBalance": {
+          "2000": {
+            "closing": "0.00"
+          },
+          "1000": {
+            "closing": "85.00"
+          }
+        }
+      }
+    ],
+    "statusTimeline": [
+      {
+        "at": "2026-03-05T00:00:00Z",
+        "statuses": {
+          "1v1": "final",
+          "2v1": "final"
+        }
+      },
+      {
+        "at": "2026-03-11T00:00:00Z",
+        "statuses": {
+          "1v1": "superseded",
+          "1v2": "final",
+          "2v1": "provisional"
+        }
+      },
+      {
+        "at": "2026-04-03T00:00:00Z",
+        "statuses": {
+          "1v1": "superseded",
+          "1v2": "final",
+          "2v1": "provisional",
+          "3v1": "provisional"
+        }
+      },
+      {
+        "at": "2026-04-15T00:00:00Z",
+        "statuses": {
+          "1v1": "superseded",
+          "1v2": "final",
+          "2v1": "overdue",
+          "3v1": "overdue"
+        }
+      },
+      {
+        "at": "2026-05-20T12:00:00Z",
+        "statuses": {
+          "1v1": "superseded",
+          "1v2": "final",
+          "2v1": "superseded",
+          "2v2": "final",
+          "3v1": "overdue"
+        }
+      },
+      {
+        "at": "2026-05-22T00:00:00Z",
+        "statuses": {
+          "1v1": "superseded",
+          "1v2": "final",
+          "2v1": "superseded",
+          "2v2": "final",
+          "3v1": "superseded",
+          "3v2": "final"
+        }
+      }
+    ]
+  }
+}

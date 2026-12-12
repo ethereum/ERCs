@@ -3,7 +3,14 @@
   "title": "Acceptance case 1b: the same agent, but the provider gives a revocable free quota instead of billing",
   "streamId": "1",
   "chartId": "0x6d5bb82f9c9858164fb30ebbd9cfd24fab67b67824bf4a31e8f611d2132fdf5e",
-  "policyId": "0x0e9ec251a58011ed8a319392e0aa31d6b9fbff4227fe73984950b4f7be5535f1",
+  "policy": "atb:policy:base-usd-accrual-fifo@1",
+  "policyId": "0xd1c09c9f3e560686fa1340d4237be2e74e86a340c63a0a0d865817561ef3dcf9",
+  "authorization": {
+    "kind": "definition-controller",
+    "verified": true,
+    "document": "atb:authorization:example:foga",
+    "basis": "verified-onchain"
+  },
   "unitOfAccount": "0xc4ae21aac0c6549d71dd96035b7e0bdb6c79ebdba8891b666115bc976d16a29e",
   "series": {
     "USDC": {
@@ -218,9 +225,11 @@
       "quantityRoot": "0x84be7c8d117f1e7c89eabac640e460320b67afb900d14e8b6126401a7af0545d",
       "debitTotal": "26000",
       "creditTotal": "26000",
-      "documentHash": "0xce7ac86fe516c3a0936a007b2059e5be0fee30c2d296cfe1b0e37422ec388f56",
-      "closeHash": "0xac324a2bfd17251ab040e846f793765745dad92f2342dd4f02a8e9dd685316f6",
+      "documentHash": "0xa8c20a81e4d07cba462625a41f3f381c89bfac1e4ef00154838aaced47cc61b3",
+      "closeHash": "0xf3ae328fceaf6039011a35ba78210f40265f45c7ebe41f8a4bfa81a4f6212ee1",
       "affected": false,
+      "closedAt": null,
+      "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
       "trialBalance": [
         {
           "account": "4000",
@@ -284,6 +293,22 @@
           "closing": "0"
         }
       ],
+      "lotTable": {
+        "method": "fifo",
+        "accounts": [
+          "1400"
+        ],
+        "rows": [],
+        "disposals": [],
+        "tieOut": [
+          {
+            "account": "1400",
+            "lotCost": "0",
+            "balance": "0",
+            "ties": true
+          }
+        ]
+      },
       "statements": {
         "position": {
           "assets": {
@@ -382,6 +407,7 @@
       },
       "notes": {
         "rightsRestrictionsCommitments": {
+          "determinable": true,
           "ownedFree": "120.00",
           "ownedRestricted": "0.00",
           "heldForOthers": "0.00",
@@ -420,6 +446,7 @@
           }
         ],
         "measurementGaps": [],
+        "disclosureGaps": [],
         "coverage": null,
         "consolidation": null
       },
@@ -452,8 +479,12 @@
           "measurement": "financial",
           "unitOfAccount": "USD",
           "amountDecimals": 2,
-          "policy": "atb:policy:base-usd-accrual@1",
-          "policyId": "0x0e9ec251a58011ed8a319392e0aa31d6b9fbff4227fe73984950b4f7be5535f1",
+          "policy": "atb:policy:base-usd-accrual-fifo@1",
+          "policyId": "0xd1c09c9f3e560686fa1340d4237be2e74e86a340c63a0a0d865817561ef3dcf9",
+          "policyProfile": {
+            "kind": "base",
+            "name": "USD, accrual, FIFO cost lots"
+          },
           "chart": "atb:chart:base@1",
           "chartId": "0x6d5bb82f9c9858164fb30ebbd9cfd24fab67b67824bf4a31e8f611d2132fdf5e"
         },
@@ -474,7 +505,8 @@
         "roots": {
           "journalRoot": "0x6bc9bd0dcf07fdbeabfa9784bc9be98354e0c319ec9853236eb6793d6c8d9388",
           "trialBalanceRoot": "0xfda9decabc725be680506cf2d240cbaa3c254a71b427ad3e22733547395b95d3",
-          "quantityRoot": "0x84be7c8d117f1e7c89eabac640e460320b67afb900d14e8b6126401a7af0545d"
+          "quantityRoot": "0x84be7c8d117f1e7c89eabac640e460320b67afb900d14e8b6126401a7af0545d",
+          "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000"
         },
         "totals": {
           "postingCount": 6,
@@ -894,6 +926,7 @@
         },
         "notes": {
           "rightsRestrictionsCommitments": {
+            "determinable": true,
             "ownedFree": "120.00",
             "ownedRestricted": "0.00",
             "heldForOthers": "0.00",
@@ -932,8 +965,25 @@
             }
           ],
           "measurementGaps": [],
+          "disclosureGaps": [],
           "coverage": null,
           "consolidation": null
+        },
+        "lotTable": {
+          "method": "fifo",
+          "accounts": [
+            "1400"
+          ],
+          "rows": [],
+          "disposals": [],
+          "tieOut": [
+            {
+              "account": "1400",
+              "lotCost": "0",
+              "balance": "0",
+              "ties": true
+            }
+          ]
         },
         "indicators": {
           "freeLiquidFunds": "100.00",
@@ -949,10 +999,13 @@
         },
         "authorization": {
           "kind": "definition-controller",
-          "document": "atb:authorization:example:foga"
+          "verified": true,
+          "document": "atb:authorization:example:foga",
+          "basis": "verified-onchain"
         }
       }
     }
   ],
+  "statusTimeline": [],
   "violations": []
 }

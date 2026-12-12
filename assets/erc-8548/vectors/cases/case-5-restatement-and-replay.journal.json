@@ -39,21 +39,109 @@
      "dimensions": {"provider": "model provider A", "settles": "corr:jan-inference-bill"}}
   ],
   "closes": [
-    {"period": 1, "periodEnd": "2026-02-01T00:00:00Z", "cutoff": 3, "activity": "active"},
-    {"period": 2, "periodEnd": "2026-03-01T00:00:00Z", "cutoff": 5, "activity": "active"},
+    {"period": 1, "periodEnd": "2026-02-01T00:00:00Z", "cutoff": 3, "activity": "active", "closedAt": "2026-02-02T00:00:00Z"},
+    {"period": 2, "periodEnd": "2026-03-01T00:00:00Z", "cutoff": 5, "activity": "active", "closedAt": "2026-03-02T00:00:00Z"},
     {"openRevision": 1, "cutoff": 5},
-    {"period": 1, "revises": true, "cutoff": 6, "activity": "active"},
+    {"period": 1, "revises": true, "cutoff": 6, "activity": "active", "closedAt": "2026-03-10T00:00:00Z"},
     {"openRevision": 2, "cutoff": 6},
-    {"period": 2, "revises": true, "cutoff": 6, "activity": "active"},
-    {"period": 3, "periodEnd": "2026-04-01T00:00:00Z", "cutoff": 7, "activity": "active"}
+    {"period": 2, "revises": true, "cutoff": 6, "activity": "active", "closedAt": "2026-03-12T00:00:00Z"},
+    {"period": 3, "periodEnd": "2026-04-01T00:00:00Z", "cutoff": 7, "activity": "active", "closedAt": "2026-04-02T00:00:00Z"}
   ],
   "expected": {
     "closes": [
-      {"period": 1, "version": 1, "result": {"netResult": "10.00"}},
-      {"period": 2, "version": 1, "result": {"netResult": "5.00"}, "affectedAfterRestatement": true},
-      {"period": 1, "version": 2, "result": {"netResult": "-20.00"}, "trialBalance": {"2000": {"closing": "-30.00"}}},
-      {"period": 2, "version": 2, "result": {"netResult": "5.00"}, "openingBridge": {"2000": {"previousOpening": "0.00", "opening": "-30.00"}, "5000": {"previousOpening": "40.00", "opening": "70.00"}}},
-      {"period": 3, "version": 1, "result": {"netResult": "0.00"}, "flows": {"operating": "-30.00", "closing": "85.00"}, "trialBalance": {"2000": {"closing": "0.00"}, "1000": {"closing": "85.00"}}, "position": {"netAssets": "85.00"}}
+      {
+        "period": 1,
+        "version": 1,
+        "result": {
+          "netResult": "10.00"
+        }
+      },
+      {
+        "period": 2,
+        "version": 1,
+        "result": {
+          "netResult": "5.00"
+        },
+        "affectedAfterRestatement": true
+      },
+      {
+        "period": 1,
+        "version": 2,
+        "result": {
+          "netResult": "-20.00"
+        },
+        "trialBalance": {
+          "2000": {
+            "closing": "-30.00"
+          }
+        }
+      },
+      {
+        "period": 2,
+        "version": 2,
+        "result": {
+          "netResult": "5.00"
+        },
+        "openingBridge": {
+          "2000": {
+            "previousOpening": "0.00",
+            "opening": "-30.00"
+          },
+          "5000": {
+            "previousOpening": "40.00",
+            "opening": "70.00"
+          }
+        }
+      },
+      {
+        "period": 3,
+        "version": 1,
+        "result": {
+          "netResult": "0.00"
+        },
+        "flows": {
+          "operating": "-30.00",
+          "closing": "85.00"
+        },
+        "trialBalance": {
+          "2000": {
+            "closing": "0.00"
+          },
+          "1000": {
+            "closing": "85.00"
+          }
+        },
+        "position": {
+          "netAssets": "85.00"
+        }
+      }
+    ],
+    "statusTimeline": [
+      {
+        "at": "2026-03-05T00:00:00Z",
+        "statuses": {
+          "1v1": "final",
+          "2v1": "final"
+        }
+      },
+      {
+        "at": "2026-03-11T00:00:00Z",
+        "statuses": {
+          "1v1": "superseded",
+          "1v2": "final",
+          "2v1": "provisional"
+        }
+      },
+      {
+        "at": "2026-04-03T00:00:00Z",
+        "statuses": {
+          "1v1": "superseded",
+          "1v2": "final",
+          "2v1": "superseded",
+          "2v2": "final",
+          "3v1": "final"
+        }
+      }
     ]
   }
 }

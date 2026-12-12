@@ -16,11 +16,11 @@
     {"ref": "c4b-p1", "period": 1, "occurredAt": "2026-11-01T00:00:00Z", "kind": "carry-over",
      "amounts": [{"account": "1400", "amount": "1400.00"}, {"account": "3000", "amount": "-1400.00"}],
      "quantities": [{"account": "1400", "series": "ETH", "quantity": "1000000000000000000", "crossing": "in"}],
-     "measurement": {"basis": "cost-lot", "source": "lot ETH-2026-10-15, cost 1,400.00 USD"}},
+     "measurement": {"basis": "cost-lot", "source": "opening lot record", "lots": [{"lot": "ETH-2026-10-15", "quantity": "1000000000000000000", "cost": "1400.00", "acquiredAt": "2026-10-15T00:00:00Z"}]}},
     {"ref": "c4b-p2", "period": 1, "occurredAt": "2026-11-08T00:00:00Z", "kind": "normal",
      "amounts": [{"account": "1300", "amount": "1500.00"}, {"account": "1400", "amount": "-1400.00"}, {"account": "4200", "amount": "-100.00"}],
      "quantities": [{"account": "1400", "series": "ETH", "quantity": "-1000000000000000000", "crossing": "out"}, {"account": "1300", "series": "LICENSE", "quantity": "1", "crossing": "in"}],
-     "measurement": {"basis": "fair-value-of-consideration", "source": "the same valuation receipt, 1,500.00 USD", "lot": "ETH-2026-10-15"}}
+     "measurement": {"basis": "fair-value-of-consideration", "source": "the same valuation receipt, 1,500.00 USD", "relieved": [{"lot": "ETH-2026-10-15", "quantity": "1000000000000000000", "cost": "1400.00"}]}}
   ],
   "closes": [{"period": 1, "periodEnd": "2026-12-01T00:00:00Z", "cutoff": 2, "activity": "active"}],
   "expected": {"result": {"income": "100.00", "netResult": "100.00"}, "trialBalance": {"1300": {"closing": "1500.00"}}}

@@ -3,23 +3,258 @@
   "$id": "https://finchtech.ai/schemas/atb/accounting-policy.schema.json",
   "title": "ATB accounting policy (Section 4.4)",
   "type": "object",
-  "required": ["atb", "kind", "id", "unitOfAccount", "amountDecimals", "recognitionBasis", "chart", "cashScope", "measurement", "periods"],
+  "required": [
+    "atb",
+    "kind",
+    "id",
+    "profile",
+    "unitOfAccount",
+    "amountDecimals",
+    "recognitionBasis",
+    "chart",
+    "flagsApplied",
+    "cashScope",
+    "lots",
+    "measurement",
+    "periods",
+    "revisions"
+  ],
   "properties": {
-    "atb": {"const": "1.0"},
-    "kind": {"const": "accounting-policy"},
-    "id": {"type": "string", "pattern": "^(atb|x:[^:]+):policy:[a-z0-9-]+@[0-9]+$"},
-    "summary": {"type": "string"},
-    "unitOfAccount": {"type": "string", "description": "ISO 4217 code or CAIP-19 asset identifier; absent for quantity-only policies"},
-    "amountDecimals": {"type": "integer", "minimum": 0, "maximum": 36},
-    "recognitionBasis": {"type": "string", "enum": ["accrual", "settled"]},
-    "chart": {"type": "string"},
-    "cashScope": {"type": "object", "required": ["accounts"], "properties": {"accounts": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/accountCode"}}, "note": {"type": "string"}}},
-    "measurement": {"type": "object", "additionalProperties": {"type": "string"}},
-    "recognition": {"type": "object", "additionalProperties": {"type": "string"}},
-    "cashFlows": {"type": "object", "additionalProperties": {"type": "string"}},
-    "periods": {"type": "object", "required": ["clock", "convention"], "properties": {"clock": {"const": "UTC"}, "convention": {"const": "[start, end)"}, "cadence": {"type": "string"}}},
-    "corrections": {"type": "object", "additionalProperties": {"type": "string"}},
-    "rounding": {"type": "string"}
+    "atb": {
+      "const": "1.0"
+    },
+    "kind": {
+      "const": "accounting-policy"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(atb|x:[^:]+):policy:[a-z0-9-]+@[0-9]+$"
+    },
+    "profile": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "base",
+            "derived",
+            "custom"
+          ],
+          "description": "base: a named base profile published with the ERC; derived: a base profile with listed deviations; custom: no base profile"
+        },
+        "name": {
+          "type": "string"
+        },
+        "base": {
+          "type": "string",
+          "description": "id of the base profile (derived only)"
+        },
+        "basePolicyId": {
+          "$ref": "common.schema.json#/$defs/bytes32"
+        },
+        "deviations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "field",
+              "description"
+            ],
+            "properties": {
+              "field": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "derived"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "base",
+              "basePolicyId",
+              "deviations"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "string"
+    },
+    "unitOfAccount": {
+      "type": "string",
+      "description": "ISO 4217 code or CAIP-19 asset identifier; absent for quantity-only policies"
+    },
+    "amountDecimals": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 36
+    },
+    "recognitionBasis": {
+      "type": "string",
+      "enum": [
+        "accrual",
+        "settled"
+      ]
+    },
+    "chart": {
+      "type": "string"
+    },
+    "flagsApplied": {
+      "type": "array",
+      "description": "chart flags the policy applies; cash-scope, restricted and custody are mandatory, capacity is optional (Section 6.1)",
+      "items": {
+        "type": "string",
+        "enum": [
+          "cash-scope",
+          "restricted",
+          "custody",
+          "capacity"
+        ]
+      },
+      "uniqueItems": true,
+      "allOf": [
+        {
+          "contains": {
+            "const": "cash-scope"
+          }
+        },
+        {
+          "contains": {
+            "const": "restricted"
+          }
+        },
+        {
+          "contains": {
+            "const": "custody"
+          }
+        }
+      ]
+    },
+    "cashScope": {
+      "type": "object",
+      "required": [
+        "accounts"
+      ],
+      "properties": {
+        "accounts": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/accountCode"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "lots": {
+      "type": "object",
+      "required": [
+        "method",
+        "accounts"
+      ],
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": [
+            "fifo",
+            "average",
+            "specific-id"
+          ]
+        },
+        "accounts": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/accountCode"
+          },
+          "description": "accounts measured by cost lots (Section 5.6); may be empty"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "recognition": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "cashFlows": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "periods": {
+      "type": "object",
+      "required": [
+        "clock",
+        "convention"
+      ],
+      "properties": {
+        "clock": {
+          "const": "UTC"
+        },
+        "convention": {
+          "const": "[start, end)"
+        },
+        "cadence": {
+          "type": "string"
+        }
+      }
+    },
+    "revisions": {
+      "type": "object",
+      "required": [
+        "reissueGraceDays"
+      ],
+      "properties": {
+        "reissueGraceDays": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "days a close carrying from an affected or superseded close stays provisional before it is reported overdue (Section 5.5)"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "corrections": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "rounding": {
+      "type": "string"
+    }
   },
   "additionalProperties": false
 }

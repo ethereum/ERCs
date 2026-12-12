@@ -1,0 +1,196 @@
+{
+  "atb": "1.0",
+  "kind": "journal",
+  "case": "case-4d-partial-disposal-fifo",
+  "title": "Acceptance case 4d: 1.5 ETH sold out of two cost lots under FIFO",
+  "description": "The agent holds 2 ETH in two cost lots, 1 ETH at 1,000 USD (1 September) and 1 ETH at 1,400 USD (15 October), and sells 1.5 ETH for 2,250 USDC. Under the FIFO base profile the disposal relieves the September lot and half of the October lot: cost 1,700, gain 550; the half lot of 0.5 ETH at 700 is carried out. The lot table lets a reader rebuild the 1,700 and the 550 from the published close alone.",
+  "stream": {
+    "streamId": 10,
+    "policy": "atb:policy:base-usd-accrual-fifo@1",
+    "unit": {
+      "registry": "0x0000000000000000000000000000000000008454",
+      "unitId": 10,
+      "version": 1,
+      "boundaryHash": "unit:agent-f"
+    },
+    "basis": "self",
+    "authorization": {
+      "kind": "definition-controller",
+      "document": "atb:authorization:example:agent-f"
+    },
+    "measurement": "financial",
+    "unitOfAccount": "USD",
+    "amountDecimals": 2,
+    "openedFrom": "2026-11-01T00:00:00Z"
+  },
+  "series": {
+    "USDC": "eip155:11155111/erc20:0x1c7d4b196cb0c7b01d743fbc6116a902379c7238",
+    "ETH": "eip155:11155111/slip44:60"
+  },
+  "postings": [
+    {
+      "ref": "c4d-p1",
+      "period": 1,
+      "occurredAt": "2026-11-01T00:00:00Z",
+      "kind": "carry-over",
+      "memo": "Opening: 100 USDC and 2 ETH in two cost lots (1 ETH at 1,000 USD, 1 ETH at 1,400 USD)",
+      "amounts": [
+        {
+          "account": "1000",
+          "amount": "100.00"
+        },
+        {
+          "account": "1400",
+          "amount": "2400.00"
+        },
+        {
+          "account": "3000",
+          "amount": "-2500.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "100000000",
+          "crossing": "in"
+        },
+        {
+          "account": "1400",
+          "series": "ETH",
+          "quantity": "2000000000000000000",
+          "crossing": "in"
+        }
+      ],
+      "measurement": {
+        "basis": "cost-lot",
+        "source": "opening lot records",
+        "lots": [
+          {
+            "lot": "ETH-2026-09-01",
+            "quantity": "1000000000000000000",
+            "cost": "1000.00",
+            "acquiredAt": "2026-09-01T00:00:00Z"
+          },
+          {
+            "lot": "ETH-2026-10-15",
+            "quantity": "1000000000000000000",
+            "cost": "1400.00",
+            "acquiredAt": "2026-10-15T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "ref": "c4d-p2",
+      "period": 1,
+      "occurredAt": "2026-11-12T00:00:00Z",
+      "kind": "normal",
+      "cashActivity": "investing",
+      "memo": "1.5 ETH sold for 2,250 USDC",
+      "amounts": [
+        {
+          "account": "1000",
+          "amount": "2250.00"
+        },
+        {
+          "account": "1400",
+          "amount": "-1700.00"
+        },
+        {
+          "account": "4200",
+          "amount": "-550.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1400",
+          "series": "ETH",
+          "quantity": "-1500000000000000000",
+          "crossing": "out"
+        },
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "2250000000",
+          "crossing": "in"
+        }
+      ],
+      "measurement": {
+        "basis": "fair-value-of-consideration",
+        "source": "2,250 USDC received at the trade time",
+        "relieved": [
+          {
+            "lot": "ETH-2026-09-01",
+            "quantity": "1000000000000000000",
+            "cost": "1000.00"
+          },
+          {
+            "lot": "ETH-2026-10-15",
+            "quantity": "500000000000000000",
+            "cost": "700.00"
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "claim": "occurrence",
+          "source": "onchain",
+          "ref": "swap transaction"
+        },
+        {
+          "claim": "amount",
+          "source": "onchain",
+          "ref": "USDC received"
+        }
+      ]
+    }
+  ],
+  "closes": [
+    {
+      "period": 1,
+      "periodEnd": "2026-12-01T00:00:00Z",
+      "cutoff": 2,
+      "activity": "active"
+    }
+  ],
+  "expected": {
+    "trialBalance": {
+      "1000": {
+        "closing": "2350.00"
+      },
+      "1400": {
+        "closing": "700.00"
+      },
+      "4200": {
+        "closing": "-550.00"
+      }
+    },
+    "quantity": {
+      "ETH": "500000000000000000",
+      "USDC": "2350000000"
+    },
+    "result": {
+      "income": "550.00",
+      "expenses": "0.00",
+      "netResult": "550.00"
+    },
+    "flows": {
+      "carriedIn": "100.00",
+      "operating": "0.00",
+      "investing": "2250.00",
+      "closing": "2350.00"
+    },
+    "lots": {
+      "method": "fifo",
+      "relievedCost": "1700.00",
+      "ties": true,
+      "closing": {
+        "ETH-2026-10-15": {
+          "quantity": "500000000000000000",
+          "cost": "700.00"
+        }
+      }
+    }
+  }
+}

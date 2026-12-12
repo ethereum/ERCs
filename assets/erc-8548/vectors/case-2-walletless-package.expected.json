@@ -3,7 +3,14 @@
   "title": "Acceptance case 2: a program package with no wallet of its own whose royalties are collected by its hosts",
   "streamId": "2",
   "chartId": "0x6d5bb82f9c9858164fb30ebbd9cfd24fab67b67824bf4a31e8f611d2132fdf5e",
-  "policyId": "0x0e9ec251a58011ed8a319392e0aa31d6b9fbff4227fe73984950b4f7be5535f1",
+  "policy": "atb:policy:base-usd-accrual-fifo@1",
+  "policyId": "0xd1c09c9f3e560686fa1340d4237be2e74e86a340c63a0a0d865817561ef3dcf9",
+  "authorization": {
+    "kind": "unit-definition-authority",
+    "verified": false,
+    "document": "Unit Definition authorities: financial-reporting -> sponsor account",
+    "basis": "declared"
+  },
   "unitOfAccount": "0xc4ae21aac0c6549d71dd96035b7e0bdb6c79ebdba8891b666115bc976d16a29e",
   "series": {
     "USDC": {
@@ -185,9 +192,11 @@
       "quantityRoot": "0xe6491b88a07ac709fc4d8293c7664ed163eb9bc0476aa0f78540bab787aaf762",
       "debitTotal": "10500",
       "creditTotal": "10500",
-      "documentHash": "0xa126f31df8b227f954efc1cb8f6fab6f2a26002d7e6b8fd36e0e2a6d28327b2b",
-      "closeHash": "0xa47c53ef982aef37c1236e88eb5c68de6d8182d406f236dd5d8b96a25bff7c8d",
+      "documentHash": "0x8c66894c96db700e1bc947b93204f956fe3eb8db2394ab479c7c6b8e053be718",
+      "closeHash": "0x1883b8ee7463e047850f0eb116c4d674e2fae248fd4c90dceb09320ef03afa45",
       "affected": false,
+      "closedAt": null,
+      "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
       "trialBalance": [
         {
           "account": "1050",
@@ -237,6 +246,22 @@
           "closing": "1"
         }
       ],
+      "lotTable": {
+        "method": "fifo",
+        "accounts": [
+          "1400"
+        ],
+        "rows": [],
+        "disposals": [],
+        "tieOut": [
+          {
+            "account": "1400",
+            "lotCost": "0",
+            "balance": "0",
+            "ties": true
+          }
+        ]
+      },
       "statements": {
         "position": {
           "assets": {
@@ -318,6 +343,7 @@
       },
       "notes": {
         "rightsRestrictionsCommitments": {
+          "determinable": true,
           "ownedFree": "65.00",
           "ownedRestricted": "0.00",
           "heldForOthers": "0.00",
@@ -331,6 +357,7 @@
         },
         "capacity": [],
         "measurementGaps": [],
+        "disclosureGaps": [],
         "coverage": {
           "wallets": [
             "custodian address A",
@@ -375,8 +402,12 @@
           "measurement": "financial",
           "unitOfAccount": "USD",
           "amountDecimals": 2,
-          "policy": "atb:policy:base-usd-accrual@1",
-          "policyId": "0x0e9ec251a58011ed8a319392e0aa31d6b9fbff4227fe73984950b4f7be5535f1",
+          "policy": "atb:policy:base-usd-accrual-fifo@1",
+          "policyId": "0xd1c09c9f3e560686fa1340d4237be2e74e86a340c63a0a0d865817561ef3dcf9",
+          "policyProfile": {
+            "kind": "base",
+            "name": "USD, accrual, FIFO cost lots"
+          },
           "chart": "atb:chart:base@1",
           "chartId": "0x6d5bb82f9c9858164fb30ebbd9cfd24fab67b67824bf4a31e8f611d2132fdf5e"
         },
@@ -397,7 +428,8 @@
         "roots": {
           "journalRoot": "0x87a2cc0588c3e30b9709d955c4fb11dddc75651684ae11a8a99966fdc81c6fcf",
           "trialBalanceRoot": "0x12cc61b4cd9de753188dfab3e2e1eb7d84f0989b4bf810fc7033823f55538be9",
-          "quantityRoot": "0xe6491b88a07ac709fc4d8293c7664ed163eb9bc0476aa0f78540bab787aaf762"
+          "quantityRoot": "0xe6491b88a07ac709fc4d8293c7664ed163eb9bc0476aa0f78540bab787aaf762",
+          "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000"
         },
         "totals": {
           "postingCount": 5,
@@ -800,6 +832,7 @@
         },
         "notes": {
           "rightsRestrictionsCommitments": {
+            "determinable": true,
             "ownedFree": "65.00",
             "ownedRestricted": "0.00",
             "heldForOthers": "0.00",
@@ -813,6 +846,7 @@
           },
           "capacity": [],
           "measurementGaps": [],
+          "disclosureGaps": [],
           "coverage": {
             "wallets": [
               "custodian address A",
@@ -828,6 +862,22 @@
           },
           "consolidation": null
         },
+        "lotTable": {
+          "method": "fifo",
+          "accounts": [
+            "1400"
+          ],
+          "rows": [],
+          "disposals": [],
+          "tieOut": [
+            {
+              "account": "1400",
+              "lotCost": "0",
+              "balance": "0",
+              "ties": true
+            }
+          ]
+        },
         "indicators": {
           "freeLiquidFunds": "40.00",
           "operatingNetCash": "40.00",
@@ -842,10 +892,13 @@
         },
         "authorization": {
           "kind": "unit-definition-authority",
-          "document": "Unit Definition authorities: financial-reporting -> sponsor account"
+          "verified": false,
+          "document": "Unit Definition authorities: financial-reporting -> sponsor account",
+          "basis": "declared"
         }
       }
     }
   ],
+  "statusTimeline": [],
   "violations": []
 }

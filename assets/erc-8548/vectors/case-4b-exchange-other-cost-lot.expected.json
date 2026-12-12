@@ -3,7 +3,14 @@
   "title": "Acceptance case 4b: the same swap by an agent whose ETH cost lot is 1,400 USD",
   "streamId": "7",
   "chartId": "0x6d5bb82f9c9858164fb30ebbd9cfd24fab67b67824bf4a31e8f611d2132fdf5e",
-  "policyId": "0x0e9ec251a58011ed8a319392e0aa31d6b9fbff4227fe73984950b4f7be5535f1",
+  "policy": "atb:policy:base-usd-accrual-fifo@1",
+  "policyId": "0xd1c09c9f3e560686fa1340d4237be2e74e86a340c63a0a0d865817561ef3dcf9",
+  "authorization": {
+    "kind": "definition-controller",
+    "verified": true,
+    "document": "atb:authorization:example:agent-y",
+    "basis": "verified-onchain"
+  },
   "unitOfAccount": "0xc4ae21aac0c6549d71dd96035b7e0bdb6c79ebdba8891b666115bc976d16a29e",
   "series": {
     "ETH": {
@@ -18,7 +25,7 @@
   "postings": [
     {
       "ref": "c4b-p1",
-      "postingHash": "0xd8bdffd64d90610c2113dec02e675deef3427ff2d34fdccc0808f5235be17c3f",
+      "postingHash": "0xc58608c2d903a69c7cfcf4120017eeffdfec3c49d179ab650b3440142d02009b",
       "struct": {
         "postingRef": "0xf26e866c575a262b8940014d47325aeb9776f1525c11f086237c516f633fc54b",
         "periodIndex": 1,
@@ -27,7 +34,7 @@
         "cashActivity": 0,
         "support": 0,
         "correctionRef": "0x0000000000000000000000000000000000000000000000000000000000000000",
-        "measurementHash": "0x0b996b7419b474eabb54bc913715cb0023123bbd8b71a5d6582854583077dd76",
+        "measurementHash": "0x936247e1619c916576b500d154e52370718e867931fa8b265639d8cceb52a238",
         "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
         "dimensionsHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
         "memoHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
@@ -53,7 +60,7 @@
     },
     {
       "ref": "c4b-p2",
-      "postingHash": "0x99ab52d791d5a6c46f62476a08c02a2473a2229ba23fff7967ff23105fa60e9a",
+      "postingHash": "0x810fc195dcab8682c23d14499d8e3ab7c415430c2358a14eb285ce40c2feac15",
       "struct": {
         "postingRef": "0x998b2f43d1f419dd447d611ae94cfb83db9701d71ed0df1848f867602b36150f",
         "periodIndex": 1,
@@ -62,7 +69,7 @@
         "cashActivity": 0,
         "support": 0,
         "correctionRef": "0x0000000000000000000000000000000000000000000000000000000000000000",
-        "measurementHash": "0xbd898306e66005c6805d9f55ad5ab76b850afc673b0481af5b88055e82042f42",
+        "measurementHash": "0xc5a410195fe5c1e60beba9880f16024acbba11ee1f93564ae98a21912262a7c9",
         "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
         "dimensionsHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
         "memoHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
@@ -107,15 +114,17 @@
       "prevCloseHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
       "revises": "0x0000000000000000000000000000000000000000000000000000000000000000",
       "activity": 1,
-      "journalRoot": "0xd60db3e4e9434ab25ddea67da7f80795dca043cfde2a88474b7a6a7fa1edfb35",
+      "journalRoot": "0x9326a11d7f3adda930c1e509cb82c37ca34a16c47ff204eef89c3cae54987fae",
       "postingCount": 2,
       "trialBalanceRoot": "0xc7a6728c0b6c1f3e653c041d3ade3cffee48384f7109c48844450faeb64983ed",
       "quantityRoot": "0x0cdc328d21ad909bd15a7c8fb9433c24e5130ba4e314b38fcc048baa5847d75f",
       "debitTotal": "290000",
       "creditTotal": "290000",
-      "documentHash": "0x95ca48292edb777a667b4eaf335fc88177d25946dce8a34d57a45931a01a77b3",
-      "closeHash": "0x9ec803cf8276337813276816ce7731c6dbf6e48e2e39ef5c83341568897f1d2f",
+      "documentHash": "0x4d2c5d2aa80c2a600fbac79806d4b1187790cfb9a92df029e9be11e66e9868d4",
+      "closeHash": "0xd787801906859dbbb5f7eeba3e1cc841476a27f5bac90ef6ebbbc48805474901",
       "affected": false,
+      "closedAt": null,
+      "lotTableRoot": "0x225ca060fa28442b4842f15be102d9182ee4643650d0e8ef7476c3deed475e7b",
       "trialBalance": [
         {
           "account": "3000",
@@ -172,6 +181,65 @@
           "closing": "1"
         }
       ],
+      "lotTable": {
+        "method": "fifo",
+        "accounts": [
+          "1400"
+        ],
+        "rows": [
+          {
+            "account": "1400",
+            "seriesId": "0x7dc211c10b8f29d00677f604ce1b0772bd742e01b512d7f1b8179b9e14efcbf7",
+            "lot": "ETH-2026-10-15",
+            "lotId": "0x1c416c5d45ce8b46ab315d8460e3a94041a799104694348fedc66ecb9cf2003e",
+            "acquiredAt": 1792022400,
+            "status": "measured",
+            "opening": {
+              "quantity": "0",
+              "cost": "0"
+            },
+            "in": {
+              "quantity": "1000000000000000000",
+              "cost": "140000"
+            },
+            "relief": {
+              "quantity": "1000000000000000000",
+              "cost": "140000"
+            },
+            "closing": {
+              "quantity": "0",
+              "cost": "0"
+            }
+          }
+        ],
+        "disposals": [
+          {
+            "posting": "c4b-p2",
+            "account": "1400",
+            "seriesId": "0x7dc211c10b8f29d00677f604ce1b0772bd742e01b512d7f1b8179b9e14efcbf7",
+            "quantity": "1000000000000000000",
+            "crossing": "out",
+            "lots": [
+              {
+                "lot": "ETH-2026-10-15",
+                "quantity": "1000000000000000000",
+                "cost": "140000"
+              }
+            ],
+            "relievedCost": "140000",
+            "status": "measured",
+            "resultOfPosting": "10000"
+          }
+        ],
+        "tieOut": [
+          {
+            "account": "1400",
+            "lotCost": "0",
+            "balance": "0",
+            "ties": true
+          }
+        ]
+      },
       "statements": {
         "position": {
           "assets": {
@@ -242,6 +310,7 @@
       },
       "notes": {
         "rightsRestrictionsCommitments": {
+          "determinable": true,
           "ownedFree": "1500.00",
           "ownedRestricted": "0.00",
           "heldForOthers": "0.00",
@@ -255,6 +324,7 @@
         },
         "capacity": [],
         "measurementGaps": [],
+        "disclosureGaps": [],
         "coverage": null,
         "consolidation": null
       },
@@ -287,8 +357,12 @@
           "measurement": "financial",
           "unitOfAccount": "USD",
           "amountDecimals": 2,
-          "policy": "atb:policy:base-usd-accrual@1",
-          "policyId": "0x0e9ec251a58011ed8a319392e0aa31d6b9fbff4227fe73984950b4f7be5535f1",
+          "policy": "atb:policy:base-usd-accrual-fifo@1",
+          "policyId": "0xd1c09c9f3e560686fa1340d4237be2e74e86a340c63a0a0d865817561ef3dcf9",
+          "policyProfile": {
+            "kind": "base",
+            "name": "USD, accrual, FIFO cost lots"
+          },
           "chart": "atb:chart:base@1",
           "chartId": "0x6d5bb82f9c9858164fb30ebbd9cfd24fab67b67824bf4a31e8f611d2132fdf5e"
         },
@@ -307,9 +381,10 @@
         "boundaryHash": "0x5ec51d002f12299f6a24f663ab26767112094407cc82f50f7ba5384b537f168d",
         "journalCutoff": 2,
         "roots": {
-          "journalRoot": "0xd60db3e4e9434ab25ddea67da7f80795dca043cfde2a88474b7a6a7fa1edfb35",
+          "journalRoot": "0x9326a11d7f3adda930c1e509cb82c37ca34a16c47ff204eef89c3cae54987fae",
           "trialBalanceRoot": "0xc7a6728c0b6c1f3e653c041d3ade3cffee48384f7109c48844450faeb64983ed",
-          "quantityRoot": "0x0cdc328d21ad909bd15a7c8fb9433c24e5130ba4e314b38fcc048baa5847d75f"
+          "quantityRoot": "0x0cdc328d21ad909bd15a7c8fb9433c24e5130ba4e314b38fcc048baa5847d75f",
+          "lotTableRoot": "0x225ca060fa28442b4842f15be102d9182ee4643650d0e8ef7476c3deed475e7b"
         },
         "totals": {
           "postingCount": 2,
@@ -701,6 +776,7 @@
         },
         "notes": {
           "rightsRestrictionsCommitments": {
+            "determinable": true,
             "ownedFree": "1500.00",
             "ownedRestricted": "0.00",
             "heldForOthers": "0.00",
@@ -714,8 +790,68 @@
           },
           "capacity": [],
           "measurementGaps": [],
+          "disclosureGaps": [],
           "coverage": null,
           "consolidation": null
+        },
+        "lotTable": {
+          "method": "fifo",
+          "accounts": [
+            "1400"
+          ],
+          "rows": [
+            {
+              "account": "1400",
+              "seriesId": "0x7dc211c10b8f29d00677f604ce1b0772bd742e01b512d7f1b8179b9e14efcbf7",
+              "lot": "ETH-2026-10-15",
+              "lotId": "0x1c416c5d45ce8b46ab315d8460e3a94041a799104694348fedc66ecb9cf2003e",
+              "acquiredAt": 1792022400,
+              "status": "measured",
+              "opening": {
+                "quantity": "0",
+                "cost": "0"
+              },
+              "in": {
+                "quantity": "1000000000000000000",
+                "cost": "140000"
+              },
+              "relief": {
+                "quantity": "1000000000000000000",
+                "cost": "140000"
+              },
+              "closing": {
+                "quantity": "0",
+                "cost": "0"
+              }
+            }
+          ],
+          "disposals": [
+            {
+              "posting": "c4b-p2",
+              "account": "1400",
+              "seriesId": "0x7dc211c10b8f29d00677f604ce1b0772bd742e01b512d7f1b8179b9e14efcbf7",
+              "quantity": "1000000000000000000",
+              "crossing": "out",
+              "lots": [
+                {
+                  "lot": "ETH-2026-10-15",
+                  "quantity": "1000000000000000000",
+                  "cost": "140000"
+                }
+              ],
+              "relievedCost": "140000",
+              "status": "measured",
+              "resultOfPosting": "10000"
+            }
+          ],
+          "tieOut": [
+            {
+              "account": "1400",
+              "lotCost": "0",
+              "balance": "0",
+              "ties": true
+            }
+          ]
         },
         "indicators": {
           "freeLiquidFunds": "0.00",
@@ -731,10 +867,13 @@
         },
         "authorization": {
           "kind": "definition-controller",
-          "document": "atb:authorization:example:agent-y"
+          "verified": true,
+          "document": "atb:authorization:example:agent-y",
+          "basis": "verified-onchain"
         }
       }
     }
   ],
+  "statusTimeline": [],
   "violations": []
 }

@@ -3,39 +3,487 @@
   "$id": "https://finchtech.ai/schemas/atb/period-close.schema.json",
   "title": "ATB period-close document (Section 5.5)",
   "type": "object",
-  "required": ["atb", "kind", "stream", "period", "succession", "unitVersion", "boundaryHash", "journalCutoff", "roots", "totals", "trialBalance", "quantityRegister", "statements", "notes"],
+  "required": [
+    "atb",
+    "kind",
+    "stream",
+    "period",
+    "succession",
+    "unitVersion",
+    "boundaryHash",
+    "journalCutoff",
+    "roots",
+    "totals",
+    "trialBalance",
+    "quantityRegister",
+    "lotTable",
+    "statements",
+    "notes",
+    "authorization"
+  ],
   "properties": {
-    "atb": {"const": "1.0"},
-    "kind": {"const": "period-close"},
+    "atb": {
+      "const": "1.0"
+    },
+    "kind": {
+      "const": "period-close"
+    },
     "stream": {
       "type": "object",
-      "required": ["streamId", "unit", "basis", "measurement", "policyId", "chartId"],
+      "required": [
+        "streamId",
+        "unit",
+        "basis",
+        "measurement",
+        "policyId",
+        "chartId"
+      ],
       "properties": {
-        "streamId": {"type": "string", "pattern": "^[0-9]+$"},
-        "unit": {"type": "object"},
-        "basis": {"$ref": "common.schema.json#/$defs/basis"},
-        "measurement": {"$ref": "common.schema.json#/$defs/measurement"},
-        "unitOfAccount": {"type": ["string", "null"]},
-        "amountDecimals": {"type": "integer"},
-        "policy": {"type": "string"},
-        "policyId": {"$ref": "common.schema.json#/$defs/bytes32"},
-        "chart": {"type": "string"},
-        "chartId": {"$ref": "common.schema.json#/$defs/bytes32"}
+        "streamId": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "unit": {
+          "type": "object"
+        },
+        "basis": {
+          "$ref": "common.schema.json#/$defs/basis"
+        },
+        "measurement": {
+          "$ref": "common.schema.json#/$defs/measurement"
+        },
+        "unitOfAccount": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "amountDecimals": {
+          "type": "integer"
+        },
+        "policy": {
+          "type": "string"
+        },
+        "policyId": {
+          "$ref": "common.schema.json#/$defs/bytes32"
+        },
+        "chart": {
+          "type": "string"
+        },
+        "chartId": {
+          "$ref": "common.schema.json#/$defs/bytes32"
+        },
+        "policyProfile": {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "description": "the policy's profile declaration (Section 4.4): base, derived (with its base and deviations) or custom"
+        }
       }
     },
-    "period": {"type": "object", "required": ["index", "version", "start", "end", "activity"], "properties": {"index": {"type": "integer", "minimum": 1}, "version": {"type": "integer", "minimum": 1}, "start": {"type": "integer"}, "end": {"type": "integer"}, "activity": {"$ref": "common.schema.json#/$defs/periodActivity"}}},
-    "succession": {"type": "object", "required": ["prevCloseHash", "revises"], "properties": {"prevCloseHash": {"$ref": "common.schema.json#/$defs/bytes32"}, "revises": {"$ref": "common.schema.json#/$defs/bytes32"}}},
-    "unitVersion": {"type": "integer"},
-    "boundaryHash": {"$ref": "common.schema.json#/$defs/bytes32"},
-    "journalCutoff": {"type": "integer", "minimum": 0},
-    "roots": {"type": "object", "required": ["journalRoot", "trialBalanceRoot", "quantityRoot"], "properties": {"journalRoot": {"$ref": "common.schema.json#/$defs/bytes32"}, "trialBalanceRoot": {"$ref": "common.schema.json#/$defs/bytes32"}, "quantityRoot": {"$ref": "common.schema.json#/$defs/bytes32"}}},
-    "totals": {"type": "object", "required": ["postingCount", "debitTotal", "creditTotal"]},
-    "trialBalance": {"type": "array", "items": {"type": "object", "required": ["account", "opening", "debit", "credit", "closing"]}},
-    "quantityRegister": {"type": "array", "items": {"type": "object", "required": ["accountId", "seriesId", "opening", "in", "out", "mint", "burn", "adjust", "internalNet", "closing"]}},
-    "statements": {"type": "object", "required": ["position", "result", "flows", "netAssetsChange"]},
-    "notes": {"type": "object", "required": ["rightsRestrictionsCommitments", "externalSupport", "capacity", "measurementGaps"]},
-    "indicators": {"type": ["object", "null"]},
-    "authorization": {"type": ["object", "null"]},
-    "openingBridge": {"type": "array"}
+    "period": {
+      "type": "object",
+      "required": [
+        "index",
+        "version",
+        "start",
+        "end",
+        "activity"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "start": {
+          "type": "integer"
+        },
+        "end": {
+          "type": "integer"
+        },
+        "activity": {
+          "$ref": "common.schema.json#/$defs/periodActivity"
+        }
+      }
+    },
+    "succession": {
+      "type": "object",
+      "required": [
+        "prevCloseHash",
+        "revises"
+      ],
+      "properties": {
+        "prevCloseHash": {
+          "$ref": "common.schema.json#/$defs/bytes32"
+        },
+        "revises": {
+          "$ref": "common.schema.json#/$defs/bytes32"
+        }
+      }
+    },
+    "unitVersion": {
+      "type": "integer"
+    },
+    "boundaryHash": {
+      "$ref": "common.schema.json#/$defs/bytes32"
+    },
+    "journalCutoff": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "roots": {
+      "type": "object",
+      "required": [
+        "journalRoot",
+        "trialBalanceRoot",
+        "quantityRoot",
+        "lotTableRoot"
+      ],
+      "properties": {
+        "journalRoot": {
+          "$ref": "common.schema.json#/$defs/bytes32"
+        },
+        "trialBalanceRoot": {
+          "$ref": "common.schema.json#/$defs/bytes32"
+        },
+        "quantityRoot": {
+          "$ref": "common.schema.json#/$defs/bytes32"
+        },
+        "lotTableRoot": {
+          "$ref": "common.schema.json#/$defs/bytes32",
+          "description": "root of the lot table (Section 5.6); committed through documentHash; zero when no holding is lot-measured"
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "required": [
+        "postingCount",
+        "debitTotal",
+        "creditTotal"
+      ]
+    },
+    "trialBalance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "account",
+          "opening",
+          "debit",
+          "credit",
+          "closing"
+        ]
+      }
+    },
+    "quantityRegister": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "accountId",
+          "seriesId",
+          "opening",
+          "in",
+          "out",
+          "mint",
+          "burn",
+          "adjust",
+          "internalNet",
+          "closing"
+        ]
+      }
+    },
+    "lotTable": {
+      "type": "object",
+      "required": [
+        "method",
+        "accounts",
+        "rows",
+        "disposals",
+        "tieOut"
+      ],
+      "properties": {
+        "method": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "fifo",
+            "average",
+            "specific-id",
+            null
+          ]
+        },
+        "accounts": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/accountCode"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "account",
+              "seriesId",
+              "lot",
+              "lotId",
+              "acquiredAt",
+              "status",
+              "opening",
+              "in",
+              "relief",
+              "closing"
+            ],
+            "properties": {
+              "account": {
+                "$ref": "common.schema.json#/$defs/accountCode"
+              },
+              "seriesId": {
+                "$ref": "common.schema.json#/$defs/bytes32"
+              },
+              "lot": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lotId": {
+                "$ref": "common.schema.json#/$defs/bytes32"
+              },
+              "acquiredAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "measured",
+                  "gap"
+                ]
+              },
+              "opening": {
+                "type": "object",
+                "required": [
+                  "quantity",
+                  "cost"
+                ],
+                "properties": {
+                  "quantity": {
+                    "$ref": "common.schema.json#/$defs/quantity"
+                  },
+                  "cost": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^-?[0-9]+$",
+                    "description": "minor units; null for quantity without a lot record"
+                  }
+                }
+              },
+              "in": {
+                "type": "object",
+                "required": [
+                  "quantity",
+                  "cost"
+                ],
+                "properties": {
+                  "quantity": {
+                    "$ref": "common.schema.json#/$defs/quantity"
+                  },
+                  "cost": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^-?[0-9]+$",
+                    "description": "minor units; null for quantity without a lot record"
+                  }
+                }
+              },
+              "relief": {
+                "type": "object",
+                "required": [
+                  "quantity",
+                  "cost"
+                ],
+                "properties": {
+                  "quantity": {
+                    "$ref": "common.schema.json#/$defs/quantity"
+                  },
+                  "cost": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^-?[0-9]+$",
+                    "description": "minor units; null for quantity without a lot record"
+                  }
+                }
+              },
+              "closing": {
+                "type": "object",
+                "required": [
+                  "quantity",
+                  "cost"
+                ],
+                "properties": {
+                  "quantity": {
+                    "$ref": "common.schema.json#/$defs/quantity"
+                  },
+                  "cost": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^-?[0-9]+$",
+                    "description": "minor units; null for quantity without a lot record"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "disposals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "posting",
+              "account",
+              "seriesId",
+              "quantity",
+              "lots",
+              "relievedCost",
+              "status"
+            ]
+          }
+        },
+        "tieOut": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "account",
+              "lotCost",
+              "balance",
+              "ties"
+            ],
+            "properties": {
+              "ties": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "statements": {
+      "type": "object",
+      "required": [
+        "position",
+        "result",
+        "flows",
+        "netAssetsChange"
+      ]
+    },
+    "notes": {
+      "type": "object",
+      "required": [
+        "rightsRestrictionsCommitments",
+        "externalSupport",
+        "capacity",
+        "measurementGaps",
+        "disclosureGaps"
+      ],
+      "properties": {
+        "rightsRestrictionsCommitments": {
+          "type": "object",
+          "required": [
+            "determinable"
+          ],
+          "properties": {
+            "determinable": {
+              "type": "boolean"
+            }
+          }
+        },
+        "capacity": {
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "disclosureGaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "item",
+              "reason",
+              "withheld"
+            ]
+          }
+        }
+      }
+    },
+    "indicators": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "authorization": {
+      "type": "object",
+      "required": [
+        "kind",
+        "verified",
+        "basis"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "definition-controller",
+            "delegated-by-controller",
+            "unit-definition-authority",
+            "external-document",
+            "none"
+          ]
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "verified-onchain",
+            "declared",
+            "observer"
+          ]
+        },
+        "document": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "openingBridge": {
+      "type": "array"
+    }
   }
 }

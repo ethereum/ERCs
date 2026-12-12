@@ -4,7 +4,51 @@
     "IATBJournal": "0x67aba376"
   },
   "chartId": "0x6d5bb82f9c9858164fb30ebbd9cfd24fab67b67824bf4a31e8f611d2132fdf5e",
-  "policyId": "0x0e9ec251a58011ed8a319392e0aa31d6b9fbff4227fe73984950b4f7be5535f1",
+  "defaultPolicy": "atb:policy:base-usd-accrual-fifo@1",
+  "policies": {
+    "atb:policy:base-usd-accrual-average@1": {
+      "policyId": "0x516b543097fe9120f2425979b10ccdf9f707be622b7cb0d8306cbd6fa5caf056",
+      "profile": {
+        "kind": "base",
+        "name": "USD, accrual, moving average cost"
+      },
+      "lotMethod": "average"
+    },
+    "atb:policy:base-usd-accrual-fifo@1": {
+      "policyId": "0xd1c09c9f3e560686fa1340d4237be2e74e86a340c63a0a0d865817561ef3dcf9",
+      "profile": {
+        "kind": "base",
+        "name": "USD, accrual, FIFO cost lots"
+      },
+      "lotMethod": "fifo"
+    },
+    "atb:policy:base-usd-settled-fifo@1": {
+      "policyId": "0xec93986c1ca4001f11efe6d1cd06f00011d08e93b73ce41d51b51b23ff7bc8d9",
+      "profile": {
+        "kind": "base",
+        "name": "USD, settled, FIFO cost lots"
+      },
+      "lotMethod": "fifo"
+    }
+  },
+  "lotLeaf": {
+    "types": [
+      "bytes32",
+      "bytes32",
+      "bytes32",
+      "uint64",
+      "uint8",
+      "int256",
+      "int256",
+      "int256",
+      "int256",
+      "int256",
+      "int256",
+      "int256",
+      "int256"
+    ],
+    "averageLotId": "0xa6d4c537c2f47362f693dd30060268111577b42cec2bebe9b97accc1b5a1837c"
+  },
   "accounts": {
     "1000": {
       "accountId": "0xd63087bea9f1800eed943829fc1d61e7869764805baa3259078c1caf3d4f5a48",
