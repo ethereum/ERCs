@@ -1,0 +1,286 @@
+{
+  "title": "ERC-8547 `unevaluated` report vectors (candidate)",
+  "pins": {
+    "erc": "alextitonis/ERCs a3a8d0c ERCS/erc-8547.md",
+    "vectors": "assets/eip-8547/test-vectors.json @ a3a8d0c",
+    "lines": "L69-71 alg, L84-85 binding, L296-306 report bytes and unevaluated"
+  },
+  "hashing": "responseHash = keccak256(bytes), bytes = RFC 8785 serialization of the report (L296)",
+  "knownAnswers": [
+    {
+      "name": "v2.walletSetHash = keccak256(utf8(W))",
+      "value": "0x8f8424815a20dc3e774e893db7046c489d9b0b45c1ac49287461ca1f4eecbdd3"
+    },
+    {
+      "name": "v3.resolutionsHash = keccak256(utf8(R))",
+      "value": "0xd364ee77c60020ec1bc619b081bba52be7e910899a4ad54527409cf4260434a7"
+    },
+    {
+      "name": "messageLeaf = keccak256(0x00 || message)",
+      "value": "0xaef6c756c5728d77fc4dd116e81c0d35ebf33e11becb12ce286a42a25c1b51cc"
+    }
+  ],
+  "open": [
+    "An alg outside the six is the agent's error (non-conforming registration), not a verifier gap; a3a8d0c's wording ('an alg it doesn't implement') also covers it. These vectors use a listed alg only."
+  ],
+  "cases": [
+    {
+      "id": "U0",
+      "title": "no binding, every part evaluated: no `unevaluated` member",
+      "report": {
+        "v": 1,
+        "standard": "pq-agent-log-report",
+        "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+        "agentId": 21409,
+        "day": "2026-12-04",
+        "leafFormat": "pq-leaf-v2",
+        "messageHash": "0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715",
+        "results": {
+          "integrity": "true",
+          "completeness": "unknown",
+          "historicalAttribution": "unknown",
+          "actionTimeAuthority": "unknown",
+          "anchorTimeAuthority": "unknown",
+          "currentAuthority": "true"
+        },
+        "completeness": null
+      },
+      "bytes": "{\"agentId\":21409,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"v\":1}",
+      "responseHash": "0x6ca02614e26da9d7ca954f0906dc41e43b498616605b70639e0813ba1eed5aa3",
+      "expect": "conforming",
+      "basis": "L302-306: present only when non-empty"
+    },
+    {
+      "id": "U1",
+      "title": "binding present under a profile the verifier doesn't implement",
+      "report": {
+        "v": 1,
+        "standard": "pq-agent-log-report",
+        "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+        "agentId": 21409,
+        "day": "2026-12-04",
+        "leafFormat": "pq-leaf-v2",
+        "messageHash": "0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715",
+        "results": {
+          "integrity": "true",
+          "completeness": "unknown",
+          "historicalAttribution": "unknown",
+          "actionTimeAuthority": "unknown",
+          "anchorTimeAuthority": "unknown",
+          "currentAuthority": "true"
+        },
+        "completeness": null,
+        "unevaluated": [
+          {
+            "what": "binding",
+            "value": "pq_key_binding.v9",
+            "reason": "unknown_profile"
+          }
+        ]
+      },
+      "bytes": "{\"agentId\":21409,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"unevaluated\":[{\"reason\":\"unknown_profile\",\"value\":\"pq_key_binding.v9\",\"what\":\"binding\"}],\"v\":1}",
+      "responseHash": "0x5ed8ef42673aaebdd1120e992ffedae0bcd43931333d9f475d0ecfbc1d89c317",
+      "expect": "conforming",
+      "basis": "L84-85 + L302-306: same results as U0, different report bytes and responseHash"
+    },
+    {
+      "id": "U2",
+      "title": "the key's alg is one of the six but the verifier doesn't implement it",
+      "report": {
+        "v": 1,
+        "standard": "pq-agent-log-report",
+        "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+        "agentId": 21409,
+        "day": "2026-12-04",
+        "leafFormat": "pq-leaf-v2",
+        "messageHash": "0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715",
+        "results": {
+          "integrity": "unknown",
+          "completeness": "unknown",
+          "historicalAttribution": "unknown",
+          "actionTimeAuthority": "unknown",
+          "anchorTimeAuthority": "unknown",
+          "currentAuthority": "unknown"
+        },
+        "completeness": null,
+        "unevaluated": [
+          {
+            "what": "alg",
+            "value": "SLH-DSA-SHA2-256s",
+            "reason": "unknown_alg"
+          }
+        ]
+      },
+      "bytes": "{\"agentId\":21409,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"unknown\",\"historicalAttribution\":\"unknown\",\"integrity\":\"unknown\"},\"standard\":\"pq-agent-log-report\",\"unevaluated\":[{\"reason\":\"unknown_alg\",\"value\":\"SLH-DSA-SHA2-256s\",\"what\":\"alg\"}],\"v\":1}",
+      "responseHash": "0xd84f190a9d9df79917967b61bf34549d81966878b49c90166c125bee23c43607",
+      "expect": "conforming",
+      "basis": "L69-71: every result that depends on the signature is unknown",
+      "conditional": "which results depend on the signature is our reading: integrity and currentAuthority become unknown here (action/anchor-time are already unknown without a binding); completeness and historical attribution are left as in U0"
+    },
+    {
+      "id": "U3",
+      "title": "both: entries sorted by `what` (alg before binding)",
+      "report": {
+        "v": 1,
+        "standard": "pq-agent-log-report",
+        "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+        "agentId": 21409,
+        "day": "2026-12-04",
+        "leafFormat": "pq-leaf-v2",
+        "messageHash": "0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715",
+        "results": {
+          "integrity": "unknown",
+          "completeness": "unknown",
+          "historicalAttribution": "unknown",
+          "actionTimeAuthority": "unknown",
+          "anchorTimeAuthority": "unknown",
+          "currentAuthority": "unknown"
+        },
+        "completeness": null,
+        "unevaluated": [
+          {
+            "what": "alg",
+            "value": "SLH-DSA-SHA2-256s",
+            "reason": "unknown_alg"
+          },
+          {
+            "what": "binding",
+            "value": "pq_key_binding.v9",
+            "reason": "unknown_profile"
+          }
+        ]
+      },
+      "bytes": "{\"agentId\":21409,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"unknown\",\"historicalAttribution\":\"unknown\",\"integrity\":\"unknown\"},\"standard\":\"pq-agent-log-report\",\"unevaluated\":[{\"reason\":\"unknown_alg\",\"value\":\"SLH-DSA-SHA2-256s\",\"what\":\"alg\"},{\"reason\":\"unknown_profile\",\"value\":\"pq_key_binding.v9\",\"what\":\"binding\"}],\"v\":1}",
+      "responseHash": "0xda493997e2d33a9d9eefcd7bb3bb963f9ab109f8966fe241608d93637b34d3bd",
+      "expect": "conforming",
+      "basis": "L302-304: sorted by what",
+      "conditional": "results as in U2"
+    }
+  ],
+  "negative": [
+    {
+      "id": "N1",
+      "title": "empty `unevaluated` present",
+      "report": {
+        "v": 1,
+        "standard": "pq-agent-log-report",
+        "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+        "agentId": 21409,
+        "day": "2026-12-04",
+        "leafFormat": "pq-leaf-v2",
+        "messageHash": "0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715",
+        "results": {
+          "integrity": "true",
+          "completeness": "unknown",
+          "historicalAttribution": "unknown",
+          "actionTimeAuthority": "unknown",
+          "anchorTimeAuthority": "unknown",
+          "currentAuthority": "true"
+        },
+        "completeness": null,
+        "unevaluated": []
+      },
+      "bytes": "{\"agentId\":21409,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"unevaluated\":[],\"v\":1}",
+      "responseHash": "0xbe1fec88585042aa05f7a0170181abd4805ffe8b8f35b97ec4ceead7c89e4431",
+      "expect": "non-conforming",
+      "basis": "L304: present only when non-empty; bytes differ from U0"
+    },
+    {
+      "id": "N2",
+      "title": "entries not sorted by `what`",
+      "report": {
+        "v": 1,
+        "standard": "pq-agent-log-report",
+        "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+        "agentId": 21409,
+        "day": "2026-12-04",
+        "leafFormat": "pq-leaf-v2",
+        "messageHash": "0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715",
+        "results": {
+          "integrity": "unknown",
+          "completeness": "unknown",
+          "historicalAttribution": "unknown",
+          "actionTimeAuthority": "unknown",
+          "anchorTimeAuthority": "unknown",
+          "currentAuthority": "unknown"
+        },
+        "completeness": null,
+        "unevaluated": [
+          {
+            "what": "binding",
+            "value": "pq_key_binding.v9",
+            "reason": "unknown_profile"
+          },
+          {
+            "what": "alg",
+            "value": "SLH-DSA-SHA2-256s",
+            "reason": "unknown_alg"
+          }
+        ]
+      },
+      "bytes": "{\"agentId\":21409,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"unknown\",\"historicalAttribution\":\"unknown\",\"integrity\":\"unknown\"},\"standard\":\"pq-agent-log-report\",\"unevaluated\":[{\"reason\":\"unknown_profile\",\"value\":\"pq_key_binding.v9\",\"what\":\"binding\"},{\"reason\":\"unknown_alg\",\"value\":\"SLH-DSA-SHA2-256s\",\"what\":\"alg\"}],\"v\":1}",
+      "responseHash": "0x08edfd0c1ec43fe853f6ded5e94caa4875e808d724c62d744868e7d583334c35",
+      "expect": "non-conforming",
+      "basis": "L303: sorted by what; bytes differ from U3"
+    },
+    {
+      "id": "N3",
+      "title": "unknown profile reported as an absent binding (the pre-a3a8d0c reading)",
+      "report": {
+        "v": 1,
+        "standard": "pq-agent-log-report",
+        "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+        "agentId": 21409,
+        "day": "2026-12-04",
+        "leafFormat": "pq-leaf-v2",
+        "messageHash": "0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715",
+        "results": {
+          "integrity": "true",
+          "completeness": "unknown",
+          "historicalAttribution": "unknown",
+          "actionTimeAuthority": "unknown",
+          "anchorTimeAuthority": "unknown",
+          "currentAuthority": "true"
+        },
+        "completeness": null
+      },
+      "bytes": "{\"agentId\":21409,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"v\":1}",
+      "responseHash": "0x6ca02614e26da9d7ca954f0906dc41e43b498616605b70639e0813ba1eed5aa3",
+      "expect": "non-conforming-for-U1",
+      "basis": "L84-85: MUST NOT treat the binding as absent; same bytes as U0, so 'never bound' and 'unknown profile' collide"
+    },
+    {
+      "id": "N4",
+      "title": "reason strings swapped",
+      "report": {
+        "v": 1,
+        "standard": "pq-agent-log-report",
+        "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+        "agentId": 21409,
+        "day": "2026-12-04",
+        "leafFormat": "pq-leaf-v2",
+        "messageHash": "0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715",
+        "results": {
+          "integrity": "true",
+          "completeness": "unknown",
+          "historicalAttribution": "unknown",
+          "actionTimeAuthority": "unknown",
+          "anchorTimeAuthority": "unknown",
+          "currentAuthority": "true"
+        },
+        "completeness": null,
+        "unevaluated": [
+          {
+            "what": "binding",
+            "value": "pq_key_binding.v9",
+            "reason": "unknown_alg"
+          }
+        ]
+      },
+      "bytes": "{\"agentId\":21409,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"unevaluated\":[{\"reason\":\"unknown_alg\",\"value\":\"pq_key_binding.v9\",\"what\":\"binding\"}],\"v\":1}",
+      "responseHash": "0x7d55cbd496496854eb7583dd4815fa34dc618b4d94beaee99fc03167d364898d",
+      "expect": "non-conforming",
+      "basis": "L303: binding pairs with unknown_profile"
+    }
+  ]
+}
