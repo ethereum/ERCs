@@ -35,6 +35,7 @@
                                 "entries": [
                                     {
                                         "name": "operation",
+                                        "visible": { "mustMatch": [0] },
                                         "schema": {
                                             "type": "packed_uint",
                                             "length": 1
@@ -42,6 +43,8 @@
                                     },
                                     {
                                         "name": "to",
+                                        "label": "To",
+                                        "format": "addressName",
                                         "schema": {
                                             "type": "packed_address",
                                             "length": 20
@@ -49,6 +52,8 @@
                                     },
                                     {
                                         "name": "value",
+                                        "label": "Value",
+                                        "format": "amount",
                                         "schema": {
                                             "type": "packed_uint",
                                             "length": 32
@@ -67,18 +72,11 @@
                                             "type": "packed_bytes",
                                             "lengthPath": "~.dataLength"
                                         },
-                                        "label": "A Safe multi-call sub-call data",
+                                        "label": "Data",
                                         "format": "calldata",
                                         "params": {
                                             "calleePath": "~.to",
-                                            "amountPath": "~.value",
-                                            "operation": {
-                                                "expression": "~.operation",
-                                                "cases": {
-                                                    "0x01": "DELEGATECALL",
-                                                    "$default": "CALL"
-                                                }
-                                            }
+                                            "amountPath": "~.value"
                                         }
                                     }
                                 ]
