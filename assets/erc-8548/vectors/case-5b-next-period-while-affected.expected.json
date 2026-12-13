@@ -8,8 +8,8 @@
   "authorization": {
     "kind": "definition-controller",
     "verified": true,
-    "document": "atb:authorization:example:agent-s",
-    "basis": "verified-onchain"
+    "basis": "verified-onchain",
+    "document": "atb:authorization:example:agent-s"
   },
   "unitOfAccount": "0xc4ae21aac0c6549d71dd96035b7e0bdb6c79ebdba8891b666115bc976d16a29e",
   "series": {
@@ -279,6 +279,7 @@
       "affected": false,
       "closedAt": 1769990400,
       "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "authorizationVerified": true,
       "trialBalance": [
         {
           "account": "4000",
@@ -958,8 +959,8 @@
         "authorization": {
           "kind": "definition-controller",
           "verified": true,
-          "document": "atb:authorization:example:agent-s",
-          "basis": "verified-onchain"
+          "basis": "verified-onchain",
+          "document": "atb:authorization:example:agent-s"
         }
       }
     },
@@ -983,6 +984,7 @@
       "affected": true,
       "closedAt": 1772409600,
       "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "authorizationVerified": true,
       "trialBalance": [
         {
           "account": "4000",
@@ -1650,8 +1652,8 @@
         "authorization": {
           "kind": "definition-controller",
           "verified": true,
-          "document": "atb:authorization:example:agent-s",
-          "basis": "verified-onchain"
+          "basis": "verified-onchain",
+          "document": "atb:authorization:example:agent-s"
         }
       }
     },
@@ -1675,6 +1677,7 @@
       "affected": false,
       "closedAt": 1773100800,
       "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "authorizationVerified": true,
       "trialBalance": [
         {
           "account": "4000",
@@ -2373,8 +2376,8 @@
         "authorization": {
           "kind": "definition-controller",
           "verified": true,
-          "document": "atb:authorization:example:agent-s",
-          "basis": "verified-onchain"
+          "basis": "verified-onchain",
+          "document": "atb:authorization:example:agent-s"
         },
         "openingBridge": []
       }
@@ -2399,6 +2402,7 @@
       "affected": true,
       "closedAt": 1775088000,
       "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "authorizationVerified": true,
       "trialBalance": [
         {
           "account": "4000",
@@ -3041,8 +3045,8 @@
         "authorization": {
           "kind": "definition-controller",
           "verified": true,
-          "document": "atb:authorization:example:agent-s",
-          "basis": "verified-onchain"
+          "basis": "verified-onchain",
+          "document": "atb:authorization:example:agent-s"
         }
       }
     },
@@ -3066,6 +3070,7 @@
       "affected": false,
       "closedAt": 1779235200,
       "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "authorizationVerified": true,
       "trialBalance": [
         {
           "account": "4000",
@@ -3763,8 +3768,8 @@
         "authorization": {
           "kind": "definition-controller",
           "verified": true,
-          "document": "atb:authorization:example:agent-s",
-          "basis": "verified-onchain"
+          "basis": "verified-onchain",
+          "document": "atb:authorization:example:agent-s"
         },
         "openingBridge": [
           {
@@ -3800,6 +3805,7 @@
       "affected": false,
       "closedAt": 1779321600,
       "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "authorizationVerified": true,
       "trialBalance": [
         {
           "account": "4000",
@@ -4442,8 +4448,8 @@
         "authorization": {
           "kind": "definition-controller",
           "verified": true,
-          "document": "atb:authorization:example:agent-s",
-          "basis": "verified-onchain"
+          "basis": "verified-onchain",
+          "document": "atb:authorization:example:agent-s"
         },
         "openingBridge": []
       }

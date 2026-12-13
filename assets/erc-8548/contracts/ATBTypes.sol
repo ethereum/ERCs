@@ -130,6 +130,7 @@ struct Close {
     uint64 periodEnd;
     uint64 closedAt;
     address issuer;
+    bool authorizationVerified; // kinds 1 and 2: the issuer still held the authorization when this close was recorded
     bytes32 prevCloseHash;
     bytes32 revises;
     bytes32 boundaryHash;

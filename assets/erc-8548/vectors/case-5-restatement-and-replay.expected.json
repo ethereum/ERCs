@@ -8,8 +8,8 @@
   "authorization": {
     "kind": "definition-controller",
     "verified": true,
-    "document": "atb:authorization:example:agent-r",
-    "basis": "verified-onchain"
+    "basis": "verified-onchain",
+    "document": "atb:authorization:example:agent-r"
   },
   "unitOfAccount": "0xc4ae21aac0c6549d71dd96035b7e0bdb6c79ebdba8891b666115bc976d16a29e",
   "series": {
@@ -279,6 +279,7 @@
       "affected": false,
       "closedAt": 1769990400,
       "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "authorizationVerified": true,
       "trialBalance": [
         {
           "account": "4000",
@@ -958,8 +959,8 @@
         "authorization": {
           "kind": "definition-controller",
           "verified": true,
-          "document": "atb:authorization:example:agent-r",
-          "basis": "verified-onchain"
+          "basis": "verified-onchain",
+          "document": "atb:authorization:example:agent-r"
         }
       }
     },
@@ -983,6 +984,7 @@
       "affected": true,
       "closedAt": 1772409600,
       "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "authorizationVerified": true,
       "trialBalance": [
         {
           "account": "4000",
@@ -1650,8 +1652,8 @@
         "authorization": {
           "kind": "definition-controller",
           "verified": true,
-          "document": "atb:authorization:example:agent-r",
-          "basis": "verified-onchain"
+          "basis": "verified-onchain",
+          "document": "atb:authorization:example:agent-r"
         }
       }
     },
@@ -1675,6 +1677,7 @@
       "affected": false,
       "closedAt": 1773100800,
       "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "authorizationVerified": true,
       "trialBalance": [
         {
           "account": "4000",
@@ -2373,8 +2376,8 @@
         "authorization": {
           "kind": "definition-controller",
           "verified": true,
-          "document": "atb:authorization:example:agent-r",
-          "basis": "verified-onchain"
+          "basis": "verified-onchain",
+          "document": "atb:authorization:example:agent-r"
         },
         "openingBridge": []
       }
@@ -2399,6 +2402,7 @@
       "affected": false,
       "closedAt": 1773273600,
       "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "authorizationVerified": true,
       "trialBalance": [
         {
           "account": "4000",
@@ -3096,8 +3100,8 @@
         "authorization": {
           "kind": "definition-controller",
           "verified": true,
-          "document": "atb:authorization:example:agent-r",
-          "basis": "verified-onchain"
+          "basis": "verified-onchain",
+          "document": "atb:authorization:example:agent-r"
         },
         "openingBridge": [
           {
@@ -3133,6 +3137,7 @@
       "affected": false,
       "closedAt": 1775088000,
       "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "authorizationVerified": true,
       "trialBalance": [
         {
           "account": "4000",
@@ -3775,8 +3780,8 @@
         "authorization": {
           "kind": "definition-controller",
           "verified": true,
-          "document": "atb:authorization:example:agent-r",
-          "basis": "verified-onchain"
+          "basis": "verified-onchain",
+          "document": "atb:authorization:example:agent-r"
         }
       }
     }

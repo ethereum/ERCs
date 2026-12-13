@@ -178,7 +178,7 @@ library ATBRegistryLogic {
 
         closeHash = computeCloseHash(input, version);
         if (s.closes[closeHash].issuer != address(0)) revert DuplicateClose(closeHash);
-        _store(s.closes[closeHash], input, version);
+        _store(s.closes[closeHash], input, version, _authorizedAtClose(s, st));
         s.closeAt[input.streamId][input.periodIndex][version] = closeHash;
         s.versionCount[input.streamId][input.periodIndex] = version;
 
@@ -226,7 +226,23 @@ library ATBRegistryLogic {
         version = prior.version + 1;
     }
 
-    function _store(Close storage c, CloseInput calldata input, uint32 version) private {
+    /// @dev Section 4.2: kinds 1 and 2 are re-checked at every close against the issuer recording it. A close whose
+    ///      issuer no longer holds the authorization (rotation by `setIssuer`, revocation by `grantReporting`, change of
+    ///      controller) is recorded, not rejected, with `authorizationVerified = false`.
+    function _authorizedAtClose(RegistryState storage s, Stream storage st) private view returns (bool) {
+        uint8 kind = st.authorizationKind;
+        if (kind == uint8(AuthorizationKind.DelegatedByController)) {
+            return s.reportingDelegate[st.unit.unitRegistry][st.unit.unitId][msg.sender];
+        }
+        if (kind != uint8(AuthorizationKind.DefinitionController)) return false;
+        try IAUFUnitRegistry(st.unit.unitRegistry).controllerOf(st.unit.unitId) returns (address controller) {
+            return controller != address(0) && controller == msg.sender;
+        } catch {
+            return false;
+        }
+    }
+
+    function _store(Close storage c, CloseInput calldata input, uint32 version, bool authorizationVerified) private {
         c.streamId = input.streamId;
         c.periodIndex = input.periodIndex;
         c.version = version;
@@ -237,6 +253,7 @@ library ATBRegistryLogic {
         c.periodEnd = input.periodEnd;
         c.closedAt = uint64(block.timestamp);
         c.issuer = msg.sender;
+        c.authorizationVerified = authorizationVerified;
         c.prevCloseHash = input.prevCloseHash;
         c.revises = input.revises;
         c.boundaryHash = input.boundaryHash;

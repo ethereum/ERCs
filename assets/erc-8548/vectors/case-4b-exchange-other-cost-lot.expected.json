@@ -8,8 +8,8 @@
   "authorization": {
     "kind": "definition-controller",
     "verified": true,
-    "document": "atb:authorization:example:agent-y",
-    "basis": "verified-onchain"
+    "basis": "verified-onchain",
+    "document": "atb:authorization:example:agent-y"
   },
   "unitOfAccount": "0xc4ae21aac0c6549d71dd96035b7e0bdb6c79ebdba8891b666115bc976d16a29e",
   "series": {
@@ -125,6 +125,7 @@
       "affected": false,
       "closedAt": null,
       "lotTableRoot": "0x225ca060fa28442b4842f15be102d9182ee4643650d0e8ef7476c3deed475e7b",
+      "authorizationVerified": true,
       "trialBalance": [
         {
           "account": "3000",
@@ -868,8 +869,8 @@
         "authorization": {
           "kind": "definition-controller",
           "verified": true,
-          "document": "atb:authorization:example:agent-y",
-          "basis": "verified-onchain"
+          "basis": "verified-onchain",
+          "document": "atb:authorization:example:agent-y"
         }
       }
     }

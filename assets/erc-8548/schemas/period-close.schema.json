@@ -464,15 +464,18 @@
           ]
         },
         "verified": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "equals authorizationVerified of the registry's record of this close"
         },
         "basis": {
           "type": "string",
           "enum": [
             "verified-onchain",
+            "lapsed",
             "declared",
             "observer"
-          ]
+          ],
+          "description": "verified-onchain: kinds 1 and 2, held by the issuer when the close was recorded; lapsed: kinds 1 and 2, no longer held by the issuer of the close; declared: kinds 3 and 4; observer: Observer stream"
         },
         "document": {
           "type": [

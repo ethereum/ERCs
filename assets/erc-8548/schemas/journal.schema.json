@@ -350,6 +350,21 @@
         "closedAt": {
           "$ref": "common.schema.json#/$defs/timestamp",
           "description": "time the close was recorded (the registry's closedAt); used for the reader's finality status, not part of the document"
+        },
+        "authorizationEvent": {
+          "type": "string",
+          "enum": [
+            "revoke-delegation",
+            "grant-delegation",
+            "rotate-issuer",
+            "controller-changed",
+            "controller-restored"
+          ],
+          "description": "an event between closes that changes whether the issuer holds a kind 1 or kind 2 authorization (Section 4.2); replays perform it, the reader applies `authorized`"
+        },
+        "authorized": {
+          "type": "boolean",
+          "description": "whether the issuer holds the authorization after the event"
         }
       }
     }

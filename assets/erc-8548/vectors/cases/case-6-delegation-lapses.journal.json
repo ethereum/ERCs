@@ -1,0 +1,253 @@
+{
+  "atb": "1.0",
+  "kind": "journal",
+  "case": "case-6-delegation-lapses",
+  "title": "Acceptance case 6: a delegated reporting authorization that lapses and returns",
+  "description": "A reporting agent opens a Self stream under a delegation granted by the Definition Controller (kind 2). August is closed under the delegation. The controller revokes it; September is still accepted, and the registry records it as not verified. The delegation is granted again; October is verified. The issuer then hands the stream to a new key the controller never approved; November is recorded as not verified. Each close document states the authorization as the registry recorded it for that close.",
+  "stream": {
+    "streamId": 13,
+    "unit": {
+      "registry": "0x0000000000000000000000000000000000008454",
+      "unitId": 13,
+      "version": 1,
+      "boundaryHash": "unit:agent-d"
+    },
+    "basis": "self",
+    "authorization": {
+      "kind": "delegated-by-controller",
+      "document": "atb:authorization:example:agent-d"
+    },
+    "measurement": "financial",
+    "unitOfAccount": "USD",
+    "amountDecimals": 2,
+    "openedFrom": "2026-08-01T00:00:00Z"
+  },
+  "series": {
+    "USDC": "eip155:11155111/erc20:0x1c7d4b196cb0c7b01d743fbc6116a902379c7238"
+  },
+  "postings": [
+    {
+      "ref": "c6-p0",
+      "period": 1,
+      "occurredAt": "2026-08-01T00:00:00Z",
+      "kind": "carry-over",
+      "memo": "Opening: 300 USDC",
+      "amounts": [
+        {
+          "account": "1000",
+          "amount": "300.00"
+        },
+        {
+          "account": "3000",
+          "amount": "-300.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "300000000",
+          "crossing": "in"
+        }
+      ]
+    },
+    {
+      "ref": "c6-p1",
+      "period": 1,
+      "occurredAt": "2026-08-20T00:00:00Z",
+      "kind": "normal",
+      "cashActivity": "operating",
+      "memo": "Aug: inference paid, 20 USDC",
+      "amounts": [
+        {
+          "account": "5000",
+          "amount": "20.00"
+        },
+        {
+          "account": "1000",
+          "amount": "-20.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "-20000000",
+          "crossing": "out"
+        }
+      ]
+    },
+    {
+      "ref": "c6-p2",
+      "period": 2,
+      "occurredAt": "2026-09-20T00:00:00Z",
+      "kind": "normal",
+      "cashActivity": "operating",
+      "memo": "Sep: inference paid, 20 USDC",
+      "amounts": [
+        {
+          "account": "5000",
+          "amount": "20.00"
+        },
+        {
+          "account": "1000",
+          "amount": "-20.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "-20000000",
+          "crossing": "out"
+        }
+      ]
+    },
+    {
+      "ref": "c6-p3",
+      "period": 3,
+      "occurredAt": "2026-10-20T00:00:00Z",
+      "kind": "normal",
+      "cashActivity": "operating",
+      "memo": "Oct: inference paid, 20 USDC",
+      "amounts": [
+        {
+          "account": "5000",
+          "amount": "20.00"
+        },
+        {
+          "account": "1000",
+          "amount": "-20.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "-20000000",
+          "crossing": "out"
+        }
+      ]
+    },
+    {
+      "ref": "c6-p4",
+      "period": 4,
+      "occurredAt": "2026-11-20T00:00:00Z",
+      "kind": "normal",
+      "cashActivity": "operating",
+      "memo": "Nov: inference paid, 20 USDC",
+      "amounts": [
+        {
+          "account": "5000",
+          "amount": "20.00"
+        },
+        {
+          "account": "1000",
+          "amount": "-20.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "-20000000",
+          "crossing": "out"
+        }
+      ]
+    }
+  ],
+  "closes": [
+    {
+      "period": 1,
+      "periodEnd": "2026-09-01T00:00:00Z",
+      "cutoff": 2,
+      "activity": "active"
+    },
+    {
+      "authorizationEvent": "revoke-delegation",
+      "authorized": false
+    },
+    {
+      "period": 2,
+      "periodEnd": "2026-10-01T00:00:00Z",
+      "cutoff": 3,
+      "activity": "active"
+    },
+    {
+      "authorizationEvent": "grant-delegation",
+      "authorized": true
+    },
+    {
+      "period": 3,
+      "periodEnd": "2026-11-01T00:00:00Z",
+      "cutoff": 4,
+      "activity": "active"
+    },
+    {
+      "authorizationEvent": "rotate-issuer",
+      "authorized": false
+    },
+    {
+      "period": 4,
+      "periodEnd": "2026-12-01T00:00:00Z",
+      "cutoff": 5,
+      "activity": "active"
+    }
+  ],
+  "expected": {
+    "closes": [
+      {
+        "period": 1,
+        "version": 1,
+        "authorization": {
+          "verified": true,
+          "basis": "verified-onchain"
+        },
+        "trialBalance": {
+          "1000": {
+            "closing": "280.00"
+          }
+        }
+      },
+      {
+        "period": 2,
+        "version": 1,
+        "authorization": {
+          "verified": false,
+          "basis": "lapsed"
+        },
+        "trialBalance": {
+          "1000": {
+            "closing": "260.00"
+          }
+        }
+      },
+      {
+        "period": 3,
+        "version": 1,
+        "authorization": {
+          "verified": true,
+          "basis": "verified-onchain"
+        },
+        "trialBalance": {
+          "1000": {
+            "closing": "240.00"
+          }
+        }
+      },
+      {
+        "period": 4,
+        "version": 1,
+        "authorization": {
+          "verified": false,
+          "basis": "lapsed"
+        },
+        "trialBalance": {
+          "1000": {
+            "closing": "220.00"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -8,8 +8,8 @@
   "authorization": {
     "kind": "unit-definition-authority",
     "verified": false,
-    "document": "Unit Definition authorities: financial-reporting -> sponsor account",
-    "basis": "declared"
+    "basis": "declared",
+    "document": "Unit Definition authorities: financial-reporting -> sponsor account"
   },
   "unitOfAccount": "0xc4ae21aac0c6549d71dd96035b7e0bdb6c79ebdba8891b666115bc976d16a29e",
   "series": {
@@ -197,6 +197,7 @@
       "affected": false,
       "closedAt": null,
       "lotTableRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "authorizationVerified": false,
       "trialBalance": [
         {
           "account": "1050",
@@ -893,8 +894,8 @@
         "authorization": {
           "kind": "unit-definition-authority",
           "verified": false,
-          "document": "Unit Definition authorities: financial-reporting -> sponsor account",
-          "basis": "declared"
+          "basis": "declared",
+          "document": "Unit Definition authorities: financial-reporting -> sponsor account"
         }
       }
     }
