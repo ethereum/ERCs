@@ -25,7 +25,7 @@ contract AgentCoordination is IAgentCoordination {
     );
 
     /// @notice Domain name used in EIP-712 signatures
-    string public constant DOMAIN_NAME = "ERC-8001-Core";
+    string public constant DOMAIN_NAME = "ERC-8001";
 
     /// @notice Domain version
     string public constant DOMAIN_VERSION = "1";

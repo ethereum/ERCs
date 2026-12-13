@@ -351,4 +351,26 @@ contract AgentCoordinationCoreTest is Test {
         core.cancelCoordination(ih, "cleanup");
         assertEq(uint8(_status(ih)), uint8(Status.Cancelled));
     }
+
+    /// The domain comes from the specification text, not from the contract.
+    function testDomainMatchesSpecification() public {
+        bytes32 specDomain = keccak256(
+            abi.encode(
+                keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
+                keccak256("ERC-8001"),
+                keccak256("1"),
+                block.chainid,
+                address(core)
+            )
+        );
+        assertEq(core.getDomainSeparator(), specDomain);
+
+        bytes32 ctype = keccak256("TEST_V1");
+        IAgentCoordination.AgentIntent memory it = _intent(_participants(alice, bob), alice, ctype, 1);
+        IAgentCoordination.CoordinationPayload memory pl = _payload(ctype);
+        it.payloadHash = core.getPayloadHash(pl);
+        bytes32 digest = keccak256(abi.encodePacked(hex"1901", specDomain, core.getIntentHash(it)));
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(aliceKey, digest);
+        core.proposeCoordination(it, abi.encodePacked(r, s, v), pl);
+    }
 }
