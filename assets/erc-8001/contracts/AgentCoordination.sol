@@ -141,26 +141,18 @@ contract AgentCoordination is IAgentCoordination {
      * @notice Verify signature from EOA or ERC-1271 contract
      */
     function _isValidSig(address signer, bytes32 digest, bytes memory signature) internal view returns (bool) {
-        bool delegatedEoa = _isEip7702Delegated(signer);
-        if (signer.code.length == 0 || delegatedEoa) {
-            // EOA, including an EIP-7702 delegated EOA whose key still signs
+        if (signer.code.length == 0) {
+            // EOA verification
             (address recovered, ECDSA.RecoverError err) = digest.tryRecover(signature);
-            if (err == ECDSA.RecoverError.NoError && recovered == signer) return true;
-            if (!delegatedEoa) return false;
+            return err == ECDSA.RecoverError.NoError && recovered == signer;
+        } else {
+            // ERC-1271 smart contract wallet
+            try IERC1271(signer).isValidSignature(digest, signature) returns (bytes4 magic) {
+                return magic == IERC1271.isValidSignature.selector;
+            } catch {
+                return false;
+            }
         }
-        // ERC-1271: contract accounts, and EIP-7702 delegates that implement it
-        try IERC1271(signer).isValidSignature(digest, signature) returns (bytes4 magic) {
-            return magic == IERC1271.isValidSignature.selector;
-        } catch {
-            return false;
-        }
-    }
-
-    /// @dev EIP-7702 delegation indicator: code == 0xef0100 || address (23 bytes)
-    function _isEip7702Delegated(address a) internal view returns (bool) {
-        if (a.code.length != 23) return false;
-        bytes memory c = a.code;
-        return c[0] == 0xef && c[1] == 0x01 && c[2] == 0x00;
     }
 
     // ============ EIP-712 Introspection ============

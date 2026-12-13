@@ -342,12 +342,17 @@ contract AgentCoordinationCoreTest is Test {
         assertEq(uint8(_status(ih)), uint8(Status.Cancelled));
     }
 
-    /// An EIP-7702 delegated EOA still signs with its own key.
-    function testDelegatedEoaCanSign() public {
+    /// A signer with code, an EIP-7702 delegated EOA included, is validated by ERC-1271 only.
+    function testDelegatedEoaUsesErc1271Only() public {
         vm.signAndAttachDelegation(address(new NoopDelegate()), aliceKey);
         assertEq(alice.code.length, 23);
-        (bytes32 ih,) = _proposeSimple(uint64(block.timestamp + 3600));
-        assertEq(uint8(_status(ih)), uint8(Status.Proposed));
+        bytes32 ctype = keccak256("TEST_V1");
+        IAgentCoordination.AgentIntent memory it = _intent(_participants(alice, bob), alice, ctype, 1);
+        IAgentCoordination.CoordinationPayload memory pl = _payload(ctype);
+        it.payloadHash = core.getPayloadHash(pl);
+        (bytes memory sig,) = _signIntent(it, aliceKey);
+        vm.expectRevert(bytes("Bad intent signature"));
+        core.proposeCoordination(it, sig, pl);
     }
 
     /// Acceptances are authenticated by the participant's signature and may be relayed by anyone.
