@@ -304,10 +304,10 @@ contract TransferOracle is ITransferOracle, Ownable, ReentrancyGuard {
      *      Reverts on overflow.
      */
     function _milliUnitsToTokenAmount(uint256 milliUnits) private view returns (uint256 tokenAmount) {
-        tokenAmount = milliUnits * milliUnitScale;
-        if (milliUnits != 0 && tokenAmount / milliUnitScale != milliUnits) {
+        if (milliUnits > type(uint256).max / milliUnitScale) {
             revert TransferOracle__ScalingOverflow();
         }
+        tokenAmount = milliUnits * milliUnitScale;
     }
 
     // --- View Functions ---
