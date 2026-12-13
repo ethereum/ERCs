@@ -30,6 +30,7 @@ contract PermissionedERC20 is ERC20, Ownable {
 
     // --- Errors ---
     error PermissionedERC20__ZeroAddressOracle();
+    error PermissionedERC20__ZeroAmountTransfer();
 
     // --- Constructor ---
 
@@ -65,7 +66,10 @@ contract PermissionedERC20 is ERC20, Ownable {
      */
     function _update(address from, address to, uint256 amount) internal virtual override {
         if (from != address(0) && to != address(0)) {
-            // This is a standard transfer, check with the oracle.
+            if (amount == 0) {
+                revert PermissionedERC20__ZeroAmountTransfer();
+            }
+            // This is a standard positive transfer, check with the oracle.
             bytes32 proofId = transferOracle.canTransfer(address(this), from, to, amount);
             super._update(from, to, amount);
             emit TransferValidated(proofId);
