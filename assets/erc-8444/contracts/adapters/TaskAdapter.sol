@@ -9,13 +9,23 @@ import {ITaskBindingView} from "./interfaces/ITaskBindingView.sol";
 import {IERC721View} from "./interfaces/IERC721View.sol";
 
 /// @title  Task adapter — kind `task` (tender, demand side) over token-bound task tender tokens
-/// @notice Anchor = (token contract, token id). The target MUST declare the tender kernel interface
-///         through ERC-165. Controller = the current ERC-721 owner (the demander). Backed = the tender
-///         is live: not cancelled, escrow balance above zero, and `settleBy` (when set) not passed.
-///         anchorHint = the task hash, compared by resolvers with `value:provenance.packageDigest`.
+/// @notice Anchor = (token contract, token id). The target MUST declare one of the tender kernel
+///         interface ids through ERC-165. Controller = the current ERC-721 owner (the demander).
+///         Backed = the tender is live: not cancelled, escrow balance above zero, and `settleBy`
+///         (when set) not passed. anchorHint = the task hash, compared by resolvers with
+///         `value:provenance.packageDigest`.
+/// @dev    Two revisions of the tender kernel are recognised. The second added one view,
+///         `admissionAuthorityOf(uint256)` (the submission policy fixed at mint), so its ERC-165 id is
+///         the first id XOR that selector. Every view this adapter calls exists unchanged in both.
+///         Kind adapters are registered write-once, so an adapter that stopped at one revision would
+///         need a new registry instance to admit the next one.
 contract TaskAdapter is IARDKindAdapter {
     bytes32 public constant KIND = ARDKinds.TASK;
+    /// @notice Tender kernel interface id, first revision (0xc319d532).
     bytes4 public constant TENDER_INTERFACE_ID = type(ITaskTenderKernel).interfaceId;
+    /// @notice Tender kernel interface id, revision with a mint-time admission authority (0xeff5638b).
+    bytes4 public constant TENDER_INTERFACE_ID_ADMISSION =
+        TENDER_INTERFACE_ID ^ bytes4(keccak256("admissionAuthorityOf(uint256)"));
 
     function kind() external pure override returns (bytes32) {
         return KIND;
@@ -23,13 +33,17 @@ contract TaskAdapter is IARDKindAdapter {
 
     function exists(address target, uint256 id) public view override returns (bool) {
         if (target.code.length == 0) return false;
-        try IERC165(target).supportsInterface(TENDER_INTERFACE_ID) returns (bool ok) {
-            if (!ok) return false;
+        if (!_declares(target, TENDER_INTERFACE_ID) && !_declares(target, TENDER_INTERFACE_ID_ADMISSION)) return false;
+        try IERC721View(target).ownerOf(id) returns (address o) {
+            return o != address(0);
         } catch {
             return false;
         }
-        try IERC721View(target).ownerOf(id) returns (address o) {
-            return o != address(0);
+    }
+
+    function _declares(address target, bytes4 interfaceId) private view returns (bool) {
+        try IERC165(target).supportsInterface(interfaceId) returns (bool ok) {
+            return ok;
         } catch {
             return false;
         }

@@ -1,0 +1,85 @@
+{
+  "description": "Two discriminating probes for D5 evidence precedence (from d5_01 and d5_22)",
+  "cases": [
+    {
+      "case_id": "P1",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1600,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "unverifiable",
+        "normal_authority": "verified"
+      },
+      "recovery": null,
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "unverifiable",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": [
+        "rotation_valid_continuity"
+      ]
+    },
+    {
+      "case_id": "P2",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [
+          {
+            "kind": "terminal_incident",
+            "anchor": 1800
+          }
+        ],
+        "history": "verified",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1900,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "verified",
+        "normal_authority": "verified"
+      },
+      "recovery": {
+        "scope": "fleet",
+        "epoch": 1,
+        "anchor": 1800,
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "authority": "verified",
+        "commitment": "verified",
+        "anchor_proof": "unverifiable"
+      },
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "unverifiable",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    }
+  ]
+}
