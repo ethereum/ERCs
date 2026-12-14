@@ -40,6 +40,8 @@ interface IATBRegistry {
     function setIssuer(uint256 streamId, address newIssuer) external;
 
     /// @notice Grants or withdraws a reporting authorization for `account`. Only the Unit's Definition Controller.
+    ///         The grant is recorded under the controller that makes it and counts only while that account controls
+    ///         the Unit.
     function grantReporting(address unitRegistry, uint256 unitId, address account, bool allowed) external;
 
     /// @notice Publishes a close of a period, or a revision of an earlier close of the same period.
@@ -50,6 +52,7 @@ interface IATBRegistry {
 
     function streamCount() external view returns (uint256);
     function streamOf(uint256 streamId) external view returns (Stream memory);
+    /// @notice True when the Unit's current Definition Controller has granted `account` a reporting authorization.
     function isReportingDelegate(address unitRegistry, uint256 unitId, address account) external view returns (bool);
     function closeOf(bytes32 closeHash) external view returns (Close memory);
     /// @notice Close hash of the latest version of a period; zero when the period has no close.

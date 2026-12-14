@@ -27,8 +27,8 @@ import "../ATBErrors.sol";
 struct RegistryState {
     uint256 streamCount;
     mapping(uint256 => Stream) streams;
-    // unitRegistry => unitId => account => reporting grant
-    mapping(address => mapping(uint256 => mapping(address => bool))) reportingDelegate;
+    // unitRegistry => unitId => controller that made the grant => account => reporting grant (Section 4.2)
+    mapping(address => mapping(uint256 => mapping(address => mapping(address => bool)))) reportingDelegate;
     mapping(bytes32 => Close) closes;
     // streamId => periodIndex => version => closeHash (versions are 1-based)
     mapping(uint256 => mapping(uint32 => mapping(uint32 => bytes32))) closeAt;
@@ -101,7 +101,7 @@ library ATBRegistryLogic {
                 if (controller == address(0) || controller != msg.sender) revert NotDefinitionController(msg.sender);
                 verified = true;
             } else if (input.authorizationKind == uint8(AuthorizationKind.DelegatedByController)) {
-                if (!s.reportingDelegate[input.unit.unitRegistry][input.unit.unitId][msg.sender]) {
+                if (!isDelegateOfController(s, input.unit.unitRegistry, input.unit.unitId, msg.sender)) {
                     revert NotReportingDelegate(msg.sender);
                 }
                 verified = true;
@@ -232,7 +232,7 @@ library ATBRegistryLogic {
     function _authorizedAtClose(RegistryState storage s, Stream storage st) private view returns (bool) {
         uint8 kind = st.authorizationKind;
         if (kind == uint8(AuthorizationKind.DelegatedByController)) {
-            return s.reportingDelegate[st.unit.unitRegistry][st.unit.unitId][msg.sender];
+            return isDelegateOfController(s, st.unit.unitRegistry, st.unit.unitId, msg.sender);
         }
         if (kind != uint8(AuthorizationKind.DefinitionController)) return false;
         try IAUFUnitRegistry(st.unit.unitRegistry).controllerOf(st.unit.unitId) returns (address controller) {
@@ -331,6 +331,20 @@ library ATBRegistryLogic {
     // ---------------------------------------------------------------------------------------------
     // Shared
     // ---------------------------------------------------------------------------------------------
+
+    /// @dev Section 4.2: a reporting grant is recorded under the controller that made it and counts only while that
+    ///      account is the Unit's Definition Controller. A grant made by an earlier controller does not verify.
+    function isDelegateOfController(RegistryState storage s, address unitRegistry, uint256 unitId, address account)
+        internal
+        view
+        returns (bool)
+    {
+        try IAUFUnitRegistry(unitRegistry).controllerOf(unitId) returns (address controller) {
+            return controller != address(0) && s.reportingDelegate[unitRegistry][unitId][controller][account];
+        } catch {
+            return false;
+        }
+    }
 
     function latest(RegistryState storage s, uint256 streamId, uint32 periodIndex) internal view returns (bytes32) {
         uint32 v = s.versionCount[streamId][periodIndex];

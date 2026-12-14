@@ -30,7 +30,7 @@ enum Measurement {
 enum AuthorizationKind {
     None, // 0, Observer streams only
     DefinitionController, // 1 issuer is the Unit's Definition Controller at opening (verified on chain)
-    DelegatedByController, // 2 issuer holds a reporting grant from the Definition Controller (verified on chain)
+    DelegatedByController, // 2 issuer holds a reporting grant from the current Definition Controller (verified on chain)
     UnitDefinitionAuthority, // 3 issuer is named as reporting authority in the pinned Unit Definition (verified off chain)
     ExternalDocument // 4 authorization document referenced by hash and URI (verified off chain)
 }

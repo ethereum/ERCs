@@ -39,7 +39,7 @@ contract ATBRegistry is IATBRegistry, IERC165 {
     function grantReporting(address unitRegistry, uint256 unitId, address account, bool allowed) external override {
         address controller = IAUFUnitRegistry(unitRegistry).controllerOf(unitId);
         if (controller == address(0) || controller != msg.sender) revert NotDefinitionController(msg.sender);
-        _s.reportingDelegate[unitRegistry][unitId][account] = allowed;
+        _s.reportingDelegate[unitRegistry][unitId][controller][account] = allowed;
         emit ReportingGranted(unitRegistry, unitId, account, allowed);
     }
 
@@ -74,7 +74,7 @@ contract ATBRegistry is IATBRegistry, IERC165 {
         override
         returns (bool)
     {
-        return _s.reportingDelegate[unitRegistry][unitId][account];
+        return ATBRegistryLogic.isDelegateOfController(_s, unitRegistry, unitId, account);
     }
 
     function closeOf(bytes32 closeHash) external view override returns (Close memory) {
