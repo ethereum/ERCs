@@ -27,16 +27,17 @@ All write functions in `FundMetadataExample.sol` are **non-normative**. This inc
   - `navAsOf(t)` returns the latest NAV effective at or before `t`, found by binary search. It reverts if no such NAV exists.
   - `navStale()` returns `true` before the first NAV, and afterwards only when the NAV's age is strictly greater than `navStalenessThreshold()`.
   - A stale NAV is still returned by `navPerShare()`.
-  - Re-publishing an identical NAV emits nothing.
+  - Re-publishing an identical NAV emits nothing. `NavUpdated` carries the previous NAV with its own decimals; both are `0` on the first publication.
   - Before the first NAV, `navPerShare()` returns `(0, 0)` and `navUpdatedAt()` returns `0`. This distinguishes "unset" from a published NAV of zero.
 - **Lifecycle:**
-  - Illegal and no-op transitions revert.
+  - Transitions follow the table in the specification (including `Pending` → `Closed`). Illegal and no-op transitions revert.
   - `Closed` is terminal.
   - `Paused` records the prior state and exits only to that state or to a legal successor of it.
 - **Distributions:**
   - IDs start at 1, and `distributionById` reverts for unknown IDs.
   - A `Declared` distribution is reported with status `ExDate` once its ex-date has passed.
   - Cancellation and payment remove the ID from `pendingDistributionIds()`. Payment also updates `lastDistributionId()`.
+- **Fees:** each fee is a rate in basis points from `0` to `10000`, or `65535` (`FEE_NOT_FIXED`) for a fee that exists but is not a fixed rate.
 - **Payment confirmation:** `markDistributionPaid` does not move funds. It records that settlement has occurred and emits `DistributionPaid`. The caller, holding `DISTRIBUTION_AGENT_ROLE`, is trusted to call it only after settlement has actually taken place. A production implementation should bind this to verified settlement.
 
 ## Build and test

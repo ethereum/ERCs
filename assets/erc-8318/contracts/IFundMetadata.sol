@@ -85,16 +85,18 @@ interface IFundMetadata is IERC165 {
     /// @return nav NAV per share, scaled by `navDecimals`.
     /// @return navDecimals Decimal precision of `nav`.
     /// @dev MUST NOT revert. MUST return the last known value even when stale.
+    /// MUST return (0, 0) if no NAV has been published.
     function navPerShare() external view returns (uint256 nav, uint8 navDecimals);
 
     /// @notice NAV per share at or immediately before `timestamp`, default class.
     /// @dev MAY revert with a clear reason if historical NAV is not stored.
     function navAsOf(uint256 timestamp) external view returns (uint256 nav, uint8 navDecimals);
 
-    /// @notice Unix timestamp at which the current NAV was last set.
+    /// @notice Effective (valuation) timestamp of the current NAV, or 0 if none has been published.
     function navUpdatedAt() external view returns (uint256 timestamp);
 
-    /// @notice True if the current NAV is older than `navStalenessThreshold()`.
+    /// @notice True if no NAV has been published, or if
+    /// `block.timestamp - navUpdatedAt() > navStalenessThreshold()`.
     function navStale() external view returns (bool);
 
     /// @notice Maximum age in seconds before NAV is considered stale.
@@ -111,20 +113,20 @@ interface IFundMetadata is IERC165 {
     /* --------------------- Corporate actions / distributions ------------- */
 
     /// @notice Total number of distributions known to the implementation.
-    /// @dev Distribution IDs SHOULD start at 1. ID 0 SHOULD indicate "none".
+    /// @dev IDs MUST be assigned sequentially starting at 1, so the highest ID equals this count.
     function distributionCount() external view returns (uint256);
 
     /// @notice Distribution details by ID.
     /// @dev MAY revert if `id` is unknown.
     function distributionById(uint256 id) external view returns (DistributionInfo memory);
 
-    /// @notice Pending distribution IDs. SHOULD be bounded to currently pending items.
+    /// @notice IDs of all distributions whose status is `Declared` or `ExDate`, in no particular order.
     function pendingDistributionIds() external view returns (uint256[] memory);
 
     /// @notice Most recent paid distribution ID, or 0 if none has been paid.
     function lastDistributionId() external view returns (uint256);
 
-    /// @notice Next scheduled distribution date, or 0 if not known or not applicable.
+    /// @notice Earliest `paymentDate` among pending distributions, or 0 if none is pending.
     function nextDistributionDate() external view returns (uint256);
 
     /* ---------------------------- Fund params ---------------------------- */
@@ -140,7 +142,9 @@ interface IFundMetadata is IERC165 {
 
     /* --------------------------- Required events -------------------------- */
 
-    event NavUpdated(uint256 previousNav, uint256 newNav, uint8 navDecimals, uint256 effectiveAt);
+    event NavUpdated(
+        uint256 previousNav, uint8 previousNavDecimals, uint256 newNav, uint8 navDecimals, uint256 effectiveAt
+    );
 
     event LifecycleStateChanged(
         LifecycleState indexed previousState, LifecycleState indexed newState, uint256 timestamp
@@ -212,7 +216,12 @@ interface IFundMetadataMultiClass is IFundMetadata {
     event ShareClassAdded(bytes32 indexed id, string name, string symbol);
 
     event ClassNavUpdated(
-        bytes32 indexed shareClassId, uint256 previousNav, uint256 newNav, uint8 navDecimals, uint256 effectiveAt
+        bytes32 indexed shareClassId,
+        uint256 previousNav,
+        uint8 previousNavDecimals,
+        uint256 newNav,
+        uint8 navDecimals,
+        uint256 effectiveAt
     );
 
     event ClassLifecycleStateChanged(

@@ -30,7 +30,9 @@ contract FundMetadataExampleTest is Test {
     address stranger = address(0xBEEF);
     bytes3 constant USD = 0x555344;
 
-    event NavUpdated(uint256 previousNav, uint256 newNav, uint8 navDecimals, uint256 effectiveAt);
+    event NavUpdated(
+        uint256 previousNav, uint8 previousNavDecimals, uint256 newNav, uint8 navDecimals, uint256 effectiveAt
+    );
     event LifecycleStateChanged(
         LifecycleState indexed previousState, LifecycleState indexed newState, uint256 timestamp
     );
@@ -130,7 +132,7 @@ contract FundMetadataExampleTest is Test {
         assertEq(logs.length, 3);
 
         assertEq(logs[0].topics.length, 1);
-        assertEq(logs[0].topics[0], keccak256("NavUpdated(uint256,uint256,uint8,uint256)"));
+        assertEq(logs[0].topics[0], keccak256("NavUpdated(uint256,uint8,uint256,uint8,uint256)"));
 
         assertEq(logs[1].topics.length, 3);
         assertEq(logs[1].topics[0], keccak256("LifecycleStateChanged(uint8,uint8,uint256)"));
@@ -176,7 +178,7 @@ contract FundMetadataExampleTest is Test {
 
     function testSetNavEmitsAndUpdates() public {
         vm.expectEmit(false, false, false, true, address(fund));
-        emit NavUpdated(0, 1e18, 18, block.timestamp);
+        emit NavUpdated(0, 0, 1e18, 18, block.timestamp);
         _setNav(1e18, block.timestamp);
 
         (uint256 nav, uint8 dec) = fund.navPerShare();
@@ -196,7 +198,7 @@ contract FundMetadataExampleTest is Test {
     function testNavCorrectionAtSameTimestampEmits() public {
         _setNav(1e18, block.timestamp);
         vm.expectEmit(false, false, false, true, address(fund));
-        emit NavUpdated(1e18, 1.01e18, 18, block.timestamp);
+        emit NavUpdated(1e18, 18, 1.01e18, 18, block.timestamp);
         _setNav(1.01e18, block.timestamp);
         (uint256 nav,) = fund.navAsOf(block.timestamp);
         assertEq(nav, 1.01e18);
@@ -306,10 +308,40 @@ contract FundMetadataExampleTest is Test {
         vm.prank(admin);
         vm.expectRevert(
             abi.encodeWithSelector(
-                FundMetadataExample.IllegalTransition.selector, LifecycleState.Pending, LifecycleState.Closed
+                FundMetadataExample.IllegalTransition.selector, LifecycleState.Pending, LifecycleState.Operating
             )
         );
-        fund.setLifecycleState(LifecycleState.Closed);
+        fund.setLifecycleState(LifecycleState.Operating);
+    }
+
+    function testPendingCanCloseDirectly() public {
+        _go(LifecycleState.Closed);
+        assertEq(uint8(fund.lifecycleState()), uint8(LifecycleState.Closed));
+    }
+
+    function testNavUpdatedCarriesPreviousDecimals() public {
+        uint256 t = block.timestamp;
+        vm.prank(admin);
+        fund.setNav(1e6, 6, t);
+        vm.warp(t + 1);
+        vm.expectEmit(false, false, false, true, address(fund));
+        emit NavUpdated(1e6, 6, 1e18, 18, t + 1);
+        vm.prank(admin);
+        fund.setNav(1e18, 18, t + 1);
+    }
+
+    function testFeeSentinel() public {
+        uint16 notFixed = fund.FEE_NOT_FIXED();
+        assertEq(notFixed, type(uint16).max);
+        vm.prank(admin);
+        fund.setFees(100, notFixed, 0, 0);
+        assertEq(fund.performanceFeeBps(), notFixed);
+        vm.prank(admin);
+        vm.expectRevert(FundMetadataExample.FeeTooHigh.selector);
+        fund.setFees(10_001, 0, 0, 0);
+        vm.prank(admin);
+        vm.expectRevert(FundMetadataExample.FeeTooHigh.selector);
+        fund.setFees(65_534, 0, 0, 0);
     }
 
     function testNoOpTransitionReverts() public {

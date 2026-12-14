@@ -45,6 +45,8 @@ contract FundMetadataExample is IFundMetadata, AccessControl {
     }
 
     uint16 internal constant MAX_BPS = 10_000;
+    /// @dev ERC-8318 sentinel: the fee exists but is not a fixed basis-point rate.
+    uint16 public constant FEE_NOT_FIXED = type(uint16).max;
 
     IERC20 public immutable shareToken;
 
@@ -249,20 +251,22 @@ contract FundMetadataExample is IFundMetadata, AccessControl {
 
         uint256 n = _navHistory.length;
         uint256 previousNav;
+        uint8 previousDecimals;
         if (n != 0) {
             NavPoint storage last = _navHistory[n - 1];
             if (last.nav == nav_ && last.decimals == decimals_ && last.effectiveAt == effectiveAt) return;
             if (effectiveAt < last.effectiveAt) revert NavOutOfOrder();
             previousNav = last.nav;
+            previousDecimals = last.decimals;
             if (effectiveAt == last.effectiveAt) {
                 last.nav = nav_;
                 last.decimals = decimals_;
-                emit NavUpdated(previousNav, nav_, decimals_, effectiveAt);
+                emit NavUpdated(previousNav, previousDecimals, nav_, decimals_, effectiveAt);
                 return;
             }
         }
         _navHistory.push(NavPoint({nav: nav_, decimals: decimals_, effectiveAt: effectiveAt}));
-        emit NavUpdated(previousNav, nav_, decimals_, effectiveAt);
+        emit NavUpdated(previousNav, previousDecimals, nav_, decimals_, effectiveAt);
     }
 
     function setLifecycleState(LifecycleState newState) external onlyRole(FUND_ADMIN_ROLE) {
@@ -335,8 +339,9 @@ contract FundMetadataExample is IFundMetadata, AccessControl {
         emit DistributionCancelled(id, reason);
     }
 
+    /// @dev Each fee is a rate in basis points (0..10000), or FEE_NOT_FIXED.
     function setFees(uint16 mgmt, uint16 perf, uint16 sub, uint16 red) external onlyRole(FUND_ADMIN_ROLE) {
-        if (mgmt > MAX_BPS || perf > MAX_BPS || sub > MAX_BPS || red > MAX_BPS) revert FeeTooHigh();
+        if (!_validFee(mgmt) || !_validFee(perf) || !_validFee(sub) || !_validFee(red)) revert FeeTooHigh();
         (_mgmtFeeBps, _perfFeeBps, _subFeeBps, _redFeeBps) = (mgmt, perf, sub, red);
     }
 
@@ -366,6 +371,10 @@ contract FundMetadataExample is IFundMetadata, AccessControl {
                                INTERNALS
     //////////////////////////////////////////////////////////////*/
 
+    function _validFee(uint16 fee) private pure returns (bool) {
+        return fee <= MAX_BPS || fee == FEE_NOT_FIXED;
+    }
+
     function _pendingDistribution(uint256 id) private view returns (DistributionInfo storage d) {
         if (id == 0 || id > _distributionCount) revert UnknownDistribution(id);
         d = _distributions[id];
@@ -394,7 +403,7 @@ contract FundMetadataExample is IFundMetadata, AccessControl {
     }
 
     function _isLegalSuccessor(LifecycleState f, LifecycleState t) internal pure returns (bool) {
-        if (f == LifecycleState.Pending) return t == LifecycleState.SubscriptionOpen;
+        if (f == LifecycleState.Pending) return t == LifecycleState.SubscriptionOpen || t == LifecycleState.Closed;
         if (f == LifecycleState.SubscriptionOpen) {
             return t == LifecycleState.SubscriptionClosed || t == LifecycleState.Operating;
         }
