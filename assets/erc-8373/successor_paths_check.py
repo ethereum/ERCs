@@ -91,13 +91,16 @@ def admit(c, **m):
     # re-evaluated, never held by itself (CryptoGeekPT A6 at faf01463: the state did not carry the hold).
     held = sorted((h for h in c.get("held_rotations", [])
                    if (m.get("hold_blocks_self") or h["id"] != b["id"])
-                   and (m.get("hold_after_counts") or (key(h["pos"]) <= key(b["pos"]) if m.get("anchor_times_by_position") else h["anchor_time"] <= b["anchor_time"]))),
+                   and (m.get("hold_after_counts") or (key(h["pos"]) <= key(b["pos"]) if m.get("anchor_times_by_position")
+                        else h["pos"]["blockNumber"] <= b["pos"]["blockNumber"] if m.get("hold_time_by_height")
+                        else h["anchor_time"] <= b["anchor_time"]))),
                   key=lambda h: key(h["pos"]))
     if held and not m.get("hold_admission_ignored"):
         return ("refuse", "unverifiable", "rotation_ownership_unverifiable" if m.get("hold_reason_collapsed") else held[0]["reason"])
     # step 3 compares ANCHOR TIMES (the anchoring blocks' timestamps): strictly later, so never the tip's own block. Positions
     # order only transfers against anchors (pipavlo82, replay of 5a11271c: a position order admitted a same-block successor).
-    T = (lambda o: key(o["pos"])) if m.get("anchor_times_by_position") else (lambda o: o["anchor_time"])
+    T = (lambda o: key(o["pos"])) if m.get("anchor_times_by_position") else \
+        (lambda o: o["pos"]["blockNumber"]) if m.get("successor_time_by_height") else (lambda o: o["anchor_time"])
     if not m.get("standalone_genesis") or b["predecessor"] is not None:
         if b["predecessor"] != tip["id"] or not T(b) > T(tip):
             return ("refuse", "refuted")
@@ -252,6 +255,8 @@ MUTANTS = (
     ("a held rotation blocks its own re-evaluation", {"hold_blocks_self": True}),
     ("a held rotation also holds successors anchored before it", {"hold_after_counts": True}),
     ("steps (2)(c) and (3) order by position instead of anchor time (same-block hold missed, same-block successor admitted)", {"anchor_times_by_position": True}),
+    ("step (2)(c) compares block numbers instead of anchor times (a hold in a later block with the same timestamp is missed)", {"hold_time_by_height": True}),
+    ("step (3) compares block numbers instead of anchor times (a successor in a later block with the same timestamp is admitted)", {"successor_time_by_height": True}),
 )
 
 if __name__ == "__main__":
