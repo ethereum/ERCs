@@ -95,9 +95,9 @@
   <text class="small" x="630" y="538">account, label</text>
 
   <!-- key pairs -->
-  <path class="line" d="M 130 554 V 581" marker-end="url(#arrow)"/>
+  <path class="line optional" d="M 130 554 V 581" marker-end="url(#arrow)"/>
   <text class="small left" x="140" y="572">key generation</text>
-  <rect class="value" x="70" y="582" width="120" height="30" rx="5"/>
+  <rect class="value optional" x="70" y="582" width="120" height="30" rx="5"/>
   <text x="130" y="602">key pair</text>
 
   <path class="line optional" d="M 380 554 V 581" marker-end="url(#arrow)"/>
