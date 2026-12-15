@@ -91,12 +91,15 @@ def admit(c, **m):
     # re-evaluated, never held by itself (CryptoGeekPT A6 at faf01463: the state did not carry the hold).
     held = sorted((h for h in c.get("held_rotations", [])
                    if (m.get("hold_blocks_self") or h["id"] != b["id"])
-                   and (m.get("hold_after_counts") or key(h["pos"]) <= key(b["pos"]))), key=lambda h: key(h["pos"]))
+                   and (m.get("hold_after_counts") or (key(h["pos"]) <= key(b["pos"]) if m.get("anchor_times_by_position") else h["anchor_time"] <= b["anchor_time"]))),
+                  key=lambda h: key(h["pos"]))
     if held and not m.get("hold_admission_ignored"):
         return ("refuse", "unverifiable", "rotation_ownership_unverifiable" if m.get("hold_reason_collapsed") else held[0]["reason"])
-    # step 3 orders anchor times (the anchors' own timestamps), modelled here by the position's block, index and log.
+    # step 3 compares ANCHOR TIMES (the anchoring blocks' timestamps): strictly later, so never the tip's own block. Positions
+    # order only transfers against anchors (pipavlo82, replay of 5a11271c: a position order admitted a same-block successor).
+    T = (lambda o: key(o["pos"])) if m.get("anchor_times_by_position") else (lambda o: o["anchor_time"])
     if not m.get("standalone_genesis") or b["predecessor"] is not None:
-        if b["predecessor"] != tip["id"] or not key(b["pos"]) > key(tip["pos"]):
+        if b["predecessor"] != tip["id"] or not T(b) > T(tip):
             return ("refuse", "refuted")
     if unfinal:
         return ("refuse", "unverifiable", "anchor_not_final")
@@ -186,6 +189,12 @@ def run(path, quiet=False, **m):
     rot_m = {k: m[k] for k in ("ownership_ignored", "unestablished_ignored", "nonowner_holds") if k in m}
     adm_m = {k: v for k, v in m.items() if k not in fin_m and k != "seller_key_carries"}
     fails = n = 0
+    # every section of cases must be one this runner checks: an unknown one fails the run instead of being skipped silently
+    # (pipavlo82, replay of 5a11271c: the runner at faf01463 skipped held_rotation_admission_cases and still reported 51/51)
+    KNOWN = {"succession_cases", "recovery_distinct_key_cases", "held_rotation_admission_cases", "anchor_finality_cases", "rotation_resolution_cases"}
+    unknown = [k for k, v in fx.items() if isinstance(v, list) and k not in KNOWN]
+    if unknown:
+        print("BAD unknown case sections (not checked):", ", ".join(unknown)); fails += 1; n += 1
     for sec in ("succession_cases", "recovery_distinct_key_cases", "held_rotation_admission_cases"):
         for c in fx.get(sec, []):
             got = admit(c, **adm_m)
@@ -242,6 +251,7 @@ MUTANTS = (
     ("a held rotation's reason is collapsed (position_not_final lost)", {"hold_reason_collapsed": True}),
     ("a held rotation blocks its own re-evaluation", {"hold_blocks_self": True}),
     ("a held rotation also holds successors anchored before it", {"hold_after_counts": True}),
+    ("steps (2)(c) and (3) order by position instead of anchor time (same-block hold missed, same-block successor admitted)", {"anchor_times_by_position": True}),
 )
 
 if __name__ == "__main__":

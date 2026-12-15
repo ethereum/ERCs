@@ -1,5 +1,5 @@
 {
- "description": "Successor paths: succession (a) for a new owner's binding, F5 (a fleet recovery commits to a PQ key different from the incident binding's) and finality of decision-bearing anchors. Succession: a binding statement with `succession_transfer` is admitted on the succession path, judged only against it: it names the current tip, the verified, final registry transfer at `succession_transfer` makes its classical key the owner after the tip's anchor and at or before its own position, no later transfer away precedes it, its PQ possession verifies, and terminal steps (6) and (7) still apply; nothing is required from the predecessor's PQ key. Rotation after a transfer (8)(c): a rotation counts only if its classical key owns the identity at its position; an established non-owner's rotation is refuted and leaves the tip unchanged; unestablished ownership is unverifiable and holds the identity (rotation_resolution_cases). Positions are the Member-formats position object {chainId, blockNumber, transactionIndex, logIndex}; the registry's chain is chainId 1, and positions on different chains are incomparable. A binding's anchor is final unless a case sets anchor_final false (step 1: anchor_not_final); times mirror ethereum/ERCs#2338 custody cases 8 and 11. successor_paths_check.py reproduces every section; standard library only. Held rotations (A6, CryptoGeekPT at faf01463): a rotation refused at (8)(c) because its ownership is not established is kept in the identity state's held rotations with its position and reason; admission step (2)(c) refuses every successor anchored at or after it, other than the held rotation itself, as unverifiable with that reason (held_rotation_admission_cases).",
+ "description": "Successor paths: succession (a) for a new owner's binding, F5 (a fleet recovery commits to a PQ key different from the incident binding's) and finality of decision-bearing anchors. Succession: a binding statement with `succession_transfer` is admitted on the succession path, judged only against it: it names the current tip, the verified, final registry transfer at `succession_transfer` makes its classical key the owner after the tip's anchor and at or before its own position, no later transfer away precedes it, its PQ possession verifies, and terminal steps (6) and (7) still apply; nothing is required from the predecessor's PQ key. Rotation after a transfer (8)(c): a rotation counts only if its classical key owns the identity at its position; an established non-owner's rotation is refuted and leaves the tip unchanged; unestablished ownership is unverifiable and holds the identity (rotation_resolution_cases). Positions are the Member-formats position object {chainId, blockNumber, transactionIndex, logIndex}; the registry's chain is chainId 1, and positions on different chains are incomparable. A binding's anchor is final unless a case sets anchor_final false (step 1: anchor_not_final); times mirror ethereum/ERCs#2338 custody cases 8 and 11. successor_paths_check.py reproduces every section; standard library only. Held rotations (A6, CryptoGeekPT at faf01463): a rotation refused at (8)(c) because its ownership is not established is kept in the identity state's held rotations with its position and reason; admission step (2)(c) refuses every successor anchored at or after it, other than the held rotation itself, as unverifiable with that reason (held_rotation_admission_cases). Anchor times (pipavlo82, replay of 5a11271c): every tip, binding and held rotation carries anchor_time, its anchoring block's timestamp (written here equal to the block number, so two positions in one block share one anchor time). Steps (2)(c) and (3) compare anchor times; positions order only transfers against anchors (succession (iii), (iv) and ownership).",
  "succession_cases": [
   {
    "name": "#2338 case 8 under (a): buyer succession in the sale's block, buyer-key companion after",
@@ -12,7 +12,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -56,7 +57,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -90,7 +92,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -134,7 +137,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -168,7 +172,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -212,7 +217,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -238,7 +244,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -282,7 +289,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -308,7 +316,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -352,7 +361,8 @@
      "blockNumber": 2000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -378,7 +388,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -422,7 +433,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 2999
    },
    "terminal": {
     "terminal_owner": false,
@@ -448,7 +460,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -503,7 +516,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -529,7 +543,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -573,7 +588,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -599,7 +615,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -643,7 +660,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -669,7 +687,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -724,7 +743,8 @@
      "blockNumber": 900,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -750,7 +770,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -794,7 +815,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -820,7 +842,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -864,7 +887,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": true,
@@ -890,7 +914,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -934,7 +959,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -960,7 +986,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -1004,7 +1031,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -1033,7 +1061,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -1077,7 +1106,8 @@
      "blockNumber": 2000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -1106,7 +1136,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -1150,7 +1181,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -1179,7 +1211,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -1223,7 +1256,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -1249,7 +1283,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -1293,7 +1328,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -1322,7 +1358,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -1366,7 +1403,8 @@
      "blockNumber": 2000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -1392,7 +1430,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -1431,7 +1470,8 @@
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": 3000
+    "succession_transfer": 3000,
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -1457,7 +1497,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -1496,7 +1537,8 @@
     "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
     "possession": "verified",
     "continuity_signature": "predecessor_pq",
-    "succession_transfer": null
+    "succession_transfer": null,
+    "anchor_time": 2500
    },
    "terminal": {
     "terminal_owner": false,
@@ -1522,7 +1564,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -1561,7 +1604,8 @@
     "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
     "possession": "verified",
     "continuity_signature": "predecessor_pq",
-    "succession_transfer": null
+    "succession_transfer": null,
+    "anchor_time": 1500
    },
    "terminal": {
     "terminal_owner": false,
@@ -1587,7 +1631,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -1626,7 +1671,8 @@
     "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
     "possession": "verified",
     "continuity_signature": "predecessor_pq",
-    "succession_transfer": null
+    "succession_transfer": null,
+    "anchor_time": 2500
    },
    "terminal": {
     "terminal_owner": false,
@@ -1652,7 +1698,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -1691,7 +1738,8 @@
     "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
     "possession": "verified",
     "continuity_signature": "predecessor_pq",
-    "succession_transfer": null
+    "succession_transfer": null,
+    "anchor_time": 2500
    },
    "terminal": {
     "terminal_owner": false,
@@ -1717,7 +1765,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -1756,7 +1805,8 @@
     "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": null
+    "succession_transfer": null,
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -1782,7 +1832,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -1826,7 +1877,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -1852,7 +1904,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -1896,7 +1949,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -1922,7 +1976,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -1965,7 +2020,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -1991,7 +2047,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -2036,7 +2093,8 @@
      "transactionIndex": 0,
      "logIndex": 0
     },
-    "anchor_final": false
+    "anchor_final": false,
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -2063,7 +2121,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -2108,7 +2167,8 @@
      "transactionIndex": 0,
      "logIndex": 0
     },
-    "anchor_final": false
+    "anchor_final": false,
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -2135,7 +2195,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -2180,7 +2241,8 @@
      "transactionIndex": 0,
      "logIndex": 0
     },
-    "anchor_final": true
+    "anchor_final": true,
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -2206,7 +2268,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -2251,7 +2314,8 @@
      "transactionIndex": 0,
      "logIndex": 0
     },
-    "anchor_final": false
+    "anchor_final": false,
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -2283,7 +2347,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -2322,7 +2387,8 @@
     "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": null
+    "succession_transfer": null,
+    "anchor_time": 1500
    },
    "terminal": {
     "terminal_owner": false,
@@ -2351,7 +2417,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -2390,7 +2457,8 @@
     "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": null
+    "succession_transfer": null,
+    "anchor_time": 1500
    },
    "terminal": {
     "terminal_owner": false,
@@ -2419,7 +2487,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -2463,7 +2532,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -2492,7 +2562,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -2531,7 +2602,8 @@
     "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": null
+    "succession_transfer": null,
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -2560,7 +2632,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -2599,7 +2672,8 @@
     "pq_pubkey": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
     "possession": "verified",
     "continuity_signature": null,
-    "succession_transfer": null
+    "succession_transfer": null,
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -2906,7 +2980,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [],
    "binding": {
@@ -2922,7 +2997,8 @@
     "pq_pubkey": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
     "possession": "verified",
     "continuity_signature": "predecessor_pq",
-    "succession_transfer": null
+    "succession_transfer": null,
+    "anchor_time": 1800
    },
    "terminal": {
     "terminal_owner": false,
@@ -2946,7 +3022,8 @@
       "transactionIndex": 0,
       "logIndex": 0
      },
-     "reason": "rotation_ownership_unverifiable"
+     "reason": "rotation_ownership_unverifiable",
+     "anchor_time": 1500
     }
    ]
   },
@@ -2961,7 +3038,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [],
    "binding": {
@@ -2977,7 +3055,8 @@
     "pq_pubkey": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
     "possession": "verified",
     "continuity_signature": "predecessor_pq",
-    "succession_transfer": null
+    "succession_transfer": null,
+    "anchor_time": 1800
    },
    "terminal": {
     "terminal_owner": false,
@@ -3001,7 +3080,8 @@
       "transactionIndex": 0,
       "logIndex": 0
      },
-     "reason": "position_not_final"
+     "reason": "position_not_final",
+     "anchor_time": 1500
     }
    ]
   },
@@ -3016,7 +3096,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [
     {
@@ -3060,7 +3141,8 @@
      "blockNumber": 3000,
      "transactionIndex": 0,
      "logIndex": 0
-    }
+    },
+    "anchor_time": 3000
    },
    "terminal": {
     "terminal_owner": false,
@@ -3084,7 +3166,8 @@
       "transactionIndex": 0,
       "logIndex": 0
      },
-     "reason": "rotation_ownership_unverifiable"
+     "reason": "rotation_ownership_unverifiable",
+     "anchor_time": 2500
     }
    ]
   },
@@ -3099,7 +3182,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [],
    "binding": {
@@ -3115,7 +3199,8 @@
     "pq_pubkey": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
     "possession": "verified",
     "continuity_signature": "predecessor_pq",
-    "succession_transfer": null
+    "succession_transfer": null,
+    "anchor_time": 1500
    },
    "terminal": {
     "terminal_owner": false,
@@ -3138,7 +3223,8 @@
       "transactionIndex": 0,
       "logIndex": 0
      },
-     "reason": "rotation_ownership_unverifiable"
+     "reason": "rotation_ownership_unverifiable",
+     "anchor_time": 1500
     }
    ]
   },
@@ -3153,7 +3239,8 @@
      "logIndex": 0
     },
     "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
-    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
    },
    "transfers": [],
    "binding": {
@@ -3169,7 +3256,8 @@
     "pq_pubkey": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
     "possession": "verified",
     "continuity_signature": "predecessor_pq",
-    "succession_transfer": null
+    "succession_transfer": null,
+    "anchor_time": 1200
    },
    "terminal": {
     "terminal_owner": false,
@@ -3192,9 +3280,216 @@
       "transactionIndex": 0,
       "logIndex": 0
      },
+     "reason": "rotation_ownership_unverifiable",
+     "anchor_time": 1500
+    }
+   ]
+  },
+  {
+   "name": "a hold in the successor's own block, later transaction (same anchor time)",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
+   },
+   "transfers": [],
+   "binding": {
+    "id": "owner-rotation-2",
+    "predecessor": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1800,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+    "possession": "verified",
+    "continuity_signature": "predecessor_pq",
+    "succession_transfer": null,
+    "anchor_time": 1800
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "unverifiable",
+    "reason": "rotation_ownership_unverifiable"
+   },
+   "note": "pipavlo82, replay of 5a11271c: (2)(c) compares anchor times; the hold shares b's block timestamp, so it applies. Admitted by the position-ordered checker at 5a11271c",
+   "transfers_complete": true,
+   "registry": true,
+   "held_rotations": [
+    {
+     "id": "held-rotation",
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 1800,
+      "transactionIndex": 1,
+      "logIndex": 0
+     },
+     "anchor_time": 1800,
      "reason": "rotation_ownership_unverifiable"
     }
    ]
+  },
+  {
+   "name": "a hold in the successor's own block, later log only (same anchor time)",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
+   },
+   "transfers": [],
+   "binding": {
+    "id": "owner-rotation-2",
+    "predecessor": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1800,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+    "possession": "verified",
+    "continuity_signature": "predecessor_pq",
+    "succession_transfer": null,
+    "anchor_time": 1800
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "unverifiable",
+    "reason": "rotation_ownership_unverifiable"
+   },
+   "note": "the same with only the log index breaking the position tie",
+   "transfers_complete": true,
+   "registry": true,
+   "held_rotations": [
+    {
+     "id": "held-rotation",
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 1800,
+      "transactionIndex": 0,
+      "logIndex": 1
+     },
+     "anchor_time": 1800,
+     "reason": "rotation_ownership_unverifiable"
+    }
+   ]
+  },
+  {
+   "name": "a successor in the tip's own block, later transaction",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
+   },
+   "transfers": [],
+   "binding": {
+    "id": "owner-rotation-2",
+    "predecessor": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+    "possession": "verified",
+    "continuity_signature": "predecessor_pq",
+    "succession_transfer": null,
+    "anchor_time": 1000
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "pipavlo82: step (3) requires t_b strictly later than the tip's anchor time; one block has one timestamp. Admitted at 5a11271c",
+   "transfers_complete": true,
+   "registry": true,
+   "held_rotations": []
+  },
+  {
+   "name": "a successor in the tip's own block, later log only",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "anchor_time": 1000
+   },
+   "transfers": [],
+   "binding": {
+    "id": "owner-rotation-2",
+    "predecessor": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 1
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+    "possession": "verified",
+    "continuity_signature": "predecessor_pq",
+    "succession_transfer": null,
+    "anchor_time": 1000
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "the same with only the log index breaking the position tie",
+   "transfers_complete": true,
+   "registry": true,
+   "held_rotations": []
   }
  ]
 }
