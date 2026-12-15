@@ -1,5 +1,5 @@
 {
- "description": "ERC-8373 Terminal records in resolution (proposed, on #2339): how terminal records change the in-force state an artifact resolves to. Three independent inputs: anchor evidence per record (terminal records are anchored on the registry's chain), signer authority per record (stipulated; the signer rule is OPEN), and the consumer's terminal-history completeness (history_through). Anchor times stand in for proven, final anchors. held_rotations, when present, lists the anchor times of rotations whose ownership at their position is not established (rule 5).",
+ "description": "ERC-8373 Terminal records in resolution (on #2361): how terminal records change the in-force state an artifact resolves to. Three independent inputs: anchor evidence per record (terminal records are anchored on the registry's chain), signer authority per record (stipulated here; the signer rule is set by Signer of a terminal record and has its own vectors), and the consumer's terminal-history completeness (history_through). Anchor times stand in for proven, final anchors. held_rotations, when present, lists the anchor times of rotations whose ownership at their position is not established (rule 5); held_rotation_reason, when present, is the reason their ownership check gave (otherwise rotation_ownership_unverifiable).",
  "profile": "pq_key_binding.v1",
  "cases": [
   {
@@ -1444,8 +1444,8 @@
    }
   },
   {
-   "name": "same_key_recovery#0",
-   "description": "endpoint equality: the recovered successor carries the same PQ key as the binding in force before the incident; the window still decides",
+   "name": "distinct_key_recovery#0",
+   "description": "an admitted recovery commits to a PQ key different from g1's ((7)(i)): the window [300, 500) still decides",
    "registry": true,
    "monotonic_timestamps": true,
    "history_through": null,
@@ -1463,7 +1463,7 @@
     {
      "id": "b",
      "B": 500,
-     "key": "k1"
+     "key": "k2"
     }
    ],
    "terminal_records": [
@@ -1487,8 +1487,8 @@
    }
   },
   {
-   "name": "same_key_recovery#1",
-   "description": "endpoint equality: the recovered successor carries the same PQ key as the binding in force before the incident; the window still decides",
+   "name": "distinct_key_recovery#1",
+   "description": "an admitted recovery commits to a PQ key different from g1's ((7)(i)): the window [300, 500) still decides",
    "registry": true,
    "monotonic_timestamps": true,
    "history_through": null,
@@ -1506,7 +1506,7 @@
     {
      "id": "b",
      "B": 500,
-     "key": "k1"
+     "key": "k2"
     }
    ],
    "terminal_records": [
@@ -1529,8 +1529,8 @@
    }
   },
   {
-   "name": "same_key_recovery#2",
-   "description": "endpoint equality: the recovered successor carries the same PQ key as the binding in force before the incident; the window still decides",
+   "name": "distinct_key_recovery#2",
+   "description": "an admitted recovery commits to a PQ key different from g1's ((7)(i)): the window [300, 500) still decides",
    "registry": true,
    "monotonic_timestamps": true,
    "history_through": null,
@@ -1548,7 +1548,7 @@
     {
      "id": "b",
      "B": 500,
-     "key": "k1"
+     "key": "k2"
     }
    ],
    "terminal_records": [
@@ -1566,6 +1566,224 @@
     }
    ],
    "artifact_anchor_time": 600,
+   "expected": {
+    "state": "in_force",
+    "binding": "b"
+   }
+  },
+  {
+   "name": "same_key_recovery_refused#0",
+   "description": "a recovery to g1's own PQ key is refused at (7)(i): no successor is admitted and the incident is never lifted",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100,
+     "key": "k0"
+    },
+    {
+     "id": "g1",
+     "B": 200,
+     "key": "k1"
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "in_force",
+    "binding": "g1"
+   }
+  },
+  {
+   "name": "same_key_recovery_refused#1",
+   "description": "a recovery to g1's own PQ key is refused at (7)(i): no successor is admitted and the incident is never lifted",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100,
+     "key": "k0"
+    },
+    {
+     "id": "g1",
+     "B": 200,
+     "key": "k1"
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 450,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "same_key_recovery_refused#2",
+   "description": "a recovery to g1's own PQ key is refused at (7)(i): no successor is admitted and the incident is never lifted",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100,
+     "key": "k0"
+    },
+    {
+     "id": "g1",
+     "B": 200,
+     "key": "k1"
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [],
+   "artifact_anchor_time": 600,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "recovery_before_activation#0",
+   "description": "b is admitted by recovery at 400 with activated_at 500: the incident still decides until b's activation boundary",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    },
+    {
+     "id": "b",
+     "anchor": 400,
+     "B": 500
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [
+    {
+     "lift_mark": 300,
+     "successor": "b"
+    }
+   ],
+   "artifact_anchor_time": 400,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "recovery_before_activation#1",
+   "description": "b is admitted by recovery at 400 with activated_at 500: the incident still decides until b's activation boundary",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    },
+    {
+     "id": "b",
+     "anchor": 400,
+     "B": 500
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [
+    {
+     "lift_mark": 300,
+     "successor": "b"
+    }
+   ],
+   "artifact_anchor_time": 499,
+   "expected": {
+    "state": "authority_revoked"
+   }
+  },
+  {
+   "name": "recovery_before_activation#2",
+   "description": "b is admitted by recovery at 400 with activated_at 500: the incident still decides until b's activation boundary",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    },
+    {
+     "id": "g1",
+     "B": 200
+    },
+    {
+     "id": "b",
+     "anchor": 400,
+     "B": 500
+    }
+   ],
+   "terminal_records": [
+    {
+     "kind": "terminal_incident",
+     "anchor_time": 300,
+     "anchor": "verified",
+     "authority": "verified"
+    }
+   ],
+   "recoveries": [
+    {
+     "lift_mark": 300,
+     "successor": "b"
+    }
+   ],
+   "artifact_anchor_time": 500,
    "expected": {
     "state": "in_force",
     "binding": "b"
@@ -1792,6 +2010,54 @@
    "held_rotations": [
     200
    ]
+  },
+  {
+   "name": "held_rotation_position_not_final#0",
+   "description": "a held rotation whose ownership depends on a position not yet final keeps that reason (A6)",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    }
+   ],
+   "terminal_records": [],
+   "recoveries": [],
+   "artifact_anchor_time": 150,
+   "expected": {
+    "state": "in_force",
+    "binding": "g0"
+   },
+   "held_rotations": [
+    200
+   ],
+   "held_rotation_reason": "position_not_final"
+  },
+  {
+   "name": "held_rotation_position_not_final#1",
+   "description": "a held rotation whose ownership depends on a position not yet final keeps that reason (A6)",
+   "registry": true,
+   "monotonic_timestamps": true,
+   "history_through": null,
+   "chain": [
+    {
+     "id": "g0",
+     "B": 100
+    }
+   ],
+   "terminal_records": [],
+   "recoveries": [],
+   "artifact_anchor_time": 250,
+   "expected": {
+    "state": "unverifiable",
+    "reason": "position_not_final"
+   },
+   "held_rotations": [
+    200
+   ],
+   "held_rotation_reason": "position_not_final"
   },
   {
    "name": "held_rotation_under_incident#0",

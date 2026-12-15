@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reproduces pq-key-binding-v1.terminal-signer-vectors.json with the unchanged gate() of terminal_transfer_check.py and
 resolve() of terminal_resolution_check.py. The signer rule is applied first: a terminal_owner record not signed by the
-PQ key of the binding in force at its position is refuted; a terminal_incident record signed by the classical key alone
+PQ key of the identity's tip at its position is refuted; a terminal_incident record signed by the classical key alone
 is refuted unless an independently established fleet recovery route covers the identity (`fleet_route`). On both routes
 `authority_binding` must name the identity's tip at the record's position, else refuted. A classical-only record is then
 authenticated by its anchoring transaction, whose sender must own the identity at the record's position (its `authority`:

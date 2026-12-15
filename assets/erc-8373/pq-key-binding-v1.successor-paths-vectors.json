@@ -1,5 +1,5 @@
 {
- "description": "Successor paths: succession (a) for a new owner's binding, F5 (a fleet recovery commits to a PQ key different from the incident binding's) and finality of decision-bearing anchors. Succession: a binding statement with `succession_transfer` is admitted on the succession path, judged only against it: it names the current tip, the verified, final registry transfer at `succession_transfer` makes its classical key the owner after the tip's anchor and at or before its own position, no later transfer away precedes it, its PQ possession verifies, and terminal steps (6) and (7) still apply; nothing is required from the predecessor's PQ key. Rotation after a transfer (8)(c): a rotation counts only if its classical key owns the identity at its position; an established non-owner's rotation is refuted and leaves the tip unchanged; unestablished ownership is unverifiable and holds the identity (rotation_resolution_cases). Positions are the Member-formats position object {chainId, blockNumber, transactionIndex, logIndex}; the registry's chain is chainId 1, and positions on different chains are incomparable. A binding's anchor is final unless a case sets anchor_final false (step 1: anchor_not_final); times mirror ethereum/ERCs#2338 custody cases 8 and 11. successor_paths_check.py reproduces every section; standard library only.",
+ "description": "Successor paths: succession (a) for a new owner's binding, F5 (a fleet recovery commits to a PQ key different from the incident binding's) and finality of decision-bearing anchors. Succession: a binding statement with `succession_transfer` is admitted on the succession path, judged only against it: it names the current tip, the verified, final registry transfer at `succession_transfer` makes its classical key the owner after the tip's anchor and at or before its own position, no later transfer away precedes it, its PQ possession verifies, and terminal steps (6) and (7) still apply; nothing is required from the predecessor's PQ key. Rotation after a transfer (8)(c): a rotation counts only if its classical key owns the identity at its position; an established non-owner's rotation is refuted and leaves the tip unchanged; unestablished ownership is unverifiable and holds the identity (rotation_resolution_cases). Positions are the Member-formats position object {chainId, blockNumber, transactionIndex, logIndex}; the registry's chain is chainId 1, and positions on different chains are incomparable. A binding's anchor is final unless a case sets anchor_final false (step 1: anchor_not_final); times mirror ethereum/ERCs#2338 custody cases 8 and 11. successor_paths_check.py reproduces every section; standard library only. Held rotations (A6, CryptoGeekPT at faf01463): a rotation refused at (8)(c) because its ownership is not established is kept in the identity state's held rotations with its position and reason; admission step (2)(c) refuses every successor anchored at or after it, other than the held rotation itself, as unverifiable with that reason (held_rotation_admission_cases).",
  "succession_cases": [
   {
    "name": "#2338 case 8 under (a): buyer succession in the sale's block, buyer-key companion after",
@@ -2892,6 +2892,309 @@
     "binding": "g0"
    },
    "note": "an earlier artifact is unaffected"
+  }
+ ],
+ "held_rotation_admission_cases": [
+  {
+   "name": "owner rotation after a held rotation",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [],
+   "binding": {
+    "id": "owner-rotation-2",
+    "predecessor": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1800,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+    "possession": "verified",
+    "continuity_signature": "predecessor_pq",
+    "succession_transfer": null
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "unverifiable",
+    "reason": "rotation_ownership_unverifiable"
+   },
+   "note": "A6: the rotation at 1500 is held (ownership not established); no successor is admitted after it, with the hold's reason (2)(c). Admitted at faf01463",
+   "transfers_complete": true,
+   "registry": true,
+   "held_rotations": [
+    {
+     "id": "held-rotation",
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 1500,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "reason": "rotation_ownership_unverifiable"
+    }
+   ]
+  },
+  {
+   "name": "owner rotation after a held rotation whose dependency is a position not yet final",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [],
+   "binding": {
+    "id": "owner-rotation-2",
+    "predecessor": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1800,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+    "possession": "verified",
+    "continuity_signature": "predecessor_pq",
+    "succession_transfer": null
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "unverifiable",
+    "reason": "position_not_final"
+   },
+   "note": "A6: the hold keeps the reason its ownership check gave",
+   "transfers_complete": true,
+   "registry": true,
+   "held_rotations": [
+    {
+     "id": "held-rotation",
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 1500,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "reason": "position_not_final"
+    }
+   ]
+  },
+  {
+   "name": "buyer succession after a held rotation",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [
+    {
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "from": "0x5e11e40000000000000000000000000000000a01",
+     "to": "0xe5c40000000000000000000000000000000000e1",
+     "evidence": "verified"
+    },
+    {
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 3000,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "from": "0xe5c40000000000000000000000000000000000e1",
+     "to": "0xb0e70000000000000000000000000000000000b1",
+     "evidence": "verified"
+    }
+   ],
+   "binding": {
+    "id": "buyer-succession",
+    "predecessor": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 1,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0xb0e70000000000000000000000000000000000b1",
+    "pq_pubkey": "b07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07eb07e",
+    "possession": "verified",
+    "continuity_signature": null,
+    "succession_transfer": {
+     "chainId": 1,
+     "blockNumber": 3000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    }
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "unverifiable",
+    "reason": "rotation_ownership_unverifiable"
+   },
+   "note": "A6: a succession is a successor too; it waits for the hold to be resolved. Admitted at faf01463",
+   "transfers_complete": true,
+   "registry": true,
+   "held_rotations": [
+    {
+     "id": "held-rotation",
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 2500,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "reason": "rotation_ownership_unverifiable"
+    }
+   ]
+  },
+  {
+   "name": "the held rotation itself, presented again once its ownership is established",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [],
+   "binding": {
+    "id": "held-rotation",
+    "predecessor": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1500,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+    "possession": "verified",
+    "continuity_signature": "predecessor_pq",
+    "succession_transfer": null
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   },
+   "note": "a hold never blocks its own re-evaluation; the owner's rotation is admitted and leaves the held rotations",
+   "transfers_complete": true,
+   "registry": true,
+   "held_rotations": [
+    {
+     "id": "held-rotation",
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 1500,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "reason": "rotation_ownership_unverifiable"
+    }
+   ]
+  },
+  {
+   "name": "a successor anchored before a held rotation is not held by it",
+   "tip": {
+    "id": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1000,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b"
+   },
+   "transfers": [],
+   "binding": {
+    "id": "owner-rotation-0",
+    "predecessor": "seller-genesis",
+    "pos": {
+     "chainId": 1,
+     "blockNumber": 1200,
+     "transactionIndex": 0,
+     "logIndex": 0
+    },
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "pq_pubkey": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+    "possession": "verified",
+    "continuity_signature": "predecessor_pq",
+    "succession_transfer": null
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "admit",
+    "evidence": "verified"
+   },
+   "note": "a hold applies to successors anchored at or after it, as rule 5 does to artifacts",
+   "transfers_complete": true,
+   "registry": true,
+   "held_rotations": [
+    {
+     "id": "held-rotation",
+     "pos": {
+      "chainId": 1,
+      "blockNumber": 1500,
+      "transactionIndex": 0,
+      "logIndex": 0
+     },
+     "reason": "rotation_ownership_unverifiable"
+    }
+   ]
   }
  ]
 }

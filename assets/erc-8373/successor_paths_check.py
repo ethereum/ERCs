@@ -4,6 +4,8 @@ commits to a PQ key different from the incident binding's) and finality of decis
 
 Successor admission, the steps these cases exercise:
   1  b's anchor is final, else unverifiable (anchor_not_final): t_b is not established;
+  2c a held rotation (refused at (8)(c) because its ownership is not established, kept in the identity state) anchored
+     at or before t_b, other than b itself, -> unverifiable with the reason its ownership check gave (A6);
   3  b names the current tip and is anchored after it, else refuted;
   5  b's own PQ possession, else its evidence;
   6  a terminal_owner applying at t_b -> refuted;
@@ -85,6 +87,13 @@ def admit(c, **m):
     unfinal = not b.get("anchor_final", True) and not m.get("successor_anchor_final_ignored")
     if unfinal and not m.get("successor_anchor_after_linear"):
         return ("refuse", "unverifiable", "anchor_not_final")
+    # step (2)(c): held rotations hold every later successor, a succession included; a held rotation presented again is
+    # re-evaluated, never held by itself (CryptoGeekPT A6 at faf01463: the state did not carry the hold).
+    held = sorted((h for h in c.get("held_rotations", [])
+                   if (m.get("hold_blocks_self") or h["id"] != b["id"])
+                   and (m.get("hold_after_counts") or key(h["pos"]) <= key(b["pos"]))), key=lambda h: key(h["pos"]))
+    if held and not m.get("hold_admission_ignored"):
+        return ("refuse", "unverifiable", "rotation_ownership_unverifiable" if m.get("hold_reason_collapsed") else held[0]["reason"])
     # step 3 orders anchor times (the anchors' own timestamps), modelled here by the position's block, index and log.
     if not m.get("standalone_genesis") or b["predecessor"] is not None:
         if b["predecessor"] != tip["id"] or not key(b["pos"]) > key(tip["pos"]):
@@ -177,8 +186,8 @@ def run(path, quiet=False, **m):
     rot_m = {k: m[k] for k in ("ownership_ignored", "unestablished_ignored", "nonowner_holds") if k in m}
     adm_m = {k: v for k, v in m.items() if k not in fin_m and k != "seller_key_carries"}
     fails = n = 0
-    for sec in ("succession_cases", "recovery_distinct_key_cases"):
-        for c in fx[sec]:
+    for sec in ("succession_cases", "recovery_distinct_key_cases", "held_rotation_admission_cases"):
+        for c in fx.get(sec, []):
             got = admit(c, **adm_m)
             ok = got == tuple(c["expected"][k] for k in ("decision", "evidence", "reason") if k in c["expected"])
             if "artifact" in c:
@@ -229,6 +238,10 @@ MUTANTS = (
     ("a rotation's ownership is not checked (the seller can rotate after the sale)", {"ownership_ignored": True}),
     ("unestablished ownership is ignored instead of unverifiable (the compromised key stays in force)", {"unestablished_ignored": True}),
     ("an established non-owner's rotation holds the identity instead of being ignored", {"nonowner_holds": True}),
+    ("a held rotation is not checked at admission (A6: a later successor is admitted)", {"hold_admission_ignored": True}),
+    ("a held rotation's reason is collapsed (position_not_final lost)", {"hold_reason_collapsed": True}),
+    ("a held rotation blocks its own re-evaluation", {"hold_blocks_self": True}),
+    ("a held rotation also holds successors anchored before it", {"hold_after_counts": True}),
 )
 
 if __name__ == "__main__":

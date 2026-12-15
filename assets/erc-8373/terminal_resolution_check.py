@@ -19,11 +19,11 @@ def base(chain, t):
     return {"state": "in_force", "binding": gov["id"]}
 
 
-def resolve(c, key_equality=False, monotonicity_assumed=False, checkpoint_inclusive=False, no_registry_fails=False, completeness_ignored=False, prior_state_ignored=False, anchor_refuted_applies=False,
+def resolve(c, monotonicity_assumed=False, checkpoint_inclusive=False, no_registry_fails=False, completeness_ignored=False, prior_state_ignored=False, anchor_refuted_applies=False,
             anchor_unverified_holds=False, pin_successor=False, tie_exclusive=False, window_reopens=False,
             hold_earlier=False, refuted_applies=False, owner_liftable=False, late_incident_lifted=False,
             verified_first=False, ignore_terminality=False, subtype_ignored=False, subtype_as_owner=False,
-            subtype_first=False, hold_ignored=False, hold_first=False, hold_strict=False):
+            subtype_first=False, hold_ignored=False, hold_first=False, hold_strict=False, hold_reason_collapsed=False):
     t, chain = c["artifact_anchor_time"], c["chain"]
     through = c.get("history_through")
     if not c.get("registry", True) and not no_registry_fails:
@@ -66,8 +66,10 @@ def resolve(c, key_equality=False, monotonicity_assumed=False, checkpoint_inclus
     # Rule 5 (held rotations, Rotation after a transfer): anchor times of rotations whose ownership at their
     # position is not established; one at or before t makes the artifact unverifiable (CryptoGeekPT's G1).
     held = [h for h in c.get("held_rotations", []) if (h < t if hold_strict else h <= t)]
+    held_reason = "rotation_ownership_unverifiable" if hold_reason_collapsed else \
+        c.get("held_rotation_reason", "rotation_ownership_unverifiable")   # rule 5 keeps the ownership check's reason (A6)
     if held and hold_first and not hold_ignored:                 # mutant: the hold decides before terminal_owner
-        return {"state": "unverifiable", "reason": "rotation_ownership_unverifiable"}
+        return {"state": "unverifiable", "reason": held_reason}
     ver = [r for r in live if r["authority"] == "verified"]
     unknown = any(r["kind"] not in KNOWN for r in ver)
     if unknown and subtype_first and not subtype_ignored:        # mutant: unknown subtype decides before terminal_owner
@@ -79,15 +81,9 @@ def resolve(c, key_equality=False, monotonicity_assumed=False, checkpoint_inclus
         return {"state": "unverifiable", "reason": "terminal_subtype_unknown"}
     for r in ver:
         if r["kind"] == "terminal_incident" and not lifted(r):
-            if key_equality:                                     # mutant: endpoint equality erases the window
-                keyof = {b["id"]: b.get("key") for b in chain}
-                prev = base(chain, r["anchor_time"] - 1).get("binding")
-                if any(keyof.get(rec["successor"]) is not None and keyof.get(rec["successor"]) == keyof.get(prev)
-                       for rec in c["recoveries"]):
-                    return base([b for b in chain if b["id"] not in {x["successor"] for x in c["recoveries"]}], t)
             return {"state": "authority_revoked"}
     if held and not hold_ignored:
-        return {"state": "unverifiable", "reason": "rotation_ownership_unverifiable"}
+        return {"state": "unverifiable", "reason": held_reason}
     if pin_successor:
         for rec in c["recoveries"]:
             if Bof[rec["successor"]] <= t and any(r["authority"] == "verified" and r["kind"] == "terminal_incident" for r in live):
@@ -110,7 +106,6 @@ def run(path, quiet=False, **mut):
 
 
 MUTANTS = (
-    ("endpoint equality: a recovery to the pre-incident key reopens the window", {"key_equality": True}),
     ("completeness established on a chain without a timestamp guarantee", {"monotonicity_assumed": True}),
     ("an artifact at exactly the checkpoint timestamp counted as covered", {"checkpoint_inclusive": True}),
     ("an identity with no registry fails the history step", {"no_registry_fails": True}),
@@ -133,6 +128,7 @@ MUTANTS = (
     ("a held rotation is ignored (the artifact resolves to the binding before it)", {"hold_ignored": True}),
     ("a held rotation decides before terminal_owner and incident", {"hold_first": True}),
     ("a held rotation applies only strictly before t (ties excluded)", {"hold_strict": True}),
+    ("a held rotation always reports rotation_ownership_unverifiable (position_not_final lost)", {"hold_reason_collapsed": True}),
 )
 
 if __name__ == "__main__":

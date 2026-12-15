@@ -5,8 +5,8 @@
 Three independent evidence inputs per case:
   - anchor, per record: "verified" (the registry chain shows it at its position), "refuted" (it doesn't, or the
     record is on another chain / has no on-chain position);
-  - authority, per record: "verified" | "unverifiable" | "refuted" (signer entitlement at the position; stipulated,
-    since which key authenticates an agent_terminal record is OPEN);
+  - authority, per record: "verified" | "unverifiable" | "refuted" (signer entitlement at the position; stipulated;
+    the signer rule has its own vectors, pq-key-binding-v1.terminal-signer-vectors.json);
   - completeness, per case: "history_through", the timestamp of the authenticated finalized checkpoint block at which
     the consumer established the terminal history; it covers artifacts anchored strictly before that timestamp. null =
     established for any t. "registry": false marks an identity whose subject names no registry (history empty by
@@ -77,10 +77,20 @@ groups = [
   chain(), [T("terminal_owner", 300)], [], 500, [art(250, "unverifiable", **HU), art(400, "unverifiable", **HU)]),
  ("no_registry", "an identity whose subject names no registry: terminal history empty by construction, artifacts resolve normally",
   chain(), [], [], 0, [art(150, "in_force", "g0"), art(400, "in_force", "g1")]),
- ("same_key_recovery", "endpoint equality: the recovered successor carries the same PQ key as the binding in force before the incident; the window still decides",
-  [{"id": "g0", "B": 100, "key": "k0"}, {"id": "g1", "B": 200, "key": "k1"}, {"id": "b", "B": 500, "key": "k1"}],
+ # A1 (CryptoGeekPT at faf01463): a recovery to the predecessor's PQ key is refused at admission (7)(i), so a lift
+ # needs a distinct key. Positive fixture: distinct-key recovery admitted, the window still decides. Negative: the
+ # same-key recovery is refused, so nothing is lifted and b is never in the admitted chain.
+ ("distinct_key_recovery", "an admitted recovery commits to a PQ key different from g1's ((7)(i)): the window [300, 500) still decides",
+  [{"id": "g0", "B": 100, "key": "k0"}, {"id": "g1", "B": 200, "key": "k1"}, {"id": "b", "B": 500, "key": "k2"}],
   [T("terminal_incident", 300)], [{"lift_mark": 300, "successor": "b"}], None,
   [art(250, "in_force", "g1"), art(450, "authority_revoked"), art(600, "in_force", "b")]),
+ ("same_key_recovery_refused", "a recovery to g1's own PQ key is refused at (7)(i): no successor is admitted and the incident is never lifted",
+  [{"id": "g0", "B": 100, "key": "k0"}, {"id": "g1", "B": 200, "key": "k1"}],
+  [T("terminal_incident", 300)], [], None,
+  [art(250, "in_force", "g1"), art(450, "authority_revoked"), art(600, "authority_revoked")]),
+ ("recovery_before_activation", "b is admitted by recovery at 400 with activated_at 500: the incident still decides until b's activation boundary",
+  chain({"id": "b", "anchor": 400, "B": 500}), [T("terminal_incident", 300)], [{"lift_mark": 300, "successor": "b"}], None,
+  [art(400, "authority_revoked"), art(499, "authority_revoked"), art(500, "in_force", "b")]),
  ("revocation_unchanged", "g1 revoked at 250, terminal_owner at 300: revocation still decides before the terminal",
   [{"id": "g0", "B": 100}, {"id": "g1", "B": 200, "R": 250}], [T("terminal_owner", 300)], [], None,
   [art(240, "in_force", "g1"), art(260, "authority_revoked"), art(400, "authority_revoked")]),
@@ -92,6 +102,9 @@ groups = [
  ("held_rotation_after_terminal_owner", "terminal_owner at 150, held rotation at 200: rule 2 decides first, the identity stays retired",
   [{"id": "g0", "B": 100}], [T("terminal_owner", 150)], [], None,
   [art(120, "in_force", "g0"), art(250, "authority_revoked")], [200]),
+ ("held_rotation_position_not_final", "a held rotation whose ownership depends on a position not yet final keeps that reason (A6)",
+  [{"id": "g0", "B": 100}], [], [], None,
+  [art(150, "in_force", "g0"), art(250, "unverifiable", reason="position_not_final")], [200], "position_not_final"),
  ("held_rotation_under_incident", "unlifted terminal_incident at 150, held rotation at 200: rule 4 decides first",
   [{"id": "g0", "B": 100}], [T("terminal_incident", 150)], [], None,
   [art(250, "authority_revoked")], [200]),
@@ -100,17 +113,21 @@ cases = []
 for g in groups:
     gid, desc, ch, terms, recs, through, arts = g[:7]
     held = g[7] if len(g) > 7 else None
+    held_reason = g[8] if len(g) > 8 else None
     for i, a in enumerate(arts):
         case = {"name": f"{gid}#{i}", "description": desc, "registry": gid != "no_registry", "monotonic_timestamps": gid != "timestamps_unguaranteed", "history_through": through, "chain": ch,
                 "terminal_records": terms, "recoveries": recs, "artifact_anchor_time": a["t"], "expected": a["expected"]}
         if held is not None:
             case["held_rotations"] = held
+        if held_reason is not None:
+            case["held_rotation_reason"] = held_reason
         cases.append(case)
-out = {"description": "ERC-8373 Terminal records in resolution (proposed, on #2339): how terminal records change the in-force "
+out = {"description": "ERC-8373 Terminal records in resolution (on #2361): how terminal records change the in-force "
        "state an artifact resolves to. Three independent inputs: anchor evidence per record (terminal records are anchored "
-       "on the registry's chain), signer authority per record (stipulated; the signer rule is OPEN), and the consumer's "
+       "on the registry's chain), signer authority per record (stipulated here; the signer rule is set by Signer of a terminal record and has its own vectors), and the consumer's "
        "terminal-history completeness (history_through). Anchor times stand in for proven, final anchors. "
-       "held_rotations, when present, lists the anchor times of rotations whose ownership at their position is not established (rule 5).",
+       "held_rotations, when present, lists the anchor times of rotations whose ownership at their position is not established (rule 5); "
+       "held_rotation_reason, when present, is the reason their ownership check gave (otherwise rotation_ownership_unverifiable).",
        "profile": "pq_key_binding.v1", "cases": cases}
 p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pq-key-binding-v1.terminal-resolution-vectors.json")
 json.dump(out, open(p, "w"), indent=1); open(p, "a").write("\n")
