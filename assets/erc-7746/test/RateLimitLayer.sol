@@ -6,7 +6,7 @@ contract RateLimitLayer is ILayer {
     mapping(address => mapping(bytes4 => uint256)) usage;
     mapping(address => mapping(bytes4 => uint256)) usageUpdatedAtBlock;
 
-    function beforeCallValidation(
+    function beforeCall(
         bytes memory,
         bytes4 messageSig,
         address,
@@ -22,7 +22,7 @@ contract RateLimitLayer is ILayer {
         return "";
     }
 
-    function afterCallValidation(
+    function afterCall(
         bytes memory layerConfig,
         bytes4 messageSig,
         address,
