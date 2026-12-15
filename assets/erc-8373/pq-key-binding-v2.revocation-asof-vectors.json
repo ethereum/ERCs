@@ -1,6 +1,6 @@
 {
   "profile": "pq_key_binding.v2/revocation-asof",
-  "description": "pq_key_binding.v2 resolution as of the artifact's anchor time (decide() under v2; WG option 2, 2026-12-06): a malformation begins at the anchor of the later statement that creates it and reaches only artifacts anchored at or after it. Each case also keeps two annotations, not expectations: 'whole_chain_v1', the result of decide() under pq_key_binding.v1 for the same input, where v1 scopes an R < B malformation to the artifact's governing binding; and 'whole_chain_rule_gives', the literal whole-chain reading, a counterfactual that no published profile returns. v1 is frozen as published.",
+  "description": "pq_key_binding.v2 resolution as of the artifact's anchor time (decide() under v2; WG option 2, 2026-12-06): a malformation begins at the anchor of the later statement that creates it and reaches only artifacts anchored at or after it. Each case also keeps two annotations, not expectations: 'whole_chain_v1', the result of decide() under pq_key_binding.v1 for the same input, where v1 makes an R < B malformation start from the later of R and the target's anchor time; and 'whole_chain_rule_gives', the literal whole-chain reading, which no published profile returns as a rule. It differs from whole_chain_v1 only where an R < B malformation does not yet reach the artifact (cases 0, 1, 4, 5, 19, 20). v1 is frozen as published.",
   "consumer_cutoff": 100,
   "cases": [
     {
