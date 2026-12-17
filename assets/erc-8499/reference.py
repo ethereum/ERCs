@@ -108,6 +108,12 @@ def stateful_path(account, account_type, scheme, context, instance):
     return [FIRST_LABEL, int_label(COIN_TYPE_EVM), int_label(account), account_type, scheme, context, instance]
 
 
+def account_secret(secret, account, application_label, secret_label):
+    """Key(m / "SLIP-XXXX" / "60" / <account> / <application label> / <secret label>), 32 bytes."""
+    return key(node_at(secret, [FIRST_LABEL, int_label(COIN_TYPE_EVM), int_label(account),
+                                application_label, secret_label]))
+
+
 # ---------------------------------------------------------------- test vectors
 
 PHRASES = [
@@ -151,6 +157,9 @@ def vectors():
         values = input_values(seed, path, scheme)
         entry["keys"].append({"path": [show(x) for x in path], "scheme": scheme, "binary_labels": [6, 7],
                               "input_values": {k: v.hex() for k, v in values.items()}})
+        entry["account_secrets"] = [{
+            "path": [FIRST_LABEL, int_label(COIN_TYPE_EVM), "0", "example.org/app", "secret"],
+            "secret": account_secret(seed, 0, "example.org/app", "secret").hex()}]
         out.append(entry)
     return out
 

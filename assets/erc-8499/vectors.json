@@ -98,6 +98,18 @@
           "SEED": "b691f808bfb10162aec300dbd6103117b4b2f5e65926c3443d8a00a152c9f8b7"
         }
       }
+    ],
+    "account_secrets": [
+      {
+        "path": [
+          "SLIP-XXXX",
+          "60",
+          "0",
+          "example.org/app",
+          "secret"
+        ],
+        "secret": "4439628a41bf74331e0eb2569bb84fdcff232c8d942a0a4f16d6d8f953a7c63f"
+      }
     ]
   },
   {
@@ -198,6 +210,18 @@
           "I": "295198bf584d504c0a4504a977015d6a",
           "SEED": "a5e57b98e458df16969ad9391f46c4707ac704a20a2ea13ee497e2f0ee0db944"
         }
+      }
+    ],
+    "account_secrets": [
+      {
+        "path": [
+          "SLIP-XXXX",
+          "60",
+          "0",
+          "example.org/app",
+          "secret"
+        ],
+        "secret": "450eb8151625ce4f7e691c4017e575fb061b52ed980fdb82bb1ca18604c17ec9"
       }
     ]
   }
