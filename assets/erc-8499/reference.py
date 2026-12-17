@@ -1,7 +1,7 @@
 """Reference derivation for ERC-8499: post-quantum key paths for Ethereum wallets.
 
 Standard library only. It derives SLIP-0021 nodes from a BIP-39 seed and the SLIP-0027 input values
-of a key pair at an Ethereum path. Key generation itself needs an implementation of the scheme.
+of a key pair at an Ethereum path. For ML-DSA-65 public keys, see check-public-keys.cjs.
 
 Usage:
     python3 reference.py                       print the test vectors as JSON
@@ -140,11 +140,13 @@ def vectors():
     out = []
     for p in PHRASES:
         seed = bip39_seed(p["mnemonic"], p["passphrase"])
+        identifier = wallet_identifier(seed).hex()
         entry = {
             "mnemonic": p["mnemonic"],
             "passphrase": p["passphrase"],
             "bip39_seed": seed.hex(),
-            "wallet_identifier": wallet_identifier(seed).hex(),
+            "wallet_identifier": identifier,
+            "wallet_identifier_display": identifier[:8],
             "keys": [],
         }
         for account, account_type, scheme, index in KEYS:

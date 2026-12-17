@@ -4,6 +4,7 @@
     "passphrase": "",
     "bip39_seed": "408b285c123836004f4b8842c89324c1f01382450c0d439af345ba7fc49acf705489c6fc77dbd4e3dc1dd8cc6bc9f043db8ada1e243c4a0eafb290d399480840",
     "wallet_identifier": "e43d47b63f0cb7fb507998e51df20a4d2651aa75ab45ad3a39b0008e9f6eefa8",
+    "wallet_identifier_display": "e43d47b6",
     "keys": [
       {
         "path": [
@@ -117,6 +118,7 @@
     "passphrase": "",
     "bip39_seed": "c76c4ac4f4e4a00d6b274d5c39c700bb4a7ddc04fbc6f78e85ca75007b5b495f74a9043eeb77bdd53aa6fc3a0e31462270316fa04b8c19114c8798706cd02ac8",
     "wallet_identifier": "7db4931ea708c5af93da68700464a525eb7c92bb08183aaf9b5a9ff4d1e02030",
+    "wallet_identifier_display": "7db4931e",
     "keys": [
       {
         "path": [
