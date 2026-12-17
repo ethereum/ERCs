@@ -15,7 +15,7 @@ import re
 import sys
 import unicodedata
 
-FIRST_LABEL = "SLIP-XXXX"  # the number of the path SLIP; provisional until it is assigned
+FIRST_LABEL = "SLIP-0028"
 COIN_TYPE_EVM = 60         # every EVM chain
 
 
@@ -97,19 +97,19 @@ def input_values(secret, path, scheme):
 # ---------------------------------------------------------------- ERC-8499 paths
 
 def ethereum_path(account, account_type, scheme, key_index):
-    """m / "SLIP-XXXX" / "60" / <account> / <account type> / <scheme label> / <key index>"""
+    """m / "SLIP-0028" / "60" / <account> / <account type> / <scheme label> / <key index>"""
     return [FIRST_LABEL, int_label(COIN_TYPE_EVM), int_label(account), account_type, scheme, int_label(key_index)]
 
 
 def stateful_path(account, account_type, scheme, context, instance):
-    """m / "SLIP-XXXX" / "60" / <account> / <account type> / <scheme label> / <context> / <instance>"""
+    """m / "SLIP-0028" / "60" / <account> / <account type> / <scheme label> / <context> / <instance>"""
     if len(context) != 32 or len(instance) != 32:
         raise ValueError("context and instance are 32 bytes each")
     return [FIRST_LABEL, int_label(COIN_TYPE_EVM), int_label(account), account_type, scheme, context, instance]
 
 
 def account_secret(secret, account, application_label, secret_label):
-    """Key(m / "SLIP-XXXX" / "60" / <account> / <application label> / <secret label>), 32 bytes."""
+    """Key(m / "SLIP-0028" / "60" / <account> / <application label> / <secret label>), 32 bytes."""
     return key(node_at(secret, [FIRST_LABEL, int_label(COIN_TYPE_EVM), int_label(account),
                                 application_label, secret_label]))
 
@@ -157,7 +157,8 @@ def vectors():
         account, account_type, scheme, context, instance = STATEFUL
         path = stateful_path(account, account_type, scheme, context, instance)
         values = input_values(seed, path, scheme)
-        entry["keys"].append({"path": [show(x) for x in path], "scheme": scheme, "binary_labels": [6, 7],
+        entry["keys"].append({"path": [show(x) for x in path], "scheme": scheme,
+                              "binary_labels": [i for i, label in enumerate(path) if isinstance(label, bytes)],
                               "input_values": {k: v.hex() for k, v in values.items()}})
         entry["account_secrets"] = [{
             "path": [FIRST_LABEL, int_label(COIN_TYPE_EVM), "0", "example.org/app", "secret"],

@@ -1,5 +1,5 @@
 {
-  "status": "Test only. SLIP-XXXX is literal ASCII. Never use these public mnemonics for funds.",
+  "status": "Test only.",
   "scheme": "ML-DSA-65",
   "path_format": "One string per label through the key index. Append the label \"seed\" for key generation.",
   "public_key_encoding": "SHA-256 of the 1952 raw public key bytes, in lowercase hex.",
@@ -11,36 +11,36 @@
       "cases": [
         {
           "path": [
-            "SLIP-XXXX",
+            "SLIP-0028",
             "60",
             "0",
             "example.org/account",
             "ML-DSA-65",
             "0"
           ],
-          "public_key_sha256": "6550ec59d60533c4806e0479627954e1e903c5cfc3eeb9b41389a93963f562b9"
+          "public_key_sha256": "acfce1942568664ce11c2c52946cb97f78daa9f9746dcf72ae531bbc7d467c6d"
         },
         {
           "path": [
-            "SLIP-XXXX",
+            "SLIP-0028",
             "60",
             "0",
             "example.org/account",
             "ML-DSA-65",
             "1"
           ],
-          "public_key_sha256": "c3d7efead559bb3afddc5e2abe25e15227446ccb0667c4b7e5ba40336b897253"
+          "public_key_sha256": "890806b6cc307316e4f7c0638f1948cced26d78982436a280458516138e6f99e"
         },
         {
           "path": [
-            "SLIP-XXXX",
+            "SLIP-0028",
             "60",
             "1",
             "example.org/account",
             "ML-DSA-65",
             "0"
           ],
-          "public_key_sha256": "9ce99b4c383ad4c12e6dd04945855a84bb2f06e2be6fedb2c0f1dc64df8eae9c"
+          "public_key_sha256": "b09b42613c0c7de50033860c9ef7d581a5b2c6b4959a9a0a98dd05e7d9f30930"
         }
       ]
     },
@@ -51,36 +51,36 @@
       "cases": [
         {
           "path": [
-            "SLIP-XXXX",
+            "SLIP-0028",
             "60",
             "0",
             "example.org/account",
             "ML-DSA-65",
             "0"
           ],
-          "public_key_sha256": "eeeccb49e86fcfd300218af10665965c40924aa2823af533b52bbb85c74e4aec"
+          "public_key_sha256": "27da41d77699e36830638acb811e954482c4055bc2f18fd1050ddbcc367d31fd"
         },
         {
           "path": [
-            "SLIP-XXXX",
+            "SLIP-0028",
             "60",
             "0",
             "example.org/account",
             "ML-DSA-65",
             "1"
           ],
-          "public_key_sha256": "dd67023192886a1d0cacab93afbdffd46cce2642dc3733ee1bce76f1e7380620"
+          "public_key_sha256": "2cee14d1af88b989a70c1b40715d037ccb7f4fa559cffbcda33cb8efbbc22da2"
         },
         {
           "path": [
-            "SLIP-XXXX",
+            "SLIP-0028",
             "60",
             "1",
             "example.org/account",
             "ML-DSA-65",
             "0"
           ],
-          "public_key_sha256": "e32b071a74a044feff376184714166bb8151bc9ac27d358613a2d236377fe67d"
+          "public_key_sha256": "7c8311d2c83d1a0e1ee5d532343030fdbcf96bc4ee6bd781ed85b17e65304653"
         }
       ]
     }

@@ -8,7 +8,7 @@
     "keys": [
       {
         "path": [
-          "SLIP-XXXX",
+          "SLIP-0028",
           "60",
           "0",
           "example.org/account",
@@ -17,12 +17,12 @@
         ],
         "scheme": "ML-DSA-65",
         "input_values": {
-          "seed": "a3cc05fc54b421d8bcd532198ef4986145e3e1f1ad25604078cda86220342c16"
+          "seed": "f61d9d11efb60ffe802f06ba41e16470ae1b117fed4b454079840a9e8c7189e8"
         }
       },
       {
         "path": [
-          "SLIP-XXXX",
+          "SLIP-0028",
           "60",
           "0",
           "example.org/account",
@@ -31,12 +31,12 @@
         ],
         "scheme": "ML-DSA-65",
         "input_values": {
-          "seed": "f9dab79214d5d1b2d649712fe212cdbe3bb7be8da6c6612397f204775cb984b2"
+          "seed": "22cf579971fb004c64ff52979c54f121860afcf6c2a958092187b11fa2f17100"
         }
       },
       {
         "path": [
-          "SLIP-XXXX",
+          "SLIP-0028",
           "60",
           "1",
           "example.org/account",
@@ -45,12 +45,12 @@
         ],
         "scheme": "ML-DSA-65",
         "input_values": {
-          "seed": "60dec94f4a4425e5a2d54dc40ed7993a93deff2174901c19bb562b812800c0b6"
+          "seed": "83bd9418f00dd306088ea86e7d90dafd351a560924462b5d422ef8d7906d9fa5"
         }
       },
       {
         "path": [
-          "SLIP-XXXX",
+          "SLIP-0028",
           "60",
           "0",
           "example.org/account",
@@ -59,14 +59,14 @@
         ],
         "scheme": "SLH-DSA-SHAKE-128s",
         "input_values": {
-          "SK.seed": "28b31a2ec39b404e8be883ebfaec8cdf",
-          "SK.prf": "cd89e4f8be3ebc7f04ed51adc7666d3c",
-          "PK.seed": "ad35a0d1af2fc2ddfd6f525e53d125e6"
+          "SK.seed": "f840c97eba070d901130a3038a82a6e3",
+          "SK.prf": "869f09c2949bbbb2a62c9d81d2694bbc",
+          "PK.seed": "6244fc6b8f409e20296aaa8f2e45dc8d"
         }
       },
       {
         "path": [
-          "SLIP-XXXX",
+          "SLIP-0028",
           "60",
           "0",
           "example.org/stealth",
@@ -75,13 +75,13 @@
         ],
         "scheme": "ML-KEM-768",
         "input_values": {
-          "d": "351dbaf06eac4b2aa9888a0376bd5aa6a01a7af5f087ac4a45fb13d8859511e3",
-          "z": "8da3fd73493a82b47062dd5c8d80f53c003538aa47bb8e926af0ab48dd38dc28"
+          "d": "e7b10adf0540524c46badba2ff1758092e44ae303d23a67ecb65f4dcffbf0705",
+          "z": "b2c51032e56bfb502dc5aa8bc12f3a7f822fae7bd9831e20f9fd4817862e4446"
         }
       },
       {
         "path": [
-          "SLIP-XXXX",
+          "SLIP-0028",
           "60",
           "0",
           "example.org/account",
@@ -91,25 +91,25 @@
         ],
         "scheme": "LMS_SHA256_M32_H10_W4",
         "binary_labels": [
-          6,
-          7
+          5,
+          6
         ],
         "input_values": {
-          "I": "4693fdac6ebc671911e078c38c855743",
-          "SEED": "b691f808bfb10162aec300dbd6103117b4b2f5e65926c3443d8a00a152c9f8b7"
+          "I": "9e5a3170b6eac8d0d56f669c73152619",
+          "SEED": "9224868f189cace3839d47a970c1438e1eb0a85c8bd7f3c7fd0e4906d7450063"
         }
       }
     ],
     "account_secrets": [
       {
         "path": [
-          "SLIP-XXXX",
+          "SLIP-0028",
           "60",
           "0",
           "example.org/app",
           "secret"
         ],
-        "secret": "4439628a41bf74331e0eb2569bb84fdcff232c8d942a0a4f16d6d8f953a7c63f"
+        "secret": "bc9aaeb1eb05e2683f8bf42429de251034d3b87432214e6549039dd4a15f0677"
       }
     ]
   },
@@ -122,7 +122,7 @@
     "keys": [
       {
         "path": [
-          "SLIP-XXXX",
+          "SLIP-0028",
           "60",
           "0",
           "example.org/account",
@@ -131,12 +131,12 @@
         ],
         "scheme": "ML-DSA-65",
         "input_values": {
-          "seed": "3b4aa59010f030afcc8343640c6af99d6bee849820411d6c2ce436ea4ad13a4a"
+          "seed": "4a8f86a21176fff1636c0debc1a0010864831538362e8b14c2a78f8f1799ce15"
         }
       },
       {
         "path": [
-          "SLIP-XXXX",
+          "SLIP-0028",
           "60",
           "0",
           "example.org/account",
@@ -145,12 +145,12 @@
         ],
         "scheme": "ML-DSA-65",
         "input_values": {
-          "seed": "ac9385782f744a807bca75c908321e9058391bc345ad12f62b45f838964e77b6"
+          "seed": "f394133783c02c5ac65455a3e1b9b13c577421095a59f05c0db8f6cf65286d50"
         }
       },
       {
         "path": [
-          "SLIP-XXXX",
+          "SLIP-0028",
           "60",
           "1",
           "example.org/account",
@@ -159,12 +159,12 @@
         ],
         "scheme": "ML-DSA-65",
         "input_values": {
-          "seed": "f5a374320bb1ce2aa21a0aaa5c280d2eeea6d6d9867a41697e0fbc1d71cac08e"
+          "seed": "ba5b5c6d6c50ac85114557e3cb11ce24e9e181f61a9ced75c47d43345ee9bc8f"
         }
       },
       {
         "path": [
-          "SLIP-XXXX",
+          "SLIP-0028",
           "60",
           "0",
           "example.org/account",
@@ -173,14 +173,14 @@
         ],
         "scheme": "SLH-DSA-SHAKE-128s",
         "input_values": {
-          "SK.seed": "0e0474d80789b6ae41e70b9733e20261",
-          "SK.prf": "0583c1a71d3a4fa5b2f287bfcb627498",
-          "PK.seed": "d485ea98d295cc8c40011c29f2884aee"
+          "SK.seed": "3a983243b7c8b91f1ea4f9956d4cd2e0",
+          "SK.prf": "173be34446fe5b219c03a77f9ec9fc9e",
+          "PK.seed": "33c4b9ab4bdde8a25a07c1690ff78745"
         }
       },
       {
         "path": [
-          "SLIP-XXXX",
+          "SLIP-0028",
           "60",
           "0",
           "example.org/stealth",
@@ -189,13 +189,13 @@
         ],
         "scheme": "ML-KEM-768",
         "input_values": {
-          "d": "7e24528bec07e43cdb44125a37695f3f448f9843daddaa292a6d01c2739eb9d0",
-          "z": "32b5bcb56c71a778aaaa1ff761300ca68d695ec8640dbb7d0d2cc86b60685d98"
+          "d": "2acd732a274079c5af81f5012686a404fefbb4a4b938dd14f72a7fe5f04d6a56",
+          "z": "1d549b487a253698759a9c78f1df5100fe63c8d6dd8422bd9bf1d0554a8b20e5"
         }
       },
       {
         "path": [
-          "SLIP-XXXX",
+          "SLIP-0028",
           "60",
           "0",
           "example.org/account",
@@ -205,25 +205,25 @@
         ],
         "scheme": "LMS_SHA256_M32_H10_W4",
         "binary_labels": [
-          6,
-          7
+          5,
+          6
         ],
         "input_values": {
-          "I": "295198bf584d504c0a4504a977015d6a",
-          "SEED": "a5e57b98e458df16969ad9391f46c4707ac704a20a2ea13ee497e2f0ee0db944"
+          "I": "852e55c610195be6dc0253a809afe3ee",
+          "SEED": "1ed3bb2e50a8ae7374fd02f29088876e240e841a546dd5cdbf1410afb3300f34"
         }
       }
     ],
     "account_secrets": [
       {
         "path": [
-          "SLIP-XXXX",
+          "SLIP-0028",
           "60",
           "0",
           "example.org/app",
           "secret"
         ],
-        "secret": "450eb8151625ce4f7e691c4017e575fb061b52ed980fdb82bb1ca18604c17ec9"
+        "secret": "fb153da25cab4993e0d3ede2c8629bb0eee982e14edf2fbef24bfccd7091998d"
       }
     ]
   }

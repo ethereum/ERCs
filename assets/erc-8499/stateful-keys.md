@@ -9,7 +9,7 @@ The terms MUST, MUST NOT, SHOULD and MAY have the meanings given in RFC 2119 and
 Replace the key index in the ordinary path with two binary labels.
 
 ```text
-m / "SLIP-XXXX" / "60" / account / account_type / scheme / context / instance / input_labels
+m / "SLIP-0028" / "60" / account / account_type / scheme / context / instance / input_labels
 ```
 
 - `context` is exactly 32 bytes. The account type MUST specify how it commits to the chain ID and SHOULD include the address in that commitment.

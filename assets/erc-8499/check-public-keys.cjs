@@ -25,7 +25,7 @@ const vectors = require('./vectors.json').map(v => ({
 }));
 
 const output = {
-  status: 'Test only. SLIP-XXXX is literal ASCII. Never use these public mnemonics for funds.',
+  status: 'Test only.',
   scheme: 'ML-DSA-65',
   path_format: 'One string per label through the key index. Append the label "seed" for key generation.',
   public_key_encoding: 'SHA-256 of the 1952 raw public key bytes, in lowercase hex.',
