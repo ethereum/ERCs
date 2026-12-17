@@ -34,7 +34,12 @@
   },
   "ML-DSA-65 and SLH-DSA-SHA2-128s signatures": "@noble/post-quantum 0.7.1, pure mode, empty context, deterministic (extraEntropy: false)",
   "statements, messages and cases": "this repository: the generator and assembler under build/ (not part of the vectors)",
-  "leanSPHINCS-v1 second producer": "PENDING: EthLib c4474ed4 Python bindings. The \u00a76 digest is not pinned until it agrees."
+  "leanSPHINCS-v1 second producer": {
+   "implementation": "ethereum/EthLib Python bindings (ethlib.cryptography.sphincs)",
+   "commit": "c4474ed422d83b6b735ef802ee43960abe1b788f",
+   "result": "regenerates every key, signature and verify result byte for byte: out-a1, out-b1, out-b2v, out-b3 and out-b4 identical to the leanVM producer's",
+   "verifier id in lean_sphincs.v1.verify-results.json": "ethlib-python-sphincs@c4474ed4"
+  }
  },
  "key_derivation": {
   "leanSPHINCS-v1": "seed = SHA-256(UTF-8(\"ERC-8373 lean_sphincs.v1 test key: \" + label)); key_gen(seed)",

@@ -100,7 +100,7 @@ The verifier recomputes `m` exactly as ERC-8373 requires, then `msg`. It MUST NO
 
 | tag | parameter set | pinned sources | status |
 |---|---|---|---|
-| `leanSPHINCS-v1` | the single set of the pinned module: SLH-DSA with Keccak-256 and WOTS+C; 32-byte key `PK.seed ‖ PK.root`; at most 2^30 signatures per key; a constant 515 Keccak-f[1600] permutations per verification | specification: ethereum/EthLib `Cryptography/Sphincs` at `c4474ed422d83b6b735ef802ee43960abe1b788f`; implementation: leanEthereum/leanVM `lean_sphincs` at `92a97c919b2f2d6fe09853090b6b23f781ecec07`; vectors: this extension's file, pinned by SHA-256 once generated | tracking a draft: the same set as EIP-8504's `LEANSPHINCS_SCHEME` (0x10) at those commits, which EIP-8504 marks as provisional |
+| `leanSPHINCS-v1` | the single set of the pinned module: SLH-DSA with Keccak-256 and WOTS+C; 32-byte key `PK.seed ‖ PK.root`; at most 2^30 signatures per key; a constant 515 Keccak-f[1600] permutations per verification | specification: ethereum/EthLib `Cryptography/Sphincs` at `c4474ed422d83b6b735ef802ee43960abe1b788f`; implementation: leanEthereum/leanVM `lean_sphincs` at `92a97c919b2f2d6fe09853090b6b23f781ecec07`; vectors: `lean_sphincs.v1.vectors.json`, SHA-256 `1441e563de912671a1e666601bf803ff60e85f307bf4c57d2e1969fb1a1bc4b7` | tracking a draft: the same set as EIP-8504's `LEANSPHINCS_SCHEME` (0x10) at those commits, which EIP-8504 marks as provisional |
 
 - **Admission of a row.** A row is admitted only when it pins three things: the specification by commit, an implementation by commit, and the vectors by digest.
 - **Rows are never edited in place.** A change to a parameter, to the signature size, or to the behaviour of either pinned commit is a new tag. If EIP-8504 fixes a different set before Last Call, that set is `leanSPHINCS-v2`, and a holder moves to it by a rotation (§4.3).
@@ -151,8 +151,9 @@ case names the check it kills.
   SLH-DSA-128 predecessor's bytes; admission at 6208 and 6209 bytes; Q1, Q2 and the chain binding.
 - **Note on shared tails.** Signatures under one key share a long common tail, the top tree's authentication path.
   This is expected of SPHINCS-type schemes and is not a leak.
-- **Vectors digest (§6):** pending until a second implementation, EthLib's Python bindings at the pinned commit,
-  regenerates every key, signature and verify result byte for byte.
+- **Vectors digest (§6):** `1441e563de912671a1e666601bf803ff60e85f307bf4c57d2e1969fb1a1bc4b7`, the SHA-256 of `lean_sphincs.v1.vectors.json`. Pinned after a second
+  implementation, EthLib's Python bindings at the pinned commit, regenerated every key, signature and verify result byte
+  for byte; `lean_sphincs.v1.verify-results.json` names both verifiers on every result.
 
 ## References
 

@@ -22,6 +22,27 @@
     "requests-stage-b4.txt": "4e9aa16f49c40198d448ab3b153e0b48c44ae63d869bdf0ec23f1a110eb214d2",
     "out-b4.txt": "6dedaf34a788340599e69b3e5242ac623b8abc751cc6ef6019421f9b48880273"
    }
+  },
+  "ethlib-python-sphincs@c4474ed4": {
+   "implementation": "ethereum/EthLib Python bindings (ethlib.cryptography.sphincs), built from the Lean source",
+   "commit": "c4474ed422d83b6b735ef802ee43960abe1b788f",
+   "producer lsp_producer.py sha256": "300fa418d3fee39ce44bcea898665b8171797e048e90bcd7b01a2f5026b73f77",
+   "toolchain": "Lean 4.35.0, clang 18.1.8; Python 3.12 via uv 0.13.6",
+   "platform": "x86_64 Linux (Rocky Linux 8.10)",
+   "checks": "EthLib's own SPHINCS vector tests pass (39) and leave the checkout clean; a flipped expected result fails",
+   "runs": {
+    "requests-stage-a.txt": "65c91b93a28071c3ca1cc8391360a0945c65a05609c4ca295ed93e249faea638",
+    "requests-stage-b.txt": "fa4b33cc2118c88634f9a65698339717599ad9dd6d8ac1ccd7e54e32bc6b061e",
+    "requests-stage-b2.txt": "161361ab524e5f684aeb40513e2a795746f36f58348d9fce9eeae96c5ede085a",
+    "requests-stage-b3.txt": "15e716adb65695c86e6e1329838e9faa546f55d10d78432fb0d521660ca6ac9b",
+    "requests-stage-b4.txt": "4e9aa16f49c40198d448ab3b153e0b48c44ae63d869bdf0ec23f1a110eb214d2",
+    "out-a1.txt": "c3e4a865ddce4aac443a9dbe74a3701089da4e3b5c04f3dccb3e90956af6ec71",
+    "out-b1.txt": "a8d0840f3a6ca27688b6e92700cc5a675056dbf7715b8ab8557ff6e93882664f",
+    "out-b2v.txt": "4b5273ede9300356ff51e4cd2635370c1b2725b3780d7cb26eeed663ca6fd504",
+    "out-b3.txt": "1c5d583952be5bc99e3e81307a8210c0e6d51fa280ceb9b081940f8b7f82cffc",
+    "out-b4.txt": "6dedaf34a788340599e69b3e5242ac623b8abc751cc6ef6019421f9b48880273"
+   },
+   "agreement": "every output byte-identical to leanvm-lean_sphincs@92a97c91 on the same request files"
   }
  },
  "entries": [
@@ -33,7 +54,8 @@
    "result": "true",
    "source": "stage-B2 verify-expect role-A0-genesis-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -44,7 +66,8 @@
    "result": "true",
    "source": "stage-B2 verify-expect role-A1-rotation-continuity",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -55,7 +78,8 @@
    "result": "true",
    "source": "stage-B2 verify-expect role-A1-rotation-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -66,7 +90,8 @@
    "result": "true",
    "source": "stage-B2 verify-expect role-A2-rotation-continuity",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -77,7 +102,8 @@
    "result": "true",
    "source": "stage-B2 verify-expect role-B1-rotation-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -88,7 +114,8 @@
    "result": "true",
    "source": "stage-B2 verify-expect role-B2-recovery-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -99,7 +126,8 @@
    "result": "true",
    "source": "stage-B2 verify-expect role-C0-genesis-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -110,7 +138,8 @@
    "result": "true",
    "source": "stage-B2 verify-expect role-CR-revocation-authorization",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -121,7 +150,8 @@
    "result": "true",
    "source": "stage-B2 verify-expect role-A0-companion",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -132,7 +162,8 @@
    "result": "true",
    "source": "stage-B2 verify-expect role-B1-terminal-owner",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -143,7 +174,8 @@
    "result": "false",
    "source": "stage-B2 verify-expect role-neg-A0-untagged",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -154,7 +186,8 @@
    "result": "true",
    "source": "stage-B2 verify-expect ctl-neg-A0-untagged",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -165,7 +198,8 @@
    "result": "false",
    "source": "stage-B2 verify-expect role-neg-A0-no-separator",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -176,7 +210,8 @@
    "result": "true",
    "source": "stage-B2 verify-expect ctl-neg-A0-no-separator",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -187,7 +222,8 @@
    "result": "false",
    "source": "stage-B2 verify-expect role-neg-B1-terminal-untagged",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -198,7 +234,8 @@
    "result": "true",
    "source": "stage-B2 verify-expect ctl-neg-B1-terminal-untagged",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -209,7 +246,8 @@
    "result": "false",
    "source": "stage-B2 verify-expect role-neg-A0-other-key",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -220,7 +258,8 @@
    "result": "true",
    "source": "stage-B2 verify-expect ctl-neg-A0-other-key",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -231,7 +270,8 @@
    "result": "false",
    "source": "stage-B2 verify-expect der-swapped-pk-order",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -242,7 +282,8 @@
    "result": "wrong_length(7739)",
    "source": "stage-B2 verify-expect der-sig-short",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -253,7 +294,8 @@
    "result": "wrong_length(7741)",
    "source": "stage-B2 verify-expect der-sig-long",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -264,7 +306,8 @@
    "result": "false",
    "source": "stage-B2 verify-expect der-sig-bitflip",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -275,7 +318,8 @@
    "result": "false",
    "source": "stage-B2 verify-expect der-verifier-forgot-tag",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -286,7 +330,8 @@
    "result": "false",
    "source": "stage-B2 verify-expect der-A2-continuity-under-new-key",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -297,7 +342,8 @@
    "result": "wrong_length(3309)",
    "source": "stage-B2 verify-expect der-B1-mldsa-sig-as-leansphincs",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -308,7 +354,8 @@
    "result": "false",
    "source": "stage-B2 verify-expect der-A1-continuity-under-possession-key",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -319,7 +366,8 @@
    "result": "true",
    "source": "stage-B sign self-verify A0-genesis-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -330,7 +378,8 @@
    "result": "true",
    "source": "stage-B sign self-verify A1-rotation-continuity",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -341,7 +390,8 @@
    "result": "true",
    "source": "stage-B sign self-verify A1-rotation-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -352,7 +402,8 @@
    "result": "true",
    "source": "stage-B sign self-verify A2-rotation-continuity",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -363,7 +414,8 @@
    "result": "true",
    "source": "stage-B sign self-verify B1-rotation-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -374,7 +426,8 @@
    "result": "true",
    "source": "stage-B sign self-verify B2-recovery-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -385,7 +438,8 @@
    "result": "true",
    "source": "stage-B sign self-verify C0-genesis-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -396,7 +450,8 @@
    "result": "true",
    "source": "stage-B sign self-verify CR-revocation-authorization",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -407,7 +462,8 @@
    "result": "true",
    "source": "stage-B sign self-verify A0-companion",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -418,7 +474,8 @@
    "result": "true",
    "source": "stage-B sign self-verify B1-terminal-owner",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -429,7 +486,8 @@
    "result": "true",
    "source": "stage-B sign self-verify neg-A0-untagged",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -440,7 +498,8 @@
    "result": "true",
    "source": "stage-B sign self-verify neg-A0-no-separator",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -451,7 +510,8 @@
    "result": "true",
    "source": "stage-B sign self-verify neg-B1-terminal-untagged",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -462,7 +522,8 @@
    "result": "true",
    "source": "stage-B sign self-verify neg-A0-other-key",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -473,7 +534,8 @@
    "result": "true",
    "source": "stage-B3 sign self-verify fmt-pk-65",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -484,7 +546,8 @@
    "result": "true",
    "source": "stage-B3 sign self-verify fmt-pk-upper",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -495,7 +558,8 @@
    "result": "true",
    "source": "stage-B3 sign self-verify fmt-family-name",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -506,7 +570,8 @@
    "result": "true",
    "source": "stage-B3 sign self-verify fmt-unregistered-tag",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -517,7 +582,8 @@
    "result": "false",
    "source": "stage-B3 verify-expect mut-term-latest-binding",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -528,7 +594,8 @@
    "result": "false",
    "source": "stage-B3 verify-expect mut-term-latest-binding-untagged",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -539,7 +606,8 @@
    "result": "false",
    "source": "stage-B3 verify-expect mut-term-no-terminal-message",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -550,7 +618,8 @@
    "result": "false",
    "source": "stage-B3 verify-expect mut-term-no-terminal-message-untagged",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -561,7 +630,8 @@
    "result": "false",
    "source": "stage-B3 verify-expect mut-revocation-other-key",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -572,7 +642,8 @@
    "result": "wrong_length(7856)",
    "source": "stage-B3 verify-expect len-slh-sig-as-leansphincs",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -583,7 +654,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-msg-as-64-character-hex-text-A0-genesis-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -594,7 +666,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-msg-as-64-character-hex-text-A1-rotation-continuity",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -605,7 +678,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-msg-as-64-character-hex-text-A1-rotation-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -616,7 +690,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-msg-as-64-character-hex-text-A2-rotation-continuity",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -627,7 +702,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-msg-as-64-character-hex-text-B1-rotation-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -638,7 +714,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-msg-as-64-character-hex-text-B2-rotation-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -649,7 +726,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-msg-as-64-character-hex-text-C0-genesis-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -660,7 +738,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-msg-as-64-character-hex-text-CR-revocation-authorization",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -671,7 +750,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-msg-as-64-character-hex-text-ART-companion",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -682,7 +762,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-msg-as-64-character-hex-text-TERM-terminal-owner",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -693,7 +774,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-msg-as-64-character-hex-text-neg-untagged",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -704,7 +786,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-msg-as-64-character-hex-text-neg-no-separator",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -715,7 +798,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-msg-as-64-character-hex-text-neg-terminal-untagged",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -726,7 +810,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-msg-as-64-character-hex-text-neg-other-key",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -737,7 +822,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-msg-as-64-character-hex-text-neg-sig-bitflip",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -748,7 +834,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-fips-205-framing-prepended-A0-genesis-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -759,7 +846,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-fips-205-framing-prepended-A1-rotation-continuity",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -770,7 +858,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-fips-205-framing-prepended-A1-rotation-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -781,7 +870,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-fips-205-framing-prepended-A2-rotation-continuity",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -792,7 +882,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-fips-205-framing-prepended-B1-rotation-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -803,7 +894,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-fips-205-framing-prepended-B2-rotation-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -814,7 +906,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-fips-205-framing-prepended-C0-genesis-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -825,7 +918,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-fips-205-framing-prepended-CR-revocation-authorization",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -836,7 +930,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-fips-205-framing-prepended-ART-companion",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -847,7 +942,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-fips-205-framing-prepended-TERM-terminal-owner",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -858,7 +954,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-fips-205-framing-prepended-neg-untagged",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -869,7 +966,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-fips-205-framing-prepended-neg-no-separator",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -880,7 +978,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-fips-205-framing-prepended-neg-terminal-untagged",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -891,7 +990,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-fips-205-framing-prepended-neg-other-key",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -902,7 +1002,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-fips-205-framing-prepended-neg-sig-bitflip",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -913,7 +1014,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-a-context-string-A0-genesis-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -924,7 +1026,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-a-context-string-A1-rotation-continuity",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -935,7 +1038,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-a-context-string-A1-rotation-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -946,7 +1050,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-a-context-string-A2-rotation-continuity",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -957,7 +1062,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-a-context-string-B1-rotation-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -968,7 +1074,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-a-context-string-B2-rotation-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -979,7 +1086,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-a-context-string-C0-genesis-possession",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -990,7 +1098,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-a-context-string-CR-revocation-authorization",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -1001,7 +1110,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-a-context-string-ART-companion",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -1012,7 +1122,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-a-context-string-TERM-terminal-owner",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -1023,7 +1134,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-a-context-string-neg-untagged",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -1034,7 +1146,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-a-context-string-neg-no-separator",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -1045,7 +1158,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-a-context-string-neg-terminal-untagged",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -1056,7 +1170,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-a-context-string-neg-other-key",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   },
   {
@@ -1067,7 +1182,8 @@
    "result": "false",
    "source": "stage-B4 verify-expect mut-a-context-string-neg-sig-bitflip",
    "verifiers": [
-    "leanvm-lean_sphincs@92a97c91"
+    "leanvm-lean_sphincs@92a97c91",
+    "ethlib-python-sphincs@c4474ed4"
    ]
   }
  ]
