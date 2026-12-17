@@ -135,19 +135,18 @@ case names the check it kills.
 - **Verifier-side message failures (mutants, not signatures).** leanSPHINCS signs exactly 32 bytes and takes no
   context, so a signature over `msg` as 64-character hex text, over FIPS 205 framing or with a context string cannot
   exist. What can go wrong is a verifier that derives the 32 bytes differently, so each derivation is a mutant of the
-  checker. A mutant is killed on a verdict only when a real verifier has returned `false` for the message it derives;
-  those requests are in `mutant-requests.txt`.
+  checker. Each is killed on a verdict: the pinned leanVM crate returned `false` for the message it derives, over
+  every leanSPHINCS check in the vectors, so the valid cases flip to refused (the results file records those 45 runs).
 - **Refuted, key and form:** `PK.root ‖ PK.seed` swapped (mutant); a `pq_pubkey` of 63 or 65 digits, or in uppercase;
   the family name without a tag; an unregistered tag; a signature one byte short or one byte long; a signature under
   another parameter set (an SLH-DSA-SHA2-128s signature in a `leanSPHINCS-v1` binding).
 - **Refuted, cross-family:** continuity verified under the new statement's algorithm (mutant); a verifier that tries
   every family (mutant, killed by the other-parameter-set case).
-- **Mutation accounting.** Seventeen mutants, each classified by what caught it. Thirteen are killed on a verdict: a
-  case flips between accepted and refused on a real verifier result. The three message-derivation mutants above are
-  killed on a verdict once their recorded results are in; until then the harness reports them as needing a result and
-  fails. The last removes the checker's signature-length check; the leanSPHINCS decoder still refuses those
-  signatures, so it is kept as defence in depth and must stay refused, but it does not isolate the length check's
-  own contribution.
+- **Mutation accounting.** Seventeen mutants, each classified by what caught it. Sixteen are killed on a verdict: a
+  case that should be accepted is refused, or the reverse, on a real verifier result; a refused case that stays
+  refused never counts as a kill. The seventeenth removes the checker's signature-length check; the leanSPHINCS
+  decoder still refuses those signatures, so it is kept as defence in depth and must stay refused, but it does not
+  isolate the length check's own contribution.
 - **Not covered yet:** a fleet recovery to a leanSPHINCS key; a recovery to a leanSPHINCS key equal to an
   SLH-DSA-128 predecessor's bytes; admission at 6208 and 6209 bytes; Q1, Q2 and the chain binding.
 - **Note on shared tails.** Signatures under one key share a long common tail, the top tree's authentication path.

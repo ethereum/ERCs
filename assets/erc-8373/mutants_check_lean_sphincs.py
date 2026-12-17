@@ -5,7 +5,7 @@
 #   REASON   still refused, only for another reason (defence in depth: another check also refuses)
 #   NOT-RUN  caught only because the mutant asked for a leanSPHINCS result the oracle does not hold
 #   SURVIVED nothing caught it
-# Only VERDICT counts as a kill. NOT-RUN triples are written to mutant-requests.txt for a real verifier.
+# Only VERDICT counts as a kill. NOT-RUN checks are written to mutant-requests.txt, for a real verifier.
 # Run from this directory: python3 -I mutants_check_lean_sphincs.py
 import subprocess, sys, os, re
 SRC = open('check_lean_sphincs.mjs').read()
@@ -70,8 +70,9 @@ for name, kind in rows:
         k = (pk, msg, hashlib.sha256(bytes.fromhex(sig)).hexdigest())
         if k in have or k in seen: continue
         seen.add(k); out.append(f'verify-expect mut-{slug}-{label} {pk} {msg} {sig} false')
-open('mutant-requests.txt', 'w').write(f'count {len(out)}\n' + '\n'.join(out) + ('\n' if out else ''))
-print(f'mutant-requests.txt: {len(out)} verify-expect lines (expected false) for a real verifier')
+if out:   # only when some mutant still needs a real verifier's result
+    open('mutant-requests.txt', 'w').write(f'count {len(out)}\n' + '\n'.join(out) + '\n')
+    print(f'mutant-requests.txt: {len(out)} verify-expect lines (expected false) for a real verifier')
 killed = sum(k == 'VERDICT' for _, k in rows)
 print(f"{killed}/{len(rows)} killed on a verdict; {sum(k=='REASON' for _,k in rows)} reason-only; {sum(k=='NOT-RUN' for _,k in rows)} need a leanSPHINCS result; {sum(k=='SURVIVED' for _,k in rows)} survived")
 open('mutant-not-run.txt', 'w').write('\n'.join(REQ) + ('\n' if REQ else ''))
