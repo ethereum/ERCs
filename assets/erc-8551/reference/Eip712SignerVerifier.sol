@@ -5,10 +5,15 @@ import {IERC165, AssuranceClass, IInferenceVerifier} from "../VerifiableInferenc
 
 /// @title Eip712SignerVerifier
 /// @notice EIP-712 typed-signature verifier adapter reporting `AssuranceClass.SignerAttested`.
+/// @dev `evidence` is either a 65-byte `(r, s, v)` secp256k1 signature from an authorized EOA, or
+///      `abi.encode(address signer, bytes signature)` for an authorized ERC-1271 contract signer. The owner registers
+///      each signer under one kind. An EOA signer is checked only by `ecrecover`, even if code appears at its address
+///      (for example an EIP-7702 delegation), so delegated code can never sign for it.
 contract Eip712SignerVerifier is IInferenceVerifier {
     bytes32 private constant DOMAIN_TYPEHASH =
         keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)");
     uint256 private constant SECP256K1N_HALF = 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0;
+    bytes4 private constant ERC1271_MAGIC_VALUE = 0x1626ba7e;
 
     bytes32 private immutable _nameHash;
     bytes32 private immutable _versionHash;
@@ -17,13 +22,16 @@ contract Eip712SignerVerifier is IInferenceVerifier {
 
     /// @notice Administrator allowed to update `authorizedSigners`.
     address public owner;
-    /// @notice Registry of addresses authorized to sign `InferenceClaim` digests.
+    /// @notice Registry of EOAs authorized to sign `InferenceClaim` digests with their secp256k1 key.
     mapping(address => bool) public authorizedSigners;
+    /// @notice Registry of contracts authorized to sign `InferenceClaim` digests through ERC-1271.
+    mapping(address => bool) public authorizedContractSigners;
 
     error Unauthorized();
     error ZeroAddress();
 
     event SignerUpdated(address indexed signer, bool authorized);
+    event ContractSignerUpdated(address indexed signer, bool authorized);
 
     constructor(string memory name_, string memory version_, address initialSigner) {
         owner = msg.sender;
@@ -37,12 +45,20 @@ contract Eip712SignerVerifier is IInferenceVerifier {
         }
     }
 
-    /// @notice Grants or revokes signing authority for `signer`.
+    /// @notice Grants or revokes signing authority for the EOA `signer`, checked by `ecrecover` only.
     function setSigner(address signer, bool authorized) external {
         if (msg.sender != owner) revert Unauthorized();
         if (signer == address(0)) revert ZeroAddress();
         authorizedSigners[signer] = authorized;
         emit SignerUpdated(signer, authorized);
+    }
+
+    /// @notice Grants or revokes ERC-1271 signing authority for the contract `signer`.
+    function setContractSigner(address signer, bool authorized) external {
+        if (msg.sender != owner) revert Unauthorized();
+        if (signer == address(0)) revert ZeroAddress();
+        authorizedContractSigners[signer] = authorized;
+        emit ContractSignerUpdated(signer, authorized);
     }
 
     /// @notice Returns the active EIP-712 domain separator, recomputing if `block.chainid` forked.
@@ -70,10 +86,15 @@ contract Eip712SignerVerifier is IInferenceVerifier {
         override
         returns (bool valid, AssuranceClass assurance)
     {
-        if (evidence.length != 65) {
-            return (false, AssuranceClass.Unverified);
-        }
+        bytes32 digest = keccak256(abi.encodePacked("\x19\x01", domainSeparator(), claimDigest));
+        bool attested = evidence.length == 65
+            ? _isAuthorizedEoaSignature(digest, evidence)
+            : _isAuthorizedContractSignature(digest, evidence);
+        return attested ? (true, AssuranceClass.SignerAttested) : (false, AssuranceClass.Unverified);
+    }
 
+    /// @notice Checks a 65-byte `(r, s, v)` signature from an authorized EOA under the EIP-2 low-s bound.
+    function _isAuthorizedEoaSignature(bytes32 digest, bytes calldata evidence) private view returns (bool) {
         bytes32 r;
         bytes32 s;
         uint8 v;
@@ -84,15 +105,22 @@ contract Eip712SignerVerifier is IInferenceVerifier {
         }
 
         if (uint256(s) > SECP256K1N_HALF || (v != 27 && v != 28)) {
-            return (false, AssuranceClass.Unverified);
+            return false;
         }
 
-        bytes32 digest = keccak256(abi.encodePacked("\x19\x01", domainSeparator(), claimDigest));
         address signer = ecrecover(digest, v, r, s);
-        if (signer == address(0) || !authorizedSigners[signer]) {
-            return (false, AssuranceClass.Unverified);
-        }
-        return (true, AssuranceClass.SignerAttested);
+        return signer != address(0) && authorizedSigners[signer];
+    }
+
+    /// @notice Checks `abi.encode(signer, signature)` against an authorized ERC-1271 contract signer.
+    /// @dev Wallet reverts, short return data, and wrong magic values all fail closed without reverting.
+    function _isAuthorizedContractSignature(bytes32 digest, bytes calldata evidence) private view returns (bool) {
+        if (evidence.length < 96) return false;
+        (address signer, bytes memory signature) = abi.decode(evidence, (address, bytes));
+        if (!authorizedContractSigners[signer] || signer.code.length == 0) return false;
+
+        (bool ok, bytes memory ret) = signer.staticcall(abi.encodeWithSelector(ERC1271_MAGIC_VALUE, digest, signature));
+        return ok && ret.length >= 32 && bytes32(ret) == bytes32(ERC1271_MAGIC_VALUE);
     }
 
     function _buildDomainSeparator() private view returns (bytes32) {
