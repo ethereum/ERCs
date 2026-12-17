@@ -15,7 +15,7 @@ m / "SLIP-XXXX" / "60" / account / account_type / scheme / context / instance / 
 - `context` is exactly 32 bytes. The account type MUST specify how it commits to the chain ID and SHOULD include the address in that commitment.
 - `instance` is exactly 32 fresh bytes from a cryptographically secure random number generator. The signer MUST seed the generator with fresh entropy across restarts. It MUST NOT derive this label from the recovery phrase or other repeatable inputs.
 
-Use SLIP-0021 and SLIP-0027 as in the main proposal. The provisional first label is for testing only. An instance MUST sign only for its committed chain.
+Use SLIP-0021 and SLIP-0027 as in the main proposal. An instance MUST sign only for its committed chain.
 
 ## Releasing a signature
 
@@ -25,7 +25,7 @@ A signer MUST NOT hold an instance if it lacks reliable persistent storage or if
 2. Before releasing any signature, persist the updated state and read it back to verify that the index cannot be allocated again. This applies to signatures given to a host for simulation and gas estimation.
 3. If persistence or verification fails, withhold the signature. On suspected loss, copying or rollback, the signer MUST stop signing with that instance. The wallet SHOULD retire it on every chain where it was registered.
 
-Two different signatures at one index can enable forgery even if a contract rejects a transaction. A signer cannot rely on the chain to detect every use.
+Two different signatures at one index can enable forgery even if a contract rejects a transaction.
 
 ## Restoring a device
 
