@@ -1,5 +1,11 @@
 # GitHub Actions Workflows
 
+## Auto Review Bot
+
+The trigger workflow passes a PR number to the review workflow as an artifact.
+Unrelated issue comments pass a skip marker instead, so they do not start a
+review or fail the artifact download. Failed trigger runs are not reviewed.
+
 ## CI Workflow (`ci.yml`)
 
 The main CI workflow runs on pull requests and includes HTMLProofer, Link
