@@ -1,0 +1,379 @@
+{
+  "title": "ERC-8547 Validation step 4 receipt vectors",
+  "day": "2026-12-08",
+  "dayStart": 1796688000,
+  "dayEnd": 1796774400,
+  "agentRegistryChain": 4663,
+  "wallets": [
+    "0x1111111111111111111111111111111111111111",
+    "0x2222222222222222222222222222222222222222"
+  ],
+  "transferTopic": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+  "notes": "Each case: an entry of the day, the receipt a validator fetches for it (null when step 4 fetches none), and the outcome. inStep4 null = refused before step 4 (entry time). Only these checks: entry time in the day; receipt chain = the entry's first eip155 field, else the agentRegistry chain; status 1; block timestamp in the day; the transaction involves a wallet (sender or recipient, a log emitted by a wallet, or a non-zero Transfer from or to a wallet emitted by the token the entry names). Entries with no transaction hash or a non-eip155 chain are outside step 4 and count in uncitedEntries.",
+  "cases": [
+    {
+      "id": "P1",
+      "title": "the wallet sent it",
+      "entry": "2026-12-08T09:00:00Z|swap|eip155:4663|0x3333333333333333333333333333333333333333|buy|1.5|0x0000000000000000000000000000000000000000000000000000000000000001",
+      "receipt": {
+        "chainId": 4663,
+        "status": 1,
+        "from": "0x1111111111111111111111111111111111111111",
+        "to": "0x5555555555555555555555555555555555555555",
+        "blockTimestamp": 1796720400,
+        "logs": [],
+        "transactionHash": "0x0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "expect": {
+        "inStep4": true,
+        "result": "pass",
+        "reason": "sender-or-recipient"
+      }
+    },
+    {
+      "id": "P2",
+      "title": "the wallet received it",
+      "entry": "2026-12-08T09:05:00Z|receive|eip155:4663|0x3333333333333333333333333333333333333333|in|2|0x0000000000000000000000000000000000000000000000000000000000000002",
+      "receipt": {
+        "chainId": 4663,
+        "status": 1,
+        "from": "0x6666666666666666666666666666666666666666",
+        "to": "0x1111111111111111111111111111111111111111",
+        "blockTimestamp": 1796720400,
+        "logs": [],
+        "transactionHash": "0x0000000000000000000000000000000000000000000000000000000000000002"
+      },
+      "expect": {
+        "inStep4": true,
+        "result": "pass",
+        "reason": "sender-or-recipient"
+      }
+    },
+    {
+      "id": "P3",
+      "title": "a smart account's own log (sent by a bundler)",
+      "entry": "2026-12-08T10:00:00Z|swap|eip155:4663|0x3333333333333333333333333333333333333333|buy|1|0x0000000000000000000000000000000000000000000000000000000000000003",
+      "receipt": {
+        "chainId": 4663,
+        "status": 1,
+        "from": "0x6666666666666666666666666666666666666666",
+        "to": "0x5555555555555555555555555555555555555555",
+        "blockTimestamp": 1796720400,
+        "logs": [
+          {
+            "address": "0x2222222222222222222222222222222222222222",
+            "topics": [
+              "0xabababababababababababababababababababababababababababababababab"
+            ],
+            "data": "0x"
+          }
+        ],
+        "transactionHash": "0x0000000000000000000000000000000000000000000000000000000000000003"
+      },
+      "expect": {
+        "inStep4": true,
+        "result": "pass",
+        "reason": "log-emitted-by-wallet"
+      }
+    },
+    {
+      "id": "P4",
+      "title": "a non-zero Transfer of the named token, in a transaction the wallets neither sent nor received",
+      "entry": "2026-12-08T11:00:00Z|fill|eip155:4663|0x3333333333333333333333333333333333333333|buy|3|0x0000000000000000000000000000000000000000000000000000000000000004",
+      "receipt": {
+        "chainId": 4663,
+        "status": 1,
+        "from": "0x6666666666666666666666666666666666666666",
+        "to": "0x5555555555555555555555555555555555555555",
+        "blockTimestamp": 1796720400,
+        "logs": [
+          {
+            "address": "0x3333333333333333333333333333333333333333",
+            "topics": [
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0x0000000000000000000000005555555555555555555555555555555555555555",
+              "0x0000000000000000000000001111111111111111111111111111111111111111"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000003"
+          }
+        ],
+        "transactionHash": "0x0000000000000000000000000000000000000000000000000000000000000004"
+      },
+      "expect": {
+        "inStep4": true,
+        "result": "pass",
+        "reason": "named-token-transfer"
+      }
+    },
+    {
+      "id": "P5",
+      "title": "the entry names another eip155 chain: the receipt is read there",
+      "entry": "2026-12-08T12:00:00Z|swap|eip155:8453|0x3333333333333333333333333333333333333333|sell|1|0x0000000000000000000000000000000000000000000000000000000000000005",
+      "receipt": {
+        "chainId": 8453,
+        "status": 1,
+        "from": "0x1111111111111111111111111111111111111111",
+        "to": "0x5555555555555555555555555555555555555555",
+        "blockTimestamp": 1796720400,
+        "logs": [],
+        "transactionHash": "0x0000000000000000000000000000000000000000000000000000000000000005"
+      },
+      "expect": {
+        "inStep4": true,
+        "result": "pass",
+        "reason": "sender-or-recipient"
+      }
+    },
+    {
+      "id": "P6",
+      "title": "no chain field: read on the agentRegistry chain",
+      "entry": "2026-12-08T12:30:00Z|transfer|out|1|0x0000000000000000000000000000000000000000000000000000000000000006",
+      "receipt": {
+        "chainId": 4663,
+        "status": 1,
+        "from": "0x1111111111111111111111111111111111111111",
+        "to": "0x5555555555555555555555555555555555555555",
+        "blockTimestamp": 1796720400,
+        "logs": [],
+        "transactionHash": "0x0000000000000000000000000000000000000000000000000000000000000006"
+      },
+      "expect": {
+        "inStep4": true,
+        "result": "pass",
+        "reason": "sender-or-recipient"
+      }
+    },
+    {
+      "id": "F1",
+      "title": "reverted",
+      "entry": "2026-12-08T13:00:00Z|swap|eip155:4663|0x3333333333333333333333333333333333333333|buy|1|0x0000000000000000000000000000000000000000000000000000000000000007",
+      "receipt": {
+        "chainId": 4663,
+        "status": 0,
+        "from": "0x1111111111111111111111111111111111111111",
+        "to": "0x5555555555555555555555555555555555555555",
+        "blockTimestamp": 1796720400,
+        "logs": [],
+        "transactionHash": "0x0000000000000000000000000000000000000000000000000000000000000007"
+      },
+      "expect": {
+        "inStep4": true,
+        "result": "fail",
+        "reason": "reverted"
+      }
+    },
+    {
+      "id": "F2",
+      "title": "block timestamp on the next day",
+      "entry": "2026-12-08T23:59:00Z|swap|eip155:4663|0x3333333333333333333333333333333333333333|buy|1|0x0000000000000000000000000000000000000000000000000000000000000008",
+      "receipt": {
+        "chainId": 4663,
+        "status": 1,
+        "from": "0x1111111111111111111111111111111111111111",
+        "to": "0x5555555555555555555555555555555555555555",
+        "blockTimestamp": 1796774402,
+        "logs": [],
+        "transactionHash": "0x0000000000000000000000000000000000000000000000000000000000000008"
+      },
+      "expect": {
+        "inStep4": true,
+        "result": "fail",
+        "reason": "block-outside-day"
+      }
+    },
+    {
+      "id": "F3",
+      "title": "block timestamp on the day before",
+      "entry": "2026-12-08T00:01:00Z|swap|eip155:4663|0x3333333333333333333333333333333333333333|buy|1|0x0000000000000000000000000000000000000000000000000000000000000009",
+      "receipt": {
+        "chainId": 4663,
+        "status": 1,
+        "from": "0x1111111111111111111111111111111111111111",
+        "to": "0x5555555555555555555555555555555555555555",
+        "blockTimestamp": 1796687999,
+        "logs": [],
+        "transactionHash": "0x0000000000000000000000000000000000000000000000000000000000000009"
+      },
+      "expect": {
+        "inStep4": true,
+        "result": "fail",
+        "reason": "block-outside-day"
+      }
+    },
+    {
+      "id": "F4",
+      "title": "entry time outside the day (the receipt is in it)",
+      "entry": "2026-12-09T00:00:00Z|swap|eip155:4663|0x3333333333333333333333333333333333333333|buy|1|0x000000000000000000000000000000000000000000000000000000000000000a",
+      "receipt": {
+        "chainId": 4663,
+        "status": 1,
+        "from": "0x1111111111111111111111111111111111111111",
+        "to": "0x5555555555555555555555555555555555555555",
+        "blockTimestamp": 1796720400,
+        "logs": [],
+        "transactionHash": "0x000000000000000000000000000000000000000000000000000000000000000a"
+      },
+      "expect": {
+        "inStep4": null,
+        "result": "fail",
+        "reason": "entry-time-outside-day"
+      }
+    },
+    {
+      "id": "F5",
+      "title": "the wallet appears only in an indexed topic of a non-Transfer event",
+      "entry": "2026-12-08T14:00:00Z|swap|eip155:4663|0x3333333333333333333333333333333333333333|buy|1|0x000000000000000000000000000000000000000000000000000000000000000b",
+      "receipt": {
+        "chainId": 4663,
+        "status": 1,
+        "from": "0x6666666666666666666666666666666666666666",
+        "to": "0x5555555555555555555555555555555555555555",
+        "blockTimestamp": 1796720400,
+        "logs": [
+          {
+            "address": "0x5555555555555555555555555555555555555555",
+            "topics": [
+              "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+              "0x0000000000000000000000001111111111111111111111111111111111111111"
+            ],
+            "data": "0x"
+          }
+        ],
+        "transactionHash": "0x000000000000000000000000000000000000000000000000000000000000000b"
+      },
+      "expect": {
+        "inStep4": true,
+        "result": "fail",
+        "reason": "not-involved"
+      }
+    },
+    {
+      "id": "F6",
+      "title": "a Transfer to the wallet of another token than the one named",
+      "entry": "2026-12-08T15:00:00Z|fill|eip155:4663|0x3333333333333333333333333333333333333333|buy|1|0x000000000000000000000000000000000000000000000000000000000000000c",
+      "receipt": {
+        "chainId": 4663,
+        "status": 1,
+        "from": "0x6666666666666666666666666666666666666666",
+        "to": "0x5555555555555555555555555555555555555555",
+        "blockTimestamp": 1796720400,
+        "logs": [
+          {
+            "address": "0x4444444444444444444444444444444444444444",
+            "topics": [
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0x0000000000000000000000005555555555555555555555555555555555555555",
+              "0x0000000000000000000000001111111111111111111111111111111111111111"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000005"
+          }
+        ],
+        "transactionHash": "0x000000000000000000000000000000000000000000000000000000000000000c"
+      },
+      "expect": {
+        "inStep4": true,
+        "result": "fail",
+        "reason": "not-involved"
+      }
+    },
+    {
+      "id": "F7",
+      "title": "a zero-amount Transfer of the named token",
+      "entry": "2026-12-08T16:00:00Z|fill|eip155:4663|0x3333333333333333333333333333333333333333|buy|1|0x000000000000000000000000000000000000000000000000000000000000000d",
+      "receipt": {
+        "chainId": 4663,
+        "status": 1,
+        "from": "0x6666666666666666666666666666666666666666",
+        "to": "0x5555555555555555555555555555555555555555",
+        "blockTimestamp": 1796720400,
+        "logs": [
+          {
+            "address": "0x3333333333333333333333333333333333333333",
+            "topics": [
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0x0000000000000000000000005555555555555555555555555555555555555555",
+              "0x0000000000000000000000001111111111111111111111111111111111111111"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "transactionHash": "0x000000000000000000000000000000000000000000000000000000000000000d"
+      },
+      "expect": {
+        "inStep4": true,
+        "result": "fail",
+        "reason": "not-involved"
+      }
+    },
+    {
+      "id": "F8",
+      "title": "no token named, and a Transfer in a transaction the wallets neither sent nor received",
+      "entry": "2026-12-08T17:00:00Z|transfer|in|1|0x000000000000000000000000000000000000000000000000000000000000000e",
+      "receipt": {
+        "chainId": 4663,
+        "status": 1,
+        "from": "0x6666666666666666666666666666666666666666",
+        "to": "0x5555555555555555555555555555555555555555",
+        "blockTimestamp": 1796720400,
+        "logs": [
+          {
+            "address": "0x3333333333333333333333333333333333333333",
+            "topics": [
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0x0000000000000000000000005555555555555555555555555555555555555555",
+              "0x0000000000000000000000001111111111111111111111111111111111111111"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000001"
+          }
+        ],
+        "transactionHash": "0x000000000000000000000000000000000000000000000000000000000000000e"
+      },
+      "expect": {
+        "inStep4": true,
+        "result": "fail",
+        "reason": "not-involved"
+      }
+    },
+    {
+      "id": "F9",
+      "title": "receipt fetched from the wrong chain (the entry names 8453)",
+      "entry": "2026-12-08T18:00:00Z|swap|eip155:8453|0x3333333333333333333333333333333333333333|buy|1|0x000000000000000000000000000000000000000000000000000000000000000f",
+      "receipt": {
+        "chainId": 4663,
+        "status": 1,
+        "from": "0x1111111111111111111111111111111111111111",
+        "to": "0x5555555555555555555555555555555555555555",
+        "blockTimestamp": 1796720400,
+        "logs": [],
+        "transactionHash": "0x000000000000000000000000000000000000000000000000000000000000000f"
+      },
+      "expect": {
+        "inStep4": true,
+        "result": "fail",
+        "reason": "receipt-from-wrong-chain"
+      }
+    },
+    {
+      "id": "O1",
+      "title": "no transaction hash (a refusal): outside step 4, counts in uncitedEntries",
+      "entry": "2026-12-08T19:00:00Z|refuse|policy|",
+      "receipt": null,
+      "expect": {
+        "inStep4": false,
+        "result": "uncited",
+        "reason": "no-transaction-hash"
+      }
+    },
+    {
+      "id": "O2",
+      "title": "a transaction on a non-eip155 chain: outside step 4, counts in uncitedEntries",
+      "entry": "2026-12-08T20:00:00Z|swap|solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp|So11111111111111111111111111111111111111112|buy|1|5VERv8NMvzbJMEkV8xnrLkEaWRtSz2CosKDYjCJjBRnbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW",
+      "receipt": null,
+      "expect": {
+        "inStep4": false,
+        "result": "uncited",
+        "reason": "non-eip155-chain"
+      }
+    }
+  ]
+}
