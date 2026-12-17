@@ -5,6 +5,8 @@
 The trigger workflow passes a PR number to the review workflow as an artifact.
 Unrelated issue comments pass a skip marker instead, so they do not start a
 review or fail the artifact download. Failed trigger runs are not reviewed.
+The CI workflow tests the artifact-handling shell steps with
+`.github/scripts/test-auto-review-workflows.rb`.
 
 ## CI Workflow (`ci.yml`)
 

@@ -17,6 +17,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  auto-review-workflow-tests:
+    name: Auto Review Workflow Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ERC Repository
+        uses: actions/checkout@47fbe2df0ad0e27efb67a70beac3555f192b062f
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@fb404b9557c186e349162b0d8efb06e2bc36edea # v1.232.0
+        with:
+          ruby-version: '3.1'
+
+      - name: Test Auto Review Workflow Steps
+        run: ruby .github/scripts/test-auto-review-workflows.rb
+
   save-pr:
     name: Save PR Number
     if: github.event_name == 'pull_request'
