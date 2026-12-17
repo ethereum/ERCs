@@ -147,6 +147,9 @@ case names the check it kills.
   refused never counts as a kill. The seventeenth removes the checker's signature-length check; the leanSPHINCS
   decoder still refuses those signatures, so it is kept as defence in depth and must stay refused, but it does not
   isolate the length check's own contribution.
+  Four mutants killed on a verdict (the tag, the separator, tagged-and-untagged, `PK.root ‖ PK.seed`) also ask
+  for 43 leanSPHINCS results nobody recorded (40 distinct inputs). They do not change a kill; the mutation check
+  reports them as NOT RUN rather than leave them out.
 - **Not covered yet:** a fleet recovery to a leanSPHINCS key; a recovery to a leanSPHINCS key equal to an
   SLH-DSA-128 predecessor's bytes; admission at 6208 and 6209 bytes; Q1, Q2 and the chain binding.
 - **Note on shared tails.** Signatures under one key share a long common tail, the top tree's authentication path.

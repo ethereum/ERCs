@@ -34,7 +34,7 @@ M = {
    (LSV, LSV.replace("alg === 'leanSPHINCS-v1'", "String(alg).startsWith('leanSPHINCS')"))],
  'no signature-length check': ("  if (sig.length !== 7740) return 'refuted: signature length ' + sig.length;\n", ""),
 }
-REQ, rows, ok, EMITTED = [], [], True, {}
+REQ, rows, ok, EMITTED, NRALL = [], [], True, {}, []
 for name, pairs in M.items():
     pairs = pairs if isinstance(pairs, list) else [pairs]
     if any(SRC.count(a) != 1 for a, _ in pairs): print('ANCHOR MISSING', name); ok = False; continue
@@ -51,12 +51,18 @@ for name, pairs in M.items():
     kind = 'VERDICT' if flips else 'REASON' if bad else 'NOT-RUN' if nr else 'SURVIVED'
     if r.returncode == 0 and kind != 'SURVIVED': kind += '?exit0'
     ids = [l.split('  ')[1] for l in (flips or bad or nr)][:4]
-    print(f"{kind:9} {name:48} {ids}")
+    print(f"{kind:9} {name:48} {ids}" + (f"  NOT RUN {len(nr)}" if nr else ""))
+    NRALL.extend((name, l) for l in nr)
     rows.append((name, kind))
     for l in nr:
         m = re.search(r'pk (\w+) msg (\w+) sig (\w+)', l)
         REQ.append(f"{name}: {l.split('  ')[1]} ({m.group(0) if m else ''})")
 os.remove('_mut.mjs'); os.remove('_req.txt')
+# A mutant killed on a verdict can still ask for leanSPHINCS results nobody recorded. They do not change its kill, but
+# they are reported, never hidden (found by pipavlo82's replay at 827feb89).
+_key = lambda l: (lambda m: m.group(0) if m else l)(re.search(r'pk (\w+) msg (\w+) sig (\w+)', l))
+print(f"NOT RUN results inside killed mutants: {len(NRALL)} across {len({_key(l) for _, l in NRALL})} distinct inputs, "
+      f"in {len({n for n, _ in NRALL})} mutants (the kills above do not depend on them)")
 # For every NOT-RUN mutant: the leanSPHINCS checks it asked for that have no recorded result, as verify-expect lines
 # for a real verifier. A wrongly derived message must not verify, so each is expected false.
 import json, hashlib
