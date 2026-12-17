@@ -115,37 +115,45 @@ The verifier recomputes `m` exactly as ERC-8373 requires, then `msg`. It MUST NO
 - **Implementation diversity.** Both pinned implementations (Lean, and Rust matching it byte for byte) come from one effort. Before the row's status changes from "tracking a draft", at least one verifier written independently against the specification should reproduce the vectors.
 - **Cost on chain.** Verification is a constant 515 Keccak-f[1600] permutations plus one SHA-256 (§4.2). A signature is about 7.7 KB (provisional in EIP-8504).
 
-## 8. Vectors (not generated yet)
+## 8. Vectors
 
-The vectors will be generated with the pinned leanVM `lean_sphincs` crate, checked against EthLib's own vectors, and reproduced by an independent checker. Every refuted case names the check it kills, and each check has a mutant.
+Files: `lean_sphincs.v1.vectors.json` (26 cases, 5 controls, with the identities of their producers),
+`lean_sphincs.v1.verify-results.json` (recorded results of real leanSPHINCS verifiers), `check_lean_sphincs.mjs`,
+`mutants_check_lean_sphincs.py` and `oracle_binding_negatives.py`. The keys and leanSPHINCS signatures were produced
+with the pinned leanVM `lean_sphincs` crate through a small wrapper, whose source hash the file records; the ML-DSA-65
+and SLH-DSA-SHA2-128s signatures with `@noble/post-quantum` 0.7.1. The checker recomputes every content-address,
+message and role key from the statements and verifies ML-DSA-65 and SLH-DSA-SHA2-128s itself. leanSPHINCS results come
+from the recorded results, each bound to its exact inputs (public key, message, SHA-256 and length of the signature)
+and to the verifier revisions that returned it; a check without a result is NOT RUN and fails the run. Every refuted
+case names the check it kills.
 
-- **Valid:**
-  - genesis possession (direct route);
-  - rotations: ML-DSA-65 → `leanSPHINCS-v1`, `leanSPHINCS-v1` → `leanSPHINCS-v1`, and `leanSPHINCS-v1` → SLH-DSA-SHA2-128s;
-  - revocation authorization;
-  - a companion;
-  - a `terminal_owner` signed by a leanSPHINCS tip;
-  - a fleet recovery to a leanSPHINCS key.
-- **Refuted, message:**
-  - the bare content-address signed without the tag;
-  - the tag without the `0x00` separator;
-  - `msg` as 64-character hex text;
-  - FIPS 205 framing prepended;
-  - a context string;
-  - the terminal route without the §4.2 tag.
-- **Refuted, key and form:**
-  - `PK.root ‖ PK.seed` swapped;
-  - a `pq_pubkey` of 63 or 65 digits, or in uppercase;
-  - the family name without a tag;
-  - an unregistered tag;
-  - a signature one byte short or one byte long;
-  - a signature under another parameter set.
-- **Refuted, cross-family:**
-  - continuity verified under the new statement's algorithm;
-  - a verifier that tries both families (mutant);
-  - a recovery to a leanSPHINCS key equal to an SLH-DSA-128 predecessor's bytes.
-- **Admission:** a leanSPHINCS statement at 6208 bytes, and one at 6209.
-- **If Q1 is adopted:** a rotation into leanSPHINCS at a consumer without this extension is `unverifiable` (`algorithm_unsupported`) and holds a later successor; at a consumer with it, the same rotation is admitted.
+- **Valid:** genesis possession (direct route); rotations ML-DSA-65 → `leanSPHINCS-v1`, `leanSPHINCS-v1` →
+  `leanSPHINCS-v1` and `leanSPHINCS-v1` → SLH-DSA-SHA2-128s; revocation authorization; a companion; a
+  `terminal_owner` signed by a leanSPHINCS tip.
+- **Refuted, message:** the bare content-address signed without the tag; the tag without the `0x00` separator; the
+  terminal route without the §4.2 tag. Each has a control showing the signature is genuine over what it signed.
+- **Verifier-side message failures (mutants, not signatures).** leanSPHINCS signs exactly 32 bytes and takes no
+  context, so a signature over `msg` as 64-character hex text, over FIPS 205 framing or with a context string cannot
+  exist. What can go wrong is a verifier that derives the 32 bytes differently, so each derivation is a mutant of the
+  checker. A mutant is killed on a verdict only when a real verifier has returned `false` for the message it derives;
+  those requests are in `mutant-requests.txt`.
+- **Refuted, key and form:** `PK.root ‖ PK.seed` swapped (mutant); a `pq_pubkey` of 63 or 65 digits, or in uppercase;
+  the family name without a tag; an unregistered tag; a signature one byte short or one byte long; a signature under
+  another parameter set (an SLH-DSA-SHA2-128s signature in a `leanSPHINCS-v1` binding).
+- **Refuted, cross-family:** continuity verified under the new statement's algorithm (mutant); a verifier that tries
+  every family (mutant, killed by the other-parameter-set case).
+- **Mutation accounting.** Seventeen mutants, each classified by what caught it. Thirteen are killed on a verdict: a
+  case flips between accepted and refused on a real verifier result. The three message-derivation mutants above are
+  killed on a verdict once their recorded results are in; until then the harness reports them as needing a result and
+  fails. The last removes the checker's signature-length check; the leanSPHINCS decoder still refuses those
+  signatures, so it is kept as defence in depth and must stay refused, but it does not isolate the length check's
+  own contribution.
+- **Not covered yet:** a fleet recovery to a leanSPHINCS key; a recovery to a leanSPHINCS key equal to an
+  SLH-DSA-128 predecessor's bytes; admission at 6208 and 6209 bytes; Q1, Q2 and the chain binding.
+- **Note on shared tails.** Signatures under one key share a long common tail, the top tree's authentication path.
+  This is expected of SPHINCS-type schemes and is not a leak.
+- **Vectors digest (§6):** pending until a second implementation, EthLib's Python bindings at the pinned commit,
+  regenerates every key, signature and verify result byte for byte.
 
 ## References
 
