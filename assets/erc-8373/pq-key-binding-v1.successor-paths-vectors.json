@@ -1,5 +1,5 @@
 {
- "description": "Successor paths: succession (a) for a new owner's binding, F5 (a fleet recovery commits to a PQ key different from the incident binding's) and finality of decision-bearing anchors. Succession: a binding statement with `succession_transfer` is admitted on the succession path, judged only against it: it names the current tip, the verified, final registry transfer at `succession_transfer` makes its classical key the owner after the tip's anchor and at or before its own position, no later transfer away precedes it, its PQ possession verifies, and terminal steps (6) and (7) still apply; nothing is required from the predecessor's PQ key. Rotation after a transfer (8)(c): a rotation counts only if its classical key owns the identity at its position; an established non-owner's rotation is refuted and leaves the tip unchanged; unestablished ownership is unverifiable and holds the identity (rotation_resolution_cases). Positions are the Member-formats position object {chainId, blockNumber, transactionIndex, logIndex}; the registry's chain is chainId 1, and positions on different chains are incomparable. A binding's anchor is final unless a case sets anchor_final false (step 1: anchor_not_final); times mirror ethereum/ERCs#2338 custody cases 8 and 11. successor_paths_check.py reproduces every section; standard library only. Held rotations (A6, CryptoGeekPT at faf01463): a rotation refused at (8)(c) because its ownership is not established is kept in the identity state's held rotations with its position and reason; admission step (2)(c) refuses every successor anchored at or after it, other than the held rotation itself, as unverifiable with that reason (held_rotation_admission_cases). Anchor times (pipavlo82, replay of 5a11271c): every tip, binding and held rotation carries anchor_time, its anchoring block's timestamp (written here equal to the block number, so two positions in one block share one anchor time). Steps (2)(c) and (3) compare anchor times; positions order only transfers against anchors (succession (iii), (iv) and ownership).",
+ "description": "Successor paths: succession (a) for a new owner's binding, F5 (a fleet recovery commits to a PQ key different from the incident binding's) and finality of decision-bearing anchors. Succession: a binding statement with `succession_transfer` is admitted on the succession path, judged only against it: it names the current tip, the verified, final registry transfer at `succession_transfer` makes its classical key the owner after the tip's anchor and at or before its own position, no later transfer away precedes it, its PQ possession verifies, and terminal steps (6) and (7) still apply; nothing is required from the predecessor's PQ key. Rotation after a transfer (8)(c): a rotation counts only if its classical key owns the identity at its position; an established non-owner's rotation is refuted and leaves the tip unchanged; unestablished ownership is unverifiable and holds the identity (rotation_resolution_cases). Positions are the Member-formats position object {chainId, blockNumber, transactionIndex, logIndex}; the registry's chain is chainId 1, and positions on different chains are incomparable. A binding's anchor is final unless a case sets anchor_final false (step 1: anchor_not_final); times mirror ethereum/ERCs#2338 custody cases 8 and 11. successor_paths_check.py reproduces every section; standard library only. Held rotations (A6, CryptoGeekPT at faf01463): a rotation refused at (8)(c) because its ownership is not established is kept in the identity state's held rotations with its position and reason; admission step (2)(c) refuses every successor anchored at or after it, other than the held rotation itself, as unverifiable with that reason (held_rotation_admission_cases). Anchor times (pipavlo82, replay of 5a11271c): every tip, binding and held rotation carries anchor_time, its anchoring block's timestamp (equal to the block number except for the last two synthetic cases, where consecutive blocks share a timestamp on a registry chain with non-decreasing timestamps). Steps (2)(c) and (3) compare anchor times; positions order only transfers against anchors (succession (iii), (iv) and ownership).",
  "succession_cases": [
   {
    "name": "#2338 case 8 under (a): buyer succession in the sale's block, buyer-key companion after",
@@ -3487,6 +3487,109 @@
     "evidence": "refuted"
    },
    "note": "the same with only the log index breaking the position tie",
+   "transfers_complete": true,
+   "registry": true,
+   "held_rotations": []
+  },
+  {
+   "name": "H: distinct hold in next block at the same time",
+   "tip": {
+    "anchor_time": 1000,
+    "id": "seller-genesis",
+    "pos": {
+     "blockNumber": 1000,
+     "chainId": 1,
+     "logIndex": 0,
+     "transactionIndex": 0
+    },
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01"
+   },
+   "transfers": [],
+   "binding": {
+    "anchor_time": 1800,
+    "continuity_signature": "predecessor_pq",
+    "id": "owner-rotation-2",
+    "pos": {
+     "blockNumber": 1800,
+     "chainId": 1,
+     "logIndex": 0,
+     "transactionIndex": 0
+    },
+    "possession": "verified",
+    "pq_pubkey": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+    "predecessor": "seller-genesis",
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "succession_transfer": null
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "unverifiable",
+    "reason": "rotation_ownership_unverifiable"
+   },
+   "note": "Distinct hold already recorded in identity state. The next block has the same timestamp as b. Step (2)(c) still applies.",
+   "transfers_complete": true,
+   "registry": true,
+   "held_rotations": [
+    {
+     "anchor_time": 1800,
+     "id": "held-rotation",
+     "pos": {
+      "blockNumber": 1801,
+      "chainId": 1,
+      "logIndex": 0,
+      "transactionIndex": 1
+     },
+     "reason": "rotation_ownership_unverifiable"
+    }
+   ]
+  },
+  {
+   "name": "T: successor in next block at the same time",
+   "tip": {
+    "anchor_time": 1000,
+    "id": "seller-genesis",
+    "pos": {
+     "blockNumber": 1000,
+     "chainId": 1,
+     "logIndex": 0,
+     "transactionIndex": 0
+    },
+    "pq_pubkey": "6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b6e2b",
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01"
+   },
+   "transfers": [],
+   "binding": {
+    "anchor_time": 1000,
+    "continuity_signature": "predecessor_pq",
+    "id": "owner-rotation-2",
+    "pos": {
+     "blockNumber": 1001,
+     "chainId": 1,
+     "logIndex": 0,
+     "transactionIndex": 1
+    },
+    "possession": "verified",
+    "pq_pubkey": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+    "predecessor": "seller-genesis",
+    "secp256k1_pubkey": "0x5e11e40000000000000000000000000000000a01",
+    "succession_transfer": null
+   },
+   "terminal": {
+    "terminal_owner": false,
+    "unlifted_incident": false
+   },
+   "recovery": null,
+   "expected": {
+    "decision": "refuse",
+    "evidence": "refuted"
+   },
+   "note": "The tip and successor are in distinct blocks at the same timestamp. Step (3) requires a strictly later timestamp.",
    "transfers_complete": true,
    "registry": true,
    "held_rotations": []
