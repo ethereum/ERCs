@@ -11,13 +11,13 @@
           "SLIP-0028",
           "60",
           "0",
-          "example.org/account",
+          "mldsa65-v1",
           "ML-DSA-65",
           "0"
         ],
         "scheme": "ML-DSA-65",
         "input_values": {
-          "seed": "f61d9d11efb60ffe802f06ba41e16470ae1b117fed4b454079840a9e8c7189e8"
+          "seed": "3607a3f883476a9e941a7a2f63af5d04db4f750722d02423d45336973724b885"
         }
       },
       {
@@ -25,13 +25,13 @@
           "SLIP-0028",
           "60",
           "0",
-          "example.org/account",
+          "mldsa65-v1",
           "ML-DSA-65",
           "1"
         ],
         "scheme": "ML-DSA-65",
         "input_values": {
-          "seed": "22cf579971fb004c64ff52979c54f121860afcf6c2a958092187b11fa2f17100"
+          "seed": "4215f04713ac099c28d1806ce5d3e208381f6977d7d8490f223eb0deb2c91ce2"
         }
       },
       {
@@ -39,13 +39,41 @@
           "SLIP-0028",
           "60",
           "1",
-          "example.org/account",
+          "mldsa65-v1",
           "ML-DSA-65",
           "0"
         ],
         "scheme": "ML-DSA-65",
         "input_values": {
-          "seed": "83bd9418f00dd306088ea86e7d90dafd351a560924462b5d422ef8d7906d9fa5"
+          "seed": "589ef09f47ada6c7ab5c0251ab7bea07626cc426ef67d1ef1b8b1ea919186aea"
+        }
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "pace-mldsa65-v1",
+          "ML-DSA-65",
+          "0"
+        ],
+        "scheme": "ML-DSA-65",
+        "input_values": {
+          "seed": "19538793ff9f81eb782bcbe085730972ce3a2b35203d4797d3ba8933484f680d"
+        }
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "1",
+          "pace-mldsa65-v1",
+          "ML-DSA-65",
+          "0"
+        ],
+        "scheme": "ML-DSA-65",
+        "input_values": {
+          "seed": "ec4b79bd8a9b31d17f05924c804c05630589c03e61c8c3b103361f56b8754a43"
         }
       },
       {
@@ -125,13 +153,13 @@
           "SLIP-0028",
           "60",
           "0",
-          "example.org/account",
+          "mldsa65-v1",
           "ML-DSA-65",
           "0"
         ],
         "scheme": "ML-DSA-65",
         "input_values": {
-          "seed": "4a8f86a21176fff1636c0debc1a0010864831538362e8b14c2a78f8f1799ce15"
+          "seed": "e7afb097e89d5b6758f3b37a6e049a9cd21716b4a5e51361734a73d10ad2b7b8"
         }
       },
       {
@@ -139,13 +167,13 @@
           "SLIP-0028",
           "60",
           "0",
-          "example.org/account",
+          "mldsa65-v1",
           "ML-DSA-65",
           "1"
         ],
         "scheme": "ML-DSA-65",
         "input_values": {
-          "seed": "f394133783c02c5ac65455a3e1b9b13c577421095a59f05c0db8f6cf65286d50"
+          "seed": "4c7b694b80a3fd13abe45e2b19c8ea3e8452a7662bae351c48d0611dacd80a0b"
         }
       },
       {
@@ -153,13 +181,41 @@
           "SLIP-0028",
           "60",
           "1",
-          "example.org/account",
+          "mldsa65-v1",
           "ML-DSA-65",
           "0"
         ],
         "scheme": "ML-DSA-65",
         "input_values": {
-          "seed": "ba5b5c6d6c50ac85114557e3cb11ce24e9e181f61a9ced75c47d43345ee9bc8f"
+          "seed": "54c965fbdb863fcfdc49f00941a50b0ea015dcf4ca4fedc7d6d695e5ea77c36c"
+        }
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "pace-mldsa65-v1",
+          "ML-DSA-65",
+          "0"
+        ],
+        "scheme": "ML-DSA-65",
+        "input_values": {
+          "seed": "bf15bf488039c81e1c0f7e5ee01fa95d0ace204348dfeefd76bf298456651ba7"
+        }
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "1",
+          "pace-mldsa65-v1",
+          "ML-DSA-65",
+          "0"
+        ],
+        "scheme": "ML-DSA-65",
+        "input_values": {
+          "seed": "fdf3cae51214942d76550adccc90e0574fc727e997ade06db1503790f760b215"
         }
       },
       {

@@ -122,9 +122,11 @@ PHRASES = [
 ]
 
 KEYS = [
-    (0, "example.org/account", "ML-DSA-65", 0),
-    (0, "example.org/account", "ML-DSA-65", 1),
-    (1, "example.org/account", "ML-DSA-65", 0),
+    (0, "mldsa65-v1", "ML-DSA-65", 0),
+    (0, "mldsa65-v1", "ML-DSA-65", 1),
+    (1, "mldsa65-v1", "ML-DSA-65", 0),
+    (0, "pace-mldsa65-v1", "ML-DSA-65", 0),
+    (1, "pace-mldsa65-v1", "ML-DSA-65", 0),
     (0, "example.org/account", "SLH-DSA-SHAKE-128s", 0),
     (0, "example.org/stealth", "ML-KEM-768", 0),
 ]
