@@ -40,7 +40,7 @@ contract ATBRegistry is IATBRegistry, IERC165 {
         address controller = IAUFUnitRegistry(unitRegistry).controllerOf(unitId);
         if (controller == address(0) || controller != msg.sender) revert NotDefinitionController(msg.sender);
         _s.reportingDelegate[unitRegistry][unitId][controller][account] = allowed;
-        emit ReportingGranted(unitRegistry, unitId, account, allowed);
+        emit ReportingGranted(unitRegistry, unitId, account, controller, allowed);
     }
 
     function closePeriod(CloseInput calldata input) external override returns (bytes32 closeHash) {

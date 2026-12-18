@@ -278,6 +278,21 @@
                 "additionalProperties": false
               },
               "description": "lots relieved by a disposal as the issuer declares them; required with lot names under specific-id"
+            },
+            "metered": {
+              "description": "metered usage from which the amount of a leg follows (Section 5.3): the leg's amount equals quantity times rate, rounded to the unit of account's decimals under the rounding rule; several entries on one account add up",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/meteredEntry"
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/meteredEntry"
+                  }
+                }
+              ]
             }
           }
         },
@@ -367,6 +382,63 @@
           "description": "whether the issuer holds the authorization after the event"
         }
       }
+    },
+    "meteredEntry": {
+      "type": "object",
+      "required": [
+        "account",
+        "unit",
+        "from",
+        "to",
+        "quantity",
+        "rate",
+        "rounding",
+        "attestation"
+      ],
+      "properties": {
+        "account": {
+          "$ref": "common.schema.json#/$defs/accountCode",
+          "description": "the account of the leg the entry measures"
+        },
+        "unit": {
+          "type": "string",
+          "description": "the meter unit, for example gpu-second or token"
+        },
+        "class": {
+          "type": "string",
+          "description": "the class within the unit, for example a compute class or a token direction"
+        },
+        "from": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "to": {
+          "$ref": "common.schema.json#/$defs/timestamp",
+          "description": "end of the metered interval [from, to)"
+        },
+        "quantity": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?$",
+          "description": "metered quantity in the meter unit"
+        },
+        "rate": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?$",
+          "description": "price per meter unit in the unit of account"
+        },
+        "rounding": {
+          "type": "string",
+          "enum": [
+            "half-even",
+            "half-up",
+            "down"
+          ]
+        },
+        "attestation": {
+          "type": "string",
+          "description": "hash or reference of the meter attestation, the dispute ruling or the release record that fixes the quantity"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

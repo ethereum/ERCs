@@ -19,7 +19,8 @@ interface IATBRegistry {
         bytes32 policyId
     );
     event IssuerChanged(uint256 indexed streamId, address indexed previousIssuer, address indexed newIssuer);
-    event ReportingGranted(address indexed unitRegistry, uint256 indexed unitId, address indexed account, bool allowed);
+    /// @notice `controller` is the Definition Controller that made or withdrew the grant (Section 4.2).
+    event ReportingGranted(address indexed unitRegistry, uint256 indexed unitId, address indexed account, address controller, bool allowed);
     event PeriodClosed(
         uint256 indexed streamId,
         uint32 indexed periodIndex,
