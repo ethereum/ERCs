@@ -12,7 +12,7 @@ requires: 8483, 8559
 
 ## Abstract
 
-This standard sets how signers of a leanXMSS key pick the leaves they sign at. It splits the leaves of a key into ranges, and each signer signs only in the range of its kind. Occasional signers, such as the tool that signs the proof of possession of [EIP-8483](./eip-8483.md), sign in the `OCCASIONAL` range, from leaf `0` to `2**20 - 1`, at a leaf derived from the SHA-256 hash of the message. Duty signers, such as validator clients, remote signers and builders, sign in the `GENERAL` range, from leaf `2**20` to `2**32 - 1`. Signers also check each leaf against the record of the leaves the key used.
+This standard sets how signers of a leanXMSS key pick the leaves they sign at. It splits the leaves of a key into ranges, and each signer signs only in the range of its kind. Occasional signers, such as the tool that signs the proof of possession of [EIP-8483](./eip-8483.md), sign in the `OCCASIONAL` range, from leaf `0` to `2**20 - 1`, at a leaf picked uniformly at random. Duty signers, such as validator clients, remote signers and builders, sign in the `GENERAL` range, from leaf `2**20` to `2**32 - 1`. Signers also check each leaf against the record of the leaves the key used.
 
 ## Motivation
 
@@ -47,26 +47,25 @@ A signer:
 
 ### The `OCCASIONAL` range
 
-An occasional signer SHOULD sign every message at the leaf returned by `occasional_leaf`, where `message` is the exact message passed to leanXMSS signing, and `history` is the history of the key:
+An occasional signer MUST sign every message at the leaf returned by `occasional_leaf`, where `history` is the history of the key:
 
 ```python
+import secrets
+
 OCCASIONAL_COUNT = 2**20
 
-def occasional_leaf(message: bytes, history: set[int]) -> int:
-    start = int.from_bytes(sha256(message), 'big') % OCCASIONAL_COUNT
+def occasional_leaf(history: set[int]) -> int:
+    free_leaves = [leaf for leaf in range(OCCASIONAL_COUNT) if leaf not in history]
 
-    for offset in range(OCCASIONAL_COUNT):
-        leaf = (start + offset) % OCCASIONAL_COUNT
+    if not free_leaves:
+        raise Exception('The OCCASIONAL range of this key is used up')
 
-        if leaf not in history:
-            return leaf
-
-    raise Exception('The OCCASIONAL range of this key is used up')
+    return secrets.choice(free_leaves)
 ```
 
 An occasional signer:
 
-- MUST sign deterministically, so that signing the same message at the same leaf with the same key gives the same signature.
+- MUST draw the leaf from a cryptographically secure random number generator, uniformly among the leaves of the `OCCASIONAL` range that are not in the history of the key.
 - MUST NOT sign if `occasional_leaf` raises an exception.
 - SHOULD ask for the [EIP-8559](./eip-8559.md) file of the key before signing, and, after signing, MUST output a file that contains the history of the key, as [EIP-8559](./eip-8559.md) requires.
 
@@ -84,7 +83,9 @@ Verifiers accept a signature at any leaf, and [EIP-8559](./eip-8559.md) only rec
 
 This standard protects keys whose [EIP-8559](./eip-8559.md) file is not handed over correctly between signers. When every signer imports the file of the key before signing, and exports the updated one after signing, [EIP-8559](./eip-8559.md) alone prevents signing twice at the same leaf, and leaf ranges add nothing. When an operator skips this step, this standard still keeps signers of different kinds in different ranges, and they cannot sign at each other's leaves.
 
-Within the `OCCASIONAL` range, deriving the leaf from the message is a best-effort protection between occasional signers that do not hand over the [EIP-8559](./eip-8559.md) file of the key correctly: two different messages are unlikely to get the same leaf, and the same message always gets the same one.
+Within the `OCCASIONAL` range, a random leaf is a best-effort protection between occasional signers that do not hand over the [EIP-8559](./eip-8559.md) file of the key correctly: any two signatures are unlikely to get the same leaf.
+
+leanXMSS signing is not deterministic: signing the same message twice at the same leaf gives two different signatures. Deriving the leaf from the message would therefore make a signer that signs the same message twice, for example after a retry, reuse a leaf every time. A uniformly random leaf makes the probability of a collision the same for any two signatures, whatever their messages.
 
 ### The size of the `OCCASIONAL` range
 
@@ -94,11 +95,11 @@ With `2**20` leaves, the `OCCASIONAL` range makes random collisions between occa
 
 ### Not a substitute for signing protection
 
-Leaf ranges reduce the probability of leaf reuse when the record of a key is lost. They do not remove it. Signers MUST still import and export the [EIP-8559](./eip-8559.md) file of a key, as that standard requires. An occasional signer that signs two different messages for the same key without a record reuses a leaf with probability about `2**-20` for each pair.
+Leaf ranges reduce the probability of leaf reuse when the record of a key is lost. They do not remove it. Signers MUST still import and export the [EIP-8559](./eip-8559.md) file of a key, as that standard requires. An occasional signer that signs twice for the same key without a record, whether for the same message or for two different ones, reuses a leaf with probability `2**-20` for each pair of signatures.
 
 ### Signers outside their range
 
-A duty signer that signs in the `OCCASIONAL` range, for example after a configuration error, may sign at the leaf an occasional signer derives from its message. An importer of the [EIP-8559](./eip-8559.md) file of such a key still never reuses these leaves, but an occasional signer without that file may.
+A duty signer that signs in the `OCCASIONAL` range, for example after a configuration error, may sign at a leaf an occasional signer picks. An importer of the [EIP-8559](./eip-8559.md) file of such a key still never reuses these leaves, but an occasional signer without that file may.
 
 ## Copyright
 
