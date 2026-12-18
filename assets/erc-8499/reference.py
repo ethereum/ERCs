@@ -1,115 +1,195 @@
+"""Reference derivation for ERC-8499: post-quantum key paths for Ethereum wallets.
+
+Standard library only. It derives SLIP-0021 nodes from a BIP-39 seed and the SLIP-0027 input values
+of a key pair at an Ethereum path. For ML-DSA-65 public keys, see check-public-keys.cjs.
+
+Usage:
+    python3 reference.py                       print the test vectors as JSON
+    python3 reference.py vectors.json          check the test vectors
+    python3 reference.py --slip27 FILE         check SLIP-0027's published vectors (all x12 seed)
+"""
 import hashlib
 import hmac
+import json
+import re
+import sys
 import unicodedata
 
-from mnemonic import Mnemonic  # the BIP-39 reference implementation
-
-ENGLISH = Mnemonic("english")
-ENGLISH_WORDS = frozenset(ENGLISH.wordlist)
-SALT = b"HBKD/v1"
-STATELESS, STATEFUL, APPLICATION, SUB_ROOT, FINGERPRINT = 1, 2, 3, 4, 5
-CHAIN = "slip44:"
-# the hash length n of each SLH-DSA parameter set, by its name in FIPS 205
-SLH_DSA_N = {f"SLH-DSA-{h}-{bits}{v}": bits // 8 for h in ("SHA2", "SHAKE") for bits in (128, 192, 256) for v in "sf"}
+FIRST_LABEL = "SLIP-0028"
+COIN_TYPE_EVM = 60         # every EVM chain
 
 
-def _require(ok: bool, what: str) -> None:
-    if not ok:
-        raise ValueError(what)
+# ---------------------------------------------------------------- BIP-39 and SLIP-0021
+
+def bip39_seed(words, passphrase=""):
+    """64-byte BIP-39 seed. The caller has already checked the words and their checksum."""
+    m = unicodedata.normalize("NFKD", words).encode()
+    s = unicodedata.normalize("NFKD", "mnemonic" + passphrase).encode()
+    return hashlib.pbkdf2_hmac("sha512", m, s, 2048)
 
 
-def hkdf_extract(salt: bytes, ikm: bytes) -> bytes:
-    return hmac.new(salt, ikm, hashlib.sha512).digest()
+def master(secret):
+    """SLIP-0021 master node. The first half derives children; the second half is Key(m)."""
+    return hmac.new(b"Symmetric key seed", secret, hashlib.sha512).digest()
 
 
-def hkdf_expand(prk: bytes, info: bytes, length: int) -> bytes:
-    out, block, counter = b"", b"", 1
-    while len(out) < length:
-        block = hmac.new(prk, block + info + bytes([counter]), hashlib.sha512).digest()
-        out += block
-        counter += 1
-    return out[:length]
+def child(node, label):
+    return hmac.new(node[:32], b"\x00" + label, hashlib.sha512).digest()
 
 
-def bip39_seed(words: list, passphrase: str = "") -> bytes:
-    # words: the mnemonic's words as they appear in the wordlist, here the English one
-    _require(all(w in ENGLISH_WORDS for w in words), "mnemonic: a word outside the wordlist")
-    sentence = " ".join(words)
-    _require(ENGLISH.check(sentence), "mnemonic: a wrong number of words, or a failed checksum")
-    m = unicodedata.normalize("NFKD", sentence).encode("utf-8")
-    salt = unicodedata.normalize("NFKD", "mnemonic" + passphrase).encode("utf-8")
-    return hashlib.pbkdf2_hmac("sha512", m, salt, 2048)
+def label_bytes(label):
+    return label if isinstance(label, bytes) else label.encode("ascii")
 
 
-def root(ikm: bytes) -> bytes:
-    # ikm: a BIP-39 seed, or at least 32 fresh random bytes
-    _require(isinstance(ikm, bytes) and len(ikm) >= 32, "input key material: at least 32 bytes")
-    return hkdf_extract(SALT, ikm)
+def node_at(secret, labels):
+    node = master(secret)
+    for label in labels:
+        node = child(node, label_bytes(label))
+    return node
 
 
-def _info(purpose: int, account: int, length: int, name: bytes, tail: bytes = b"") -> bytes:
-    _require(type(account) is int and 0 <= account < 2**32, "account: an integer from 0 to 2^32 - 1")
-    _require(type(length) is int and 32 <= length <= 16320, "length: an integer from 32 to 16320")
-    _require(1 <= len(name) <= 255, "key type or label: 1 to 255 bytes")
-    return bytes([purpose]) + account.to_bytes(4, "big") + length.to_bytes(2, "big") + bytes([len(name)]) + name + tail
+def key(node):
+    return node[32:64]
 
 
-def _root(value: bytes) -> bytes:
-    _require(isinstance(value, bytes) and len(value) == 64, "root or sub-root: 64 bytes")
-    return value
+def int_label(i):
+    """SLIP-0027 integer label: shortest decimal ASCII."""
+    if not isinstance(i, int) or i < 0:
+        raise ValueError("integer labels are non-negative integers")
+    return str(i)
 
 
-def _bytes32(value: bytes, what: str) -> bytes:
-    _require(isinstance(value, bytes) and len(value) == 32, what + ": 32 bytes")
-    return value
+def wallet_identifier(secret):
+    """Key(m / "SLIP-0021" / "Wallet identifier"); wallets display its first 4 bytes."""
+    return key(node_at(secret, ["SLIP-0021", "Wallet identifier"]))
 
 
-def _key_type(key_type: str) -> bytes:
-    _require(isinstance(key_type, str) and all("!" <= c <= "~" for c in key_type), "key type: bytes 0x21 to 0x7e")
-    _require(key_type in SLH_DSA_N or key_type.find("/") > 0, "key type: a name of this ERC, or definer/name")
-    return key_type.encode("ascii")
+# ---------------------------------------------------------------- SLIP-0027 input values
+
+def registry(scheme):
+    """Input labels and lengths for the SLIP-0027 registry rows used in the examples."""
+    if re.fullmatch(r"ML-DSA-(44|65|87)", scheme):
+        return [("seed", 32)]
+    if re.fullmatch(r"ML-KEM-(512|768|1024)", scheme):
+        return [("d", 32), ("z", 32)]
+    m = re.fullmatch(r"SLH-DSA-(SHA2|SHAKE)-(128|192|256)[sf]", scheme)
+    if m:
+        n = int(m.group(2)) // 8
+        return [("SK.seed", n), ("SK.prf", n), ("PK.seed", n)]
+    m = re.fullmatch(r"XMSS(MT)?-(SHA2|SHAKE256)_[0-9/]+_(192|256)", scheme)
+    if m:
+        n = int(m.group(3)) // 8
+        return [("S_XMSS", n), ("SK_PRF", n), ("SEED", n)]
+    m = re.fullmatch(r"LMS_(SHA256|SHAKE)_M(24|32)_H(5|10|15|20|25)_W[1248]", scheme)
+    if m:
+        return [("I", 16), ("SEED", int(m.group(2)))]
+    raise KeyError(f"not in this table: {scheme}")
 
 
-def _chain_label(label: str) -> bool:
-    # slip44:<coin type>, the coin type in decimal without leading zeros and below 2^31
-    number = label[len(CHAIN):]
-    return label.startswith(CHAIN) and number.isdigit() and number == str(int(number)) and int(number) < 2**31
+def input_values(secret, path, scheme):
+    """Each input value is Key(path / input label)[0:length]; exactly one label of the path is the scheme."""
+    if sum(1 for label in path if label_bytes(label) == scheme.encode("ascii")) != 1:
+        raise ValueError("exactly one label of the path is the scheme label")
+    base = node_at(secret, path)
+    return {name: key(child(base, name.encode("ascii")))[:length] for name, length in registry(scheme)}
 
 
-def sub_root(parent: bytes, label: str) -> bytes:
-    # parent: a root or a sub-root; a chain label only where parent is a root
-    _require(isinstance(label, str) and all("!" <= c <= "~" for c in label), "label: bytes 0x21 to 0x7e")
-    _require(1 <= len(label) <= 255, "label: 1 to 255 bytes")
-    _require(_chain_label(label) or label.find("/") > 0, "label: slip44:<coin type>, or definer/name")
-    name = label.encode("ascii")
-    return hkdf_expand(_root(parent), bytes([SUB_ROOT]) + (64).to_bytes(2, "big") + bytes([len(name)]) + name, 64)
+# ---------------------------------------------------------------- ERC-8499 paths
+
+def ethereum_path(account, account_type, scheme, key_index):
+    """m / "SLIP-0028" / "60" / <account> / <account type> / <scheme label> / <key index>"""
+    return [FIRST_LABEL, int_label(COIN_TYPE_EVM), int_label(account), account_type, scheme, int_label(key_index)]
 
 
-def stateless_seed(sub_root: bytes, key_type: str, length: int, account: int = 0) -> bytes:
-    # sub_root: never a root; length: the seed length that the key type defines
-    _require(key_type not in SLH_DSA_N or length == 3 * SLH_DSA_N[key_type], "length: 3n for an SLH-DSA key type")
-    return hkdf_expand(_root(sub_root), _info(STATELESS, account, length, _key_type(key_type)), length)
+def stateful_path(account, account_type, scheme, context, instance):
+    """m / "SLIP-0028" / "60" / <account> / <account type> / <scheme label> / <context> / <instance>"""
+    if len(context) != 32 or len(instance) != 32:
+        raise ValueError("context and instance are 32 bytes each")
+    return [FIRST_LABEL, int_label(COIN_TYPE_EVM), int_label(account), account_type, scheme, context, instance]
 
 
-def stateful_seed(sub_root: bytes, key_type: str, length: int, context: bytes, instance: bytes, account: int = 0) -> bytes:
-    # instance: 32 fresh random bytes, stored with the instance's state
-    _require(key_type not in SLH_DSA_N, "key type: SLH-DSA key types are stateless")
-    tail = _bytes32(context, "context") + _bytes32(instance, "instance")
-    return hkdf_expand(_root(sub_root), _info(STATEFUL, account, length, _key_type(key_type), tail), length)
+def account_secret(secret, account, application_label, secret_label):
+    """Key(m / "SLIP-0028" / "60" / <account> / <application label> / <secret label>), 32 bytes."""
+    return key(node_at(secret, [FIRST_LABEL, int_label(COIN_TYPE_EVM), int_label(account),
+                                application_label, secret_label]))
 
 
-def app_secret(sub_root: bytes, label: str, length: int = 32, account: int = 0) -> bytes:
-    _require(isinstance(label, str), "label: a string")
-    return hkdf_expand(_root(sub_root), _info(APPLICATION, account, length, label.encode("utf-8")), length)
+# ---------------------------------------------------------------- test vectors
+
+PHRASES = [
+    {"mnemonic": " ".join(["abandon"] * 23 + ["art"]), "passphrase": ""},
+    {"mnemonic": " ".join(["all"] * 12), "passphrase": ""},
+]
+
+KEYS = [
+    (0, "mldsa65-v1", "ML-DSA-65", 0),
+    (0, "mldsa65-v1", "ML-DSA-65", 1),
+    (1, "mldsa65-v1", "ML-DSA-65", 0),
+    (0, "pace-mldsa65-v1", "ML-DSA-65", 0),
+    (1, "pace-mldsa65-v1", "ML-DSA-65", 0),
+    (0, "example.org/account", "SLH-DSA-SHAKE-128s", 0),
+    (0, "example.org/stealth", "ML-KEM-768", 0),
+]
+
+STATEFUL = (0, "example.org/account", "LMS_SHA256_M32_H10_W4", bytes(range(32)), bytes(range(32, 64)))
 
 
-def slh_dsa_seeds(sub_root: bytes, key_type: str, account: int = 0) -> tuple:
-    # (SK.seed, SK.prf, PK.seed), the inputs of slh_keygen_internal, FIPS 205's Algorithm 18
-    _require(key_type in SLH_DSA_N, "key type: an SLH-DSA parameter set's name")
-    n = SLH_DSA_N[key_type]
-    seed = stateless_seed(sub_root, key_type, 3 * n, account)
-    return seed[:n], seed[n:2 * n], seed[2 * n:]
+def show(label):
+    return label.hex() if isinstance(label, bytes) else label
 
 
-def fingerprint(sub_root: bytes) -> str:
-    return hkdf_expand(_root(sub_root), bytes([FINGERPRINT]) + (4).to_bytes(2, "big"), 4).hex()
+def vectors():
+    out = []
+    for p in PHRASES:
+        seed = bip39_seed(p["mnemonic"], p["passphrase"])
+        identifier = wallet_identifier(seed).hex()
+        entry = {
+            "mnemonic": p["mnemonic"],
+            "passphrase": p["passphrase"],
+            "bip39_seed": seed.hex(),
+            "wallet_identifier": identifier,
+            "wallet_identifier_display": identifier[:8],
+            "keys": [],
+        }
+        for account, account_type, scheme, index in KEYS:
+            path = ethereum_path(account, account_type, scheme, index)
+            values = input_values(seed, path, scheme)
+            entry["keys"].append({"path": path, "scheme": scheme,
+                                  "input_values": {k: v.hex() for k, v in values.items()}})
+        account, account_type, scheme, context, instance = STATEFUL
+        path = stateful_path(account, account_type, scheme, context, instance)
+        values = input_values(seed, path, scheme)
+        entry["keys"].append({"path": [show(x) for x in path], "scheme": scheme,
+                              "binary_labels": [i for i, label in enumerate(path) if isinstance(label, bytes)],
+                              "input_values": {k: v.hex() for k, v in values.items()}})
+        entry["account_secrets"] = [{
+            "path": [FIRST_LABEL, int_label(COIN_TYPE_EVM), "0", "example.org/app", "secret"],
+            "secret": account_secret(seed, 0, "example.org/app", "secret").hex()}]
+        out.append(entry)
+    return out
+
+
+def check_vectors(file):
+    want = json.load(open(file))
+    ok = want == vectors()
+    print("vectors match" if ok else "vectors DIFFER")
+    return ok
+
+
+def check_slip27(file):
+    """SLIP-0027's vectors use the phrase "all" x12 with an empty passphrase."""
+    seed = bip39_seed(" ".join(["all"] * 12))
+    cases = json.load(open(file))
+    bad = [c for c in cases
+           if {k: v.hex() for k, v in input_values(seed, c["path"], c["scheme"]).items()} != c["input_values"]]
+    print(f"SLIP-0027: {len(cases) - len(bad)} of {len(cases)} vectors match")
+    return not bad
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 1:
+        print(json.dumps(vectors(), indent=2))
+    elif sys.argv[1] == "--slip27":
+        sys.exit(0 if check_slip27(sys.argv[2]) else 1)
+    else:
+        sys.exit(0 if check_vectors(sys.argv[1]) else 1)
