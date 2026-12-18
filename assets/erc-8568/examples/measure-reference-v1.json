@@ -1,0 +1,36 @@
+{
+  "format": "sef:measure-descriptor/v1",
+  "title": "SEF reference measure: allocation, propagation and knowledge over task x role tables",
+  "version": 1,
+  "samplingUnit": "one assigned work item of the window (an obligation, a tender lot or a charter work item), counted once at the role that performed it",
+  "axes": {
+    "task": { "declaredLabels": ["task-1", "task-2"], "classification": "task class of the work item as recorded in the swarm charter or tender" },
+    "role": { "declaredLabels": ["role-1", "role-2", "role-3", "role-4"], "classification": "role identifier of the seat that performed the item (ERC-8447 roleId)" },
+    "version": { "declaredLabels": ["v1", "v2"], "classification": "charter or objective version each active member reports holding at window end" },
+    "timeliness": { "declaredLabels": ["onTime", "confirmedFirstLate", "confirmedMissed", "unknown"], "classification": "outcome of each propagation obligation due in the window" },
+    "entry": { "declaredLabels": ["unique", "duplicate", "conflicting"], "classification": "class of each shared-memory entry under the declared equivalence rule" }
+  },
+  "tables": {
+    "allocation": { "axes": ["task", "role"], "target": "diagonal", "strata": "task", "weights": "observed row shares (standardized weights supplied by a comparison policy)", "exclusions": "items cancelled before assignment are excluded and reported under unknown", "dedup": "one item one count; a re-assigned item counts at the role that completed it", "evidence": "assignment records with content digests" },
+    "versions": { "axes": ["version"], "exclusions": "suspended members are not sampled", "evidence": "signed version attestations" },
+    "timeliness": { "axes": ["timeliness"], "eligibleIs": "obligations due in the window", "evidence": "delivery receipts" },
+    "entries": { "axes": ["entry"], "evidence": "memory snapshot digests" }
+  },
+  "precision": "values are multiplied by 1e6 and rounded to the nearest integer, ties to even; differences are computed before rounding",
+  "metrics": [
+    { "id": "sef:allocation/h-task/v1", "algorithm": "sef:joint-counts/v1", "unit": "MICROBIT", "input": { "table": "allocation", "quantity": "h-rows" } },
+    { "id": "sef:allocation/h-role/v1", "algorithm": "sef:joint-counts/v1", "unit": "MICROBIT", "input": { "table": "allocation", "quantity": "h-cols" } },
+    { "id": "sef:allocation/h-role-given-task/v1", "algorithm": "sef:joint-counts/v1", "unit": "MICROBIT", "input": { "table": "allocation", "quantity": "h-cols-given-rows" } },
+    { "id": "sef:allocation/h-task-given-role/v1", "algorithm": "sef:joint-counts/v1", "unit": "MICROBIT", "input": { "table": "allocation", "quantity": "h-rows-given-cols" } },
+    { "id": "sef:allocation/mi-task-role/v1", "algorithm": "sef:joint-counts/v1", "unit": "MICROBIT", "input": { "table": "allocation", "quantity": "mi" } },
+    { "id": "sef:allocation/u-task-from-role/v1", "algorithm": "sef:joint-counts/v1", "unit": "PPM", "input": { "table": "allocation", "quantity": "u-rows-from-cols" } },
+    { "id": "sef:allocation/mismatch/v1", "algorithm": "sef:joint-counts/v1", "unit": "PPM", "input": { "table": "allocation", "quantity": "mismatch" } },
+    { "id": "sef:propagation/h-version/v1", "algorithm": "sef:joint-counts/v1", "unit": "MICROBIT", "input": { "table": "versions", "quantity": "h" } },
+    { "id": "sef:propagation/target-coverage/v1", "algorithm": "sef:share/v1", "unit": "PPM", "input": { "table": "versions", "numerator": ["v2"], "denominator": "n" } },
+    { "id": "sef:propagation/on-time-lower/v1", "algorithm": "sef:share/v1", "unit": "PPM", "input": { "table": "timeliness", "numerator": ["onTime"], "denominator": "eligible" } },
+    { "id": "sef:propagation/on-time-upper/v1", "algorithm": "sef:share/v1", "unit": "PPM", "input": { "table": "timeliness", "numerator": ["onTime", "unknown"], "denominator": "eligible" } },
+    { "id": "sef:knowledge/duplicate-share/v1", "algorithm": "sef:share/v1", "unit": "PPM", "input": { "table": "entries", "numerator": ["duplicate"], "denominator": "n" } },
+    { "id": "sef:knowledge/conflict-share/v1", "algorithm": "sef:share/v1", "unit": "PPM", "input": { "table": "entries", "numerator": ["conflicting"], "denominator": "n" } },
+    { "id": "sef:knowledge/entries/v1", "algorithm": "sef:joint-counts/v1", "unit": "COUNT", "input": { "table": "entries", "quantity": "n" } }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/garyyang-finchip/swarm-entropy-framework/schemas/comparison-policy.schema.json",
+  "title": "SEF comparison policy (sef:comparison-policy/v1)",
+  "description": "States the question, which factors may differ, which are controls, and per metric whether the question is answered DIRECT, through a declared ADJUSTED method, or not at all (EXCLUDE). policyHash is SHA-256 over the RFC 8785 canonical form.",
+  "type": "object",
+  "required": ["format", "question", "allowedToChange", "controls"],
+  "additionalProperties": true,
+  "properties": {
+    "format": { "const": "sef:comparison-policy/v1" },
+    "question": { "type": "string" },
+    "allowedToChange": { "type": "array", "items": { "type": "string" } },
+    "controls": { "type": "array", "items": { "type": "string" } },
+    "defaultMode": { "enum": ["DIRECT", "ADJUSTED", "EXCLUDE"], "default": "DIRECT" },
+    "perMetric": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["mode"],
+        "properties": {
+          "mode": { "enum": ["DIRECT", "ADJUSTED", "EXCLUDE"] },
+          "tolerance": { "type": "object", "properties": { "unit": { "type": "string" }, "absolute": { "type": "integer" }, "missing": { "enum": ["INSUFFICIENT", "INCOMPARABLE"] } } },
+          "adjustment": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": { "enum": ["standardized-weights", "common-scope-replay", "versioned-mapping"] },
+              "weights": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+              "replayRef": { "type": "string" },
+              "mapping": { "type": "string", "description": "identifier or digest of the versioned mapping" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
