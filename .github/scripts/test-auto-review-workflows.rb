@@ -37,7 +37,7 @@ class AutoReviewWorkflowsTest < Minitest::Test
   end
 
   def test_invalid_pr_numbers_fail
-    ['', '0', '-1', '123bad', "123\nskip=true"].each do |value|
+    ['', '0', '-1', '123bad', "123\nskip=true", "skip\n123", "\nskip", ' 123 ', 'skip '].each do |value|
       File.write(@artifact, value)
       output, status = save_pr_number
       refute status.success?, "expected #{value.inspect} to fail"

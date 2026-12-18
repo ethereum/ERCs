@@ -19,7 +19,7 @@ concurrency:
 jobs:
   auto-review-workflow-tests:
     name: Auto Review Workflow Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout ERC Repository
         uses: actions/checkout@47fbe2df0ad0e27efb67a70beac3555f192b062f

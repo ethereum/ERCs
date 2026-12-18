@@ -12,7 +12,7 @@ on:
       - created
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'issue_comment' && (contains(github.event.comment.body, '@eth-bot rerun') && format('rerun-{0}', github.event.issue.number) || format('comment-{0}', github.event.issue.number)) || github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 name: Auto Review Bot Trigger
