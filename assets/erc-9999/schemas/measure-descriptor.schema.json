@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/garyyang-finchip/swarm-entropy-framework/schemas/measure-descriptor.schema.json",
+  "title": "SEF measure descriptor (sef:measure-descriptor/v1)",
+  "description": "The off-chain part of a measure. descriptorHash is SHA-256 over the RFC 8785 canonical form of this document. The metrics member must list the same metrics, in the same order, as the on-chain MetricSpec list.",
+  "type": "object",
+  "required": ["format", "title", "axes", "tables", "metrics", "precision"],
+  "additionalProperties": true,
+  "properties": {
+    "format": { "const": "sef:measure-descriptor/v1" },
+    "title": { "type": "string" },
+    "version": { "type": "integer", "minimum": 1 },
+    "samplingUnit": { "type": "string", "description": "What one count is." },
+    "axes": {
+      "type": "object",
+      "description": "Axis identifier to its declared label set (K) and classification rule.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["declaredLabels", "classification"],
+        "properties": {
+          "declaredLabels": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true },
+          "classification": { "type": "string" }
+        }
+      }
+    },
+    "tables": {
+      "type": "object",
+      "description": "Table name to its axes and rules: strata and weights, exclusions, missing-data handling, de-duplication, evidence requirements.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["axes"],
+        "properties": {
+          "axes": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 2 },
+          "target": { "oneOf": [{ "const": "diagonal" }, { "type": "object", "additionalProperties": { "type": "string" } }] },
+          "strata": { "type": "string" },
+          "weights": { "type": "string" },
+          "exclusions": { "type": "string" },
+          "dedup": { "type": "string" },
+          "evidence": { "type": "string" },
+          "eligibleIs": { "type": "string" }
+        }
+      }
+    },
+    "precision": { "type": "string" },
+    "metrics": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": ["id", "algorithm", "unit", "input"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^sef:[a-z0-9-]+/[a-z0-9-]+/v[0-9]+$" },
+          "algorithm": { "type": "string", "pattern": "^sef:[a-z0-9-]+/v[0-9]+$" },
+          "unit": { "enum": ["MICROBIT", "PPM", "COUNT", "BYTES", "SECONDS"] },
+          "input": {
+            "type": "object",
+            "required": ["table"],
+            "properties": {
+              "table": { "type": "string" },
+              "quantity": { "enum": ["h-rows", "h-cols", "h-joint", "h-cols-given-rows", "h-rows-given-cols", "mi", "u-rows-from-cols", "u-cols-from-rows", "h-rows-normalized", "h-cols-normalized", "mismatch", "k-observed-rows", "k-observed-cols", "n", "h", "h-normalized", "k-observed"] },
+              "numerator": { "type": "array", "items": { "type": "string" } },
+              "includeUnknown": { "type": "boolean" },
+              "denominator": { "enum": ["n", "eligible"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}
