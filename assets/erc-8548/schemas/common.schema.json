@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finchtech.ai/schemas/atb/common.schema.json",
+  "title": "ATB common definitions",
+  "$defs": {
+    "bytes32": {"type": "string", "pattern": "^0x[0-9a-f]{64}$"},
+    "address": {"type": "string", "pattern": "^0x[0-9a-fA-F]{40}$"},
+    "accountCode": {"type": "string", "minLength": 1, "maxLength": 32},
+    "amount": {"type": "string", "pattern": "^(@-?[0-9]+|-?[0-9]+(\\.[0-9]+)?)$", "description": "Decimal string in the unit of account, or @<minor units>"},
+    "quantity": {"type": "string", "pattern": "^-?[0-9]+$", "description": "Integer string in native units of the series"},
+    "timestamp": {"oneOf": [{"type": "string", "format": "date-time"}, {"type": "integer", "minimum": 0}]},
+    "unitRef": {
+      "type": "object",
+      "required": ["registry", "unitId", "version", "boundaryHash"],
+      "properties": {
+        "registry": {"$ref": "#/$defs/address"},
+        "unitId": {"type": "integer", "minimum": 1},
+        "version": {"type": "integer", "minimum": 1},
+        "boundaryHash": {"type": "string", "description": "bytes32, or a label that resolves to keccak256(UTF-8(label)) in examples"}
+      }
+    },
+    "basis": {"type": "string", "enum": ["self", "observer"]},
+    "measurement": {"type": "string", "enum": ["quantity-only", "financial"]},
+    "authorizationKind": {"type": "string", "enum": ["definition-controller", "delegated-by-controller", "unit-definition-authority", "external-document"]},
+    "postingKind": {"type": "string", "enum": ["normal", "prior-period-adjustment", "elimination", "carry-over", "restatement"]},
+    "cashActivity": {"type": "string", "enum": ["none", "operating", "investing", "financing"]},
+    "support": {"type": "string", "enum": ["none", "cash-contribution", "obligation-settled", "free-resource"]},
+    "crossing": {"type": "string", "enum": ["internal", "in", "out", "mint", "burn", "adjust"]},
+    "claim": {"type": "string", "enum": ["occurrence", "attribution", "amount", "classification", "coverage"]},
+    "evidenceSource": {"type": "string", "enum": ["onchain", "counterparty", "contract", "issuer", "self"]},
+    "periodActivity": {"type": "string", "enum": ["active", "no-activity", "data-missing"]}
+  }
+}

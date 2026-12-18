@@ -1,0 +1,65 @@
+{
+  "atb": "1.0",
+  "kind": "journal",
+  "case": "case-1-foga-sponsor-paid",
+  "title": "Acceptance case 1: an agent whose model bill is settled by its sponsor",
+  "description": "Opening cash 50 against contributed capital 50. Task income 100 earned on acceptance, 80 received; inference 30 paid by the agent; a 90 provider bill owed by the agent is settled by the sponsor as a capital contribution without repayment. Expected: operating cash flow +50, net result -20, non-cash contribution 90, closing net assets 120.",
+  "stream": {
+    "streamId": 1,
+    "unit": {"registry": "0x0000000000000000000000000000000000008454", "unitId": 1, "version": 1, "boundaryHash": "unit:foga-agent"},
+    "basis": "self",
+    "authorization": {"kind": "definition-controller", "document": "atb:authorization:example:foga"},
+    "measurement": "financial",
+    "unitOfAccount": "USD",
+    "amountDecimals": 2,
+    "openedFrom": "2026-11-01T00:00:00Z",
+    "coverage": {"wallets": ["agent settlement wallet"], "providers": ["model provider A"], "unknown": []}
+  },
+  "series": {
+    "USDC": "eip155:11155111/erc20:0x1c7d4b196cb0c7b01d743fbc6116a902379c7238"
+  },
+  "postings": [
+    {"ref": "c1-p1", "period": 1, "occurredAt": "2026-11-01T00:00:00Z", "kind": "carry-over", "memo": "Opening balances at stream opening",
+     "amounts": [{"account": "1000", "amount": "50.00"}, {"account": "3000", "amount": "-50.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "50000000", "crossing": "in"}],
+     "measurement": {"basis": "carry-over", "source": "balances at opening agreed with the sponsor"},
+     "evidence": [{"claim": "amount", "source": "onchain", "ref": "eip155:11155111 balance of the settlement wallet at block 9400000"}]},
+    {"ref": "c1-p2", "period": 1, "occurredAt": "2026-11-10T12:00:00Z", "kind": "normal", "memo": "Task accepted; unconditional right to the reward",
+     "amounts": [{"account": "1100", "amount": "100.00"}, {"account": "4000", "amount": "-100.00"}],
+     "dimensions": {"taskRef": "erc8414:eip155:11155111:0xA62059A498E40C4Ae4aF926E2B00C1Ff122bDdb7:8", "counterparty": "task funder"},
+     "measurement": {"basis": "contract", "source": "tender terms, reward 100 USD"},
+     "evidence": [{"claim": "occurrence", "source": "onchain", "ref": "FulfillmentAccepted log"}, {"claim": "attribution", "source": "onchain", "ref": "fulfiller address = agent settlement wallet"}, {"claim": "amount", "source": "contract", "ref": "tender terms"}]},
+    {"ref": "c1-p3", "period": 1, "occurredAt": "2026-11-12T09:00:00Z", "kind": "normal", "cashActivity": "operating", "memo": "Partial settlement of the task reward",
+     "amounts": [{"account": "1000", "amount": "80.00"}, {"account": "1100", "amount": "-80.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "80000000", "crossing": "in"}],
+     "dimensions": {"taskRef": "erc8414:eip155:11155111:0xA62059A498E40C4Ae4aF926E2B00C1Ff122bDdb7:8", "counterparty": "task funder"},
+     "evidence": [{"claim": "occurrence", "source": "onchain", "ref": "ERC-20 Transfer to the settlement wallet"}, {"claim": "amount", "source": "onchain", "ref": "80000000 base units"}]},
+    {"ref": "c1-p4", "period": 1, "occurredAt": "2026-11-15T18:00:00Z", "kind": "normal", "cashActivity": "operating", "memo": "Inference paid by the agent",
+     "amounts": [{"account": "5000", "amount": "30.00"}, {"account": "1000", "amount": "-30.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "-30000000", "crossing": "out"}],
+     "dimensions": {"provider": "model provider A", "counterparty": "model provider A"},
+     "measurement": {"basis": "invoice", "source": "provider invoice INV-1101"},
+     "evidence": [{"claim": "occurrence", "source": "onchain", "ref": "ERC-20 Transfer to the provider"}, {"claim": "classification", "source": "counterparty", "ref": "provider invoice INV-1101"}]},
+    {"ref": "c1-p5", "period": 1, "occurredAt": "2026-11-28T00:00:00Z", "kind": "normal", "memo": "Provider bill for the period, owed by the agent",
+     "amounts": [{"account": "5000", "amount": "90.00"}, {"account": "2000", "amount": "-90.00"}],
+     "dimensions": {"provider": "model provider A", "counterparty": "model provider A", "dueAt": "2026-12-10T00:00:00Z"},
+     "measurement": {"basis": "invoice", "source": "provider invoice INV-1130, addressed to the agent"},
+     "evidence": [{"claim": "amount", "source": "counterparty", "ref": "INV-1130"}, {"claim": "attribution", "source": "counterparty", "ref": "INV-1130 names the agent as debtor"}, {"claim": "occurrence", "source": "self", "ref": "usage log"}]},
+    {"ref": "c1-p6", "period": 1, "occurredAt": "2026-11-30T10:00:00Z", "kind": "normal", "support": "obligation-settled", "memo": "Sponsor settles the bill as a capital contribution; no repayment obligation",
+     "amounts": [{"account": "2000", "amount": "90.00"}, {"account": "3000", "amount": "-90.00"}],
+     "dimensions": {"payer": "sponsor", "counterparty": "model provider A"},
+     "measurement": {"basis": "contract", "source": "sponsor letter: contribution, non-repayable"},
+     "evidence": [{"claim": "occurrence", "source": "onchain", "ref": "ERC-20 Transfer sponsor -> provider, 90"}, {"claim": "classification", "source": "counterparty", "ref": "sponsor letter"}]}
+  ],
+  "closes": [
+    {"period": 1, "periodEnd": "2026-12-01T00:00:00Z", "cutoff": 6, "activity": "active"}
+  ],
+  "expected": {
+    "trialBalance": {"1000": {"closing": "100.00"}, "1100": {"closing": "20.00"}, "5000": {"closing": "120.00"}, "3000": {"closing": "-140.00"}, "4000": {"closing": "-100.00"}, "2000": {"closing": "0.00"}},
+    "totals": {"debitTotal": "440.00", "creditTotal": "440.00", "debitBalances": "240.00", "creditBalances": "240.00"},
+    "result": {"income": "100.00", "expenses": "120.00", "netResult": "-20.00"},
+    "flows": {"carriedIn": "50.00", "operating": "50.00", "investing": "0.00", "financing": "0.00", "closing": "100.00", "nonCashSupport": "90.00"},
+    "position": {"assets": "120.00", "liabilities": "0.00", "netAssets": "120.00"},
+    "netAssetsChange": {"opening": "0.00", "carriedIn": "50.00", "contributionsNonCash": "90.00", "netResult": "-20.00", "closing": "120.00"}
+  }
+}

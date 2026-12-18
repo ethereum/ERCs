@@ -1,0 +1,11 @@
+{
+  "atb": "1.0",
+  "kind": "reporting-authorization",
+  "unit": {"registry": "0xE4EcAf6f87A700962f33AAa1A8f4B8e02FA180f8", "unitId": 1, "version": 1, "boundaryHash": "unit:foga-agent"},
+  "authorizationKind": "definition-controller",
+  "issuer": "eip155:11155111:0x17aB67E63c3881B095fe507B364Ca69e728B60ab",
+  "grantedBy": "The Unit Definition names its Definition Controller as the account that represents the Unit; the controller issues the Unit's books under this record.",
+  "scope": "All rights and obligations listed in the Unit Definition version 1: the settlement wallet, the task tenders fulfilled by the agent, the model-provider account billed to the agent, and the sponsor's contributions.",
+  "validFrom": "2026-11-01T00:00:00Z",
+  "evidence": ["Unit Definition version 1, authorities section", "sponsor letter of 2026-10-30"]
+}
