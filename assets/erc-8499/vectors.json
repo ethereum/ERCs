@@ -1,427 +1,286 @@
-{
-  "vectors": [
-    {
-      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
-      "passphrase": "",
-      "S": "408b285c123836004f4b8842c89324c1f01382450c0d439af345ba7fc49acf705489c6fc77dbd4e3dc1dd8cc6bc9f043db8ada1e243c4a0eafb290d399480840",
-      "R": "31a48aa502c800ed2e98d6ea19e8121861876ac755601b53f3772c4c910cc292e8f1650268f6df3f7b7f030536b6b4e55a13b0d673b24e7e6a8fdecb9c5854ed",
-      "sub_roots": [
-        {
-          "path": [
-            "slip44:60"
-          ],
-          "K": "99961f5f5b52040fab6346b0411fb55c222625c16216dc0af03972f65f8aa31ce058d927ede2ce15a4551a95fcc43bd8faa33d9e081aaa9c0ae26ce05381b3da",
-          "info": "04004009736c697034343a3630",
-          "fingerprint": "aa1ad82d",
-          "derivations": [
-            {
-              "purpose": 1,
-              "account": 0,
-              "L": 32,
-              "name": "example.org/stateless/v1",
-              "info": "01000000000020186578616d706c652e6f72672f73746174656c6573732f7631",
-              "output": "c20922e8913e3aa901dc7a1519ca4be49160aa36f61f0b7e9c3c68a16df60163"
-            },
-            {
-              "purpose": 1,
-              "account": 1,
-              "L": 32,
-              "name": "example.org/stateless/v1",
-              "output": "40656543f67a469ae218bcd1a6e4c7f01277e504a59ef60f6bb59529c4688a82"
-            },
-            {
-              "purpose": 2,
-              "account": 0,
-              "L": 32,
-              "name": "example.org/one-time/v1",
-              "context": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
-              "instance": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5",
-              "output": "83905b62d7cfe70c1c532745ad764996fb21ec67bb39e2dd6de9085d4b9701ae"
-            },
-            {
-              "purpose": 3,
-              "account": 0,
-              "L": 32,
-              "name": "example.app.gas",
-              "output": "fc40b85c85a3e541dd015ef4fc581e9b967269207b112318ad943d87a1ac2740"
-            },
-            {
-              "purpose": 3,
-              "account": 0,
-              "L": 48,
-              "name": "example.app.gas",
-              "output": "85144fa56d1084b31d5b5921e4e03d91a362bf0dd5c13ad007b30d08513575130494d94ace2260d7244efcc0a16cbfc6"
-            },
-            {
-              "purpose": 1,
-              "account": 0,
-              "L": 48,
-              "name": "SLH-DSA-SHA2-128s",
-              "output": "ef0596a8151fd590cff7aacbe0075785a108c2aaa0d7f569afae00e984de14034c89425b5d1703b7dd6a4a3390776927",
-              "public_key": "4c89425b5d1703b7dd6a4a33907769279a5aa28eb7cf4457bf5d2e7ede6bf0c7"
-            },
-            {
-              "purpose": 1,
-              "account": 0,
-              "L": 72,
-              "name": "SLH-DSA-SHA2-192s",
-              "output": "9a194596f68522986e05748db32c46b0cd303cbef0a8921b81e0cbadf258ac1380efbc7b2398b5942f19dd2247642c35893945acfc52bb0093f3332dd6389a2271b9f1ff28e12cac",
-              "public_key": "893945acfc52bb0093f3332dd6389a2271b9f1ff28e12cac2a1d4255e24f0dcaeb1976ae0bbf20cdd44296aa0c97b20c"
-            },
-            {
-              "purpose": 1,
-              "account": 0,
-              "L": 96,
-              "name": "SLH-DSA-SHAKE-256s",
-              "output": "163e83faff0cbf7038888eff038bc2e9242fe21f09f8a2e8ac9c24a112335c84de338ce777ca85a80dadc322d70b974d171aa049d2f9fc440a4866e3d5de1c6823a28171c4b254ee917a109cc56f6d4dc78c312cd21350238c5f8ffa34f92126",
-              "public_key": "23a28171c4b254ee917a109cc56f6d4dc78c312cd21350238c5f8ffa34f92126fe7cec2c97029c5878b36621b57c6c42a076281c0656c118d9f7b6124bfb29b1"
-            },
-            {
-              "purpose": 1,
-              "account": 0,
-              "L": 48,
-              "name": "SLH-DSA-SHAKE-128f",
-              "output": "60c91e33f1b9c05f2ab868d36e81aa511340b2cad2a6f06665eec0c0f23cb2bb85c956d5f315251ff74d2c0dcfe0df73",
-              "public_key": "85c956d5f315251ff74d2c0dcfe0df73fb0ad62a5253a510d0fa6a5176857d7a"
-            }
-          ]
-        },
-        {
-          "path": [
-            "slip44:0"
-          ],
-          "K": "45f9bc74bcc3fb23b1cfdbc92fd39cc7e6998d345132f3353edb91580ca52dde3c620e7d09af1bdc884a3d11ec84d0bcbad08d88b990cbee6467b9044485402e",
-          "fingerprint": "6192716e",
-          "derivations": [
-            {
-              "purpose": 1,
-              "account": 0,
-              "L": 32,
-              "name": "example.org/stateless/v1",
-              "output": "9b495b151b34d458eb93a7bf3d1461f8a7f97b9ea52e3f2da6ba86bc4b33b541"
-            }
-          ]
-        },
-        {
-          "path": [
-            "slip44:60",
-            "example.org/signer/v1"
-          ],
-          "K": "5741bfe923c24e4aeed1a2219dd06da437f3c877b27df2d186c0607947e1267187dceade3eefc558bb4fc81a5cd40fb7d1c02666532a03dfe42a934cc6e13c47",
-          "fingerprint": "8f1f5c37",
-          "derivations": [
-            {
-              "purpose": 1,
-              "account": 0,
-              "L": 32,
-              "name": "example.org/stateless/v1",
-              "output": "1e3d4aabb236fe071f5d270297f496c407167e0e3c77282dd1179b3294ef1eca"
-            }
-          ]
+[
+  {
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
+    "passphrase": "",
+    "bip39_seed": "408b285c123836004f4b8842c89324c1f01382450c0d439af345ba7fc49acf705489c6fc77dbd4e3dc1dd8cc6bc9f043db8ada1e243c4a0eafb290d399480840",
+    "wallet_identifier": "e43d47b63f0cb7fb507998e51df20a4d2651aa75ab45ad3a39b0008e9f6eefa8",
+    "wallet_identifier_display": "e43d47b6",
+    "keys": [
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "mldsa65-v1",
+          "ML-DSA-65",
+          "0"
+        ],
+        "scheme": "ML-DSA-65",
+        "input_values": {
+          "seed": "3607a3f883476a9e941a7a2f63af5d04db4f750722d02423d45336973724b885"
         }
-      ]
-    },
-    {
-      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
-      "passphrase": "TREZOR",
-      "S": "bda85446c68413707090a52022edd26a1c9462295029f2e60cd7c4f2bbd3097170af7a4d73245cafa9c3cca8d561a7c3de6f5d4a10be8ed2a5e608d68f92fcc8",
-      "R": "36115dbd5c9909f705901905fdfcd5b59af8a03773b107a4cbc01de190810425edabf87db6ceaebf3684dbfaf5ea46ec34d2b91a0d7661310b03b4ec1b5202bf",
-      "sub_roots": [
-        {
-          "path": [
-            "slip44:60"
-          ],
-          "K": "8d4f67a0c60ce63cf5a3e2d9a400015c59b0bf54af58e805f272bd37999246946f15e6edec5c773221ac8a24a9a3c65b8d13b6c2fb342da78134dc693f699b56",
-          "derivations": [
-            {
-              "purpose": 1,
-              "account": 0,
-              "L": 32,
-              "name": "example.org/stateless/v1",
-              "output": "4db14aaad09c51d6f7071097048d659310241bda734335b1bac91444837a4e19"
-            },
-            {
-              "purpose": 1,
-              "account": 1,
-              "L": 32,
-              "name": "example.org/stateless/v1",
-              "output": "058d546181dc02c824bad485b7bf5b0e98086180b0017ab45c90e8eec8a5490b"
-            },
-            {
-              "purpose": 2,
-              "account": 0,
-              "L": 32,
-              "name": "example.org/one-time/v1",
-              "context": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
-              "instance": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5",
-              "output": "6d701337b5f29c44c2cabcf83c33a097e45a4c253ccd7e6e5060e95da01b0ab1"
-            },
-            {
-              "purpose": 3,
-              "account": 0,
-              "L": 32,
-              "name": "example.app.gas",
-              "output": "56db51a3fd756ac9b5e22af2e3283312d6a1782dad8d5803d4712f84295b0154"
-            }
-          ]
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "mldsa65-v1",
+          "ML-DSA-65",
+          "1"
+        ],
+        "scheme": "ML-DSA-65",
+        "input_values": {
+          "seed": "4215f04713ac099c28d1806ce5d3e208381f6977d7d8490f223eb0deb2c91ce2"
         }
-      ]
-    },
-    {
-      "mnemonic": "legal winner thank year wave sausage worth useful legal winner thank yellow",
-      "passphrase": "TREZOR",
-      "S": "2e8905819b8723fe2c1d161860e5ee1830318dbf49a83bd451cfb8440c28bd6fa457fe1296106559a3c80937a1c1069be3a3a5bd381ee6260e8d9739fce1f607",
-      "R": "c9f92a198541dcb5caf89f801827ef3baa8aafadcd3cee67d973ddbced8edad230dd8e77b5d30e60650c5d6ac22328a701b0e87ef959ea6a78c7e170354c3fbf",
-      "sub_roots": [
-        {
-          "path": [
-            "slip44:60"
-          ],
-          "K": "2f269fc00abd8560ca866958c30f3a4c3cb08cbc7b65b64b0fedcecfc0fef48c41ec27e4998f52fca730ae07d0921159a22b791c613c373d96c6c05f3c2c91c9",
-          "derivations": [
-            {
-              "purpose": 1,
-              "account": 0,
-              "L": 32,
-              "name": "example.org/stateless/v1",
-              "output": "45069f570334098e7162983aaa3956e16e42d07eb5537d8796937fe381e3f01c"
-            },
-            {
-              "purpose": 1,
-              "account": 1,
-              "L": 32,
-              "name": "example.org/stateless/v1",
-              "output": "16617b12925265edc6fd9ea4e028db773fc8f20d3de32ca580a23ed074d040d9"
-            },
-            {
-              "purpose": 2,
-              "account": 0,
-              "L": 32,
-              "name": "example.org/one-time/v1",
-              "context": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
-              "instance": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5",
-              "output": "428d261a91c5a7e13ef53eb07ae3ae436b24a2a14a8995a5bf226288c45aba11"
-            },
-            {
-              "purpose": 3,
-              "account": 0,
-              "L": 32,
-              "name": "example.app.gas",
-              "output": "7abea034b3bb7bcfe25167cf83dfa2c4e42ca6bf25875baed7ccba1cb48041f2"
-            }
-          ]
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "1",
+          "mldsa65-v1",
+          "ML-DSA-65",
+          "0"
+        ],
+        "scheme": "ML-DSA-65",
+        "input_values": {
+          "seed": "589ef09f47ada6c7ab5c0251ab7bea07626cc426ef67d1ef1b8b1ea919186aea"
         }
-      ]
-    },
-    {
-      "ikm": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
-      "R": "719bbea6f6e3bec595afff3dccc8558972a4aa4893a654ce6b793616eab6f3d5c18887c81e3a4009c5488c1070b86a65e6bb32279473b8d8a21548e8d02fc07a",
-      "sub_roots": [
-        {
-          "path": [
-            "slip44:60"
-          ],
-          "K": "1d3cca3dc125d50f6fa929a8383497d36ae741e41c5751249914b34a186a3af478f7262f22079c6e13a7f51b488c2ded086d62dcbaa9fc1febe86563b0a64894",
-          "derivations": [
-            {
-              "purpose": 1,
-              "account": 4294967295,
-              "L": 32,
-              "name": "example.org/stateless/v1",
-              "output": "7aab6048e4435735acf7fa96b6fc883ddd839b0d5300d80b8d57f4e61d66d692"
-            },
-            {
-              "purpose": 2,
-              "account": 4294967295,
-              "L": 32,
-              "name": "example.org/one-time/v1",
-              "context": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
-              "instance": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5",
-              "output": "c60901f3c723ec70ad9b9297aec9538b555e0d72e53011fb03216ca0f4620863"
-            },
-            {
-              "purpose": 3,
-              "account": 4294967295,
-              "L": 32,
-              "name": "example.app.gas",
-              "output": "705800123d6d38566da63453123afc90a214e8a477cf6b6ff7538bd39587987c"
-            }
-          ]
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "pace-mldsa65-v1",
+          "ML-DSA-65",
+          "0"
+        ],
+        "scheme": "ML-DSA-65",
+        "input_values": {
+          "seed": "19538793ff9f81eb782bcbe085730972ce3a2b35203d4797d3ba8933484f680d"
         }
-      ]
-    }
-  ],
-  "reject": [
-    {
-      "operation": "bip39_seed",
-      "words": [
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon",
-        "abandon"
-      ]
-    },
-    {
-      "operation": "root",
-      "ikm": "00000000000000000000000000000000000000000000000000000000000000"
-    },
-    {
-      "operation": "stateless_seed",
-      "key_type": "",
-      "length": 32
-    },
-    {
-      "operation": "stateless_seed",
-      "key_type": "example.org/a b",
-      "length": 32
-    },
-    {
-      "operation": "stateless_seed",
-      "key_type": "example.org/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-      "length": 32
-    },
-    {
-      "operation": "stateless_seed",
-      "key_type": "xmss",
-      "length": 32
-    },
-    {
-      "operation": "sub_root",
-      "label": ""
-    },
-    {
-      "operation": "sub_root",
-      "label": "example.org/a b"
-    },
-    {
-      "operation": "sub_root",
-      "label": "example.org/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-    },
-    {
-      "operation": "sub_root",
-      "label": "slip44:"
-    },
-    {
-      "operation": "sub_root",
-      "label": "slip44:060"
-    },
-    {
-      "operation": "sub_root",
-      "label": "slip44:0x3c"
-    },
-    {
-      "operation": "sub_root",
-      "label": "slip44:2147483648"
-    },
-    {
-      "operation": "sub_root",
-      "label": "ethereum"
-    },
-    {
-      "operation": "app_secret",
-      "label": ""
-    },
-    {
-      "operation": "app_secret",
-      "label": "example.org/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-    },
-    {
-      "operation": "stateless_seed",
-      "key_type": "example.org/stateless/v1",
-      "length": 32,
-      "account": 4294967296
-    },
-    {
-      "operation": "stateless_seed",
-      "key_type": "example.org/stateless/v1",
-      "length": 31
-    },
-    {
-      "operation": "stateless_seed",
-      "key_type": "example.org/stateless/v1",
-      "length": 16321
-    },
-    {
-      "operation": "sub_root",
-      "parent": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-      "label": "slip44:60"
-    },
-    {
-      "operation": "stateless_seed",
-      "sub_root": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-      "key_type": "example.org/stateless/v1",
-      "length": 32
-    },
-    {
-      "operation": "sub_root",
-      "parent": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-      "label": "slip44:60"
-    },
-    {
-      "operation": "stateless_seed",
-      "sub_root": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-      "key_type": "example.org/stateless/v1",
-      "length": 32
-    },
-    {
-      "operation": "stateful_seed",
-      "key_type": "example.org/one-time/v1",
-      "length": 32,
-      "context": "00000000000000000000000000000000000000000000000000000000000000",
-      "instance": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
-    },
-    {
-      "operation": "stateful_seed",
-      "key_type": "example.org/one-time/v1",
-      "length": 32,
-      "context": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
-      "instance": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
-    },
-    {
-      "operation": "stateful_seed",
-      "key_type": "example.org/one-time/v1",
-      "length": 32,
-      "context": "000000000000000000000000000000000000000000000000000000000000000000",
-      "instance": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
-    },
-    {
-      "operation": "stateful_seed",
-      "key_type": "example.org/one-time/v1",
-      "length": 32,
-      "context": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
-      "instance": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
-    },
-    {
-      "operation": "stateless_seed",
-      "key_type": "SLH-DSA-SHA2-128s",
-      "length": 32
-    },
-    {
-      "operation": "stateful_seed",
-      "key_type": "SLH-DSA-SHA2-128s",
-      "length": 48,
-      "context": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
-      "instance": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
-    }
-  ]
-}
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "1",
+          "pace-mldsa65-v1",
+          "ML-DSA-65",
+          "0"
+        ],
+        "scheme": "ML-DSA-65",
+        "input_values": {
+          "seed": "ec4b79bd8a9b31d17f05924c804c05630589c03e61c8c3b103361f56b8754a43"
+        }
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "example.org/account",
+          "SLH-DSA-SHAKE-128s",
+          "0"
+        ],
+        "scheme": "SLH-DSA-SHAKE-128s",
+        "input_values": {
+          "SK.seed": "f840c97eba070d901130a3038a82a6e3",
+          "SK.prf": "869f09c2949bbbb2a62c9d81d2694bbc",
+          "PK.seed": "6244fc6b8f409e20296aaa8f2e45dc8d"
+        }
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "example.org/stealth",
+          "ML-KEM-768",
+          "0"
+        ],
+        "scheme": "ML-KEM-768",
+        "input_values": {
+          "d": "e7b10adf0540524c46badba2ff1758092e44ae303d23a67ecb65f4dcffbf0705",
+          "z": "b2c51032e56bfb502dc5aa8bc12f3a7f822fae7bd9831e20f9fd4817862e4446"
+        }
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "example.org/account",
+          "LMS_SHA256_M32_H10_W4",
+          "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+          "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+        ],
+        "scheme": "LMS_SHA256_M32_H10_W4",
+        "binary_labels": [
+          5,
+          6
+        ],
+        "input_values": {
+          "I": "9e5a3170b6eac8d0d56f669c73152619",
+          "SEED": "9224868f189cace3839d47a970c1438e1eb0a85c8bd7f3c7fd0e4906d7450063"
+        }
+      }
+    ],
+    "account_secrets": [
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "example.org/app",
+          "secret"
+        ],
+        "secret": "bc9aaeb1eb05e2683f8bf42429de251034d3b87432214e6549039dd4a15f0677"
+      }
+    ]
+  },
+  {
+    "mnemonic": "all all all all all all all all all all all all",
+    "passphrase": "",
+    "bip39_seed": "c76c4ac4f4e4a00d6b274d5c39c700bb4a7ddc04fbc6f78e85ca75007b5b495f74a9043eeb77bdd53aa6fc3a0e31462270316fa04b8c19114c8798706cd02ac8",
+    "wallet_identifier": "7db4931ea708c5af93da68700464a525eb7c92bb08183aaf9b5a9ff4d1e02030",
+    "wallet_identifier_display": "7db4931e",
+    "keys": [
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "mldsa65-v1",
+          "ML-DSA-65",
+          "0"
+        ],
+        "scheme": "ML-DSA-65",
+        "input_values": {
+          "seed": "e7afb097e89d5b6758f3b37a6e049a9cd21716b4a5e51361734a73d10ad2b7b8"
+        }
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "mldsa65-v1",
+          "ML-DSA-65",
+          "1"
+        ],
+        "scheme": "ML-DSA-65",
+        "input_values": {
+          "seed": "4c7b694b80a3fd13abe45e2b19c8ea3e8452a7662bae351c48d0611dacd80a0b"
+        }
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "1",
+          "mldsa65-v1",
+          "ML-DSA-65",
+          "0"
+        ],
+        "scheme": "ML-DSA-65",
+        "input_values": {
+          "seed": "54c965fbdb863fcfdc49f00941a50b0ea015dcf4ca4fedc7d6d695e5ea77c36c"
+        }
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "pace-mldsa65-v1",
+          "ML-DSA-65",
+          "0"
+        ],
+        "scheme": "ML-DSA-65",
+        "input_values": {
+          "seed": "bf15bf488039c81e1c0f7e5ee01fa95d0ace204348dfeefd76bf298456651ba7"
+        }
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "1",
+          "pace-mldsa65-v1",
+          "ML-DSA-65",
+          "0"
+        ],
+        "scheme": "ML-DSA-65",
+        "input_values": {
+          "seed": "fdf3cae51214942d76550adccc90e0574fc727e997ade06db1503790f760b215"
+        }
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "example.org/account",
+          "SLH-DSA-SHAKE-128s",
+          "0"
+        ],
+        "scheme": "SLH-DSA-SHAKE-128s",
+        "input_values": {
+          "SK.seed": "3a983243b7c8b91f1ea4f9956d4cd2e0",
+          "SK.prf": "173be34446fe5b219c03a77f9ec9fc9e",
+          "PK.seed": "33c4b9ab4bdde8a25a07c1690ff78745"
+        }
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "example.org/stealth",
+          "ML-KEM-768",
+          "0"
+        ],
+        "scheme": "ML-KEM-768",
+        "input_values": {
+          "d": "2acd732a274079c5af81f5012686a404fefbb4a4b938dd14f72a7fe5f04d6a56",
+          "z": "1d549b487a253698759a9c78f1df5100fe63c8d6dd8422bd9bf1d0554a8b20e5"
+        }
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "example.org/account",
+          "LMS_SHA256_M32_H10_W4",
+          "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+          "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+        ],
+        "scheme": "LMS_SHA256_M32_H10_W4",
+        "binary_labels": [
+          5,
+          6
+        ],
+        "input_values": {
+          "I": "852e55c610195be6dc0253a809afe3ee",
+          "SEED": "1ed3bb2e50a8ae7374fd02f29088876e240e841a546dd5cdbf1410afb3300f34"
+        }
+      }
+    ],
+    "account_secrets": [
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "example.org/app",
+          "secret"
+        ],
+        "secret": "fb153da25cab4993e0d3ede2c8629bb0eee982e14edf2fbef24bfccd7091998d"
+      }
+    ]
+  }
+]
