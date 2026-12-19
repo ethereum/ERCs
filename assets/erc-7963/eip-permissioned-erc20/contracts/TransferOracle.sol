@@ -32,11 +32,10 @@ contract TransferOracle is ITransferOracle, Ownable, ReentrancyGuard {
     error TransferOracle__ProofVerificationFailed();
     error TransferOracle__InputDecodingFailed(); // Keep in case of future direct struct decoding attempts
     error TransferOracle__ScalingOverflow(); // For amount scaling
+    error TransferOracle__ZeroAmount();
+    error TransferOracle__InvalidScale();
 
     // --- Constants ---
-
-    // Scaling factor used for amounts in ZK proof compared to token amounts
-    uint256 private constant AMOUNT_SCALING_FACTOR = 1000;
 
     // --- Structs ---
 
@@ -47,8 +46,8 @@ contract TransferOracle is ITransferOracle, Ownable, ReentrancyGuard {
         bytes32 root;
         bytes32 debtorHash;
         bytes32 creditorHash;
-        uint256 minAmountScaled;
-        uint256 maxAmountScaled;
+        uint256 minAmountMilli;
+        uint256 maxAmountMilli;
         bytes32 currencyHash;
         uint64 expiry;
     }
@@ -64,6 +63,11 @@ contract TransferOracle is ITransferOracle, Ownable, ReentrancyGuard {
      * @notice Address of the PermissionedERC20 token contract allowed to call `canTransfer`.
      */
     address public immutable permissionedToken;
+
+    /**
+     * @notice Token base units represented by one milli-unit.
+     */
+    uint256 public immutable milliUnitScale;
 
     /**
      * @notice Mapping from a composite key to a list of approvals.
@@ -105,15 +109,20 @@ contract TransferOracle is ITransferOracle, Ownable, ReentrancyGuard {
      * @param _verifier Address of the deployed RISC Zero Verifier contract.
      * @param _token Address of the PermissionedERC20 token contract.
      * @param _initialIssuer Address of the entity authorized to approve transfers (owner).
+     * @param _milliUnitScale Token base units represented by one milli-unit.
      */
-    constructor(address _verifier, address _token, address _initialIssuer)
+    constructor(address _verifier, address _token, address _initialIssuer, uint256 _milliUnitScale)
         Ownable(_initialIssuer)
     {
         if (_verifier == address(0) || _token == address(0)) {
             revert("TransferOracle: Zero address for verifier or token");
         }
+        if (_milliUnitScale == 0) {
+            revert TransferOracle__InvalidScale();
+        }
         verifier = RiscZeroVerifier(_verifier);
         permissionedToken = _token;
+        milliUnitScale = _milliUnitScale;
     }
 
     // --- External Functions ---
@@ -186,6 +195,9 @@ contract TransferOracle is ITransferOracle, Ownable, ReentrancyGuard {
         if (token != permissionedToken) {
             revert TransferOracle__CallerNotToken();
         }
+        if (amount == 0) {
+            revert TransferOracle__ZeroAmount();
+        }
 
         bytes32 key = keccak256(abi.encode(owner(), sender, recipient));
         TransferApproval[] storage approvalList = _approvals[key];
@@ -200,8 +212,10 @@ contract TransferOracle is ITransferOracle, Ownable, ReentrancyGuard {
             if (currentApproval.expiry != 0 && currentApproval.expiry <= block.timestamp) {
                 continue;
             }
-            if (amount >= currentApproval.minAmt && amount <= currentApproval.maxAmt) {
-                uint256 currentRange = uint256(currentApproval.maxAmt) - uint256(currentApproval.minAmt);
+            uint256 minTokenAmount = _milliUnitsToTokenAmount(currentApproval.minAmt);
+            uint256 maxTokenAmount = _milliUnitsToTokenAmount(currentApproval.maxAmt);
+            if (amount >= minTokenAmount && amount <= maxTokenAmount) {
+                uint256 currentRange = maxTokenAmount - minTokenAmount;
                 if (currentRange < smallestRange) {
                     smallestRange = currentRange;
                     bestApprovalIndex = i;
@@ -242,13 +256,13 @@ contract TransferOracle is ITransferOracle, Ownable, ReentrancyGuard {
         bytes calldata publicInputs
     ) private view {
         // 1. Decode public inputs for RISC Zero format
-        // Expected format: [root, debtorHash, creditorHash, minAmt, maxAmt, currencyHash, expiry]
+        // Expected format: [root, debtorHash, creditorHash, minAmountMilli, maxAmountMilli, currencyHash, expiry]
         PublicInputs memory inputs = abi.decode(publicInputs, (PublicInputs));
 
         // 2. Validate consistency: Amounts & Expiry
         if (
-            _scaleUp(approval.minAmt) != inputs.minAmountScaled ||
-            _scaleUp(approval.maxAmt) != inputs.maxAmountScaled ||
+            approval.minAmt != inputs.minAmountMilli ||
+            approval.maxAmt != inputs.maxAmountMilli ||
             approval.expiry != inputs.expiry
         ) {
             revert TransferOracle__InvalidPublicInputs();
@@ -258,6 +272,7 @@ contract TransferOracle is ITransferOracle, Ownable, ReentrancyGuard {
         if (
             approval.sender == address(0) ||
             approval.recipient == address(0) ||
+            approval.minAmt == 0 ||
             approval.minAmt > approval.maxAmt ||
             (approval.expiry != 0 && approval.expiry <= block.timestamp)
         ) {
@@ -285,16 +300,14 @@ contract TransferOracle is ITransferOracle, Ownable, ReentrancyGuard {
     }
 
     /**
-     * @dev Scales an amount by the AMOUNT_SCALING_FACTOR.
+     * @dev Converts milli-units to token base units.
      *      Reverts on overflow.
      */
-    function _scaleUp(uint256 amount) private pure returns (uint256 scaledAmount) {
-        scaledAmount = amount * AMOUNT_SCALING_FACTOR;
-        // Check for overflow: if scaledAmount / factor != original amount
-        // (Only needed if amount can be very large; multiplication is safe for typical token amounts)
-        if (amount != 0 && scaledAmount / AMOUNT_SCALING_FACTOR != amount) {
+    function _milliUnitsToTokenAmount(uint256 milliUnits) private view returns (uint256 tokenAmount) {
+        if (milliUnits > type(uint256).max / milliUnitScale) {
             revert TransferOracle__ScalingOverflow();
         }
+        tokenAmount = milliUnits * milliUnitScale;
     }
 
     // --- View Functions ---
