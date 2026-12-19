@@ -1,5 +1,5 @@
 {
-  "description": "ERC-8281 conformance test vectors. Receipts and chain IDs are offline fixtures; a conforming verifier run against the fixture provider must produce the expected outcome for every vector.",
+  "description": "ERC-8281 conformance test vectors. Receipts and chain IDs are offline fixtures; a conforming verifier run against the fixture provider must produce the expected outcome for every vector. Fixture provider: by default it returns fixtures.receipt only when the requested transaction hash equals fixtures.receipt.transactionHash, and no receipt otherwise. When fixtures.provider_mode is \"return_fixture\", it returns fixtures.receipt for any requested hash, modelling an endpoint that answers with a receipt for a different transaction.",
   "envelope_version": "erc8281/1",
   "constants": {
     "topic0": "0xdca60c2087041cbb12d9a57628c6cad28ecbd0437e47c7ab6c3aa6e162bf4497",
@@ -1282,7 +1282,7 @@
       "reject_reason": "receipt_status_missing"
     },
     {
-      "id": "34",
+      "id": "33",
       "name": "endpoint returns a receipt for a different transaction",
       "expect": "reject",
       "observation_hex": "0x4552432d3832383120636f6e666f726d616e6365206f62736572766174696f6e20303031",
