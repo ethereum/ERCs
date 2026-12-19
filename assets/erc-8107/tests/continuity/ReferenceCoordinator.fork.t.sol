@@ -22,6 +22,7 @@ interface IBaseC {
 interface IENSC {
     function owner(bytes32 node) external view returns (address);
     function setResolver(bytes32 node, address resolver) external;
+    function setSubnodeOwner(bytes32 node, bytes32 label, address owner) external returns (bytes32);
 }
 
 interface IWrapperC {
@@ -316,6 +317,38 @@ contract ReferenceCoordinatorForkTest is BoundaryRecorder {
         _nextTx();
         vm.expectRevert(abi.encodeWithSelector(RC.RegisteredSinceDecision.selector, _id(X_LABEL)));
         coordinator.execute(address(0), _p(X), pins);
+    }
+
+    /// U, an unwrapped subname of X, is the trustor and X is not on the path. X is
+    /// registered again in the window. U keeps its owner and the registry accepts; only
+    /// the pin on X, the second-level name above U, rejects. Pins for the second-level
+    /// names on the path alone let it execute
+    function test_ParentReRegistrationInWindow() public {
+        bytes32 U = _nameBelow(X, "agent");
+        vm.prank(vm.addr(H1_KEY));
+        IENSC(ENS).setSubnodeOwner(X, keccak256("agent"), vm.addr(H1_KEY));
+        _attest(G_KEY, G, U);
+        _attest(H1_KEY, U, M);
+
+        _step(BASE.nameExpires(_id(X_LABEL)) + GRACE + 22 days);
+        Registration memory r = _registration(X_LABEL, vm.addr(H2_KEY), 365 days);
+        _commit(r);
+        _step(block.timestamp + CONTROLLER.minCommitmentAge() + 1);
+        RC.ExpiryPin[] memory pins = _decideOk(address(0), _p(U));
+        assertEq(pins.length, 3, "G, X for U, M");
+        assertEq(pins[1].labelhash, _id(X_LABEL));
+        RC.ExpiryPin[] memory onPathOnly = new RC.ExpiryPin[](2);
+        (onPathOnly[0], onPathOnly[1]) = (pins[0], pins[2]);
+
+        _step(block.timestamp + 12);
+        _reveal(r);
+        assertEq(IENSC(ENS).owner(U), vm.addr(H1_KEY), "U keeps its owner");
+        assertTrue(_registryAccepts(_p(U)), "the registry still accepts");
+        _nextTx();
+        vm.expectRevert(abi.encodeWithSelector(RC.RegisteredSinceDecision.selector, _id(X_LABEL)));
+        coordinator.execute(address(0), _p(U), pins);
+        coordinator.execute(address(0), _p(U), onPathOnly);
+        assertEq(coordinator.executions(), 1, "executes without the pin on X");
     }
 
     /// Registered again before B: the decision fails at the continuity check while the
