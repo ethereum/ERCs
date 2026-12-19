@@ -24,14 +24,17 @@ interface IRecruitmentRegistry {
                    bytes32 dataHash, bytes32 actionRoot, uint256 bid, bytes32 groupId, uint16 groupSize, uint64 expiresAt, bool signed);
     event Screened(bytes32 indexed placementId, T.Screen verdict, bytes32 reasonRef);
     event Withdrawn(bytes32 indexed placementId);
-    event IntakeClosed(bytes32 indexed roundId, bytes32 poolRoot, uint32 poolSize);
+    event IntakeClosed(bytes32 indexed roundId, bytes32 poolRoot, uint32 poolSize, bytes32 inputsRoot);
+    event Ranked(bytes32 indexed roundId, bytes32 rankRoot);
     event Selected(bytes32 indexed placementId, bytes32 indexed roundId, T.Selection selection, bytes32 ruleRef, address by);
     event SelectionClosed(bytes32 indexed roundId);
     event PlacementDelivered(bytes32 indexed placementId, bytes32 indexed callId, address indexed account, bytes32 roleId,
                              T.DeliveryKind kind, T.DeliveryMethod method, bytes32 swarmId, uint256 seatEpoch, uint32 phase,
                              bytes32 previous);
     event PlacementExpired(bytes32 indexed placementId);
-    event Reaffirmed(bytes32 indexed placementId, bytes32 termsHash, bytes32 actionRoot, uint32 termsVersion);
+    event TermsOffered(bytes32 indexed placementId, uint32 baseVersion, bytes32 termsHash, bytes32 actionRoot);
+    event Reaffirmed(bytes32 indexed placementId, uint32 baseVersion, bytes32 previousTermsHash, bytes32 termsHash,
+                     bytes32 actionRoot, uint32 termsVersion);
     event LapseReported(bytes32 indexed placementId, bytes32 dutyRef, bytes32 evidenceRef, address by);
     event LapseCured(bytes32 indexed placementId, bytes32 evidenceRef, address by);
     event RoundClosed(bytes32 indexed roundId, T.RoundOutcome outcome, uint32 delivered);
@@ -70,7 +73,7 @@ interface IRecruitmentRegistry {
         external returns (bytes32 placementId);
     function assentDigest(T.AssentInput calldata input, address account, uint256 deadline) external view returns (bytes32);
     function nonces(address account) external view returns (uint256);
-    function poolOf(bytes32 roundId) external view returns (bytes32[] memory);
+    function poolOf(bytes32 roundId) external view returns (bytes32[] memory);  // once frozen, the pool frozen at closeIntake
     function rescreen(bytes32 placementId) external;     // anyone: re-runs a DEFERRED screen
     function withdraw(bytes32 placementId) external;     // the account, before delivery, when revocable or after expiry
     function expire(bytes32 placementId) external;       // anyone, after the assent or the round's delivery window ran out
@@ -92,7 +95,9 @@ interface IRecruitmentRegistry {
     function authorizedFor(bytes32 placementId, bytes32 actionRef, bytes32[] calldata proof)
         external view returns (bool authorized, uint32 termsVersion, bool charterCurrent);
     function seatHeld(bytes32 placementId) external view returns (bool);
-    function reaffirm(bytes32 placementId, bytes32 termsHash, bytes32 actionRoot) external;
+    function offerTerms(bytes32 placementId, uint32 baseVersion, bytes32 termsHash, bytes32 actionRoot) external; // recruiter
+    function reaffirm(bytes32 placementId, uint32 baseVersion, bytes32 termsHash, bytes32 actionRoot) external;   // account
+    function termsOfferOf(bytes32 placementId) external view returns (T.TermsOffer memory);
 
     // ------------------------------------------------------------------ response duty
     function reportLapse(bytes32 placementId, bytes32 dutyRef, bytes32 evidenceRef) external;

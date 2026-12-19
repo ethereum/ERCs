@@ -6,8 +6,9 @@ import {ISelectionModule} from "../interfaces/IModules.sol";
 import {IRecruitmentRegistry} from "../interfaces/IRecruitmentRegistry.sol";
 
 /// @title  AscendingBidSelection — a RANKED rule: lowest `bid` first, ties by assent order.
-/// @notice A pure ordering over the frozen pool. Anyone can recompute it from the pool root and the
-///         placements' recorded bids, which is what makes the selection replayable. Insertion sort:
+/// @notice A pure ordering over the frozen pool. Its only inputs are the bids recorded at assent, which
+///         cannot change, so `snapshot` stores nothing and commits to the bids in pool order; anyone can
+///         recompute the order from the frozen pool and the recorded bids. Insertion sort:
 ///         the pool of a batch round is small by construction (the round's quotas bound what is
 ///         worth applying for); a deployment expecting large pools would use a module that ranks
 ///         off-chain and proves the order.
@@ -15,6 +16,12 @@ contract AscendingBidSelection is ISelectionModule {
     IRecruitmentRegistry public immutable registry;
 
     constructor(IRecruitmentRegistry registry_) { registry = registry_; }
+
+    function snapshot(bytes32, bytes32[] calldata pool) external view returns (bytes32 inputsRoot) {
+        uint256[] memory bids = new uint256[](pool.length);
+        for (uint256 i = 0; i < pool.length; i++) bids[i] = registry.getPlacement(pool[i]).bid;
+        inputsRoot = keccak256(abi.encodePacked(bids));
+    }
 
     function rank(bytes32, bytes32[] calldata pool) external view returns (bytes32[] memory ordered) {
         uint256 n = pool.length;

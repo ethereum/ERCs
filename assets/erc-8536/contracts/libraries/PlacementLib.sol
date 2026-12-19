@@ -13,7 +13,11 @@ import {ISelectionModule, IBondModule} from "../interfaces/IModules.sol";
 library PlacementLib {
     using S for S.Store;
 
-    event IntakeClosed(bytes32 indexed roundId, bytes32 poolRoot, uint32 poolSize);
+    event IntakeClosed(bytes32 indexed roundId, bytes32 poolRoot, uint32 poolSize, bytes32 inputsRoot);
+    event Ranked(bytes32 indexed roundId, bytes32 rankRoot);
+    event TermsOffered(bytes32 indexed placementId, uint32 baseVersion, bytes32 termsHash, bytes32 actionRoot);
+    event Reaffirmed(bytes32 indexed placementId, uint32 baseVersion, bytes32 previousTermsHash, bytes32 termsHash,
+                     bytes32 actionRoot, uint32 termsVersion);
     event Selected(bytes32 indexed placementId, bytes32 indexed roundId, T.Selection selection, bytes32 ruleRef, address by);
     event SelectionClosed(bytes32 indexed roundId);
     event PlacementDelivered(bytes32 indexed placementId, bytes32 indexed callId, address indexed account, bytes32 roleId,
@@ -27,9 +31,12 @@ library PlacementLib {
         if (r.state != T.RoundState.OPEN || r.intake != T.Intake.BATCH) revert STR_WrongRoundState();
         if (msg.sender != st.calls[r.callId].recruiter && block.timestamp <= r.assentUntil) revert STR_BeforeDeadline();
         bytes32[] memory pool = st.pool(roundId);
+        st.frozenPools[roundId] = pool;
         r.poolRoot = keccak256(abi.encodePacked(pool));
         r.state = T.RoundState.SELECTING;
-        emit IntakeClosed(roundId, r.poolRoot, uint32(pool.length));
+        // the module copies whatever mutable inputs it ranks on, once, at the freeze; nothing it reads later counts
+        if (r.selectorKind == T.SelectorKind.MODULE) r.inputsRoot = ISelectionModule(r.selector).snapshot(roundId, pool);
+        emit IntakeClosed(roundId, r.poolRoot, uint32(pool.length), r.inputsRoot);
     }
 
     function select(S.Store storage st, bytes32 roundId, bytes32[] calldata ids, T.Selection[] calldata sel, bytes32 ruleRef) external {
@@ -55,15 +62,24 @@ library PlacementLib {
         T.Round storage r = st.round(roundId);
         if (r.selectorKind != T.SelectorKind.MODULE) revert STR_NotSelector();
         if (r.state != T.RoundState.SELECTING) revert STR_PoolNotFrozen();
-        bytes32[] memory pool = st.pool(roundId);
+        // the module ranks exactly the pool frozen at closeIntake, so the order is recomputable from poolOf
+        bytes32[] memory pool = st.frozenPools[roundId];
         bytes32[] memory ordered = ISelectionModule(r.selector).rank(roundId, pool);
         if (ordered.length != pool.length) revert STR_ModuleOrder();
-        bytes32 ruleRef = keccak256(abi.encode(r.selector, r.poolRoot));
+        bool[] memory seen = new bool[](pool.length);
+        for (uint256 i = 0; i < ordered.length; i++) {
+            uint256 j = 0;
+            while (j < pool.length && (pool[j] != ordered[i] || seen[j])) j++;
+            if (j == pool.length) revert STR_ModuleOrder();
+            seen[j] = true;
+        }
+        r.rankRoot = keccak256(abi.encodePacked(ordered));
+        bytes32 ruleRef = keccak256(abi.encode(r.selector, r.poolRoot, r.inputsRoot));
         T.RoleQuota[] storage q = st.quotas[roundId];
         uint32[] memory taken = new uint32[](q.length);
         for (uint256 i = 0; i < ordered.length; i++) {
             T.Placement storage p = st.placements[ordered[i]];
-            if (p.roundId != roundId || !S.inPool(p)) revert STR_ModuleOrder();
+            if (!S.inPool(p)) continue;   // expired or withdrawn since the freeze: passed over, takes no quota
             uint256 qi = st.quotaIndex[roundId][p.roleId] - 1;
             T.Selection s;
             if (p.groupId != bytes32(0)) s = T.Selection.CONDITIONAL;
@@ -73,6 +89,7 @@ library PlacementLib {
             emit Selected(ordered[i], roundId, s, ruleRef, r.selector);
         }
         r.state = T.RoundState.DELIVERING;
+        emit Ranked(roundId, r.rankRoot);
         emit SelectionClosed(roundId);
     }
 
@@ -123,6 +140,48 @@ library PlacementLib {
         address bond = st.rounds[q.roundId].bond;
         if (bond != address(0)) IBondModule(bond).release(previousId);
         record(st, placementId, p, c, r, T.DeliveryKind.SEATED, T.DeliveryMethod.SUBSTITUTE, epoch, previousId);
+    }
+
+    // ------------------------------------------------------------------ terms after delivery
+
+    /// The call's recruiter offers new terms and a new action root for a delivered placement, naming the
+    /// terms version they replace. A zero terms hash withdraws the open offer. For a DELEGATED call the
+    /// recruiter must still hold the mandate it opened the call under.
+    function offerTerms(S.Store storage st, bytes32 placementId, uint32 baseVersion, bytes32 termsHash, bytes32 actionRoot)
+        external
+    {
+        T.Placement storage p = st.placement(placementId);
+        T.Call storage c = st.calls[st.rounds[p.roundId].callId];
+        if (msg.sender != c.recruiter) revert STR_NotRecruiter();
+        if (c.retiredAt != 0) revert STR_CallRetired();
+        if (c.mandate == T.Mandate.DELEGATED) {
+            T.Mandate_ storage m = st.mandates[c.mandateId];
+            if (m.recruiter != msg.sender || m.revoked || (m.until != 0 && block.timestamp > m.until)) revert STR_MandateNotHeld();
+        }
+        if (p.state != T.PlacementState.DELIVERED || p.supersededBy != bytes32(0)) revert STR_NotDelivered();
+        if (baseVersion != p.termsVersion) revert STR_StaleTermsVersion();
+        if (termsHash == bytes32(0)) delete st.termsOffers[placementId];
+        else st.termsOffers[placementId] = T.TermsOffer(baseVersion, termsHash, actionRoot);
+        emit TermsOffered(placementId, baseVersion, termsHash, actionRoot);
+    }
+
+    /// The placement's account accepts the open offer, naming the version it replaces and exactly the terms
+    /// and action root offered; the new terms apply atomically as the next version and the offer is spent.
+    function reaffirm(S.Store storage st, bytes32 placementId, uint32 baseVersion, bytes32 termsHash, bytes32 actionRoot)
+        external
+    {
+        T.Placement storage p = st.placement(placementId);
+        if (msg.sender != p.account) revert STR_NotAccount();
+        if (p.state != T.PlacementState.DELIVERED || p.supersededBy != bytes32(0)) revert STR_NotDelivered();
+        if (baseVersion != p.termsVersion) revert STR_StaleTermsVersion();
+        T.TermsOffer storage o = st.termsOffers[placementId];
+        if (termsHash == bytes32(0) || o.termsHash != termsHash || o.actionRoot != actionRoot || o.baseVersion != baseVersion) {
+            revert STR_NoTermsOffer();
+        }
+        bytes32 previous = p.termsHash;
+        p.termsHash = termsHash; p.actionRoot = actionRoot; p.termsVersion = baseVersion + 1;
+        delete st.termsOffers[placementId];
+        emit Reaffirmed(placementId, baseVersion, previous, termsHash, actionRoot, p.termsVersion);
     }
 
     // ------------------------------------------------------------------ internals

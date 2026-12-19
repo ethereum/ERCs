@@ -1,8 +1,8 @@
 {
-  "IRecruitmentRegistry": "0x79300075",
+  "IRecruitmentRegistry": "0x3d678a22",
   "IPlacementSink": "0x6840a6e6",
   "IObligationSource": "0xd2c2a149",
   "IScreeningModule": "0x02a549eb",
-  "ISelectionModule": "0x3372a1f4",
+  "ISelectionModule": "0x0ab56643",
   "IBondModule": "0xfd390f1e"
 }

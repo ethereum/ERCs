@@ -26,11 +26,17 @@ interface IScreeningModule {
 }
 
 /// @title  ISelectionModule — a rule that orders a frozen pool.
-/// @notice Called by the kernel with the frozen pool of a BATCH round (placement ids in assent
-///         order, screened PASS, not withdrawn). Returns the pool in rank order; every id once,
-///         none from outside the pool. The kernel applies the role quotas to the order. The module
-///         MUST be a view so that anyone can recompute the result from the pool root.
+/// @notice When a BATCH round's pool freezes, the kernel calls `snapshot` once with the frozen pool
+///         (placement ids in assent order, screened PASS, not expired). A module whose ordering reads
+///         anything that can change after the freeze (scores, reputation, balances) MUST copy those
+///         inputs for the round here and rank on the copy; `inputsRoot` commits to the inputs `rank`
+///         will use and is recorded with the pool. `rank` returns the same pool in rank order, every id
+///         once, none from outside it, and MUST be a view that depends only on the round, the pool, the
+///         kernel's records fixed at the freeze and the module's snapshot for the round, so that anyone
+///         can recompute the order later. The kernel applies the role quotas to the order and records
+///         its hash as the round's `rankRoot`.
 interface ISelectionModule {
+    function snapshot(bytes32 roundId, bytes32[] calldata pool) external returns (bytes32 inputsRoot);
     function rank(bytes32 roundId, bytes32[] calldata pool) external view returns (bytes32[] memory ordered);
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
 }

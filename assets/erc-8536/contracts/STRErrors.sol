@@ -64,4 +64,6 @@ error STR_NotObserver();
 error STR_LapseOpen();
 error STR_CureWindowOver();
 error STR_NotAccount();
+error STR_NoTermsOffer();          // a reaffirmation must accept exactly the terms the recruiter offered
+error STR_StaleTermsVersion();     // an offer or an acceptance names a terms version that is not the current one
 error STR_BondShape();

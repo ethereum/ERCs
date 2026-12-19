@@ -22,6 +22,8 @@ library STRStore {
         mapping(bytes32 => bytes32) charterHashes;
         mapping(bytes32 => uint256) charterDeadlines;
         mapping(address => uint256) nonces;
+        mapping(bytes32 => bytes32[]) frozenPools;                         // roundId => pool frozen at closeIntake
+        mapping(bytes32 => T.TermsOffer) termsOffers;                      // placementId => open terms offer
         uint256 callNonce;
     }
 

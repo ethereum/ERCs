@@ -129,8 +129,20 @@ library STRTypes {
         uint64       openedAt;
         uint64       closedAt;
         bytes32      poolRoot;        // BATCH: keccak256 of the frozen pool's placement ids, in assent order
+        bytes32      inputsRoot;      // MODULE: the selection module's commitment to its inputs, taken at the freeze
+        bytes32      rankRoot;        // MODULE: keccak256 of the order the module returned, as applied
         uint32       assentCount;     // every assent recorded, withdrawn ones included
         uint32       deliveredCount;
+    }
+
+    // ------------------------------------------------------------------ terms offer
+
+    /// New terms for a delivered placement, offered by the call's recruiter against the terms version
+    /// they replace; the placement's account accepts them by `reaffirm`. One open offer per placement.
+    struct TermsOffer {
+        uint32  baseVersion;
+        bytes32 termsHash;
+        bytes32 actionRoot;
     }
 
     // ------------------------------------------------------------------ placement

@@ -195,7 +195,9 @@ contract RecruitmentRegistry is IRecruitmentRegistry {
     function roleQuotasOf(bytes32 roundId) external view returns (T.RoleQuota[] memory) { return st.quotas[roundId]; }
     function placementsOf(bytes32 roundId) external view returns (bytes32[] memory) { return st.roundPlacements[roundId]; }
     function deliveredInRole(bytes32 roundId, bytes32 roleId) external view returns (uint32) { return st.deliveredRole[roundId][roleId]; }
-    function poolOf(bytes32 roundId) external view returns (bytes32[] memory) { return st.pool(roundId); }
+    function poolOf(bytes32 roundId) external view returns (bytes32[] memory) {
+        return st.rounds[roundId].poolRoot != bytes32(0) ? st.frozenPools[roundId] : st.pool(roundId);
+    }
 
     // ------------------------------------------------------------------ assent
 
@@ -333,14 +335,15 @@ contract RecruitmentRegistry is IRecruitmentRegistry {
         authorized = node == p.actionRoot && p.actionRoot != bytes32(0);
     }
 
-    function reaffirm(bytes32 placementId, bytes32 termsHash, bytes32 actionRoot) external {
-        T.Placement storage p = st.placement(placementId);
-        if (msg.sender != p.account) revert STR_NotAccount();
-        if (p.state != T.PlacementState.DELIVERED || p.supersededBy != bytes32(0)) revert STR_NotDelivered();
-        if (termsHash == bytes32(0)) revert STR_ZeroHash();
-        p.termsHash = termsHash; p.actionRoot = actionRoot; p.termsVersion += 1;
-        emit Reaffirmed(placementId, termsHash, actionRoot, p.termsVersion);
+    function offerTerms(bytes32 placementId, uint32 baseVersion, bytes32 termsHash, bytes32 actionRoot) external {
+        PlacementLib.offerTerms(st, placementId, baseVersion, termsHash, actionRoot);
     }
+
+    function reaffirm(bytes32 placementId, uint32 baseVersion, bytes32 termsHash, bytes32 actionRoot) external {
+        PlacementLib.reaffirm(st, placementId, baseVersion, termsHash, actionRoot);
+    }
+
+    function termsOfferOf(bytes32 placementId) external view returns (T.TermsOffer memory) { return st.termsOffers[placementId]; }
 
     // ------------------------------------------------------------------ response duty
 
