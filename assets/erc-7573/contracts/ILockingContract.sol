@@ -14,6 +14,8 @@ pragma solidity >=0.7.0;
  * The other contract performs a conditional decryption of keys, conditional to transfer success or failure: decryption contract.
  *
  * This is the locking contract's interface.
+ * The signed amount type does not imply a reversal of the seller and buyer.
+ * Their roles are fixed at inception. The outcome keys do not conceal the amount.
  *
  * The rationale is that the token is locked with two encrypted keys
  * or hashes of keys associated with two different addresses (buyer/seller).

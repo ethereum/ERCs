@@ -16,6 +16,8 @@ import {IDecryptionContractInceptionCallback} from "./IDecryptionContractIncepti
  * The other contract performs a conditional decryption of keys, conditional to transfer success or failure: decryption contract.
  *
  * This is the decryption contract's interface.
+ * The signed amount type does not imply a reversal of the payment sender and recipient.
+ * Their roles are fixed at inception. The outcome keys do not conceal the amount.
  *
  * The rationale is that a transfer is set up with two encrypted keys, the encryptedSuccessKey and the encryptedFailureKey.
  * Upon transfer, a conditional decryption of one of the encrypted keys is performed.

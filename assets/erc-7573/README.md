@@ -39,6 +39,13 @@ other party's outcome-key material. These explicit arguments let each contract r
 agreement with its immutable inception, so separate inception and confirmation hashes are
 unnecessary.
 
+The `int amount` field uses the same representation as `int256`. The two
+addresses identify the seller and buyer on the asset leg and the payer and
+recipient on the payment leg. A negative sign has no standardized meaning
+that swaps these roles. When deriving a payment from a signed valuation,
+resolve the direction before inception and repeat the agreed terms exactly.
+Conditional key release leaves the amounts and both participants visible.
+
 Every successful token lock emits `TokenLocked(id)` exactly once, after the token has actually
 been locked. This provides one flow-independent completion signal for both classic confirmation
 and generated-key completion. Failed, pending, cancelled, and idempotent no-op attempts do not
