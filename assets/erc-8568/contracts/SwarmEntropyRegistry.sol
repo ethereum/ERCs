@@ -250,11 +250,14 @@ contract SwarmEntropyRegistry is ISwarmEntropyRegistry {
         bool sameScopeRule = ls.scopeRuleHash == rs.scopeRuleHash;
         for (uint256 i; i < input.metrics.length; ++i) {
             T.MetricComparison calldata m = input.metrics[i];
+            _checkReason(i, m.verdict, m.reasonCode);
             if (m.verdict == T.Verdict.INCOMPARABLE || m.verdict == T.Verdict.INSUFFICIENT) {
                 if (m.deltaValidity != T.DeltaValidity.NONE || m.delta != 0) revert SEF_DeltaNotAllowed(i);
-                if (m.reasonCode == 0) revert SEF_ReasonRequired(i);
             } else {
-                if (m.verdict == T.Verdict.DIRECT && !sameScopeRule) revert SEF_DirectNeedsSameScopeRule(i);
+                if (m.verdict == T.Verdict.DIRECT) {
+                    if (!sameScopeRule) revert SEF_DirectNeedsSameScopeRule(i);
+                    _checkDirect(i, ls.measureId, input.left, input.right, m);
+                }
                 if (m.verdict == T.Verdict.ADJUSTED && m.adjustmentHash == bytes32(0)) revert SEF_AdjustmentMissing(i);
                 if (m.deltaValidity == T.DeltaValidity.NONE && m.delta != 0) revert SEF_DeltaNotAllowed(i);
             }
@@ -278,6 +281,37 @@ contract SwarmEntropyRegistry is ISwarmEntropyRegistry {
         T.MetricComparison[] storage ms = _comparisonMetrics[comparisonId];
         for (uint256 i; i < input.metrics.length; ++i) ms.push(input.metrics[i]);
         emit ComparisonRecorded(comparisonId, input.left, input.right, msg.sender, input.questionHash, input.policyHash);
+    }
+
+    /// @dev Section 8.3: DIRECT carries zero; every other verdict carries a non-zero code, and a code below
+    ///      REASON_EXTENSION_FLOOR must belong to the verdict's class (0x01xx, 0x02xx, 0x03xx).
+    function _checkReason(uint256 i, T.Verdict verdict, uint16 code) private pure {
+        if (verdict == T.Verdict.DIRECT) {
+            if (code != 0) revert SEF_ReasonClassMismatch(i, code);
+            return;
+        }
+        if (code == 0) revert SEF_ReasonRequired(i);
+        if (code < T.REASON_EXTENSION_FLOOR) {
+            uint16 expected = verdict == T.Verdict.INCOMPARABLE ? 1 : (verdict == T.Verdict.INSUFFICIENT ? 2 : 3);
+            if (code >> 8 != expected) revert SEF_ReasonClassMismatch(i, code);
+        }
+    }
+
+    /// @dev Section 8.1: a DIRECT difference is right minus left of two readings this registry holds. Both
+    ///      readings must be VALID and the difference present (VALID, or INSUFFICIENT_PRECISION when formed from
+    ///      display values). Each stored MICROBIT or PPM value is within 0.5 of its unrounded value and the
+    ///      difference is quantized once, so it lies within 1 of the difference of the stored values; COUNT,
+    ///      BYTES and SECONDS are exact.
+    function _checkDirect(uint256 i, bytes32 measureId, bytes32 left, bytes32 right, T.MetricComparison calldata m) private view {
+        T.MetricValue storage lv = _observationValues[left][i];
+        T.MetricValue storage rv = _observationValues[right][i];
+        if (lv.validity != T.Validity.VALID || rv.validity != T.Validity.VALID) revert SEF_DirectNeedsValidReadings(i);
+        int256 stored = int256(uint256(rv.value)) - int256(uint256(lv.value));
+        if (m.deltaValidity == T.DeltaValidity.NONE) revert SEF_DirectDeltaMismatch(i, stored, m.delta);
+        T.UnitKind unit = _measures.metricAt(measureId, uint32(i)).unit;
+        int256 tolerance = (unit == T.UnitKind.MICROBIT || unit == T.UnitKind.PPM) ? int256(1) : int256(0);
+        int256 off = m.delta - stored;
+        if (off > tolerance || off < -tolerance) revert SEF_DirectDeltaMismatch(i, stored, m.delta);
     }
 
     // ------------------------------------------------------------------

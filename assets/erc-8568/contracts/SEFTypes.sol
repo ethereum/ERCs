@@ -25,8 +25,12 @@ library SEFTypes {
     uint256 internal constant MAX_URI      = 2048;
     uint64  internal constant PPM_ONE      = 1_000_000;
 
+    /// @dev Reason codes at or above this value are implementation-defined (ERC Section 8.3); their class is not checked.
+    uint16  internal constant REASON_EXTENSION_FLOOR = 0x1000;
+
     /// @dev ERC-165 identifier of the ERC-8447 `ISwarmRegistry` interface (ERC-8447 Section 16).
     bytes4 internal constant ERC8447_INTERFACE_ID = 0x085203a4;
+
     /// @dev ERC-8447 `DecisionPoint.REPRESENT` (enum index 15) and lifecycle / member states read by this registry.
     uint8 internal constant ERC8447_DP_REPRESENT        = 15;
     uint8 internal constant ERC8447_STATE_NONE          = 0;

@@ -28,6 +28,9 @@ error SEF_DeltaNotAllowed(uint256 index);
 error SEF_DirectNeedsSameScopeRule(uint256 index);
 error SEF_AdjustmentMissing(uint256 index);
 error SEF_ReasonRequired(uint256 index);
+error SEF_ReasonClassMismatch(uint256 index, uint16 reasonCode);
+error SEF_DirectNeedsValidReadings(uint256 index);
+error SEF_DirectDeltaMismatch(uint256 index, int256 storedDifference, int256 delta);
 error SEF_NotRecorded(bytes32 observationId);
 error SEF_UriTooLong(uint256 length);
 
