@@ -9,7 +9,8 @@ import {
     IPQKeyBindingConsumer,
     PQDecision,
     PQEvidence,
-    PQReason
+    PQReason,
+    PQRule
 } from "../src/IPQKeyBindingConsumer.sol";
 
 contract MockAnchorRegistry is IPQAnchorRegistry {
@@ -341,6 +342,42 @@ contract PQCutoffEnforcerTest is Test {
         named.registerBinding(ROTATED, GENESIS, PK2);
         vm.warp(block.timestamp + 1);
         named.registerBinding(ROTATED, GENESIS, PK2);
+    }
+
+    /// A verified terminal_owner ends the binding's authority from its own anchor time, ties
+    /// included: an artifact anchored then or later is refused even before the cutoff, and an earlier
+    /// one is unchanged. Marking the identity terminal used to block rotation only.
+    function test_terminal_owner_ends_authority_from_its_anchor_time() public {
+        PQCutoffEnforcer named = _withRegistry();
+        vm.prank(CLASSICAL);
+        named.recordTerminal(GENESIS, "terminal_owner", COMPANION);
+        uint64 T = uint64(block.timestamp);
+        bytes32 before_ = keccak256("before");
+        bytes32 at_ = keccak256("at");
+        reg.anchor(before_, T - 1, CLASSICAL);
+        reg.anchor(at_, T, CLASSICAL);
+        vm.warp(T + 1);
+
+        (PQDecision d, PQEvidence e, PQReason r, PQRule rule) = named.verifyArtifact(before_, "");
+        assertEq(uint256(d), uint256(PQDecision.Admit), "earlier artifact unchanged");
+        assertEq(named.inForceBindingAt(T - 1), GENESIS);
+
+        (d, e, r, rule) = named.verifyArtifact(at_, "");
+        assertEq(uint256(d), uint256(PQDecision.Refuse), "refused even before the cutoff");
+        assertEq(uint256(e), uint256(PQEvidence.Refuted));
+        assertEq(uint256(r), uint256(PQReason.TerminalAuthorityEnded));
+        assertEq(uint256(rule), uint256(PQRule.TerminalAuthorityEnded));
+        assertEq(named.inForceBindingAt(T), bytes32(0));
+    }
+
+    /// An artifact in the current block is not yet covered by the terminal history.
+    function test_artifact_in_the_current_block_is_unverifiable() public {
+        PQCutoffEnforcer named = _withRegistry();
+        bytes32 a = keccak256("now");
+        reg.anchor(a, uint64(block.timestamp), CLASSICAL);
+        (, PQEvidence e, PQReason r,) = named.verifyArtifact(a, "");
+        assertEq(uint256(e), uint256(PQEvidence.Unverifiable));
+        assertEq(uint256(r), uint256(PQReason.TerminalHistoryUnverifiable));
     }
 
     /// With no registry the identity cannot issue terminal records.

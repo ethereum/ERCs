@@ -440,8 +440,50 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
     ///      Authority never reverts to a predecessor. That would resurrect something the owner
     ///      retired.
     function inForceBindingAt(uint64 anchorTime) public view override returns (bytes32) {
-        (bytes32 binding,) = _resolve(anchorTime);
+        (bytes32 binding,) = _resolveAt(anchorTime);
         return binding;
+    }
+
+    /// @notice Resolution with the identity's terminal records applied (ERC-8373, Terminal records in
+    ///         resolution), for an artifact anchored at `t`.
+    /// @dev    The ordinary state comes first. A chain that could not be established stays
+    ///         unverifiable: there is no state to apply the records to. Otherwise, over the records
+    ///         anchored at or before `t` (ties apply), in this order: an unverifiable authority makes
+    ///         the artifact unverifiable; a verified `terminal_owner` ends authority for good; a
+    ///         verified record of another subtype makes it unverifiable; a verified
+    ///         `terminal_incident` ends authority, and this consumer never lifts one. Rule 5 (held
+    ///         rotations) never arises here, because ownership is fixed at deployment.
+    function _resolveAt(uint64 t) internal view returns (bytes32 binding, PQReason reason) {
+        (binding, reason) = _resolve(t);
+        if (
+            reason == PQReason.ChainUnavailable || reason == PQReason.ChainMalformed
+                || reason == PQReason.BindingAnchorUnavailable
+        ) return (binding, reason);
+        (bool decides, PQReason terminal) = _terminalAt(t);
+        if (decides) return (bytes32(0), terminal);
+    }
+
+    function _terminalAt(uint64 t) internal view returns (bool decides, PQReason reason) {
+        if (identityRegistry == address(0)) return (false, reason);
+        // Complete only strictly before this block's timestamp, as at admission.
+        if (t >= block.timestamp) return (true, PQReason.TerminalHistoryUnverifiable);
+        bool unverifiable;
+        bool owner;
+        bool unknown;
+        bool incident;
+        for (uint256 i = 0; i < _terminal.length; i++) {
+            Terminal storage r = _terminal[i];
+            if (r.anchorTime > t || r.authority == TerminalAuthority.Refuted) continue;
+            if (r.authority == TerminalAuthority.Unverifiable) unverifiable = true;
+            else if (r.kind == TerminalKind.Owner) owner = true;
+            else if (r.kind == TerminalKind.Unknown) unknown = true;
+            else incident = true;
+        }
+        if (unverifiable) return (true, PQReason.TerminalAuthorityUnverifiable);
+        if (owner) return (true, PQReason.TerminalAuthorityEnded);
+        if (unknown) return (true, PQReason.TerminalSubtypeUnknown);
+        if (incident) return (true, PQReason.TerminalAuthorityEnded);
+        return (false, reason);
     }
 
     /// @notice Resolve the chain at an instant, returning both the binding and why.
@@ -541,7 +583,7 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
         // Resolution runs BEFORE the cutoff. A revocation ends authority at its anchor time and
         // that signal outranks the consumer's cutoff, so a post-revocation artifact is refused
         // even when it falls on the classical-only side.
-        (bytes32 binding, PQReason reason) = _resolve(anchorTime);
+        (bytes32 binding, PQReason reason) = _resolveAt(anchorTime);
         uint64 cEff = _effectiveCutoff(anchorTime);
 
         if (binding == bytes32(0)) {
@@ -566,6 +608,19 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
             }
             if (reason == PQReason.BindingAnchorUnavailable) {
                 return (PQDecision.Refuse, PQEvidence.Unverifiable, reason, PQRule.BindingAnchorUnavailable);
+            }
+            // Authority ended by a terminal record: authority_revoked, refused even before the cutoff.
+            if (reason == PQReason.TerminalAuthorityEnded) {
+                return (PQDecision.Refuse, PQEvidence.Refuted, reason, PQRule.TerminalAuthorityEnded);
+            }
+            if (reason == PQReason.TerminalHistoryUnverifiable) {
+                return (PQDecision.Refuse, PQEvidence.Unverifiable, reason, PQRule.TerminalHistoryUnverifiable);
+            }
+            if (reason == PQReason.TerminalAuthorityUnverifiable) {
+                return (PQDecision.Refuse, PQEvidence.Unverifiable, reason, PQRule.TerminalAuthorityUnverifiable);
+            }
+            if (reason == PQReason.TerminalSubtypeUnknown) {
+                return (PQDecision.Refuse, PQEvidence.Unverifiable, reason, PQRule.TerminalSubtypeUnknown);
             }
             // Every reason reachable here is named above, so this is unreachable today. It reverts
             // rather than returning, because the previous version ended in an implicit else and
