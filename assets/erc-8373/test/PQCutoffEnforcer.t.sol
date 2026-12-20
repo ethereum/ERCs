@@ -345,6 +345,33 @@ contract PQCutoffEnforcerTest is Test {
         assertEq(named.chainLength(), 2, "a refuted record holds nothing");
     }
 
+    /// A verified record of a subtype this ERC does not define holds admission (step 6b).
+    function test_unknown_subtype_refuses_a_later_successor() public {
+        PQCutoffEnforcer named = _withRegistry();
+        vm.prank(CLASSICAL);
+        named.recordTerminal(GENESIS, "terminal_retired_v2", COMPANION);
+        reg.anchor(ROTATED, CUTOFF - 850, CLASSICAL);
+        vm.warp(CUTOFF - 800);
+        vm.expectRevert(PQCutoffEnforcer.TerminalSubtypeUnknown.selector);
+        named.registerBinding(ROTATED, GENESIS, PK2);
+    }
+
+    /// A record refuted on a second check ends nothing for later artifacts.
+    function test_refuted_on_recheck_does_not_end_authority() public {
+        PQCutoffEnforcer named = _withRegistry();
+        ver.set(true, true);
+        vm.prank(CLASSICAL);
+        named.recordTerminal(GENESIS, "terminal_owner", COMPANION);
+        ver.set(false, false);
+        named.recheckTerminal(0);
+        bytes32 a = keccak256("after");
+        reg.anchor(a, uint64(block.timestamp) + 10, CLASSICAL);
+        vm.warp(block.timestamp + 20);
+        (PQDecision d,,,) = named.verifyArtifact(a, "");
+        assertEq(uint256(d), uint256(PQDecision.Admit));
+        assertEq(named.inForceBindingAt(uint64(block.timestamp) - 10), GENESIS);
+    }
+
     /// A successor anchored in the current block could still be followed by a record at its own
     /// timestamp, so the history is not complete for it yet (step 2a).
     function test_successor_in_the_current_block_waits_for_a_later_one() public {
