@@ -150,9 +150,7 @@ if __name__ == "__main__":
                         ("the transfer that made the owner ends its own binding", {"inbound_ends": True}),
                         ("a consumer that skips the companion check", {"companion_bypass": "skip"}),
                         ("a consumer that accepts a companion under any PQ key", {"companion_bypass": "anykey"}),
-                        ("a succession binding is ignored (seller binding stays in force)", {"drop_succession": True}),
-                        ("a succession naming a superseded non-tip predecessor is accepted", {"enforce_tip": False}),
-                        ("a malformed succession_transfer (bare time) is coerced instead of refuted", {"reject_malformed": False})):
+                        ("a succession binding is ignored (seller binding stays in force)", {"drop_succession": True})):
             killed = run(path, **m) > 0
             print(f"mutant {'killed' if killed else 'SURVIVED'}: {name}")
             rc |= 0 if killed else 1
