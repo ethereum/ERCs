@@ -9,7 +9,7 @@
     "0x2222222222222222222222222222222222222222"
   ],
   "transferTopic": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
-  "notes": "Each case: an entry of the day, the receipt a validator fetches for it (null when step 4 fetches none), and the outcome. inStep4 null = refused before step 4 (entry time). Only these checks: entry time in the day; receipt chain = the entry's first eip155 field, else the agentRegistry chain; status 1; block timestamp in the day; the transaction involves a wallet (sender or recipient, a log emitted by a wallet, or a non-zero Transfer from or to a wallet emitted by the token the entry names). Entries with no transaction hash or a non-eip155 chain are outside step 4 and count in uncitedEntries.",
+  "notes": "Each case: an entry of the day, the receipt a validator fetches for it (null when step 4 fetches none), and the outcome. inStep4 null = refused before step 4 (entry time). Only these checks: entry time in the day; receipt chain = the entry's first eip155 field, else the agentRegistry chain; status 1; block timestamp in the day; the transaction involves a wallet (sender or recipient, a log emitted by a wallet, or a non-zero Transfer from or to a wallet emitted by the token the entry names). Entries with no transaction hash or a non-eip155 chain are outside step 4 and count in uncitedEntries. ERC-4337: a UserOperationEvent emitted by a listed EntryPoint with sender = a wallet is involvement when success is true; when the wallets' only UserOperationEvents have success false, step 4 fails.",
   "cases": [
     {
       "id": "P1",
@@ -141,6 +141,36 @@
         "inStep4": true,
         "result": "pass",
         "reason": "sender-or-recipient"
+      }
+    },
+    {
+      "id": "P7",
+      "title": "an ERC-4337 bundle: the EntryPoint v0.7 UserOperationEvent names the smart account as sender, success true",
+      "entry": "2026-12-08T21:00:00Z|swap|eip155:4663|0x3333333333333333333333333333333333333333|buy|1|0x000000000000000000000000000000000000000000000000000000000000001e",
+      "receipt": {
+        "chainId": 4663,
+        "status": 1,
+        "from": "0x7777777777777777777777777777777777777777",
+        "to": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+        "blockTimestamp": 1796763600,
+        "logs": [
+          {
+            "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+            "topics": [
+              "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f",
+              "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "0x0000000000000000000000002222222222222222222222222222222222222222",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000003e80000000000000000000000000000000000000000000000000000000000015f90"
+          }
+        ],
+        "transactionHash": "0x000000000000000000000000000000000000000000000000000000000000001e"
+      },
+      "expect": {
+        "inStep4": true,
+        "result": "pass",
+        "reason": "user-operation-of-wallet"
       }
     },
     {
@@ -354,6 +384,36 @@
       }
     },
     {
+      "id": "F10",
+      "title": "the same bundle with success false: the transaction succeeded, the user operation didn't",
+      "entry": "2026-12-08T21:00:00Z|swap|eip155:4663|0x3333333333333333333333333333333333333333|buy|1|0x000000000000000000000000000000000000000000000000000000000000001f",
+      "receipt": {
+        "chainId": 4663,
+        "status": 1,
+        "from": "0x7777777777777777777777777777777777777777",
+        "to": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+        "blockTimestamp": 1796763600,
+        "logs": [
+          {
+            "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+            "topics": [
+              "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f",
+              "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "0x0000000000000000000000002222222222222222222222222222222222222222",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003e80000000000000000000000000000000000000000000000000000000000015f90"
+          }
+        ],
+        "transactionHash": "0x000000000000000000000000000000000000000000000000000000000000001f"
+      },
+      "expect": {
+        "inStep4": true,
+        "result": "fail",
+        "reason": "user-operation-failed"
+      }
+    },
+    {
       "id": "O1",
       "title": "no transaction hash (a refusal): outside step 4, counts in uncitedEntries",
       "entry": "2026-12-08T19:00:00Z|refuse|policy|",
@@ -375,5 +435,11 @@
         "reason": "non-eip155-chain"
       }
     }
-  ]
+  ],
+  "entryPoints": [
+    "0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789",
+    "0x0000000071727de22e5e9d8baf0edac6f37da032",
+    "0x4337084d9e255ff0702461cf8895ce9e3b5ff108"
+  ],
+  "userOperationEventTopic": "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f"
 }

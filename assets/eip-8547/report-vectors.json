@@ -31,7 +31,7 @@
         "v": 1,
         "standard": "pq-agent-log-report",
         "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
-        "agentId": 21409,
+        "agentId": "21409",
         "day": "2026-12-04",
         "leafFormat": "pq-leaf-v2",
         "messageHash": "0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715",
@@ -45,8 +45,8 @@
         },
         "completeness": null
       },
-      "bytes": "{\"agentId\":21409,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"v\":1}",
-      "responseHash": "0x6ca02614e26da9d7ca954f0906dc41e43b498616605b70639e0813ba1eed5aa3",
+      "bytes": "{\"agentId\":\"21409\",\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"v\":1}",
+      "responseHash": "0x672dc8b795b3798544be385ed91239c775211f71cb41aea194795395e7b06195",
       "expect": "conforming",
       "basis": "L302-306: present only when non-empty"
     },
@@ -57,7 +57,7 @@
         "v": 1,
         "standard": "pq-agent-log-report",
         "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
-        "agentId": 21409,
+        "agentId": "21409",
         "day": "2026-12-04",
         "leafFormat": "pq-leaf-v2",
         "messageHash": "0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715",
@@ -78,8 +78,8 @@
           }
         ]
       },
-      "bytes": "{\"agentId\":21409,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"unevaluated\":[{\"reason\":\"unknown_profile\",\"value\":\"pq_key_binding.v9\",\"what\":\"binding\"}],\"v\":1}",
-      "responseHash": "0x5ed8ef42673aaebdd1120e992ffedae0bcd43931333d9f475d0ecfbc1d89c317",
+      "bytes": "{\"agentId\":\"21409\",\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"unevaluated\":[{\"reason\":\"unknown_profile\",\"value\":\"pq_key_binding.v9\",\"what\":\"binding\"}],\"v\":1}",
+      "responseHash": "0xf3b507c2877a1f1927ed52ee5d1287f27a2f8684581dce14424e51adba33fca7",
       "expect": "conforming",
       "basis": "L84-85 + L302-306: same results as U0, different report bytes and responseHash"
     },
@@ -90,7 +90,7 @@
         "v": 1,
         "standard": "pq-agent-log-report",
         "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
-        "agentId": 21409,
+        "agentId": "21409",
         "day": "2026-12-04",
         "leafFormat": "pq-leaf-v2",
         "messageHash": "0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715",
@@ -111,8 +111,8 @@
           }
         ]
       },
-      "bytes": "{\"agentId\":21409,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"unknown\",\"historicalAttribution\":\"unknown\",\"integrity\":\"unknown\"},\"standard\":\"pq-agent-log-report\",\"unevaluated\":[{\"reason\":\"unknown_alg\",\"value\":\"SLH-DSA-SHA2-256s\",\"what\":\"alg\"}],\"v\":1}",
-      "responseHash": "0xd84f190a9d9df79917967b61bf34549d81966878b49c90166c125bee23c43607",
+      "bytes": "{\"agentId\":\"21409\",\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"unknown\",\"historicalAttribution\":\"unknown\",\"integrity\":\"unknown\"},\"standard\":\"pq-agent-log-report\",\"unevaluated\":[{\"reason\":\"unknown_alg\",\"value\":\"SLH-DSA-SHA2-256s\",\"what\":\"alg\"}],\"v\":1}",
+      "responseHash": "0x559c18a5b0d73c22c324916a09fd5fa39532fbef7f2b4b7fa0012f54f28633b9",
       "expect": "conforming",
       "basis": "L69-71: every result that depends on the signature is unknown",
       "conditional": "which results depend on the signature is our reading: integrity and currentAuthority become unknown here (action/anchor-time are already unknown without a binding); completeness and historical attribution are left as in U0"
@@ -124,7 +124,7 @@
         "v": 1,
         "standard": "pq-agent-log-report",
         "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
-        "agentId": 21409,
+        "agentId": "21409",
         "day": "2026-12-04",
         "leafFormat": "pq-leaf-v2",
         "messageHash": "0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715",
@@ -150,8 +150,8 @@
           }
         ]
       },
-      "bytes": "{\"agentId\":21409,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"unknown\",\"historicalAttribution\":\"unknown\",\"integrity\":\"unknown\"},\"standard\":\"pq-agent-log-report\",\"unevaluated\":[{\"reason\":\"unknown_alg\",\"value\":\"SLH-DSA-SHA2-256s\",\"what\":\"alg\"},{\"reason\":\"unknown_profile\",\"value\":\"pq_key_binding.v9\",\"what\":\"binding\"}],\"v\":1}",
-      "responseHash": "0xda493997e2d33a9d9eefcd7bb3bb963f9ab109f8966fe241608d93637b34d3bd",
+      "bytes": "{\"agentId\":\"21409\",\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"unknown\",\"historicalAttribution\":\"unknown\",\"integrity\":\"unknown\"},\"standard\":\"pq-agent-log-report\",\"unevaluated\":[{\"reason\":\"unknown_alg\",\"value\":\"SLH-DSA-SHA2-256s\",\"what\":\"alg\"},{\"reason\":\"unknown_profile\",\"value\":\"pq_key_binding.v9\",\"what\":\"binding\"}],\"v\":1}",
+      "responseHash": "0x052dc3d13c8c443cbc19f87851a338f5bd70e1d5f77e1972860b36397c91dfb4",
       "expect": "conforming",
       "basis": "L302-304: sorted by what",
       "conditional": "results as in U2"
@@ -163,7 +163,7 @@
         "v": 1,
         "standard": "pq-agent-log-report",
         "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
-        "agentId": 21409,
+        "agentId": "21409",
         "day": "2026-12-04",
         "leafFormat": "pq-leaf-v2",
         "messageHash": "0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715",
@@ -178,10 +178,36 @@
         "completeness": null,
         "uncitedEntries": 2
       },
-      "bytes": "{\"agentId\":21409,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"uncitedEntries\":2,\"v\":1}",
-      "responseHash": "0xbd67694b173b9fc83fd209552b04dc5e18d4058962294119092e7ea486beed9f",
+      "bytes": "{\"agentId\":\"21409\",\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"uncitedEntries\":2,\"v\":1}",
+      "responseHash": "0xa245ab84917eab6b3e984c6aab2adb0dd23afcd9cc7f36cce98ccdf3da5504c9",
       "expect": "conforming",
       "basis": "Verification results, uncitedEntries: present only when non-zero, a count; same results as U0, different bytes"
+    },
+    {
+      "id": "U5",
+      "title": "agentId 2^256-1: a decimal string, exact",
+      "report": {
+        "v": 1,
+        "standard": "pq-agent-log-report",
+        "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+        "agentId": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+        "day": "2026-12-04",
+        "leafFormat": "pq-leaf-v2",
+        "messageHash": "0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715",
+        "results": {
+          "integrity": "true",
+          "completeness": "unknown",
+          "historicalAttribution": "unknown",
+          "actionTimeAuthority": "unknown",
+          "anchorTimeAuthority": "unknown",
+          "currentAuthority": "true"
+        },
+        "completeness": null
+      },
+      "bytes": "{\"agentId\":\"115792089237316195423570985008687907853269984665640564039457584007913129639935\",\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"v\":1}",
+      "responseHash": "0x39cfa7054ddf0cb7e933b7e0e1105f8eaff81905f1d5301bf87bb55ffab7db80",
+      "expect": "conforming",
+      "basis": "Report: agentId is a JSON string holding the decimal integer"
     }
   ],
   "negative": [
@@ -192,7 +218,7 @@
         "v": 1,
         "standard": "pq-agent-log-report",
         "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
-        "agentId": 21409,
+        "agentId": "21409",
         "day": "2026-12-04",
         "leafFormat": "pq-leaf-v2",
         "messageHash": "0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715",
@@ -207,8 +233,8 @@
         "completeness": null,
         "unevaluated": []
       },
-      "bytes": "{\"agentId\":21409,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"unevaluated\":[],\"v\":1}",
-      "responseHash": "0xbe1fec88585042aa05f7a0170181abd4805ffe8b8f35b97ec4ceead7c89e4431",
+      "bytes": "{\"agentId\":\"21409\",\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"unevaluated\":[],\"v\":1}",
+      "responseHash": "0xff26cb61b1f7a308140b6eafe0df4b0bb360b6fb276bca2ed07f6652bfc8d1d8",
       "expect": "non-conforming",
       "basis": "L304: present only when non-empty; bytes differ from U0"
     },
@@ -219,7 +245,7 @@
         "v": 1,
         "standard": "pq-agent-log-report",
         "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
-        "agentId": 21409,
+        "agentId": "21409",
         "day": "2026-12-04",
         "leafFormat": "pq-leaf-v2",
         "messageHash": "0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715",
@@ -245,8 +271,8 @@
           }
         ]
       },
-      "bytes": "{\"agentId\":21409,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"unknown\",\"historicalAttribution\":\"unknown\",\"integrity\":\"unknown\"},\"standard\":\"pq-agent-log-report\",\"unevaluated\":[{\"reason\":\"unknown_profile\",\"value\":\"pq_key_binding.v9\",\"what\":\"binding\"},{\"reason\":\"unknown_alg\",\"value\":\"SLH-DSA-SHA2-256s\",\"what\":\"alg\"}],\"v\":1}",
-      "responseHash": "0x08edfd0c1ec43fe853f6ded5e94caa4875e808d724c62d744868e7d583334c35",
+      "bytes": "{\"agentId\":\"21409\",\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"unknown\",\"historicalAttribution\":\"unknown\",\"integrity\":\"unknown\"},\"standard\":\"pq-agent-log-report\",\"unevaluated\":[{\"reason\":\"unknown_profile\",\"value\":\"pq_key_binding.v9\",\"what\":\"binding\"},{\"reason\":\"unknown_alg\",\"value\":\"SLH-DSA-SHA2-256s\",\"what\":\"alg\"}],\"v\":1}",
+      "responseHash": "0x6f81decbad09bc735a0afa7e3d04d017ae2bb9be21cad7a0d0bf311fee0de3e5",
       "expect": "non-conforming",
       "basis": "L303: sorted by what; bytes differ from U3"
     },
@@ -257,7 +283,7 @@
         "v": 1,
         "standard": "pq-agent-log-report",
         "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
-        "agentId": 21409,
+        "agentId": "21409",
         "day": "2026-12-04",
         "leafFormat": "pq-leaf-v2",
         "messageHash": "0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715",
@@ -271,8 +297,8 @@
         },
         "completeness": null
       },
-      "bytes": "{\"agentId\":21409,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"v\":1}",
-      "responseHash": "0x6ca02614e26da9d7ca954f0906dc41e43b498616605b70639e0813ba1eed5aa3",
+      "bytes": "{\"agentId\":\"21409\",\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"v\":1}",
+      "responseHash": "0x672dc8b795b3798544be385ed91239c775211f71cb41aea194795395e7b06195",
       "expect": "non-conforming-for-U1",
       "basis": "L84-85: MUST NOT treat the binding as absent; same bytes as U0, so 'never bound' and 'unknown profile' collide"
     },
@@ -283,7 +309,7 @@
         "v": 1,
         "standard": "pq-agent-log-report",
         "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
-        "agentId": 21409,
+        "agentId": "21409",
         "day": "2026-12-04",
         "leafFormat": "pq-leaf-v2",
         "messageHash": "0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715",
@@ -304,14 +330,41 @@
           }
         ]
       },
-      "bytes": "{\"agentId\":21409,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"unevaluated\":[{\"reason\":\"unknown_alg\",\"value\":\"pq_key_binding.v9\",\"what\":\"binding\"}],\"v\":1}",
-      "responseHash": "0x7d55cbd496496854eb7583dd4815fa34dc618b4d94beaee99fc03167d364898d",
+      "bytes": "{\"agentId\":\"21409\",\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"unevaluated\":[{\"reason\":\"unknown_alg\",\"value\":\"pq_key_binding.v9\",\"what\":\"binding\"}],\"v\":1}",
+      "responseHash": "0xdabff19962f39fc81d5fa887149859d6b2073d9b66b1ae926b57215bef066534",
       "expect": "non-conforming",
       "basis": "L303: binding pairs with unknown_profile"
     },
     {
       "id": "N5",
       "title": "`uncitedEntries` 0 present",
+      "report": {
+        "v": 1,
+        "standard": "pq-agent-log-report",
+        "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+        "agentId": "21409",
+        "day": "2026-12-04",
+        "leafFormat": "pq-leaf-v2",
+        "messageHash": "0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715",
+        "results": {
+          "integrity": "true",
+          "completeness": "unknown",
+          "historicalAttribution": "unknown",
+          "actionTimeAuthority": "unknown",
+          "anchorTimeAuthority": "unknown",
+          "currentAuthority": "true"
+        },
+        "completeness": null,
+        "uncitedEntries": 0
+      },
+      "bytes": "{\"agentId\":\"21409\",\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"uncitedEntries\":0,\"v\":1}",
+      "responseHash": "0xa2b6f8f13c3ba6a61ecea7061de82712c449cedb1af0cdc556f465df73bd0036",
+      "expect": "non-conforming",
+      "basis": "Verification results, uncitedEntries: present only when non-zero; bytes differ from U0"
+    },
+    {
+      "id": "N6",
+      "title": "agentId as a JSON number (21409): RFC 8785 can't hold every uint256",
       "report": {
         "v": 1,
         "standard": "pq-agent-log-report",
@@ -328,13 +381,13 @@
           "anchorTimeAuthority": "unknown",
           "currentAuthority": "true"
         },
-        "completeness": null,
-        "uncitedEntries": 0
+        "completeness": null
       },
-      "bytes": "{\"agentId\":21409,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"uncitedEntries\":0,\"v\":1}",
-      "responseHash": "0x1f28deb96a2f3692175cb224cc2b7740780131a2e2abddf0325b663eccf97920",
+      "bytes": "{\"agentId\":21409,\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"completeness\":null,\"day\":\"2026-12-04\",\"leafFormat\":\"pq-leaf-v2\",\"messageHash\":\"0x26b968b6277adffa1883de003927cc9d2986f25a297584597304906bd0ef5715\",\"results\":{\"actionTimeAuthority\":\"unknown\",\"anchorTimeAuthority\":\"unknown\",\"completeness\":\"unknown\",\"currentAuthority\":\"true\",\"historicalAttribution\":\"unknown\",\"integrity\":\"true\"},\"standard\":\"pq-agent-log-report\",\"v\":1}",
+      "responseHash": "0x6ca02614e26da9d7ca954f0906dc41e43b498616605b70639e0813ba1eed5aa3",
       "expect": "non-conforming",
-      "basis": "Verification results, uncitedEntries: present only when non-zero; bytes differ from U0"
+      "basis": "Report: agentId is a JSON string; bytes differ from U0"
     }
-  ]
+  ],
+  "agentIdNote": "2026-12-20: agentId in reports is a decimal JSON string (RFC 8785 numbers are IEEE 754 doubles); every case regenerated, results unchanged"
 }
