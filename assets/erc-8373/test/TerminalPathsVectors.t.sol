@@ -47,8 +47,9 @@ contract TerminalPathsVectorsTest is Test {
         vm.prank(CLASSICAL);
         try enf.recordTerminal(named, subtype, sig) {
             decisionOk = _eq(vm.parseJsonString(json, string.concat(c, ".expected.result")), "verified");
-            bytes32 want = _b32(vm.parseJsonString(json, string.concat(c, ".expected.message")));
-            reasonOk = decisionOk && enf.terminalMessage(subtype, named) == want;
+            reasonOk = decisionOk
+                && enf.terminalMessage(subtype, named)
+                    == _b32(vm.parseJsonString(json, string.concat(c, ".expected.message")));
         } catch (bytes memory err) {
             decisionOk = _eq(vm.parseJsonString(json, string.concat(c, ".expected.result")), "refuted");
             reasonOk = decisionOk && _reasonMatches(c, bytes4(err));
