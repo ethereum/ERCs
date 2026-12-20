@@ -55,7 +55,11 @@ enum PQReason {
     NoBindingsInChain, // 4 — the chain loaded and this identity has none.
     ChainMalformed, // 5 — a binding claims activation before its own anchor.
     BindingAnchorUnavailable, // 6 — every declared binding lacks a readable anchor.
-    AnchorUnavailable // 7 — the artifact's own anchor could not be read. Nothing was classified.
+    AnchorUnavailable, // 7 — the artifact's own anchor could not be read. Nothing was classified.
+    TerminalAuthorityEnded, // 8 — a verified terminal_owner or terminal_incident applies at the anchor time.
+    TerminalHistoryUnverifiable, // 9 — the terminal history is not complete through the anchor time.
+    TerminalAuthorityUnverifiable, // 10 — a terminal record at or before it has authority that could not be checked.
+    TerminalSubtypeUnknown // 11 — a verified terminal record of another subtype applies.
 }
 
 /// @notice Which admission rule actually decided the verdict.
@@ -82,7 +86,11 @@ enum PQRule {
     ChainUnavailable, // 9
     ChainMalformed, // 10
     BindingAnchorUnavailable, // 11
-    AnchorUnavailable // 12 — the artifact's anchor is unproven; no temporal rule applied.
+    AnchorUnavailable, // 12 — the artifact's anchor is unproven; no temporal rule applied.
+    TerminalAuthorityEnded, // 13
+    TerminalHistoryUnverifiable, // 14
+    TerminalAuthorityUnverifiable, // 15
+    TerminalSubtypeUnknown // 16
 }
 
 // ── Anchor substrate ─────────────────────────────────────────────────────────
@@ -128,6 +136,9 @@ interface IPQCompanionVerifier {
     /// @notice Verify a detached companion over an artifact's 32-byte content-address.
     /// @dev    Pure FIPS 204 / FIPS 205 verification with an empty context; the message is the 32 raw
     ///         bytes of artifactContentAddress, never its hexadecimal text (see Signature verification).
+    /// @dev    The enforcer also calls this for a terminal-record authorization, passing the
+    ///         domain-separated terminal message as the 32 bytes and the tip's key. The operation is the
+    ///         same pure verification over 32 bytes; only the message differs.
     /// @dev    MUST return false rather than revert on a malformed companion, so that a bad
     ///         signature is a reject and only an unavailable verifier is unverifiable.
     function verifyCompanion(bytes32 artifactContentAddress, bytes calldata pqPubkey, bytes calldata companion)
