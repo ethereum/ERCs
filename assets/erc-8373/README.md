@@ -63,6 +63,11 @@ skips a case by a named rule and pins the counts:
 Fleet recovery, transfers of the identity and held rotations are not implemented. The owner is
 `classicalAddress`, fixed at deployment, so an incident never lifts and no rotation is ever held.
 
+The tip a record must name is the last binding registered here. A successor anchored before the
+record but registered after it is still admitted, and the record keeps its effect. Refuting the record
+then, as the spec would, is not safe here: the contract does not check PQ continuity, so a classical
+key could undo a PQ-signed retirement with an earlier unauthorized rotation.
+
 ## Design notes
 
 Four enums rather than one verdict, because the ERC requires an unverifiable to carry a reason and
