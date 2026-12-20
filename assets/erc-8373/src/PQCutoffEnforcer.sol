@@ -10,6 +10,7 @@ import {
     PQReason,
     PQRule
 } from "./IPQKeyBindingConsumer.sol";
+import {TerminalRecord} from "./TerminalRecord.sol";
 
 /// @title A reference ERC-8373 cutoff enforcer
 /// @notice Implements the consumer half of the ERC-8373 verification procedure on-chain: read the
@@ -25,11 +26,35 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
         uint64 anchorTime; // read from the substrate, never supplied
         uint64 activatedAt; // declared if given, else the binding's own anchor
         uint64 revokedAt; // 0 while live
-        bool terminal;
         bool malformed; // activation precedes its own anchor, which cannot reopen the past
         bool holderDeclared; // the statement carries `holder_cutoff`
         uint64 holderCutoff; // its value; read only by the pq_key_binding.v2 profile
         bytes pqPubkey;
+    }
+
+    /// @notice What a terminal record's authority check established. A refuted record is never
+    ///         stored: it is not in the terminal history and affects no decision.
+    enum TerminalAuthority {
+        Verified,
+        Unverifiable,
+        Refuted
+    }
+
+    enum TerminalKind {
+        Owner,
+        Incident,
+        Unknown
+    }
+
+    /// @notice An `agent_terminal` record anchored here. Its anchor time is the block timestamp of
+    ///         the transaction that recorded it, so the terminal history is this array.
+    struct Terminal {
+        bytes32 contentAddress;
+        bytes32 authorityBinding;
+        uint64 anchorTime;
+        TerminalKind kind;
+        TerminalAuthority authority;
+        bytes signature; // kept so an unverifiable authority can be checked again
     }
 
     uint64 public immutable override cutoff;
@@ -49,6 +74,7 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
     uint256 public immutable agentId;
 
     Binding[] internal _chain;
+    Terminal[] internal _terminal;
     mapping(bytes32 => uint256) private _indexPlusOne;
 
     /// @notice Whether a chain has been loaded at all.
@@ -69,6 +95,18 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
     error NotChainTip(bytes32 predecessor);
     error NotClassicalAddress(address expected, address actual);
     error UnhandledReason(PQReason reason);
+    error NoRegistry();
+    error TerminalAuthorityNotTip(bytes32 tip, bytes32 named);
+    error TerminalSignatureRefuted();
+
+    event TerminalRecorded(
+        uint256 indexed index,
+        bytes32 indexed recordContentAddress,
+        bytes32 indexed authorityBinding,
+        string subtype,
+        uint64 anchorTime,
+        TerminalAuthority authority
+    );
 
     constructor(
         uint64 cutoff_,
@@ -174,7 +212,6 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
             // a terminal binding, since terminality is checked on the predecessor named here.
             if (pi != _chain.length) revert NotChainTip(predecessor);
             Binding storage p = _chain[pi - 1];
-            if (p.terminal) revert ChainIsTerminal();
             // Rotation is forward-acting, so a successor cannot claim an earlier anchor than the
             // binding it replaces. Without this, a late-registered but early-anchored statement
             // could be inserted behind an existing one and change history. An un-anchored
@@ -182,6 +219,9 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
             if (anchored && p.anchored && anchorTime <= p.anchorTime) {
                 revert RotationNotForward(p.anchorTime, anchorTime);
             }
+            // A verified terminal_owner anchored at or before this successor applies to it, whichever
+            // binding it named, so no successor is admitted by any path.
+            if (anchored && _terminalApplies(TerminalKind.Owner, anchorTime)) revert ChainIsTerminal();
         }
 
         // ERC-8373: activation is inclusive and the interval is half-open, so a binding governs
@@ -208,7 +248,6 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
                 anchorTime: anchorTime,
                 activatedAt: activatedAt,
                 revokedAt: 0,
-                terminal: false,
                 malformed: malformed,
                 holderDeclared: holderDeclared,
                 holderCutoff: holderCutoff,
@@ -249,17 +288,113 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
         if (b.revokedAt == 0 || revokedAt < b.revokedAt) b.revokedAt = revokedAt;
     }
 
-    /// @notice Mark a binding terminal, closing the chain to further rotation.
-    /// @dev Owner-only. Terminality is a standing constraint on the future binding path, and
-    ///      `registerBindingWithActivation` refuses to rotate past a terminal predecessor. Left
-    ///      open, any address could close the chain permanently and strand the identity on a key
-    ///      it can no longer rotate away from, which is the exact situation this contract exists
-    ///      to let it escape.
-    function markTerminal(bytes32 contentAddress) external {
+    /// @notice Anchor an `agent_terminal` record for this identity.
+    /// @dev    ERC-8373, Signer of a terminal record: a `terminal_owner` MUST carry a valid signature
+    ///         by the PQ key of the identity's tip at the record's position, so a classical key alone
+    ///         cannot retire the identity. A `terminal_incident` may be classical-only only where an
+    ///         independently established fleet recovery route covers the identity; this consumer has
+    ///         no fleet recovery, so every record here carries the tip's PQ signature. A subtype this
+    ///         ERC does not define is held to the same route.
+    ///
+    ///         The record is anchored by this transaction: its position is this log and its anchor
+    ///         time is this block's timestamp. The sender must be the identity's owner at that
+    ///         position, which in this contract is always `classicalAddress`.
+    ///
+    ///         The enforcer builds the record from its members and recomputes its content-address,
+    ///         and the signature is checked over `SHA-256("erc8373.agent_terminal.v1" || 0x00 || C)`
+    ///         under the tip's `pq_pubkey`, never over C alone. A signature that fails is refuted and
+    ///         the call reverts, so a refuted record holds nothing. A verifier that cannot answer
+    ///         leaves the authority unverifiable, and the record is kept with that result.
+    /// @param authorityBinding the content-address of the identity's tip, which must be the tip now
+    /// @param subtype `terminal_owner`, `terminal_incident`, or another subtype
+    /// @param signature the tip's PQ signature over the terminal message
+    function recordTerminal(bytes32 authorityBinding, string calldata subtype, bytes calldata signature)
+        external
+        returns (uint256 index)
+    {
+        if (identityRegistry == address(0)) revert NoRegistry();
         if (msg.sender != classicalAddress) revert NotClassicalAddress(classicalAddress, msg.sender);
-        uint256 i = _indexPlusOne[contentAddress];
-        if (i == 0) revert UnknownBinding(contentAddress);
-        _chain[i - 1].terminal = true;
+
+        uint64 now_ = uint64(block.timestamp);
+        (bool hasTip, uint256 tipIndex) = _tipAt(now_);
+        bytes32 tip = hasTip ? _chain[tipIndex].contentAddress : bytes32(0);
+        if (!hasTip || tip != authorityBinding) revert TerminalAuthorityNotTip(tip, authorityBinding);
+
+        bytes32 ca = TerminalRecord.contentAddress(identityRegistry, agentId, subtype, authorityBinding);
+        TerminalAuthority authority = _checkTerminalSignature(ca, tipIndex, signature);
+        if (authority == TerminalAuthority.Refuted) revert TerminalSignatureRefuted();
+
+        index = _terminal.length;
+        _terminal.push(
+            Terminal({
+                contentAddress: ca,
+                authorityBinding: authorityBinding,
+                anchorTime: now_,
+                kind: _kindOf(subtype),
+                authority: authority,
+                signature: signature
+            })
+        );
+        emit TerminalRecorded(index, ca, authorityBinding, subtype, now_, authority);
+    }
+
+    /// @notice The message a terminal record with these members is signed over.
+    function terminalMessage(string calldata subtype, bytes32 authorityBinding) external view returns (bytes32) {
+        return TerminalRecord.message(TerminalRecord.contentAddress(identityRegistry, agentId, subtype, authorityBinding));
+    }
+
+    function terminalCount() external view returns (uint256) {
+        return _terminal.length;
+    }
+
+    function terminalAt(uint256 i)
+        external
+        view
+        returns (bytes32 contentAddress, bytes32 authorityBinding, uint64 anchorTime, TerminalKind kind, TerminalAuthority authority)
+    {
+        Terminal storage r = _terminal[i];
+        return (r.contentAddress, r.authorityBinding, r.anchorTime, r.kind, r.authority);
+    }
+
+    /// @dev A record that carries a signature is judged by it alone, so an empty signature is not a
+    ///      fallback to the classical route: it is a missing signature, and refuted.
+    function _checkTerminalSignature(bytes32 recordContentAddress, uint256 tipIndex, bytes memory signature)
+        internal
+        view
+        returns (TerminalAuthority)
+    {
+        if (signature.length == 0) return TerminalAuthority.Refuted;
+        bytes32 m = TerminalRecord.message(recordContentAddress);
+        try companionVerifier.verifyCompanion(m, _chain[tipIndex].pqPubkey, signature) returns (bool ok) {
+            return ok ? TerminalAuthority.Verified : TerminalAuthority.Refuted;
+        } catch {
+            return TerminalAuthority.Unverifiable;
+        }
+    }
+
+    /// @dev The identity's tip at a position: the last anchored binding of the chain anchored at or
+    ///      before it. An un-anchored binding has no position to be the tip at.
+    function _tipAt(uint64 time) internal view returns (bool found, uint256 index) {
+        for (uint256 i = _chain.length; i > 0; i--) {
+            Binding storage b = _chain[i - 1];
+            if (b.anchored && b.anchorTime <= time) return (true, i - 1);
+        }
+    }
+
+    function _kindOf(string calldata subtype) internal pure returns (TerminalKind) {
+        bytes32 h = keccak256(bytes(subtype));
+        if (h == keccak256("terminal_owner")) return TerminalKind.Owner;
+        if (h == keccak256("terminal_incident")) return TerminalKind.Incident;
+        return TerminalKind.Unknown;
+    }
+
+    /// @dev Whether a verified record of `kind` is anchored at or before `time`. Ties apply.
+    function _terminalApplies(TerminalKind kind, uint64 time) internal view returns (bool) {
+        for (uint256 i = 0; i < _terminal.length; i++) {
+            Terminal storage r = _terminal[i];
+            if (r.kind == kind && r.authority == TerminalAuthority.Verified && r.anchorTime <= time) return true;
+        }
+        return false;
     }
 
     // ── Resolution ───────────────────────────────────────────────────────────
