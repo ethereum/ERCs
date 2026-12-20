@@ -295,6 +295,54 @@ contract PQCutoffEnforcerTest is Test {
         named.recordTerminal(GENESIS, "terminal_owner", COMPANION);
     }
 
+    /// An unlifted incident admits no ordinary rotation, and this consumer has no recovery path.
+    function test_incident_refuses_a_later_successor() public {
+        PQCutoffEnforcer named = _withRegistry();
+        vm.prank(CLASSICAL);
+        named.recordTerminal(GENESIS, "terminal_incident", COMPANION);
+        reg.anchor(ROTATED, CUTOFF - 900, CLASSICAL); // same timestamp as the record: ties apply
+        vm.warp(CUTOFF - 800);
+        vm.expectRevert(PQCutoffEnforcer.TerminalIncidentUnlifted.selector);
+        named.registerBinding(ROTATED, GENESIS, PK2);
+    }
+
+    /// A record applies only to successors anchored at or after it.
+    function test_successor_anchored_before_the_record_is_admitted() public {
+        PQCutoffEnforcer named = _withRegistry();
+        vm.prank(CLASSICAL);
+        named.recordTerminal(GENESIS, "terminal_owner", COMPANION);
+        reg.anchor(ROTATED, CUTOFF - 901, CLASSICAL);
+        vm.warp(CUTOFF - 800);
+        named.registerBinding(ROTATED, GENESIS, PK2);
+        assertEq(named.chainLength(), 2);
+    }
+
+    /// A record whose authority could not be checked holds every admission (step 2b).
+    function test_unverifiable_terminal_authority_holds_admission() public {
+        PQCutoffEnforcer named = _withRegistry();
+        ver.set(true, true);
+        vm.prank(CLASSICAL);
+        named.recordTerminal(GENESIS, "terminal_owner", COMPANION);
+        (,,,, PQCutoffEnforcer.TerminalAuthority a) = named.terminalAt(0);
+        assertEq(uint256(a), uint256(PQCutoffEnforcer.TerminalAuthority.Unverifiable));
+        reg.anchor(ROTATED, CUTOFF - 950, CLASSICAL); // even before the record
+        vm.expectRevert(PQCutoffEnforcer.TerminalAuthorityUnverifiable.selector);
+        named.registerBinding(ROTATED, GENESIS, PK2);
+    }
+
+    /// A successor anchored in the current block could still be followed by a record at its own
+    /// timestamp, so the history is not complete for it yet (step 2a).
+    function test_successor_in_the_current_block_waits_for_a_later_one() public {
+        PQCutoffEnforcer named = _withRegistry();
+        reg.anchor(ROTATED, uint64(block.timestamp), CLASSICAL);
+        vm.expectRevert(
+            abi.encodeWithSelector(PQCutoffEnforcer.TerminalHistoryUnverifiable.selector, uint64(block.timestamp))
+        );
+        named.registerBinding(ROTATED, GENESIS, PK2);
+        vm.warp(block.timestamp + 1);
+        named.registerBinding(ROTATED, GENESIS, PK2);
+    }
+
     /// With no registry the identity cannot issue terminal records.
     function test_no_registry_no_terminal_records() public {
         vm.prank(CLASSICAL);

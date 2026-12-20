@@ -98,6 +98,10 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
     error NoRegistry();
     error TerminalAuthorityNotTip(bytes32 tip, bytes32 named);
     error TerminalSignatureRefuted();
+    error TerminalHistoryUnverifiable(uint64 anchorTime);
+    error TerminalAuthorityUnverifiable();
+    error TerminalSubtypeUnknown();
+    error TerminalIncidentUnlifted();
 
     event TerminalRecorded(
         uint256 indexed index,
@@ -204,6 +208,10 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
             revert NotClassicalAddress(classicalAddress, msg.sender);
         }
 
+        // Successor admission step 2: the terminal history must be complete through t_b, and no
+        // record in it may have an authority that could not be checked.
+        if (anchored && _chain.length != 0) _checkTerminalHistory(anchorTime);
+
         if (_chain.length != 0) {
             uint256 pi = _indexPlusOne[predecessor];
             if (pi == 0) revert PredecessorNotInChain(predecessor);
@@ -219,9 +227,13 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
             if (anchored && p.anchored && anchorTime <= p.anchorTime) {
                 revert RotationNotForward(p.anchorTime, anchorTime);
             }
-            // A verified terminal_owner anchored at or before this successor applies to it, whichever
-            // binding it named, so no successor is admitted by any path.
+            // Step 6: the records anchored at or before this successor apply to it, whichever binding
+            // they named. A verified terminal_owner admits no successor by any path.
             if (anchored && _terminalApplies(TerminalKind.Owner, anchorTime)) revert ChainIsTerminal();
+            if (anchored && _terminalApplies(TerminalKind.Unknown, anchorTime)) revert TerminalSubtypeUnknown();
+            // An unlifted incident admits a successor only through a fleet recovery (step 7), which
+            // this consumer does not implement, so it never lifts.
+            if (anchored && _terminalApplies(TerminalKind.Incident, anchorTime)) revert TerminalIncidentUnlifted();
         }
 
         // ERC-8373: activation is inclusive and the interval is half-open, so a binding governs
@@ -386,6 +398,18 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
         if (h == keccak256("terminal_owner")) return TerminalKind.Owner;
         if (h == keccak256("terminal_incident")) return TerminalKind.Incident;
         return TerminalKind.Unknown;
+    }
+
+    /// @dev Admission step 2. The history is complete for `t` when `t` is strictly before this
+    ///      block's timestamp: every record for this identity is anchored here, and a later
+    ///      transaction in this block, which shares its timestamp, could still add one at `t`.
+    ///      With no registry the history is empty by construction and this is not called.
+    function _checkTerminalHistory(uint64 t) internal view {
+        if (identityRegistry == address(0)) return;
+        if (t >= block.timestamp) revert TerminalHistoryUnverifiable(t);
+        for (uint256 i = 0; i < _terminal.length; i++) {
+            if (_terminal[i].authority == TerminalAuthority.Unverifiable) revert TerminalAuthorityUnverifiable();
+        }
     }
 
     /// @dev Whether a verified record of `kind` is anchored at or before `time`. Ties apply.
