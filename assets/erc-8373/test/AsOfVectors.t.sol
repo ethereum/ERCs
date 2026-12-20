@@ -61,7 +61,7 @@ contract AsOfVectorsTest is Test {
         VectorAnchorSubstrate sub = new VectorAnchorSubstrate();
         VectorCompanionVerifier ver = new VectorCompanionVerifier();
         uint64 cutoff = uint64(vm.parseJsonUint(json, _key(i, "consumer_cutoff", ".consumer_cutoff")));
-        enf = new PQCutoffEnforcerV2(cutoff, sub, ver, CLASSICAL);
+        enf = new PQCutoffEnforcerV2(cutoff, sub, ver, CLASSICAL, address(0), 0);
 
         vm.startPrank(CLASSICAL);
         _buildChain(enf, sub, i);

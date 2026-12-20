@@ -17,8 +17,10 @@ contract PQCutoffEnforcerV2 is PQCutoffEnforcer {
         uint64 cutoff_,
         IPQAnchorRegistry anchorRegistry_,
         IPQCompanionVerifier companionVerifier_,
-        address classicalAddress_
-    ) PQCutoffEnforcer(cutoff_, anchorRegistry_, companionVerifier_, classicalAddress_) {}
+        address classicalAddress_,
+        address identityRegistry_,
+        uint256 agentId_
+    ) PQCutoffEnforcer(cutoff_, anchorRegistry_, companionVerifier_, classicalAddress_, identityRegistry_, agentId_) {}
 
     function profile() public pure override returns (string memory) {
         return "pq_key_binding.v2";

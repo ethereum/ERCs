@@ -39,6 +39,15 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
     /// @notice The classical address whose transactions anchor this identity's bindings.
     address public immutable classicalAddress;
 
+    /// @notice The registry the identity's subject names, or zero when it names none.
+    /// @dev    With no registry the terminal history is empty by construction and no terminal record
+    ///         can be issued. With one, this contract is where the identity's `agent_terminal`
+    ///         records are anchored, so it is deployed on the registry's chain.
+    address public immutable identityRegistry;
+
+    /// @notice The identity's agent id in `identityRegistry`.
+    uint256 public immutable agentId;
+
     Binding[] internal _chain;
     mapping(bytes32 => uint256) private _indexPlusOne;
 
@@ -65,12 +74,16 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
         uint64 cutoff_,
         IPQAnchorRegistry anchorRegistry_,
         IPQCompanionVerifier companionVerifier_,
-        address classicalAddress_
+        address classicalAddress_,
+        address identityRegistry_,
+        uint256 agentId_
     ) {
         cutoff = cutoff_;
         anchorRegistry = anchorRegistry_;
         companionVerifier = companionVerifier_;
         classicalAddress = classicalAddress_;
+        identityRegistry = identityRegistry_;
+        agentId = agentId_;
     }
 
     // ── Chain construction ───────────────────────────────────────────────────

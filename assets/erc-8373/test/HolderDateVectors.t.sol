@@ -49,8 +49,8 @@ contract HolderDateVectorsTest is Test {
     function test_profiles_name_themselves() public {
         VectorAnchorSubstrate sub = new VectorAnchorSubstrate();
         VectorCompanionVerifier ver = new VectorCompanionVerifier();
-        assertEq(new PQCutoffEnforcer(1000, sub, ver, CLASSICAL).profile(), "pq_key_binding.v1");
-        assertEq(new PQCutoffEnforcerV2(1000, sub, ver, CLASSICAL).profile(), "pq_key_binding.v2");
+        assertEq(new PQCutoffEnforcer(1000, sub, ver, CLASSICAL, address(0), 0).profile(), "pq_key_binding.v1");
+        assertEq(new PQCutoffEnforcerV2(1000, sub, ver, CLASSICAL, address(0), 0).profile(), "pq_key_binding.v2");
     }
 
     // ── Running a file ───────────────────────────────────────────────────────
@@ -74,8 +74,8 @@ contract HolderDateVectorsTest is Test {
         VectorAnchorSubstrate sub = new VectorAnchorSubstrate();
         VectorCompanionVerifier ver = new VectorCompanionVerifier();
         PQCutoffEnforcer enf = v2
-            ? PQCutoffEnforcer(new PQCutoffEnforcerV2(cutoff, sub, ver, CLASSICAL))
-            : new PQCutoffEnforcer(cutoff, sub, ver, CLASSICAL);
+            ? PQCutoffEnforcer(new PQCutoffEnforcerV2(cutoff, sub, ver, CLASSICAL, address(0), 0))
+            : new PQCutoffEnforcer(cutoff, sub, ver, CLASSICAL, address(0), 0);
 
         uint64 t = uint64(vm.parseJsonUint(json, string.concat(_case(i), ".artifact.anchor_time")));
         vm.startPrank(CLASSICAL);

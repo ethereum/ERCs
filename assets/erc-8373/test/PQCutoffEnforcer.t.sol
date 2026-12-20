@@ -68,7 +68,7 @@ contract PQCutoffEnforcerTest is Test {
     function setUp() public {
         reg = new MockAnchorRegistry();
         ver = new MockCompanionVerifier();
-        enf = new PQCutoffEnforcer(CUTOFF, reg, ver, CLASSICAL);
+        enf = new PQCutoffEnforcer(CUTOFF, reg, ver, CLASSICAL, address(0), 0);
 
         reg.anchor(GENESIS, CUTOFF - 1000, CLASSICAL);
         enf.registerBinding(GENESIS, bytes32(0), PK1);
@@ -192,7 +192,7 @@ contract PQCutoffEnforcerTest is Test {
     /// And when nothing anchored is left, that is its own reason rather than an empty chain.
     function test_only_unanchored_bindings_reports_binding_anchor_unavailable() public {
         MockAnchorRegistry sub = new MockAnchorRegistry();
-        PQCutoffEnforcer bare = new PQCutoffEnforcer(CUTOFF, sub, ver, CLASSICAL);
+        PQCutoffEnforcer bare = new PQCutoffEnforcer(CUTOFF, sub, ver, CLASSICAL, address(0), 0);
         vm.prank(CLASSICAL);
         bare.registerBinding(keccak256("ghost"), bytes32(0), PK2);
 
@@ -240,7 +240,7 @@ contract PQCutoffEnforcerTest is Test {
     /// Refuted before the owner has loaded anything, and that distinction is the point.
     function test_stranger_cannot_declare_the_chain_empty() public {
         MockAnchorRegistry sub = new MockAnchorRegistry();
-        PQCutoffEnforcer bare = new PQCutoffEnforcer(CUTOFF, sub, ver, CLASSICAL);
+        PQCutoffEnforcer bare = new PQCutoffEnforcer(CUTOFF, sub, ver, CLASSICAL, address(0), 0);
 
         vm.prank(address(0xBAD));
         vm.expectRevert(
@@ -258,7 +258,7 @@ contract PQCutoffEnforcerTest is Test {
     /// A chain nobody loaded is not a chain that resolves to nothing.
     function test_unloaded_chain_is_unverifiable_not_refuted() public {
         MockAnchorRegistry sub = new MockAnchorRegistry();
-        PQCutoffEnforcer bare = new PQCutoffEnforcer(CUTOFF, sub, ver, CLASSICAL);
+        PQCutoffEnforcer bare = new PQCutoffEnforcer(CUTOFF, sub, ver, CLASSICAL, address(0), 0);
 
         bytes32 art = keccak256("artifact");
         sub.anchor(art, CUTOFF - 1, CLASSICAL);
