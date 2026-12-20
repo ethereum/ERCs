@@ -1,0 +1,132 @@
+{
+  "status": "Test only.",
+  "scheme": "ML-DSA-65",
+  "path_format": "One string per label through the key index. Append the label \"seed\" for key generation.",
+  "public_key_encoding": "SHA-256 of the 1952 raw public key bytes, in lowercase hex.",
+  "vectors": [
+    {
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
+      "passphrase": "",
+      "wallet_identifier_display": "e43d47b6",
+      "cases": [
+        {
+          "path": [
+            "SLIP-0028",
+            "60",
+            "0",
+            "mldsa65-v1",
+            "ML-DSA-65",
+            "0"
+          ],
+          "public_key_sha256": "a42e7b65ed5a5823dafcebe88e8727856d3faa92eac410a1a6e763e0444abb2e"
+        },
+        {
+          "path": [
+            "SLIP-0028",
+            "60",
+            "0",
+            "mldsa65-v1",
+            "ML-DSA-65",
+            "1"
+          ],
+          "public_key_sha256": "8360f00d5d370b0fa7c9390423c045594a03eb58b7038830dbc225f52a0a5b99"
+        },
+        {
+          "path": [
+            "SLIP-0028",
+            "60",
+            "1",
+            "mldsa65-v1",
+            "ML-DSA-65",
+            "0"
+          ],
+          "public_key_sha256": "e50725ed0b8473f2521fe33210bc58a6e3f5af10560a2136613d64683ba60615"
+        },
+        {
+          "path": [
+            "SLIP-0028",
+            "60",
+            "0",
+            "pace-mldsa65-v1",
+            "ML-DSA-65",
+            "0"
+          ],
+          "public_key_sha256": "9aeb7618e752a052a126615f909af093db0fe9771681368ddebd98d6a4c78b8d"
+        },
+        {
+          "path": [
+            "SLIP-0028",
+            "60",
+            "1",
+            "pace-mldsa65-v1",
+            "ML-DSA-65",
+            "0"
+          ],
+          "public_key_sha256": "10b4ad6d7d156e8527ff44879b373a95c6c74f6f667718f2a70584975e2dffaf"
+        }
+      ]
+    },
+    {
+      "mnemonic": "all all all all all all all all all all all all",
+      "passphrase": "",
+      "wallet_identifier_display": "7db4931e",
+      "cases": [
+        {
+          "path": [
+            "SLIP-0028",
+            "60",
+            "0",
+            "mldsa65-v1",
+            "ML-DSA-65",
+            "0"
+          ],
+          "public_key_sha256": "f8bd296cea1ebb22fdf44d2ae60231058e88b67804fd95a84d59bcb2d508118a"
+        },
+        {
+          "path": [
+            "SLIP-0028",
+            "60",
+            "0",
+            "mldsa65-v1",
+            "ML-DSA-65",
+            "1"
+          ],
+          "public_key_sha256": "51ed214b7f802541d1c8c57965c28a87b83c5e7779a694676d13cd1ed9436620"
+        },
+        {
+          "path": [
+            "SLIP-0028",
+            "60",
+            "1",
+            "mldsa65-v1",
+            "ML-DSA-65",
+            "0"
+          ],
+          "public_key_sha256": "83e0640beaad12e48f70af6a3a7d9a0a5c11d3f1b1e8cdd33839369fc9d5a8fd"
+        },
+        {
+          "path": [
+            "SLIP-0028",
+            "60",
+            "0",
+            "pace-mldsa65-v1",
+            "ML-DSA-65",
+            "0"
+          ],
+          "public_key_sha256": "5249f0e24bedc2005694693c7414ee6bfa26f77ed9c77206fad7a00567de778d"
+        },
+        {
+          "path": [
+            "SLIP-0028",
+            "60",
+            "1",
+            "pace-mldsa65-v1",
+            "ML-DSA-65",
+            "0"
+          ],
+          "public_key_sha256": "9c872b9aa0172d725fa9d3c52ef463fc03f1fab381919dccc50a7a7647e25d64"
+        }
+      ]
+    }
+  ]
+}
