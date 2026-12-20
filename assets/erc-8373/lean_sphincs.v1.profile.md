@@ -1,6 +1,6 @@
 # ERC-8373 profile extension `lean_sphincs.v1` (draft)
 
-Status: draft for the ERC-8373 authors' review. No vectors yet (see §8). Items marked **OPEN** are decisions for the authors.
+Status: draft for the ERC-8373 authors' review. Vectors in §8 (26 cases, 5 controls; digest pinned in §6). Items marked **OPEN** are decisions for the authors.
 
 This extension adds one post-quantum algorithm family, leanSPHINCS, to `pq_key_binding.v1`, and to `pq_key_binding.v2` where a consumer runs that profile. leanSPHINCS is the stateless hash-based scheme of [EIP-8504](https://github.com/ethereum/EIPs/pull/12672): SLH-DSA (FIPS 205) instantiated with Keccak-256 and WOTS+C. It is not a FIPS 205 parameter set, so an SLH-DSA verifier does not verify it, and the core's `algorithm` list does not admit it.
 
