@@ -331,6 +331,20 @@ contract PQCutoffEnforcerTest is Test {
         named.registerBinding(ROTATED, GENESIS, PK2);
     }
 
+    /// Once the verifier answers, the record's authority is judged again and the hold ends.
+    function test_unverifiable_terminal_authority_can_be_checked_again() public {
+        PQCutoffEnforcer named = _withRegistry();
+        ver.set(true, true);
+        vm.prank(CLASSICAL);
+        named.recordTerminal(GENESIS, "terminal_incident", COMPANION);
+        ver.set(false, false);
+        assertEq(uint256(named.recheckTerminal(0)), uint256(PQCutoffEnforcer.TerminalAuthority.Refuted));
+        reg.anchor(ROTATED, CUTOFF - 850, CLASSICAL);
+        vm.warp(CUTOFF - 800);
+        named.registerBinding(ROTATED, GENESIS, PK2);
+        assertEq(named.chainLength(), 2, "a refuted record holds nothing");
+    }
+
     /// A successor anchored in the current block could still be followed by a record at its own
     /// timestamp, so the history is not complete for it yet (step 2a).
     function test_successor_in_the_current_block_waits_for_a_later_one() public {

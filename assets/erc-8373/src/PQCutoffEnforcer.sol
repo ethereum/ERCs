@@ -350,6 +350,17 @@ contract PQCutoffEnforcer is IPQKeyBindingConsumer {
         emit TerminalRecorded(index, ca, authorityBinding, subtype, now_, authority);
     }
 
+    /// @notice Check an unverifiable record's signature again, once the verifier can answer.
+    /// @dev    Its anchor and its signer are unchanged, so only the signature is judged again. A
+    ///         record that now verifies counts from its own anchor time; one that fails is refuted
+    ///         and leaves the history. Anyone may call this: it reads evidence, it adds none.
+    function recheckTerminal(uint256 i) external returns (TerminalAuthority authority) {
+        Terminal storage r = _terminal[i];
+        if (r.authority != TerminalAuthority.Unverifiable) return r.authority;
+        authority = _checkTerminalSignature(r.contentAddress, _indexPlusOne[r.authorityBinding] - 1, r.signature);
+        r.authority = authority;
+    }
+
     /// @notice The message a terminal record with these members is signed over.
     function terminalMessage(string calldata subtype, bytes32 authorityBinding) external view returns (bytes32) {
         return TerminalRecord.message(TerminalRecord.contentAddress(identityRegistry, agentId, subtype, authorityBinding));
