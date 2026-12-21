@@ -1,4 +1,5 @@
 ---
+eip: 8570
 title: leanXMSS Leaf Management
 description: Splits the leaves of a leanXMSS key into ranges, one per kind of signer, and sets how signers pick their leaves
 author: Manu Nalepa (@nalepae), Thorsten Behrens (@yorickdowne), Jacob Shufro (@jshufro)
