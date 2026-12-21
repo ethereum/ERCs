@@ -20,9 +20,17 @@ import hashlib, json, re, sys
 
 SCHEMA = "erc8373.recovery_leaf.v1"
 MEMBERS = {"schema", "registry", "agent_id", "seed_epoch", "predecessor_content_address", "algorithm", "pq_pubkey"}
-HEX64 = re.compile(r"^[0-9a-f]{64}$")
-ADDR = re.compile(r"^0x[0-9a-f]{40}$")
-DEC = re.compile(r"^(0|[1-9][0-9]*)$")
+HEX64 = re.compile(r"[0-9a-f]{64}")
+ADDR = re.compile(r"0x[0-9a-f]{40}")
+DEC = re.compile(r"0|[1-9][0-9]*")
+LOWHEX = re.compile(r"[0-9a-f]+")
+# Public-key lengths in bytes, as Member formats gives them (FIPS 204, FIPS 205). Same table as
+# member_format_check.py, repeated so this file stays standalone under python3 -I.
+ALGORITHMS = {"ML-DSA-44": 1312, "ML-DSA-65": 1952, "ML-DSA-87": 2592}
+for _h in ("SHA2", "SHAKE"):
+    for _n, _size in (("128", 32), ("192", 48), ("256", 64)):
+        for _v in ("s", "f"):
+            ALGORITHMS[f"SLH-DSA-{_h}-{_n}{_v}"] = _size
 V, F, U = "verified", "refuted", "unverifiable"
 
 def sha(b): return hashlib.sha256(b).digest()
@@ -66,11 +74,13 @@ def verify_path(index, size, lh, proof, root):  # RFC 9162 section 2.1.3.2
     return sn == 0 and r == root
 
 def leaf_ok(leaf):
-    return (set(leaf) == MEMBERS and leaf["schema"] == SCHEMA and ADDR.match(leaf["registry"])
-            and isinstance(leaf["agent_id"], str) and DEC.match(leaf["agent_id"])
+    return (set(leaf) == MEMBERS and leaf["schema"] == SCHEMA and ADDR.fullmatch(leaf["registry"])
+            and isinstance(leaf["agent_id"], str) and DEC.fullmatch(leaf["agent_id"])
             and isinstance(leaf["seed_epoch"], int) and not isinstance(leaf["seed_epoch"], bool) and 0 < leaf["seed_epoch"] <= 2**53 - 1
-            and HEX64.match(leaf["predecessor_content_address"]) and isinstance(leaf["algorithm"], str)
-            and isinstance(leaf["pq_pubkey"], str) and re.match(r"^[0-9a-f]+$", leaf["pq_pubkey"]))
+            and HEX64.fullmatch(leaf["predecessor_content_address"])
+            and isinstance(leaf["algorithm"], str) and leaf["algorithm"] in ALGORITHMS
+            and isinstance(leaf["pq_pubkey"], str) and LOWHEX.fullmatch(leaf["pq_pubkey"])
+            and len(leaf["pq_pubkey"]) == 2 * ALGORITHMS[leaf["algorithm"]])
 
 def build(leaves):
     """Returns (root_hex, ordered leaf bytes, paths) for a fleet's leaf list."""
@@ -81,7 +91,7 @@ def build(leaves):
 def check_commitment(record, proof):
     """Check (7)(d): the commitment proof over the replacement keys. Returns (evidence, reason, leaf)."""
     if proof is None or "leaf" not in proof or "path" not in proof: return U, "proof_unavailable", None
-    if not HEX64.match(record.get("recovery_root", "")): return F, "root_format", None
+    if not (isinstance(record.get("recovery_root"), str) and HEX64.fullmatch(record["recovery_root"])): return F, "root_format", None
     try:
         raw = bytes.fromhex(proof["leaf"]); leaf = json.loads(raw)
     except (ValueError, TypeError):
@@ -113,10 +123,17 @@ def run_case(c):
 
 # ── vector generation ────────────────────────────────────────────────────────────────────────────
 REG = "0x8b5af3a59f81c7e16617e8eb824bc6ffb792a2c3"
+def placeholder_key(seed, alg="ML-DSA-65"):
+    """Deterministic stand-in of exactly the key length of `alg`. Not a key: the commitment check
+    reads the format, never the key itself."""
+    n = ALGORITHMS[alg]
+    out = b"".join(hashlib.sha256(f"{seed}-{i}".encode()).digest() for i in range((n + 31) // 32))
+    return out[:n].hex()
+
 def mk_leaf(aid, epoch=1, alg="ML-DSA-65", pk=None, pred=None):
     return {"schema": SCHEMA, "registry": REG, "agent_id": str(aid), "seed_epoch": epoch,
             "predecessor_content_address": pred or hashlib.sha256(f"pred-{aid}".encode()).hexdigest(),
-            "algorithm": alg, "pq_pubkey": pk or hashlib.sha256(f"pk-{aid}-e{epoch}".encode()).hexdigest() * 2}
+            "algorithm": alg, "pq_pubkey": pk or placeholder_key(f"pk-{aid}-e{epoch}", alg)}
 
 def generate(out):
     import copy
@@ -134,7 +151,9 @@ def generate(out):
         cases.append({"case_id": cid, "note": note, "record": record or rec, "proof": prf, "identity": identity or ident(aid),
                       "successor": successor or succ(aid), "expected_evidence": want, "expected_reason": reason})
     case("rc_01", "valid inclusion, every committed field matches", V, None, prf=proof(8))
-    case("rc_02", "valid inclusion for the last leaf of a 5-leaf tree (unbalanced right edge)", V, None, prf=proof(11), aid=11)
+    last = int(json.loads(raw[-1])["agent_id"])                  # leaf index 4: the rightmost leaf
+    assert idx(8) != len(raw) - 1, "rc_01 and rc_02 should exercise different leaves"
+    case("rc_02", "valid inclusion for the last leaf (leaf_index 4) of a 5-leaf tree (unbalanced right edge)", V, None, prf=proof(last), aid=last)
     full = dict(rec, leaves=fleet)
     case("rc_03", "full leaf list published: root recomputes, identities unique", V, None, record=full, prf=proof(9), aid=9)
     single_root, single_raw, _ = build([mk_leaf(8)])
@@ -164,7 +183,7 @@ def generate(out):
     j = next(i for i, b in enumerate(raw2) if json.loads(b)["agent_id"] == "8")
     case("rc_17", "leaf from another epoch's tree, presented under epoch 1", F, "leaf_epoch",
          prf={"leaf": raw2[j].hex(), "leaf_index": j, "path": [h.hex() for h in p2[j]]})
-    dup = fleet + [mk_leaf(8, pk="ab" * 32)]; rd, rawd, pd = build(dup)
+    dup = fleet + [mk_leaf(8, pk="ab" * ALGORITHMS["ML-DSA-65"])]; rd, rawd, pd = build(dup)
     jd = next(i for i, b in enumerate(rawd) if json.loads(b) == mk_leaf(8))
     case("rc_18", "full list has two leaves for one identity", F, "duplicate_identity",
          record={"class": "seed_epoch_rotation", "scope": "fleet", "seed_epoch": 1, "recovery_root": rd, "leaf_count": len(rawd), "leaves": dup},
@@ -173,7 +192,7 @@ def generate(out):
          record=dict(rec, leaves=fleet[:4] + [mk_leaf(12)]), prf=proof(8))
     case("rc_20", "recovery_root not 64 lowercase hex digits", F, "root_format", record=dict(rec, recovery_root=root.upper()), prf=proof(8))
     # (7)(h) committed-field failures: the proof verifies, the content does not match b
-    case("rc_21", "committed pq_pubkey differs from b's", F, "committed_fields", prf=proof(8), successor=succ(8, pq_pubkey="cd" * 32))
+    case("rc_21", "committed pq_pubkey differs from b's", F, "committed_fields", prf=proof(8), successor=succ(8, pq_pubkey="cd" * ALGORITHMS["ML-DSA-65"]))
     case("rc_22", "committed algorithm differs from b's", F, "committed_fields", prf=proof(8), successor=succ(8, algorithm="ML-DSA-87"))
     case("rc_23", "committed predecessor differs from b's", F, "committed_fields", prf=proof(8), successor=succ(8, predecessor_content_address="ee" * 32))
     case("rc_24", "leaf for agent 9 presented for agent 8", F, "committed_fields", prf=proof(9), identity=ident(8), successor=succ(9))
@@ -185,6 +204,30 @@ def generate(out):
          record=dict(rec, recovery_root=r4, leaf_count=8), prf={"leaf": raw4[j4].hex(), "leaf_index": j4, "path": [h.hex() for h in p4[j4]]})
     case("rc_27", "same 4-leaf tree with the true leaf_count", V, None,
          record=dict(rec, recovery_root=r4, leaf_count=4), prf={"leaf": raw4[j4].hex(), "leaf_index": j4, "path": [h.hex() for h in p4[j4]]})
+    def in_tree(bad):
+        """A fleet whose leaf for agent 8 is `bad`: the record and path verify, only the leaf format is wrong."""
+        lv = [bad if l["agent_id"] == "8" else l for l in fleet]
+        rt = sorted((jcs(l) for l in lv), key=leaf_hash); h = [leaf_hash(b) for b in rt]
+        i = rt.index(jcs(bad))
+        return dict(rec, recovery_root=mth(h).hex(), leaf_count=len(rt)), {"leaf": rt[i].hex(), "leaf_index": i, "path": [path(h, i)[k].hex() for k in range(len(path(h, i)))]}
+    short = dict(l8, pq_pubkey=hashlib.sha256(b"short").hexdigest() * 2)
+    r, p = in_tree(short)
+    case("rc_28", "pq_pubkey of 128 hex digits under ML-DSA-65 (requires 3904): leaf format, though the path verifies", F, "leaf_members",
+         record=r, prf=p, successor=succ(8, pq_pubkey=short["pq_pubkey"]))
+    other_len = dict(l8, pq_pubkey=placeholder_key("pk-8-e1", "ML-DSA-87"))
+    r, p = in_tree(other_len)
+    case("rc_29", "pq_pubkey of ML-DSA-87 length under algorithm ML-DSA-65", F, "leaf_members",
+         record=r, prf=p, successor=succ(8, pq_pubkey=other_len["pq_pubkey"]))
+    unknown = dict(l8, algorithm="ML-DSA-99")
+    r, p = in_tree(unknown)
+    case("rc_30", "algorithm not in Member formats", F, "leaf_members", record=r, prf=p, successor=succ(8, algorithm="ML-DSA-99"))
+    nl = dict(l8, registry=REG + "\n")
+    r, p = in_tree(nl)
+    case("rc_31", "registry with a trailing newline (JCS escapes it, so the bytes are canonical)", F, "leaf_members",
+         record=r, prf=p, identity={"registry": REG + "\n", "agent_id": "8"})
+    upper = dict(l8, pq_pubkey=l8["pq_pubkey"].upper())
+    r, p = in_tree(upper)
+    case("rc_32", "pq_pubkey in uppercase hex", F, "leaf_members", record=r, prf=p, successor=succ(8, pq_pubkey=upper["pq_pubkey"]))
     doc = {"description": "ERC-8373 D5 recovery commitment (draft): JCS leaf per identity, SHA-256, RFC 9162 Merkle tree ordered by leaf hash. "
                           "Each case checks (7)(d) the commitment proof and, if that verifies, (7)(h) the committed fields.",
            "schema": SCHEMA, "fleet": {"leaves": fleet, "recovery_root": root, "ordered_leaf_hashes": [leaf_hash(b).hex() for b in raw]},

@@ -418,6 +418,42 @@ contract LaunchDeclarationsTest is Test {
         vm.stopPrank();
     }
 
+    function test_auth_creatorWithCode_itsKeyAuthorizesOnlyThroughERC1271() public {
+        bytes32 id = _venueId(venue, TOKEN, creator, 0);
+        (uint256 dl, bytes memory sig) = _auth(id, venue, TOKEN, creator, address(0), 0);
+        bytes32 digest =
+            _digest(address(decl), block.chainid, _structHash(id, venue, TOKEN, creator, address(0), 0, dl));
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(keyOf[creator], digest);
+
+        // The creator's address now holds an EIP-7702 delegation indicator to code without ERC-1271. `ecrecover`
+        // still returns the creator, but an address with code authorizes by signature only through ERC-1271.
+        vm.etch(creator, abi.encodePacked(hex"ef0100", address(directory)));
+        assertEq(creator.code.length, 23);
+        assertEq(ecrecover(digest, v, r, s), creator);
+        vm.prank(venue);
+        vm.expectRevert(LaunchDeclarations.NotAuthorizedByCreator.selector);
+        decl.declareVenueCreator(TOKEN, creator, address(0), 0, dl, sig);
+
+        // Code whose ERC-1271 accepts the same key, as a delegate that keeps the account's key does: authorized.
+        vm.etch(creator, address(new MockERC1271Wallet(creator)).code);
+        vm.prank(venue);
+        assertEq(decl.declareVenueCreator(TOKEN, creator, address(0), 0, dl, sig), id);
+    }
+
+    function test_auth_ecrecoverReturningNothing_authorizesNothing() public {
+        bytes32 id = _venueId(venue, TOKEN, creator, 0);
+        (uint256 dl, bytes memory sig) = _auth(id, venue, TOKEN, creator, address(0), 0);
+        // The ecrecover precompile answering with no data, as Solidity reads it: the zero address, which matches no
+        // creator, so the creator's own valid signature authorizes nothing.
+        vm.mockCall(address(1), bytes(""), bytes(""));
+        vm.prank(venue);
+        vm.expectRevert(LaunchDeclarations.NotAuthorizedByCreator.selector);
+        decl.declareVenueCreator(TOKEN, creator, address(0), 0, dl, sig);
+        vm.clearMockedCalls();
+        vm.prank(venue);
+        assertEq(decl.declareVenueCreator(TOKEN, creator, address(0), 0, dl, sig), id);
+    }
+
     // ------------------------------------------------------------- venue-scoped ids
 
     function test_venue_idDerivation_andNonce() public {

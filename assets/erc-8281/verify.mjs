@@ -267,6 +267,11 @@ export async function verify(envelope, observationBytes, provider) {
   // 3.2 Fetch the receipt; it MUST exist and MUST have status == 1.
   const receipt = await provider.eth_getTransactionReceipt(envelope.tx_hash);
   if (!receipt) return reject('receipt_not_found');
+  // The receipt MUST be the receipt for tx_hash (decoded 32-byte comparison). An endpoint that answers
+  // with another transaction's receipt is rejected, not attributed to the envelope's tx_hash.
+  if (typeof receipt.transactionHash !== 'string' || !/^0x[0-9a-fA-F]{64}$/.test(receipt.transactionHash) ||
+      !bytesEq(hexToBytes(receipt.transactionHash.toLowerCase()), hexToBytes(envelope.tx_hash.toLowerCase())))
+    return reject('receipt_tx_hash_mismatch');
   // Pre-Byzantium receipts carry no status field: extraction fails (reject, do not throw).
   if (receipt.status === undefined || receipt.status === null) return reject('receipt_status_missing');
   if (quantityToBigInt(receipt.status) !== 1n) return reject('receipt_reverted');
