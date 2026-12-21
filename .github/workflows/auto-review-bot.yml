@@ -17,14 +17,23 @@ jobs:
           name: pr-number
           workflow: auto-review-trigger.yml
           run_id: ${{ github.event.workflow_run.id }}
+          if_no_artifact_found: ignore
+
+      - name: Check PR Number
+        uses: andstor/file-existence-action@20b4d2e596410855db8f9ca21e96fbe18e12930b
+        id: check-pr-number
+        with:
+          files: pr-number.txt
 
       - name: Save PR Number
         id: save-pr-number
+        if: steps.check-pr-number.outputs.files_exists == 'true'
         run: echo "pr=$(cat pr-number.txt)" >> $GITHUB_OUTPUT
 
       - name: Auto Review Bot
         id: auto-review-bot
         uses: ethereum/eip-review-bot@dist
+        if: steps.save-pr-number.outputs.pr != ''
         continue-on-error: true
         with:
           token: ${{ secrets.TOKEN }}
