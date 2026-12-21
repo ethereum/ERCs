@@ -21,6 +21,7 @@ interface IAgentMandate is IERC165 {
         NO_LIMIT,
         OVER_TX_CAP,
         OVER_CUMULATIVE_CAP,
+        RATE_LIMITED,
         OTHER
     }
 
@@ -60,11 +61,22 @@ interface IAgentMandate is IERC165 {
     }
 
     /// @notice The budget of one asset in one direction, in its base unit, shared by every action of the mandate.
+    /// @param refillPeriod The refill period of the rate limit, in seconds.
+    /// @param maxTransactionValue The most one execution can move.
+    /// @param capacity The most the rate limit holds. type(uint256).max means the rate limit is not checked.
+    /// @param refillAmount The amount the rate limit refills every refillPeriod. 0 means it never refills.
+    /// @param available Starting value at grant. getLimits returns the current available amount.
+    ///        Not used when capacity is type(uint256).max.
+    /// @param maxCumulativeValue The most the mandate can move in total.
     /// @param cumulativeUsed Starting value at grant. 0 for a new budget.
     struct Limit {
         address asset;
         Direction direction;
+        uint48 refillPeriod;
         uint256 maxTransactionValue;
+        uint256 capacity;
+        uint256 refillAmount;
+        uint256 available;
         uint256 maxCumulativeValue;
         uint256 cumulativeUsed;
     }
@@ -114,6 +126,28 @@ interface IAgentMandate is IERC165 {
         uint256 deadline;
     }
 
+    /// @notice Parameters for updateRateLimit, bundled into a struct to avoid stack-too-deep.
+    /// @param agent The agent address.
+    /// @param principal The principal address.
+    /// @param target The target of the mandate.
+    /// @param asset The asset of the limit.
+    /// @param direction The direction of the limit.
+    /// @param capacity The new capacity. type(uint256).max means the rate limit is not checked.
+    /// @param refillAmount The new amount the rate limit refills every refillPeriod. 0 means it never refills.
+    /// @param refillPeriod The new refill period, in seconds.
+    /// @param deadline Signature expiry timestamp.
+    struct UpdateRateLimitParams {
+        address agent;
+        address principal;
+        address target;
+        address asset;
+        Direction direction;
+        uint256 capacity;
+        uint256 refillAmount;
+        uint48 refillPeriod;
+        uint256 deadline;
+    }
+
     /// @notice Emitted when a mandate is granted.
     event MandateGranted(
         address indexed agent,
@@ -128,14 +162,18 @@ interface IAgentMandate is IERC165 {
     /// @notice Emitted when an action is enabled on a mandate at grant time.
     event ActionEnabled(address indexed agent, address indexed principal, bytes32 indexed action, address target);
 
-    /// @notice Emitted for each limit of a mandate at grant time.
+    /// @notice Emitted for each limit of a mandate at grant time, and for a limit whose rate limit is updated.
     event LimitSet(
         address indexed agent,
         address indexed principal,
         address indexed asset,
         address target,
         Direction direction,
+        uint48 refillPeriod,
         uint256 maxTransactionValue,
+        uint256 capacity,
+        uint256 refillAmount,
+        uint256 available,
         uint256 maxCumulativeValue,
         uint256 cumulativeUsed
     );
@@ -151,7 +189,8 @@ interface IAgentMandate is IERC165 {
     /// @notice Emitted when an operator approval is set or revoked.
     event OperatorSet(address indexed principal, address indexed operator, bool approved);
 
-    /// @notice Emitted for each amount an execution moves.
+    /// @notice Emitted for each amount an execution moves, with the cumulativeUsed, the available amount and the refill
+    ///         time after it.
     event ExecutionRecorded(
         address indexed agent,
         address indexed principal,
@@ -160,7 +199,9 @@ interface IAgentMandate is IERC165 {
         address asset,
         Direction direction,
         uint256 amount,
-        uint256 cumulativeUsed
+        uint256 cumulativeUsed,
+        uint256 available,
+        uint48 refilledAt
     );
 
     /// @notice Emitted when an agent is frozen. Freezing is restricted to authorized enforcer roles.
@@ -192,7 +233,7 @@ interface IAgentMandate is IERC165 {
     function revokeMandate(address agent, address principal, address target, uint256 deadline, bytes calldata signature)
         external;
 
-    /// @notice Extends the validity of an existing mandate without resetting cumulativeUsed.
+    /// @notice Extends the validity of an existing mandate without resetting cumulativeUsed or the rate limit.
     /// @dev Callable by the principal or an approved operator, directly or by signature.
     /// @param agent The agent address.
     /// @param principal The principal address.
@@ -208,6 +249,12 @@ interface IAgentMandate is IERC165 {
         uint256 deadline,
         bytes calldata signature
     ) external;
+
+    /// @notice Updates the rate limit of one limit of an active mandate. The caps and cumulativeUsed do not change.
+    /// @dev Callable by the principal or an approved operator, directly or by signature.
+    /// @param params The rate limit parameters.
+    /// @param signature Principal or operator signature (EIP-712).
+    function updateRateLimit(UpdateRateLimitParams calldata params, bytes calldata signature) external;
 
     /// @notice Freezes an agent, halting all of its mandates. Restricted to authorized enforcer roles.
     /// @param agent The agent address to freeze.
@@ -288,7 +335,7 @@ interface IAgentMandate is IERC165 {
     /// @notice Returns the enabled actions of the mandate.
     function getActions(address agent, address principal, address target) external view returns (bytes32[] memory);
 
-    /// @notice Returns the limits of the mandate, with their cumulativeUsed.
+    /// @notice Returns the limits of the mandate, with their cumulativeUsed and their current available amount.
     function getLimits(address agent, address principal, address target) external view returns (Limit[] memory);
 
     /// @notice Returns the constraints of an enabled action.

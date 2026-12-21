@@ -203,6 +203,7 @@ library LifecycleLib {
                 T.Member storage m = st.members[id][carried[i]];
                 if (S.derived(s, m) != T.MemberStatus.ACTIVE || m.carriedPhase == next) revert SAI_NotCarriedMember();
                 bytes32 role = roles.length == 0 ? m.roleId : roles[i];
+                if (role == S.ROLE_INITIATOR) revert SAI_InitiatorRoleSeated();
                 T.RoleSpec storage r = st.roleOf(id, role);
                 if (r.eligibility != address(0) && !S.eligible(r.eligibility, id, role, carried[i])) revert SAI_Ineligible();
                 S.RoleCounts storage rc = st.roleCounts[id][role];
@@ -265,6 +266,7 @@ library LifecycleLib {
                            T.Origin({kind: ORIGIN_SUCCESSION, ref: id}), objective, id);
         for (uint256 i = 0; i < carried.length; i++) {
             if (S.derived(s, st.members[id][carried[i]]) != T.MemberStatus.ACTIVE) revert SAI_NotCarriedMember();
+            if (st.members[successorId][carried[i]].status != T.MemberStatus.NONE) revert SAI_NotCarriedMember(); // listed twice
             if (st.roleIndex[successorId][roles[i]] == 0) revert SAI_UnknownRole();
             if (roles[i] == S.ROLE_INITIATOR) revert SAI_InitiatorRoleSeated();
             T.Member storage n = st.openSeat(successorId, carried[i], roles[i]);

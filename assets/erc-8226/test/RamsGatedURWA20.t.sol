@@ -59,7 +59,9 @@ contract RamsGatedURWA20Test is Test {
             enabled[index].action = actions[index];
         }
         IAgentMandate.Limit[] memory limits = new IAgentMandate.Limit[](1);
-        limits[0] = IAgentMandate.Limit(address(token), IAgentMandate.Direction.OUTFLOW, 1000, 1500, 0);
+        limits[0] = IAgentMandate.Limit(
+            address(token), IAgentMandate.Direction.OUTFLOW, 0, 1000, type(uint256).max, 0, 0, 1500, 0
+        );
         IAgentMandate.GrantMandateParams memory params = IAgentMandate.GrantMandateParams({
             agent: agent,
             validFrom: 0,

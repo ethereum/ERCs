@@ -57,8 +57,10 @@ contract ADRFResolutionModule is ADRFModule {
             _record(caseId, sq, T.Value.UNDETERMINED, 0, bytes32(0), address(0), T.Reason.PREMISE_NOT_ESTABLISHED);
             return;
         }
+        uint32 round = _s.clocks[caseId].roundCount;
         (T.Value value, bytes32 resultHash, uint8 kinds) =
             IADRFEvidenceRule(q.method).evaluate(caseId, sq, q.proposition, q.params, bundle);
+        _unchangedSince(caseId, sq, round);
         kinds &= ~T.SUPPORT_JUDGED; // an evidence rule does not form a judgment
         notPending(caseId, value);
         _record(caseId, sq, value, kinds, resultHash, q.method,
@@ -132,11 +134,11 @@ contract ADRFResolutionModule is ADRFModule {
 
         k.reviewsUsed += 1;
         k.roundCount += 1;
-        uint64 deadline = S.now64() + track.decisionWindow;
-        if (deadline > k.hardDeadline) deadline = k.hardDeadline;
-        k.decisionDeadline = deadline;
-        uint64 evidenceClose = S.now64() + track.evidenceWindow;
-        k.evidenceCloseAt = evidenceClose > deadline ? deadline : evidenceClose;
+        // A review round has the policy's whole evidence window and decision window: the review window closed
+        // while a whole round still fitted before the hard deadline (decision module), so the party requesting
+        // the review chooses when the round starts, never how long its evidence window or its interval is.
+        k.evidenceCloseAt = S.now64() + track.evidenceWindow;
+        k.decisionDeadline = S.now64() + track.decisionWindow;
         k.reviewOpenUntil = 0;
         c.state = T.ProcedureState.Admitted;
         emit ReviewRequested(caseId, k.roundCount, reviewType, msg.sender);

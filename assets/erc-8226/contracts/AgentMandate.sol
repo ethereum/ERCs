@@ -8,6 +8,7 @@ import {EIP712} from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
 import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 import {SignatureChecker} from "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol";
 import {IERC165} from "@openzeppelin/contracts/utils/introspection/IERC165.sol";
+import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 
 /// @title AgentMandate
 /// @notice Reference RAMS registry. Holds one mandate per (agent, principal, target). A mandate enables actions,
@@ -30,6 +31,7 @@ contract AgentMandate is IAgentMandate, AccessControl, EIP712 {
         Mandate mandate;
         mapping(bytes32 action => ActionRules) rules;
         mapping(address asset => mapping(Direction => Limit)) limits;
+        mapping(address asset => mapping(Direction => uint48)) refilledAt;
         bytes32[] actions;
         LimitKey[] limitKeys;
     }
@@ -42,18 +44,24 @@ contract AgentMandate is IAgentMandate, AccessControl, EIP712 {
         "address principal,address complianceProvider,bytes32 identityRef,"
         "address target,Action[] actions,Limit[] limits,bytes32 metadata,uint256 nonce,uint256 deadline)"
         "Action(bytes32 action,Constraint[] constraints)" "Constraint(uint8 index,uint8 check,bytes32 value)"
-        "Limit(address asset,uint8 direction,uint256 maxTransactionValue,uint256 maxCumulativeValue,uint256 cumulativeUsed)"
+        "Limit(address asset,uint8 direction,uint48 refillPeriod,uint256 maxTransactionValue,uint256 capacity,"
+        "uint256 refillAmount,uint256 available,uint256 maxCumulativeValue,uint256 cumulativeUsed)"
     );
     bytes32 private constant ACTION_TYPEHASH =
         keccak256("Action(bytes32 action,Constraint[] constraints)Constraint(uint8 index,uint8 check,bytes32 value)");
     bytes32 private constant CONSTRAINT_TYPEHASH = keccak256("Constraint(uint8 index,uint8 check,bytes32 value)");
     bytes32 private constant LIMIT_TYPEHASH = keccak256(
-        "Limit(address asset,uint8 direction,uint256 maxTransactionValue,uint256 maxCumulativeValue,uint256 cumulativeUsed)"
+        "Limit(address asset,uint8 direction,uint48 refillPeriod,uint256 maxTransactionValue,uint256 capacity,"
+        "uint256 refillAmount,uint256 available,uint256 maxCumulativeValue,uint256 cumulativeUsed)"
     );
     bytes32 private constant REVOKE_MANDATE_TYPEHASH =
         keccak256("RevokeMandate(address agent,address principal,address target,uint256 nonce,uint256 deadline)");
     bytes32 private constant EXTEND_MANDATE_TYPEHASH = keccak256(
         "ExtendMandate(address agent,address principal,address target,uint48 newValidUntil,uint256 nonce,uint256 deadline)"
+    );
+    bytes32 private constant UPDATE_RATE_LIMIT_TYPEHASH = keccak256(
+        "UpdateRateLimit(address agent,address principal,address target,address asset,uint8 direction,uint256 capacity,"
+        "uint256 refillAmount,uint48 refillPeriod,uint256 nonce,uint256 deadline)"
     );
     bytes32 private constant SET_OPERATOR_TYPEHASH =
         keccak256("SetOperator(address principal,address operator,bool approved,uint256 nonce,uint256 deadline)");
@@ -68,6 +76,7 @@ contract AgentMandate is IAgentMandate, AccessControl, EIP712 {
     error ZeroAction();
     error ZeroAsset();
     error DuplicateLimit(address asset, Direction direction);
+    error NoLimit(address asset, Direction direction);
     error MandateAlreadyActive();
     error NoActiveMandate();
     error PrincipalNotEligible();
@@ -78,6 +87,8 @@ contract AgentMandate is IAgentMandate, AccessControl, EIP712 {
     error InvalidSignature();
     error UnauthorizedRecorder();
     error CumulativeUsedAboveCap(address asset, Direction direction);
+    error InvalidRefill(address asset, Direction direction);
+    error AvailableAboveCapacity(address asset, Direction direction);
     error AdminEnforcerOverlap();
 
     constructor(address admin) EIP712("RAMS", "1") {
@@ -147,7 +158,12 @@ contract AgentMandate is IAgentMandate, AccessControl, EIP712 {
             if (limit.cumulativeUsed > limit.maxCumulativeValue) {
                 revert CumulativeUsedAboveCap(limit.asset, limit.direction);
             }
+            if (limit.refillAmount != 0 && limit.refillPeriod == 0) revert InvalidRefill(limit.asset, limit.direction);
+            if (limit.capacity != type(uint256).max && limit.available > limit.capacity) {
+                revert AvailableAboveCapacity(limit.asset, limit.direction);
+            }
             record.limits[limit.asset][limit.direction] = limit;
+            record.refilledAt[limit.asset][limit.direction] = uint48(Math.max(block.timestamp, params.validFrom));
             record.limitKeys.push(LimitKey(limit.asset, limit.direction));
             emit LimitSet(
                 params.agent,
@@ -155,7 +171,11 @@ contract AgentMandate is IAgentMandate, AccessControl, EIP712 {
                 limit.asset,
                 params.target,
                 limit.direction,
+                limit.refillPeriod,
                 limit.maxTransactionValue,
+                limit.capacity,
+                limit.refillAmount,
+                limit.available,
                 limit.maxCumulativeValue,
                 limit.cumulativeUsed
             );
@@ -204,6 +224,62 @@ contract AgentMandate is IAgentMandate, AccessControl, EIP712 {
 
         mandate.validUntil = newValidUntil;
         emit MandateExtended(agent, principal, target, newValidUntil);
+    }
+
+    /// @inheritdoc IAgentMandate
+    function updateRateLimit(UpdateRateLimitParams calldata params, bytes calldata signature) external {
+        bytes32 structHash = keccak256(
+            abi.encode(
+                UPDATE_RATE_LIMIT_TYPEHASH,
+                params.agent,
+                params.principal,
+                params.target,
+                params.asset,
+                params.direction,
+                params.capacity,
+                params.refillAmount,
+                params.refillPeriod,
+                nonces[params.principal],
+                params.deadline
+            )
+        );
+
+        MandateRecord storage record = _records[_mandateKey(params.agent, params.principal, params.target)];
+        if (
+            record.mandate.principal == address(0) || record.mandate.revoked
+                || block.timestamp > record.mandate.validUntil
+        ) revert NoActiveMandate();
+        Limit storage limit = record.limits[params.asset][params.direction];
+        if (limit.asset == address(0)) revert NoLimit(params.asset, params.direction);
+        if (params.refillAmount != 0 && params.refillPeriod == 0) revert InvalidRefill(params.asset, params.direction);
+
+        _authOperator(params.principal, structHash, params.deadline, signature);
+
+        uint48 refilledAt = record.refilledAt[params.asset][params.direction];
+        if (limit.capacity == type(uint256).max) {
+            limit.available = params.capacity;
+        } else {
+            (uint256 available,) = _refill(limit, refilledAt);
+            limit.available = Math.min(available, params.capacity);
+        }
+        record.refilledAt[params.asset][params.direction] = uint48(Math.max(block.timestamp, refilledAt));
+        limit.capacity = params.capacity;
+        limit.refillAmount = params.refillAmount;
+        limit.refillPeriod = params.refillPeriod;
+        emit LimitSet(
+            params.agent,
+            params.principal,
+            params.asset,
+            params.target,
+            params.direction,
+            params.refillPeriod,
+            limit.maxTransactionValue,
+            params.capacity,
+            params.refillAmount,
+            limit.available,
+            limit.maxCumulativeValue,
+            limit.cumulativeUsed
+        );
     }
 
     /// @inheritdoc IAgentMandate
@@ -264,9 +340,25 @@ contract AgentMandate is IAgentMandate, AccessControl, EIP712 {
             if (flows[index].amount == 0) continue;
             Flow calldata flow = flows[index];
             Limit storage limit = record.limits[flow.asset][flow.direction];
+            if (limit.capacity != type(uint256).max) {
+                (uint256 available, uint48 refilledAt) = _refill(limit, record.refilledAt[flow.asset][flow.direction]);
+                limit.available = available - flow.amount;
+                record.refilledAt[flow.asset][flow.direction] = refilledAt;
+            }
             uint256 used = limit.cumulativeUsed + flow.amount;
             limit.cumulativeUsed = used;
-            emit ExecutionRecorded(agent, principal, action, target, flow.asset, flow.direction, flow.amount, used);
+            emit ExecutionRecorded(
+                agent,
+                principal,
+                action,
+                target,
+                flow.asset,
+                flow.direction,
+                flow.amount,
+                used,
+                limit.available,
+                record.refilledAt[flow.asset][flow.direction]
+            );
         }
     }
 
@@ -307,7 +399,12 @@ contract AgentMandate is IAgentMandate, AccessControl, EIP712 {
         MandateRecord storage record = _records[_mandateKey(agent, principal, target)];
         limits = new Limit[](record.limitKeys.length);
         for (uint256 index = 0; index < record.limitKeys.length; index++) {
-            limits[index] = record.limits[record.limitKeys[index].asset][record.limitKeys[index].direction];
+            LimitKey storage key = record.limitKeys[index];
+            Limit storage limit = record.limits[key.asset][key.direction];
+            limits[index] = limit;
+            if (limit.capacity != type(uint256).max) {
+                (limits[index].available,) = _refill(limit, record.refilledAt[key.asset][key.direction]);
+            }
         }
     }
 
@@ -463,7 +560,11 @@ contract AgentMandate is IAgentMandate, AccessControl, EIP712 {
                     LIMIT_TYPEHASH,
                     limits[index].asset,
                     uint8(limits[index].direction),
+                    limits[index].refillPeriod,
                     limits[index].maxTransactionValue,
+                    limits[index].capacity,
+                    limits[index].refillAmount,
+                    limits[index].available,
                     limits[index].maxCumulativeValue,
                     limits[index].cumulativeUsed
                 )
@@ -514,8 +615,30 @@ contract AgentMandate is IAgentMandate, AccessControl, EIP712 {
             ) {
                 return MandateReason.OVER_CUMULATIVE_CAP;
             }
+            if (limit.capacity != type(uint256).max) {
+                (uint256 available,) = _refill(limit, record.refilledAt[flows[index].asset][flows[index].direction]);
+                if (flows[index].amount > available) return MandateReason.RATE_LIMITED;
+            }
         }
         return MandateReason.OK;
+    }
+
+    /// @dev Returns the current available amount and the refill time to store. The refill time advances only by the
+    ///      time that the refilled amount represents, rounded up, so the leftover time carries over to the next call.
+    function _refill(Limit storage limit, uint48 refilledAt)
+        private
+        view
+        returns (uint256 available, uint48 newRefilledAt)
+    {
+        available = limit.available;
+        if (limit.refillAmount == 0 || block.timestamp <= refilledAt) return (available, refilledAt);
+        uint256 elapsed = block.timestamp - refilledAt;
+        (uint256 high,) = Math.mul512(elapsed, limit.refillAmount);
+        if (high >= limit.refillPeriod) return (limit.capacity, uint48(block.timestamp));
+        uint256 credited = Math.mulDiv(elapsed, limit.refillAmount, limit.refillPeriod);
+        if (credited >= limit.capacity - available) return (limit.capacity, uint48(block.timestamp));
+        uint256 consumed = Math.mulDiv(credited, limit.refillPeriod, limit.refillAmount, Math.Rounding.Ceil);
+        return (available + credited, refilledAt + uint48(consumed));
     }
 
     /// @dev An EQUALS constraint passes if any EQUALS constraint on the same index matches. A word past the end of
