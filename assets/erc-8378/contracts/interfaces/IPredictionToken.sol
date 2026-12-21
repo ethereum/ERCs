@@ -4,14 +4,14 @@ pragma solidity ^0.8.30;
 import "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import "@openzeppelin/contracts/utils/introspection/IERC165.sol";
 
-import "./spec/IParametricToken.sol";
-import "./spec/IParametricPermissions.sol";
+import "./spec/IERC8378.sol";
+import "./spec/IERC8378Permissions.sol";
 
 interface IPredictionToken is
     IERC20Metadata,
     IERC165,
-    IParametricToken,
-    IParametricPermissions
+    IERC8378,
+    IERC8378Permissions
 {
     // ====== FUNCTIONS ======
 

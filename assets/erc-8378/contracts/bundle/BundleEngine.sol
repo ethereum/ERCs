@@ -4,7 +4,7 @@ pragma solidity ^0.8.30;
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
-import "../interfaces/spec/IParametricToken.sol";
+import "../interfaces/spec/IERC8378.sol";
 import "../interfaces/IBundleToken.sol";
 import "../interfaces/IBundleEngine.sol";
 import "../libraries/Lib.sol";
@@ -19,7 +19,7 @@ contract BundleEngine is Ownable, IBundleEngine {
 
     // ====== STATE ======
 
-    IParametricToken private _token;
+    IERC8378 private _token;
     IBundleToken private _bundle;
     IERC20 private _wbtc;
     IERC20 private _inv;
@@ -39,7 +39,7 @@ contract BundleEngine is Ownable, IBundleEngine {
         require(inv != address(0), "Zero INV");
         require(initialPrice > 0, "Zero initial price");
 
-        _token = IParametricToken(bundleToken);
+        _token = IERC8378(bundleToken);
         _bundle = IBundleToken(bundleToken);
         _wbtc = IERC20(wbtc);
         _inv = IERC20(inv);

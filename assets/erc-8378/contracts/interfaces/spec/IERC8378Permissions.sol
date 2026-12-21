@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.30;
 
-/**`
- * @title IParametricTokenPermissions
- * @dev Extension of IParametricToken interface to support inbound permissions
+/**
+ * @title IERC8378Permissions
+ * @dev Extension of IERC8378 interface to support inbound permissions
  */
-interface IParametricPermissions {
+interface IERC8378Permissions {
     // ====== STRUCTS ======
 
     struct Permission {
@@ -80,7 +80,7 @@ interface IParametricPermissions {
      * @param subId The sub-account index
      * @param paramIndex The parameter index (0 to NUMBER_OF_PARAMETERS-1)
      * @return Permission The current permission (min, max, soft).
-     *         If no permission is set, returns (0, 0 , false)
+     *         If no permission is set, returns (false, 0, 0, false)
      */
     function permissionOf(
         address account,

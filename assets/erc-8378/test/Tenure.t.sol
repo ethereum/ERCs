@@ -3,13 +3,17 @@ pragma solidity ^0.8.30;
 
 import "forge-std/Test.sol";
 
-import "../../src/tenure/Router.sol";
-import "../../src/tenure/Core.sol";
-import "../../src/tenure/Tenure.sol";
-import "../../src/interfaces/ITenureToken.sol";
-import "../../src/tenure/TenureEngine.sol";
-import "../../src/interfaces/spec/IParametricToken.sol";
-import "../../src/libraries/Lib.sol";
+import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
+import "@openzeppelin/contracts/utils/introspection/IERC165.sol";
+
+import "../contracts/tenure/Router.sol";
+import "../contracts/tenure/Core.sol";
+import "../contracts/tenure/Tenure.sol";
+import "../contracts/interfaces/ITenureToken.sol";
+import "../contracts/tenure/TenureEngine.sol";
+import "../contracts/interfaces/spec/IERC8378.sol";
+import "../contracts/libraries/Lib.sol";
 
 contract TenureTokenTest is Test {
     Router public router;
@@ -91,15 +95,18 @@ contract TenureTokenTest is Test {
         assertEq(_token().balanceOf(admin), 0);
         assertEq(_token().NUMBER_OF_PARAMETERS(), 1);
 
-        IParametricToken.ParamConfig[]
-            memory params = new IParametricToken.ParamConfig[](1);
+        IERC8378.ParamConfig[]
+            memory params = new IERC8378.ParamConfig[](1);
         params = _token().paramConfig();
         assertEq(params[0].name, "mintTime");
         assertEq(params[0].decimals, 0);
         assertTrue(params[0].isMutable);
 
-        // Engine state
-        assertEq(engine.rewardsRateBps(), REWARDS_RATE);
+        assertTrue(_token().supportsInterface(type(IERC8378).interfaceId));
+        assertTrue(_token().supportsInterface(type(IERC165).interfaceId));
+        assertTrue(_token().supportsInterface(type(IERC20).interfaceId));
+        assertTrue(_token().supportsInterface(type(IERC20Metadata).interfaceId));
+        assertTrue(_token().supportsInterface(type(ITenureToken).interfaceId));
     }
 
     // ====== MINTING ======
@@ -119,8 +126,9 @@ contract TenureTokenTest is Test {
     }
 
     function test_Mint_Revert_ZeroAmount() public {
+        vm.prank(address(engine));
         vm.expectRevert("Void amount");
-        engine.mint(trader1, 0);
+        _token().mint(trader1, 0);
     }
 
     function test_Mint_WeightedAverage_ExistingBalance() public {
@@ -569,5 +577,56 @@ contract TenureTokenTest is Test {
         uint64 mintTime = uint64(block.timestamp);
         _mint(trader1, 1000e18);
         assertEq(_token().mintTime(trader1, 0), mintTime);
+
+        uint64[] memory params = _token().allParametersOf(trader1, 0);
+        assertEq(params.length, 1);
+        assertEq(params[0], mintTime);
+    }
+
+    // ====== SPEC EDGE CASES ======
+
+    function test_ZeroTransfer_PreservesStateAndOneOff() public {
+        uint64 t1 = uint64(block.timestamp);
+        _mint(trader1, 1000e18);
+        vm.warp(t1 + 100);
+        _mint(trader2, 500e18);
+        uint64 t2 = _mintTime(trader2, 0);
+
+        vm.startPrank(trader1);
+        _token().convertToSuper();
+        _token().createSubAccount();
+        _token().parametricTransfer(0, trader1, 1, 400e18);
+        _token().approveForSub(1, trader2, 300e18, true, 0);
+        vm.stopPrank();
+
+        vm.prank(trader2);
+        _token().parametricTransferFrom(trader1, 1, trader2, 0, 0);
+
+        (uint256 subAmt, bool oneOff, ) = _token().allowanceOf(trader1, 1, trader2);
+        assertEq(subAmt, 300e18);
+        assertTrue(oneOff);
+        assertEq(_mintTime(trader2, 0), t2);
+        assertEq(_token().balanceOf(trader2), 500e18);
+    }
+
+    function test_Transfer_Self_Revert_InsufficientBalance() public {
+        vm.prank(trader1);
+        vm.expectRevert("Insufficient balance");
+        _token().transfer(trader1, 1e18);
+    }
+
+    function test_CommittedUntil_ApproveAndZeroAmountChecks() public {
+        vm.startPrank(trader1);
+        _token().convertToSuper();
+        _token().createSubAccount();
+        uint64 future = uint64(block.timestamp + 1000);
+
+        vm.expectRevert("Commitment requires positive sub allowance");
+        _token().approveForSub(1, trader2, 0, false, future);
+
+        _token().approveForSub(1, trader2, 500, false, future);
+        vm.expectRevert("Committed allowance can't be reduced");
+        _token().approve(trader2, 400);
+        vm.stopPrank();
     }
 }

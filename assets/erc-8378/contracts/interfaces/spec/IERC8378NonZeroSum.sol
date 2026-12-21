@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.30;
 
-import "./IParametricToken.sol";
+import "./IERC8378.sol";
 
-/**`
- * @title IParametricTokenNzs
- * @dev Extension of IParametricToken interface to support non-zero-sum parametric transfers
+/**
+ * @title IERC8378NonZeroSum
+ * @dev Extension of IERC8378 interface to support non-zero-sum parametric transfers
  */
 
-interface IParametricTokenNzs is IParametricToken {
+interface IERC8378NonZeroSum is IERC8378 {
     // ====== EVENTS ======
 
     /**
      * @notice Emitted when a non-zero-sum parametric token transfer occurs.
-     * @dev The standard ERC-20 `Transfer` event MUST also be emitted using the `creditAmount`.
+     * @dev The standard ERC-20 `Transfer` event MUST also be emitted using `debitAmount`.
      *      The base `ParametricTransfer` event SHOULD NOT be emitted for NZS token transfers.
      * @param from The sender address
      * @param fromSubId The sender's sub-account

@@ -9,10 +9,13 @@ library Lib {
         uint256 toAmount
     ) external pure returns (uint64) {
         require(fromParam > 0 && fromAmount > 0, "Invalid values");
-        if (fromParam == toParam) return fromParam;
+
+        if (fromParam == toParam || toAmount == 0) return fromParam;
+
         uint256 productSum =
             uint256(fromParam) * fromAmount + uint256(toParam) * toAmount;
         uint256 sum = fromAmount + toAmount;
+
         return uint64(productSum / sum);
     }
 
@@ -61,5 +64,61 @@ library Lib {
             z = (x / z + z) / 2;
         }
         return y;
+    }
+
+    function clampedWeightedAverage(
+        uint64 fromParam,
+        uint256 fromAmount,
+        uint64 toParam,
+        uint256 toAmount,
+        uint64 upperLimit
+    ) public pure returns (uint64) {
+        require(fromAmount > 0, "Invalid incoming amount");
+
+        if (fromParam == toParam || toAmount == 0) return fromParam;
+
+        uint256 productSum =
+            uint256(fromParam) * fromAmount + uint256(toParam) * toAmount;
+        uint256 sum = fromAmount + toAmount;
+        uint256 average = productSum / sum;
+
+        if (average > uint256(upperLimit)) return upperLimit;
+        return uint64(average);
+    }
+
+    /// @notice Computes the post-merge quality so that (q+1)*(s+1)*amount is conserved.
+    /// @dev Speed is updated with ordinary weighted average first.
+    ///      Resulting quality is solved from the conserved product and then clamped to [0, upperLimit].
+    ///      All input parameters are uint64 in range [0, upperLimit].
+    function mutateQuality(
+        uint64 fromSpeed,
+        uint64 fromQuality,
+        uint256 fromAmount,
+        uint64 toSpeed,
+        uint64 toQuality,
+        uint256 toAmount,
+        uint64 newSpeed,
+        uint64 upperLimit
+    ) external pure returns (uint64 newQuality) {
+        require(fromAmount > 0, "Zero incoming amount");
+
+        if (toAmount == 0) return fromQuality;
+
+        // Conserved product numerator
+        uint256 numerator =
+            (uint256(fromQuality) + 1) * (uint256(fromSpeed) + 1) * fromAmount +
+                (uint256(toQuality) + 1) * (uint256(toSpeed) + 1) * toAmount;
+
+        uint256 denominator = (uint256(newSpeed) + 1) * (fromAmount + toAmount);
+        require(denominator > 0, "Zero denominator");
+
+        uint256 newQualityPlusOne = numerator / denominator; // integer division
+        if (newQualityPlusOne == 0) {
+            newQuality = 0;
+        } else if (newQualityPlusOne > upperLimit + 1) {
+            newQuality = upperLimit;
+        } else {
+            newQuality = uint64(newQualityPlusOne - 1);
+        }
     }
 }

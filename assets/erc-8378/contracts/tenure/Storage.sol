@@ -1,19 +1,13 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.30;
 
-import "../interfaces/spec/IParametricToken.sol";
+import "../base/BaseStorage.sol";
+import "../interfaces/spec/IERC8378.sol";
 
-contract Storage {
+abstract contract Storage is BaseStorage {
     // ====== CONSTANTS ======
 
     uint8 internal constant NUMBER_OF_PARAMS = 1;
-    uint256 internal constant STORAGE_SLOT =
-        0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef;
-
-    enum AccountType {
-        Normal,
-        Super
-    }
 
     // ====== STRUCTS ======
 
@@ -33,33 +27,176 @@ contract Storage {
         uint48 subsCount;
     }
 
-    struct Allowance {
-        uint256 total;
-        uint256 sub;
-        uint48 subId;
-        bool oneOff;
-        uint64 committedUntil;
-    }
-
     // ====== APP STORAGE ======
 
     struct AppStorage {
         string name;
         string symbol;
         uint256 totalSupply;
-        IParametricToken.ParamConfig[] paramConfig;
+        IERC8378.ParamConfig[] paramConfig;
         mapping(address => Account) accounts;
         mapping(address => SuperAccount) supers;
         mapping(address => mapping(address => Allowance)) allowances;
-        // Prediction-specific
+        // Tenure-specific
         address engine;
     }
 
     // ====== STORAGE SLOT ======
 
     function _s() internal pure returns (AppStorage storage s) {
-        assembly {
+        assembly ("memory-safe") {
             s.slot := STORAGE_SLOT
         }
     }
+
+    // ====== BASE STORAGE OVERRIDES ======
+
+    function _numberOfParams() internal pure override returns (uint8) {
+        return NUMBER_OF_PARAMS;
+    }
+
+    function _name() internal view override returns (string storage) {
+        return _s().name;
+    }
+
+    function _symbol() internal view override returns (string storage) {
+        return _s().symbol;
+    }
+
+    function _totalSupply() internal view override returns (uint256) {
+        return _s().totalSupply;
+    }
+
+    function _setTotalSupply(uint256 value) internal override {
+        _s().totalSupply = value;
+    }
+
+    function _paramConfig()
+        internal
+        view
+        override
+        returns (IERC8378.ParamConfig[] storage)
+    {
+        return _s().paramConfig;
+    }
+
+    function _allowance(
+        address owner,
+        address spender
+    ) internal view override returns (Allowance storage) {
+        return _s().allowances[owner][spender];
+    }
+
+    function _accountType(
+        address account
+    ) internal view override returns (AccountType) {
+        return _s().accounts[account].accountType;
+    }
+
+    function _totalBalance(
+        address account
+    ) internal view override returns (uint256) {
+        return _s().accounts[account].balance;
+    }
+
+    function _subBalance(
+        address account,
+        uint48 subId
+    ) internal view override returns (uint256) {
+        AppStorage storage s = _s();
+        if (s.accounts[account].accountType == AccountType.Super) {
+            return s.supers[account].subs[subId].balance;
+        }
+        return s.accounts[account].balance;
+    }
+
+    function _subsCount(
+        address account
+    ) internal view override returns (uint48) {
+        return _s().supers[account].subsCount;
+    }
+
+    function _param(
+        address account,
+        uint48 subId,
+        uint8 index
+    ) internal view override returns (uint64) {
+        AppStorage storage s = _s();
+        if (s.accounts[account].accountType == AccountType.Super) {
+            return s.supers[account].subs[subId].parameters[index];
+        }
+        return s.accounts[account].parameters[index];
+    }
+
+    function _setParam(
+        address account,
+        uint48 subId,
+        uint8 index,
+        uint64 value
+    ) internal override {
+        AppStorage storage s = _s();
+        if (s.accounts[account].accountType == AccountType.Super) {
+            s.supers[account].subs[subId].parameters[index] = value;
+        } else {
+            s.accounts[account].parameters[index] = value;
+        }
+    }
+
+    function _convertAccountToSuper(address account) internal override {
+        AppStorage storage s = _s();
+        Account storage acc = s.accounts[account];
+        acc.accountType = AccountType.Super;
+
+        SubAccount memory sub;
+        sub.balance = acc.balance;
+        for (uint8 i = 0; i < NUMBER_OF_PARAMS; i++) {
+            sub.parameters[i] = acc.parameters[i];
+            acc.parameters[i] = 0;
+        }
+        s.supers[account].subs.push(sub);
+        s.supers[account].subsCount = 1;
+    }
+
+    function _pushSubAccount(
+        address account
+    ) internal override returns (uint48 newSubId) {
+        SuperAccount storage superAcc = _s().supers[account];
+        SubAccount memory newSub;
+        superAcc.subs.push(newSub);
+        superAcc.subsCount = uint48(superAcc.subs.length);
+        return superAcc.subsCount - 1;
+    }
+
+    function _setAccountAndSubBalance(
+        address account,
+        uint48 subId,
+        uint256 newSubBalance,
+        uint256 oldSubBalance
+    ) internal override {
+        AppStorage storage s = _s();
+        if (s.accounts[account].accountType == AccountType.Super) {
+            s.supers[account].subs[subId].balance = newSubBalance;
+            if (newSubBalance >= oldSubBalance) {
+                s.accounts[account].balance += newSubBalance - oldSubBalance;
+            } else {
+                s.accounts[account].balance -= oldSubBalance - newSubBalance;
+            }
+        } else {
+            s.accounts[account].balance = newSubBalance;
+        }
+    }
+
+    function _engine() internal view override returns (address) {
+        return _s().engine;
+    }
+
+    function _setEngine(address engine_) internal override {
+        _s().engine = engine_;
+    }
+
+    function _onAllowanceTotalChanged(
+        address,
+        uint256,
+        uint256
+    ) internal override {}
 }

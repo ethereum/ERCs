@@ -4,14 +4,14 @@ pragma solidity ^0.8.30;
 import "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import "@openzeppelin/contracts/utils/introspection/IERC165.sol";
 
-import "./spec/IParametricToken.sol";
-import "./spec/IParametricTokenNzs.sol";
+import "./spec/IERC8378.sol";
+import "./spec/IERC8378NonZeroSum.sol";
 
 interface IBundleToken is
     IERC20Metadata,
     IERC165,
-    IParametricToken,
-    IParametricTokenNzs
+    IERC8378,
+    IERC8378NonZeroSum
 {
     // ====== FUNCTIONS ======
 
@@ -24,6 +24,10 @@ interface IBundleToken is
 
     // ====== GETTERS ======
 
+    function allParametersOf(
+        address account,
+        uint48 subId
+    ) external view returns (uint64[] memory);
     function anchor(
         address account,
         uint48 subId

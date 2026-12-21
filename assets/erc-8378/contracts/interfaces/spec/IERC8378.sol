@@ -4,13 +4,13 @@ pragma solidity ^0.8.30;
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/utils/introspection/IERC165.sol";
 
-/**`
- * @title IParametricToken
+/**
+ * @title IERC8378
  * @dev Extension of ERC-20 supporting mutable and immutable parameters and
  *      allowing a single address to manage multiple sub-accounts (partitions),
  *      each with its own parameters (e.g., mint time). Supports ERC-165
  */
-interface IParametricToken is IERC20, IERC165 {
+interface IERC8378 is IERC20, IERC165 {
     // ====== STRUCTS ======
 
     struct ParamConfig {
@@ -112,13 +112,13 @@ interface IParametricToken is IERC20, IERC165 {
      * @notice Creates a new sub-account for a Super account
      * @dev Creates new sub-account to the owner's Super account
      *      with zero balance and initial (zero) parameters
-     * @return subId The index of the newly created sub-account
+     * @return uint48 The index of the newly created sub-account
      */
     function createSubAccount() external returns (uint48);
 
     /**
      * @notice Returns true if the account is a Super account
-     * @dev This is a compatibility helper for ERC‑20 wallets
+     * @dev This is a compatibility helper for ERC-20 wallets
      * @param account The address to query
      * @return bool True if the account is a Super account
      */
@@ -128,8 +128,8 @@ interface IParametricToken is IERC20, IERC165 {
 
     /**
      * @notice Returns the balance of a Normal account or specific sub-account
-     * @dev For Normal accounts, subId must be 0. For Super accounts,
-     *      the subId must correspond to an existing sub-account
+     * @dev For Normal accounts, subId MUST be 0. For Super accounts,
+     *      the subId MUST correspond to an existing sub-account
      * @param account The address of the account (Normal or Super)
      * @param subId The index of the sub-account (0 for Normal accounts)
      * @return uint256 The balance of the specified sub-account
@@ -149,8 +149,8 @@ interface IParametricToken is IERC20, IERC165 {
 
     /**
      * @notice Returns the value of a parameter for a given account or sub-account
-     * @dev paramIndex must be less than NUMBER_OF_PARAMETERS
-     *      For Normal accounts, subId must be 0
+     * @dev paramIndex MUST be less than NUMBER_OF_PARAMETERS
+     *      For Normal accounts, subId MUST be 0
      * @param account The address of the account
      * @param subId The sub-account index (0 for Normal accounts)
      * @param paramIndex The index of the parameter (0 to NUMBER_OF_PARAMETERS-1)
@@ -163,27 +163,27 @@ interface IParametricToken is IERC20, IERC165 {
     ) external view returns (uint64);
 
     /**
-     * @notice Returns the sub-account allowance for a given owner and spender
+     * @notice Returns allowance settings for a given subId, owner and spender
      * @dev If the stored subId matches the queried subId, returns the sub-specific
-     *      allowance and its oneOff flag. Otherwise, returns the general allowance
-     *      (total - sub) and `false` for oneOff
+     *      allowance, one-off flag and commitment deadline. Otherwise, returns
+     *      the general allowance settings (total - sub, false, 0)
      * @param owner The address of the token owner
-     * @param subId The sub-account index
+     * @param ownerSubId The sub-account index
      * @param spender The address of the spender
      * @return (uint256, bool, uint64) The allowance amount, one-off flag and commitment deadline
      */
     function allowanceOf(
         address owner,
-        uint48 subId,
+        uint48 ownerSubId,
         address spender
     ) external view returns (uint256, bool, uint64);
 
     /**
      * @notice Returns sub-allowance settings for a given owner and spender
-     * @dev Returns (0, 0, false) for Normal accounts
+     * @dev Returns (0, 0, false, 0) for Normal accounts
      * @param owner The address of the token owner
      * @param spender The address of the spender
-     * @return (uint48, uint256, bool, uint64) The allowance subId, sub amount,one-off flag and committment deadline
+     * @return (uint48, uint256, bool, uint64) The allowance subId, sub amount, one-off flag and commitment deadline
      */
     function subAllowance(
         address owner,
@@ -196,7 +196,9 @@ interface IParametricToken is IERC20, IERC165 {
      * @notice Sets an allowance for a specific sub-account.
      * @dev Only callable by the owner of a Super account. The allowance applies
      *      specifically to the given subId. If oneOff is true, the allowance is
-     *      consumed entirely after the first non-zero spend from that subId
+     *      consumed entirely after the first non-zero spend from that subId.
+     *      If committedUntil is set to a future timestamp, the owner
+     *      can't reduce sub allowance until that time
      * @param ownerSubId The sub-account for which the allowance is granted
      * @param spender The address authorized to spend
      * @param amount The allowance amount (sub-account-specific)
@@ -216,7 +218,7 @@ interface IParametricToken is IERC20, IERC165 {
 
     /**
      * @notice Transfers tokens from the caller's specified account/sub-account to a recipient's account/sub-account
-     * @dev The caller must have sufficient balance in account/fromSubId.
+     * @dev The caller MUST have sufficient balance in account/fromSubId.
      *      The transfer will apply parameter mutation logic (weighted average, conflict checks)
      *      before updating balances
      * @param fromSubId The sub-account to transfer from (0 for Normal accounts)
@@ -235,7 +237,7 @@ interface IParametricToken is IERC20, IERC165 {
     /**
      * @notice Transfers tokens from a specified sub-account using an allowance
      * @dev This is the parametric equivalent of ERC-20 transferFrom.
-     *      The spender must have sufficient allowance for the specified fromSubId.
+     *      The spender MUST have sufficient allowance for the specified fromSubId.
      *      The transfer will apply parameter mutation logic before updating balances
      * @param from The token owner address
      * @param fromSubId The sub-account to transfer from (0 for Normal accounts)

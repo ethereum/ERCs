@@ -3,7 +3,7 @@ pragma solidity ^0.8.30;
 
 import "@openzeppelin/contracts/access/Ownable.sol";
 
-import "../interfaces/spec/IParametricToken.sol";
+import "../interfaces/spec/IERC8378.sol";
 import "../interfaces/IPredictionToken.sol";
 import "../interfaces/IPredictionEngine.sol";
 
@@ -36,7 +36,7 @@ contract PredictionEngine is Ownable, IPredictionEngine {
 
     // ====== STATE ======
 
-    IParametricToken private _token;
+    IERC8378 private _token;
     IPredictionToken private _predictionToken;
 
     uint64 private _startPrice;
@@ -78,7 +78,7 @@ contract PredictionEngine is Ownable, IPredictionEngine {
 
     constructor(address token, uint64 startPrice_) Ownable(msg.sender) {
         require(token != address(0), "Zero token");
-        _token = IParametricToken(token);
+        _token = IERC8378(token);
         _predictionToken = IPredictionToken(token);
         _startPrice = startPrice_;
 

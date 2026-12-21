@@ -3,12 +3,16 @@ pragma solidity ^0.8.30;
 
 import "forge-std/Test.sol";
 
-import "../src/prediction/Router.sol";
-import "../src/prediction/Core.sol";
-import "../src/prediction/Prediction.sol";
-import "../src/prediction/Permissions.sol";
-import "../src/interfaces/IPredictionToken.sol";
-import "../src/prediction/PredictionEngine.sol";
+import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
+import "@openzeppelin/contracts/utils/introspection/IERC165.sol";
+
+import "../contracts/prediction/Router.sol";
+import "../contracts/prediction/Core.sol";
+import "../contracts/prediction/Prediction.sol";
+import "../contracts/prediction/Permissions.sol";
+import "../contracts/interfaces/IPredictionToken.sol";
+import "../contracts/prediction/PredictionEngine.sol";
 
 contract PredictionTokenTest is Test {
     Router public router;
@@ -103,8 +107,8 @@ contract PredictionTokenTest is Test {
         assertEq(_token().totalSupply(), 0);
         assertEq(_token().balanceOf(admin), 0);
         assertEq(_token().NUMBER_OF_PARAMETERS(), 2);
-        IParametricToken.ParamConfig[]
-            memory params = new IParametricToken.ParamConfig[](2);
+        IERC8378.ParamConfig[]
+            memory params = new IERC8378.ParamConfig[](2);
         params = _token().paramConfig();
         assertEq(params[0].name, "prediction");
         assertEq(params[0].decimals, 8);
@@ -112,6 +116,13 @@ contract PredictionTokenTest is Test {
         assertEq(params[1].name, "round");
         assertEq(params[1].decimals, 0);
         assertFalse(params[1].isMutable);
+
+        assertTrue(_token().supportsInterface(type(IERC8378).interfaceId));
+        assertTrue(_token().supportsInterface(type(IERC8378Permissions).interfaceId));
+        assertTrue(_token().supportsInterface(type(IERC165).interfaceId));
+        assertTrue(_token().supportsInterface(type(IERC20).interfaceId));
+        assertTrue(_token().supportsInterface(type(IERC20Metadata).interfaceId));
+        assertTrue(_token().supportsInterface(type(IPredictionToken).interfaceId));
     }
 
     // ====== MINTING ======
@@ -712,7 +723,7 @@ contract PredictionTokenTest is Test {
         vm.prank(trader1);
         _token().permitForSub(0, 0, true, 65000e8, 75000e8, false);
 
-        IParametricPermissions.Permission memory perm = _token().permissionOf(
+        IERC8378Permissions.Permission memory perm = _token().permissionOf(
             trader1,
             0,
             0
@@ -772,14 +783,14 @@ contract PredictionTokenTest is Test {
         _mint(trader1, 1000e18, 70000e8, ROUND);
         _mint(trader2, 500e18, 80000e8, ROUND);
 
-        // trader2 sets soft permission (exempts owner only)
+        // trader2 sets soft permission (exempts trader2 only)
         vm.prank(trader2);
-        _token().permitForSub(0, 0, true, 65000e8, 75000e8, true);
+        _token().permitForSub(0, 0, true, 75000e8, 85000e8, true);
 
-        // trader1 (not owner) sends 80000 – should be rejected
-        vm.prank(trader2);
-        _token().transfer(trader1, 400e18); // trader2 is owner, so transfer to trader1 is from owner? Wait, the permission is on the receiver's account. Let's do: receiver is trader1, sender is trader2. trader1 has no permission. Let's set permission on trader1 with soft=true and sender is trader2 (non-owner). Should revert.
-        // Actually the previous test already covers soft owner exemption. Let's test that a non-owner sender is not exempt.
+        // trader1 (non-owner) sends 70000 – must be rejected
+        vm.prank(trader1);
+        vm.expectRevert("Permission violation");
+        _token().transfer(trader2, 400e18);
     }
 
     function test_Permissions_InvalidMinMaxRevert() public {
@@ -817,5 +828,43 @@ contract PredictionTokenTest is Test {
         vm.prank(trader1);
         vm.expectRevert("Permission violation");
         _token().mint(trader1, 500e18, 80000e8, ROUND);
+    }
+
+    // ====== SPEC EDGE CASES ======
+
+    function test_ZeroTransfer_ChecksPermissionsAndImmutableRound() public {
+        _warpToActiveRound(ROUND);
+        _mint(trader1, 1000e18, 70000e8, ROUND);
+        _mint(trader2, 500e18, 80000e8, ROUND);
+
+        // Zero-value transfer with matching round preserves state
+        vm.prank(trader1);
+        _token().transfer(trader2, 0);
+        assertEq(_prediction(trader2, 0), 80000e8);
+        assertEq(_token().balanceOf(trader2), 500e18);
+
+        // Zero-value transfer reverts on permission violation
+        vm.prank(trader2);
+        _token().permitForSub(0, 0, true, 75000e8, 85000e8, false);
+        vm.prank(trader1);
+        vm.expectRevert("Permission violation");
+        _token().transfer(trader2, 0);
+
+        // Zero-value transfer reverts on immutable round conflict
+        uint256 t0 = engine.roundResolutionTime(ROUND);
+        vm.warp(t0 + 1);
+        _mint(trader3, 500e18, 80000e8, NEXT_ROUND);
+        vm.prank(trader2);
+        _token().permitForSub(0, 0, false, 0, 0, false);
+
+        vm.prank(trader3);
+        vm.expectRevert("Immutable round conflict");
+        _token().transfer(trader2, 0);
+    }
+
+    function test_Transfer_Self_Revert_InsufficientBalance() public {
+        vm.prank(trader1);
+        vm.expectRevert("Insufficient balance");
+        _token().transfer(trader1, 1e18);
     }
 }
