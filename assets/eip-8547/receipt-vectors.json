@@ -9,7 +9,10 @@
     "0x2222222222222222222222222222222222222222"
   ],
   "transferTopic": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
-  "notes": "Each case: an entry of the day, the receipt a validator fetches for it (null when step 4 fetches none), and the outcome. inStep4 null = refused before step 4 (entry time). Only these checks: entry time in the day; receipt chain = the entry's first eip155 field, else the agentRegistry chain; status 1; block timestamp in the day; the transaction involves a wallet (sender or recipient, a log emitted by a wallet, or a non-zero Transfer from or to a wallet emitted by the token the entry names). Entries with no transaction hash or a non-eip155 chain are outside step 4 and count in uncitedEntries. ERC-4337: a UserOperationEvent emitted by a listed EntryPoint with sender = a wallet is involvement when success is true; when the wallets' only UserOperationEvents have success false, step 4 fails.",
+  "tokens": [
+    "eip155:4663:0x3333333333333333333333333333333333333333"
+  ],
+  "notes": "Each case: an entry of the day, the receipt a validator fetches for it (null when step 4 fetches none), and the outcome. inStep4 null = refused before step 4 (entry time). Only these checks: entry time in the day; receipt chain = the entry's first eip155 field, else the agentRegistry chain; status 1; block timestamp in the day; the transaction involves a wallet (sender or recipient, a log emitted by a wallet, or a non-zero Transfer from or to a wallet emitted by the token the entry names, when that token is on the validator's published list, `tokens` here, or the wallets sent or received the transaction). Entries that don't end with a transaction hash (including one that carries it in an earlier field, O3) or a non-eip155 chain are outside step 4 and count in uncitedEntries. ERC-4337: a UserOperationEvent emitted by a listed EntryPoint with sender = a wallet is involvement when success is true; when the wallets' only UserOperationEvents have success false, step 4 fails.",
   "cases": [
     {
       "id": "P1",
@@ -78,7 +81,7 @@
     },
     {
       "id": "P4",
-      "title": "a non-zero Transfer of the named token, in a transaction the wallets neither sent nor received",
+      "title": "a non-zero Transfer of the named token, which is on the validator's list (`tokens`), in a transaction the wallets neither sent nor received",
       "entry": "2026-12-08T11:00:00Z|fill|eip155:4663|0x3333333333333333333333333333333333333333|buy|3|0x0000000000000000000000000000000000000000000000000000000000000004",
       "receipt": {
         "chainId": 4663,
@@ -414,6 +417,35 @@
       }
     },
     {
+      "id": "F11",
+      "title": "the same Transfer of a named token that is not on the validator's list (`tokens`)",
+      "entry": "2026-12-08T11:30:00Z|fill|eip155:4663|0x4444444444444444444444444444444444444444|buy|3|0x0000000000000000000000000000000000000000000000000000000000000020",
+      "receipt": {
+        "chainId": 4663,
+        "status": 1,
+        "from": "0x6666666666666666666666666666666666666666",
+        "to": "0x5555555555555555555555555555555555555555",
+        "blockTimestamp": 1796720400,
+        "logs": [
+          {
+            "address": "0x4444444444444444444444444444444444444444",
+            "topics": [
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0x0000000000000000000000005555555555555555555555555555555555555555",
+              "0x0000000000000000000000001111111111111111111111111111111111111111"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000003"
+          }
+        ],
+        "transactionHash": "0x0000000000000000000000000000000000000000000000000000000000000020"
+      },
+      "expect": {
+        "inStep4": true,
+        "result": "fail",
+        "reason": "not-involved"
+      }
+    },
+    {
       "id": "O1",
       "title": "no transaction hash (a refusal): outside step 4, counts in uncitedEntries",
       "entry": "2026-12-08T19:00:00Z|refuse|policy|",
@@ -433,6 +465,17 @@
         "inStep4": false,
         "result": "uncited",
         "reason": "non-eip155-chain"
+      }
+    },
+    {
+      "id": "O3",
+      "title": "executed in a transaction that involves none of the wallets (sent by a coordinator, no listed token moved): the hash is in an earlier field and the entry ends empty; outside step 4, counts in uncitedEntries",
+      "entry": "2026-12-08T22:00:00Z|coordinate|eip155:4663|0x0000000000000000000000000000000000000000000000000000000000000021|0x5555555555555555555555555555555555555555|",
+      "receipt": null,
+      "expect": {
+        "inStep4": false,
+        "result": "uncited",
+        "reason": "no-transaction-hash"
       }
     }
   ],
