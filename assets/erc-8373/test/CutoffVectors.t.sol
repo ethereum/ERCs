@@ -98,7 +98,7 @@ contract CutoffVectorsTest is Test {
         // before the baseline anchor. Every other case uses the file's cutoff.
         string memory cp = string.concat(_case(i), ".consumer_cutoff");
         uint64 cutoff = vm.keyExistsJson(json, cp) ? uint64(vm.parseJsonUint(json, cp)) : consumerCutoff;
-        enf = new PQCutoffEnforcer(cutoff, sub, ver, CLASSICAL);
+        enf = new PQCutoffEnforcer(cutoff, sub, ver, CLASSICAL, address(0), 0);
 
         // Chain state mutators are owner-only, so build every case as the identity itself.
         vm.startPrank(CLASSICAL);
