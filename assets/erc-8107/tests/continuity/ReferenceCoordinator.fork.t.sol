@@ -286,8 +286,8 @@ contract ReferenceCoordinatorForkTest is BoundaryRecorder {
     }
 
     /// A wrapped 2LD trustor decided on in its grace period loses its holder at its
-    /// NameWrapper expiry. Nothing is registered, so the unchanged expiry satisfies the
-    /// pin past the deadline; the liveness check rejects
+    /// NameWrapper expiry. Nothing is registered and the registry accepts. The expiry
+    /// check rejects, one second before the liveness check also would
     function test_Wrapped2LDTrustorPastWrapperExpiry() public {
         uint256 e = BASE.nameExpires(_id(T_LABEL));
         _step(e + 30 days);
@@ -297,31 +297,31 @@ contract ReferenceCoordinatorForkTest is BoundaryRecorder {
         assertEq(BASE.nameExpires(_id(T_LABEL)), e, "nothing registered");
         assertTrue(_registryAccepts(_p(T)));
         _nextTx();
-        vm.expectRevert(abi.encodeWithSelector(RC.NoController.selector, T));
+        vm.expectRevert(abi.encodeWithSelector(RC.PastGracePeriod.selector, _id(T_LABEL)));
         coordinator.execute(address(0), _p(T), pins);
     }
 
-    /// X, lapsed and unwrapped, is registered again by another party in the block after
-    /// the decision, before execution. The registry accepts; the pin rejects
+    /// X, unwrapped and decided on in its last two minutes of grace, is registered again
+    /// by another party before execution. The registry accepts; the expiry check rejects
     function test_ReRegistrationInWindow() public {
-        _step(BASE.nameExpires(_id(X_LABEL)) + GRACE + 22 days);
+        uint256 graceEnd = BASE.nameExpires(_id(X_LABEL)) + GRACE;
+        _step(graceEnd - 120);
         Registration memory r = _registration(X_LABEL, vm.addr(H2_KEY), 365 days);
         _commit(r);
-        _step(block.timestamp + CONTROLLER.minCommitmentAge() + 1);
         RC.ExpiryPin[] memory pins = _decideOk(address(0), _p(X));
 
-        _step(block.timestamp + 12);
+        _step(graceEnd + 1);
         _reveal(r);
         assertEq(IENSC(ENS).owner(X), vm.addr(H2_KEY), "H2 controls X");
         assertTrue(_registryAccepts(_p(X)), "the registry still accepts");
         _nextTx();
-        vm.expectRevert(abi.encodeWithSelector(RC.RegisteredSinceDecision.selector, _id(X_LABEL)));
+        vm.expectRevert(abi.encodeWithSelector(RC.PastGracePeriod.selector, _id(X_LABEL)));
         coordinator.execute(address(0), _p(X), pins);
     }
 
     /// U, an unwrapped subname of X, is the trustor and X is not on the path. X is
     /// registered again in the window. U keeps its owner and the registry accepts; only
-    /// the pin on X, the second-level name above U, rejects. Pins for the second-level
+    /// the expiry check on X, the second-level name above U, rejects. Pins for the second-level
     /// names on the path alone let it execute
     function test_ParentReRegistrationInWindow() public {
         bytes32 U = _nameBelow(X, "agent");
@@ -330,22 +330,22 @@ contract ReferenceCoordinatorForkTest is BoundaryRecorder {
         _attest(G_KEY, G, U);
         _attest(H1_KEY, U, M);
 
-        _step(BASE.nameExpires(_id(X_LABEL)) + GRACE + 22 days);
+        uint256 graceEnd = BASE.nameExpires(_id(X_LABEL)) + GRACE;
+        _step(graceEnd - 120);
         Registration memory r = _registration(X_LABEL, vm.addr(H2_KEY), 365 days);
         _commit(r);
-        _step(block.timestamp + CONTROLLER.minCommitmentAge() + 1);
         RC.ExpiryPin[] memory pins = _decideOk(address(0), _p(U));
         assertEq(pins.length, 3, "G, X for U, M");
         assertEq(pins[1].labelhash, _id(X_LABEL));
         RC.ExpiryPin[] memory onPathOnly = new RC.ExpiryPin[](2);
         (onPathOnly[0], onPathOnly[1]) = (pins[0], pins[2]);
 
-        _step(block.timestamp + 12);
+        _step(graceEnd + 1);
         _reveal(r);
         assertEq(IENSC(ENS).owner(U), vm.addr(H1_KEY), "U keeps its owner");
         assertTrue(_registryAccepts(_p(U)), "the registry still accepts");
         _nextTx();
-        vm.expectRevert(abi.encodeWithSelector(RC.RegisteredSinceDecision.selector, _id(X_LABEL)));
+        vm.expectRevert(abi.encodeWithSelector(RC.PastGracePeriod.selector, _id(X_LABEL)));
         coordinator.execute(address(0), _p(U), pins);
         coordinator.execute(address(0), _p(U), onPathOnly);
         assertEq(coordinator.executions(), 1, "executes without the pin on X");
@@ -362,6 +362,27 @@ contract ReferenceCoordinatorForkTest is BoundaryRecorder {
         assertEq(uint8(stage), uint8(RC.Stage.Continuity));
         assertEq(uint8(r.reason), uint8(RB.Reason.ReRegistered));
         assertEq(r.node, X);
+    }
+
+    /// X lapses with nothing registered, so the registry and the continuity check accept it
+    /// throughout. The expiry check passes at the decision and at execution until the last
+    /// second before the grace period ends, then rejects at both
+    function test_PastGraceNothingRegistered() public {
+        uint256 graceEnd = BASE.nameExpires(_id(X_LABEL)) + GRACE;
+        _step(graceEnd - 1);
+        RC.ExpiryPin[] memory pins = _decideOk(address(0), _p(X));
+        _nextTx();
+        coordinator.execute(address(0), _p(X), pins);
+
+        _step(graceEnd);
+        assertTrue(_registryAccepts(_p(X)), "the registry still accepts");
+        (RC.Stage stage, RB.Result memory r,) = _decide(address(0), _p(X));
+        assertEq(uint8(r.verdict), uint8(RB.Verdict.Eligible), "continuity: nothing registered");
+        assertEq(uint8(stage), uint8(RC.Stage.Expiry));
+        _nextTx();
+        vm.expectRevert(abi.encodeWithSelector(RC.PastGracePeriod.selector, _id(X_LABEL)));
+        coordinator.execute(address(0), _p(X), pins);
+        assertEq(coordinator.executions(), 1);
     }
 
     /// Only the operator executes: the pins are its own reading at B
