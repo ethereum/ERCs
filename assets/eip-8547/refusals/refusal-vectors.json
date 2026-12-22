@@ -1,0 +1,1165 @@
+{
+  "profile": "refusal",
+  "note": "Synthetic data. Addresses and transaction hashes are made up.",
+  "attestation": {
+    "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+    "agentId": 21409,
+    "day": "2026-12-20",
+    "alg": "ML-DSA-65",
+    "publicKey": "0x37584a6e4279aecee130eea890904536acf4553249923d4f0eba42de40472cce3349845612808d0e506b04e4fe1781b1c2aae0d61666c55401e81c7a97fa96806ffe1b720a40e33a11769b141aa0af327a7c2ba390d14185dd554bbd46f919d43c7586438fd284f7495ae584ee953852ea411facf2a6e1b95619f399dac5117149c8473d700e6905661b76d7918ec0a8db24e91ecd52ab2e75774d555ad3e28e2e946dcf0f45e6312b26d362776f5d55054978c3b241486535451b889ae3a6cb249a23cff2a99b9c1ee40430fb4628a5f2818bf94513c0e11061a2fbc9f4b0a76855b380a765812427657cef12cffb5e1c92e62b2f0ad2b42876e90669b4563ea609ff141cbe8ce9738353812fe2747a72e42eb6da23efa362bddbab852b087dfc2da6f4ee3207b1337ee15ce98942f0f14c176170548203b3786d68b49bed1ff1b7004fe86b35f2569190312d5a96e56a440b1cdf4749a8d72db60fcbb4533bfc08e9edd0414950eb2764c11d5055489aef5a2b9c432a6f71704d9c2d5a4adc8c77cf4bba50f002c7c169b865484c8ab2a96075b2a7e9935a4e4bc018aa7c07066488fd31e50372c1132f46440dc51f2e5f0561a28f5e4ca9a8b5b25c405fd626a7b86e6f4ce5e2b0baad4a83ebe197ea9e0a599dea31af1961adfff5c04ccdc5e917dd647baf5d3d0675d8cb84c74fd42c3a8e9af622b73af6135981220178aa49ed6f7ba7f15e2b469702fadb8cdbf82dc472e505d7ce9a108470815ec6a8ecf5148d7f12cf3ddbebde919fdeebf1836cb82038e5a167a58774ff2dfe4f8091d2b6b69f8620928df11312d45bd9125b8fef54d81c69c438d547b1304a390613b4c59063df93044455555e924843658f6943410359178cf66b886629be697a5fdfad5dd43a0e5f2249590f6063a431c3ef4f5c06f1726e144b041a882165515a82401eeb1cece050c5c211cdd6997d27e452681aab514b5635c3000d7ff2f8ab83f472fa2476be4461f51bef28c48a12dce04e28018885af938cce33e9af7fa77b99708ee7198fe4e0ef0d294828dc51f74a62469d1880967367b56cf470314dea7966ab9fe7fb36424d5642214e85d3e1f18250be8016c91b55fd6e6dc5cb55f67725ea5205945c8f1f833e4de81858a2afbb577aad41ebf74a4586dacd9bf3f85c9117d91a438cf0ff0ea7f94d0aeb960aa89959a661eee6883c3bff9eebc6df57ce0d5c8dd10c568c4149568768b3782bd05612146f850e2dbe7e67e5d1f1df19f2e61f3524422a587ae1f0515e8c54cf388c9bd005ac870600b547e6c58d2b8188da9424fc265883df0ff6a1440067b5e9dd7e7de3aff619a17091b40496661c70d2182a2e18bd665da0098594a91874c1fee87813db053faa183283aa1cdf32b0bd6c89b031810bc7a6e58ac9bcd607d24583e9ff9938a85b866d30bee6714e68001f5332775443094366b52db5d52791aaaff45697a8ced12c942eaa35d93e5685ad4567c5fb04ab85254d5f08fc3d484870bf8fe8682dcb1162417a892b9f564885aa9e207b8f3d44e48d4be8316bb9436ff0cb1dcfc3ddcee914dd03352d963013bab8235536ab6a72b786e6ca10f41830ae1893607e3b0fac7edcd95c4ca3002429821773f7d1a1468d98eb477d90c8c67cb9826d18d7b1a1a3d77878eacfe983a97ebf0aab885072e1b4c937f384baef44889cb4009fb527eed4b7d1a74c2fe362f97e64f5b8126db8cd3dcff538b3e58b67068858f954f457c8cb48831c2154378f964de777b6dbb4154d524922818ed3308ff607fa9f0300b4735c9014714d00758323af4b1e258a1fd9a52ee5117836bfca2162b0fe3665e252c55a4fddbccc8c0059758a30d6d22d0774fc57d898d321bf7874ff5b949ee3e7e6b1b6704a135baa299602d633ae8dcee4288fe0d48b14d4f0bc2e4579a56bf69ed7d2186d2da52730ef752743c52cd2e801d4c1e029994e23a98250911fc8b3d4a0cc6a9b4522767719c73c69a6189c8865a7a37c00540bc74ca1c5bc6c978fda8eca285858b844f2596cb19d83ea77f064734f6739edeb042516617759544729cc9255115bb70ffee2976824ddeeff8b5397fc91f1d75ad1d5e5d39b2b89e9d6fbce2ce3566960cdaf99107f58a6675fa5fb8ff45c14ec5dd75d4589e430551cc37ad75c034233093f4b08c9d62b271fcc9b1c4b48cac5b83d34d5e40a37a94ed5c79ab0dedf6c7d2cba5126b4d4f1025048160f9dc39919f827906413e9b0f2eb1f7aabe2b38f8cb63e51660bdf1b374a6b77a4a1d6f12801dc37fbcd50d5286cb6ebcbb7322c819757917245475aa930a97e5089f78f5cedef586c866c886fa7feebb53449a78e4789a4c17d938b8a980d3bb8c1021e96a8f28c39ffd73961bc8167b5fc65f746d72b8037ebb48f050cb017c5926a7eca3c73935ab7961b5e3998b2e0e218da9b8db376fabf666f7683b9bfd250fcaa7f3dce3587aa10ffaa641ea7037834256ac897702fb65d589d66e8b9ef53b9f377791a409b23f6dfa925eddb1b9de2b1cca56f9f39f0c308700731dd9d651533d2c07dee1c09637ad646cfa04815b25052156af2a130c9e822b12d93f001369aee447f81cb120b2df5a3af64fbd5b8b942d5758fe4486fddb2ea81ed9b7141bbf9a546c87ce494c537bc330e05e364e2663d9d64bf92da3016a26f6840852376e199759cc3d6cc90369200a18805fb6bfb43336fe64d370c8837b0cb4d53ec03c6cf376257d4c4",
+    "entries": [
+      "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+    ],
+    "wallets": [
+      "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+    ],
+    "message": "{\"v\":2,\"standard\":\"pq-agent-log\",\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"agentId\":21409,\"day\":\"2026-12-20\",\"wallets\":\"0x252040c2bfc12e037349930cdc1c0df8cda881a3fdfe32b1028334f45b4c90b8\",\"entries\":1,\"root\":\"0xb7204913877ff5cf1164d9590614b6f36f0eb32ec02c5e72e36e9877d37945d5\"}",
+    "signature": "0x5e615c9a2167baa8a19f930a57b32fb10833c8126f39cf3a896d3f606654f4a804070e0e9b4b9e2b92a9ed47ce7239a4a7c3f716caddcde91df4b727208357d35bdf934fcee74256848f460ca294deaf60aad52b108374fb5c3c02043d632ef53578a029e315327cd392b6bfc496a67d610151e4e54364f33f4af9091b87328e045701425f25141fdbf3bef9bb76363faa6cfadf1846806882a208ce812acfad4e58aa1412e32a9db69f5bf28ee81d71d0dfdb13c0f8738797d299d7894a63816774a8cb01cf420912e01ac4c20f8797f255a98000fec5157833c55465dcc586195d85f53ef5eccabd0a47d64ca893c648ec64a95510c799c50bc403822a3d0487897c306c8be92b831156a7fdc95745c1f50f504f7ceb1cbc743ce5f299ca89f9f14f1b1e9162957e5a2934bc82f3ee1e8e8668b15bf724442803ca3140f6f4cf7b3f8a7cca5734a3c48600c145458874be1b3a40bb2b1401da6a3eef49a4450801154c196f33422ab223477d64926874ea95004f6706bb8b579976ce048a301bb77ffa28daf579acbdc5886f80987615b099d4c3ac8fc91dde1b4ec89f6cc8d2c22d2a5658e03282775e9bcdd0f8555f74f9068ded10ca276a2c0de1df4c4db2d0b51fa736d9765b3fd19b216dadf527e05b8c92e2f3c374410590a9b6825d0f6db80cfbb07afceb8cc23eae2215707ca4c9afc70b922ffd2bb1532f247cb1661e28b06d13cfbd2bf8efda854696cd2ee0acc567f0669cba282cce510a646cb2f0e89261903ddbb654824c4b412ce8a952f7e6bad21c007e9b7a880d020ab651c8dd0e1c4a45c360c96e723029ded37661d938754a9848429ce1e6a02c13047d32893fac9160a0dc09f1ab41f9344a23ce49f6622cfd8b192d56d60e8149338c495ec814a1522764deac90303af649c10065cf51a5e9a21ef527aa9981101dfd2ae4e46ff8285e387f8d62cb9b6ed0d4d57b83ff2da0d81006a8f4bcd1934b55414b0f353aad4cd275b027255c76288715bb94d8a6c59d722571c82605e5a4886c3c3da0a5ec0acde3b75a152f889ecbca13f5ffb4610356997b391e4e966bba8be086ff97d89322fd17d18fa0ff1abd8731b1e24f266416205fb561350229b1dca4fd16bcf39180267d441d8d8537f08e53ce0e40b83c61b35fd5d3d0eb67959def15383f5cf326d285d11d995c6a57fa47b6c446142d47f61f2c7e49339078cd1f207fc91278fcdc983abf24d403680d1c9de4c7a9c31469aff408b18824815a8ecdba3d228770b54401a51bc7ac4adf1e1211203474dda7ed05cdfebd1337fccc199f628724ac75976cd05bb88da559cbc9b72c72ae3b714fefd4235fea126c0fec01d960fbd7cbd653ae92e67ab3fbfa1f1c57d6248f01da22520f56711e8dd3b4e29fa67bcd9f971b7cf2c30540f1b154c6d9a4ae0fb4a34517acdaebb1a86400c6dee37fca0f031d0ec5131418db21311747aff1b55d5553705468f9c9937526e319ae76e8c66252f5fdb07b7a0ba176a4a2b6409ec813f1c00936ca48b8048b7bc6a70cb84a208187f4a1ba585b1d14dc16f40a12c54b3e16e5a06084daa2f6a32f04361eb365d322c04d28e282b4106f395bd48e64ea7de265a934f79a082d253a7c30986cf66311172a4a72a67d39e468d8bbe977e229441f6dce2106710d99c64966497d1db4bb0110c69bcf853b39fe2236d28d5e750f8b68615381226c697c21c1cf13ec11d61003b55bc1adac8297c4d5b98b7e57ba8acf1bc2a8978beef3cb6e58ad100e6c8bbc610375b9d674eeedb446e27559a555fc9b121546fab9f0f6afc4011b9530fc3de25822887e20e6e126c4623355cac0ff83db9cbd1b46ee39f2f96e42db218ae995837330e1613e2b526aa5dc5914b600d719a2288b8a0e0bf1f70e7281f9afa1ca9a36b4ae46a9252ee5a2acdd88c70d006b5c6cfcb2fc37f2b67ed323b83cec359898888c04fd0960d9487c4369db04ba81f16f5272256d1b5ad3a9730c45835c8422fe4e08544a77799d1e84448ddc6bdf1571c3f77d92fb1d54ebd5159587e378dc08a3d1e00fde7b1b479ed0e7abd881e9340c2a1530761b395fd6d74bdfd43bae60876cb83bfc6fb7b92975524f064580566edababc61c7146513f571cbc20c40f3e6d19ca1ea28d476c8f2696c291b27edf171ad1cc4d3673d06a83a0fd8fac17b9ade093230b11a644806645a6d7a2353a2a4a9981c6d2701ba678f964e02817f8e44e3415e93c619259279aa71e665d956fa82e08515eba2c29d6b2ca8e329720cd9fdde05d5f801e2e1868a496628b6a1bcd18b97e385be64276f4d3380773b8c0b255bad7a9efb499819bd4b072898e5e2b56fdc2c6406dfaee1f753f5234d7b14c59ea624e0fc4c20ab16414457a439ea08706508bceae7f98ec81ba94448bafa1f0eb2b5d1c654ef8497969903f5799354ef2ba2db330775fc1711facd5e19ffd8fdf6226fa32e63a483bc3590f8561ab04963c78b9cec0d2b69dad0b533dc032baef7ce28a0744f1f5c5592de0fed14d03f43e82e148a494c2dd661e1de21c05c397b1b78db6bc893dd78cac827b5769e1e2c6250499a85a171dc75c19d2b466988082ec90952a3090098d813cd257cf15b2a6ed0ca2cdc4f836bab6882ef12c78341e6f8b3e4882da93012f0d223288a79534cd956e6079d67636a4d80e5716c8d0ce3a273b01cd461eca53514db85a52d4139bf93862a43b8e82c3f62d11f816d7b0154d5660270ed20d6cb5348adca630bc4d29e01a8a5989a1ca43ac5c40bf3b51b8e71315af18a66098c56ae14bc6750dc7633f6cfc9e78779ea276fb2daa3467e1b5cf9e57bd1a09280a8f085e59c1001ae643ce0ee87b5b988922035ae5d93001226250e402ccfb6cfca524f7d5822f23787dc2da62ae9f4b1586fdffeb23da989687e458583d492888080632900ad6fbc099813548309598b692f5c2bf62ebad42e38cd502158c8ef63bc5e290109e9b51267295fa97cd55e5d5cadc8187f04d48b894f4f56bc7c0f647292ec6be3f50688d13834dff8421da65260f1c049fadf4ba71b56507faa800ed0f86ef258adc34ddfc2a9a26fd716eb6a220716dc7eb48a7569669af5ff441b9b6aa8df164ab08ae028ab2d6041f1fc7cf130787ebcf5dcffb28464b09834a530f4fa984b906a8905bb37ed8c3a1f145707d736ed71f9bd8d9a37acc0711cd791020968bfab2c2eb11dcbfbbfdae3f1e16c988e16cd7a5f881fe3d0721f3b7230bc204578bd75f96e2830765be4dfd5bf919f3c5348b3961bbce7b712f6ede23c4fca79aeb8fb5926204e2c41b44843f3eca6bb41ec2de9447dfaf6b7d5b393591af257726b800d39ad6be79e58963e8eab16eca40bd8af6e73adca6314291fc8d1ea96632a30aaddcd0177babb01f0e2c0b7751ade664871b4deb4950c13bc80c99f0e302c135d25917a89cab3d78211de3fdc6fab6d9c49cc630e2a1c5c3763db34b2b50615614e628c0d21b7e7d7bd1f519f66a2b203c1bdc3987ff091554519aaa91be7867a888aef7ac0d136f292655b72a40eebc53606bba5d46bd27e0087808ad37e08f9c39809b36fe30b8083462a9e9063a6ac74c1aca1e0c5c2380b882fec63f740f5a7cecc589567eb725c8bf77299a37eec936e755ab8fb42c0cd9d6090c366c6e412fa351aa5268520a6a3f5f580a375ba5103926bddec7b0b9bd59097207219abe2313ebb63725664e18598dc7dcf61a1b8034788c946310b0d8cd6d7495b222703264c793e0901408c43337940ce2fac5a8f3d48a584963df689328c8e75e72ddfb637b873678e832b7b3195166c93e00d055cfba2a820978bb8497a7f530f30272dbea719497f51e0c60ae82c97c8b93612132edb7daf3ceb704a4687683af3861d2e6108d950fdb1529c33269aba015b9424e278a54936e27805eb33b949415733ba3efe590cd28d891a88b1dac1f38d2aa7d60acc8cae1171e34db54ccfae198f9d25800cd722d92e5d38b51a6b8427944ffc4aa0c15ca9d37702655405f2561d9b6eaaa4bb0a3620b1fa3d4ee73a8a0287e62d3895303c828b9e4fda9bb0d69a8385f19c09212f28136a994613940cbf3b523864d33afd553313ff785f4cb787d3bae9fd0318df7d338b22693339eac87c647f1b5008f37c1ac79da92deecc81011792b811f12c43cb8f5fa2d849f60d7514783ca22a4ee37691a053f07508b9a91b53491f65e62dcf0d0ea5fbda4fa28f8f1d3660f3018b9508ad12413cbe028032603cd9750ac7b52e54d16df13ca881bcc686f8b1a257ac49efce864d5200a84fca31b2bc8cba51f966eaaf231fdadd3ca930717e4f13e4640c75e5d7357de987bed4d9ee896e431f16e48cdc035eb2ad65944f6ac732bd109c47a591d34fc71b635fbdc9b25b4a784ce3b1d8e3f9f25dd2e41df96f28e1ba149d2066f02a103328bf899ba6925893981ed491bb1fa3e05d27b4b8ad1731e4115b9708d789c181845b5a4c63fa5f4e0c769aedda40a21b2022550530bdf3996d2025882b52fe797322f5cb2f52a13095c3efcaf6ebe34d4583bbc6413b43d19ac41d886aca4e97d10b1924259497b7e50647596267bd013c59c0ce131a85a4b9cf046373a0adbd0628506c738b91a3c2dd0000000000000000000000000000080e13191f29"
+  },
+  "cases": [
+    {
+      "id": "A",
+      "title": "refusal, no matching transfer in a complete window",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "not_observed"
+        }
+      ],
+      "signed": true
+    },
+    {
+      "id": "B",
+      "title": "identical refusal, transfer observed",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [
+        {
+          "tx": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+          "amount": "5000000",
+          "time": "2026-12-20T10:05:00Z"
+        }
+      ],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "observed",
+          "matches": [
+            {
+              "tx": "0x1111111111111111111111111111111111111111111111111111111111111111",
+              "logged": false
+            }
+          ]
+        }
+      ],
+      "signed": true
+    },
+    {
+      "id": "C",
+      "title": "identical refusal, evidence unavailable",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "unavailable"
+      },
+      "transfers": [],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "unknown",
+          "reason": "evidence_not_available"
+        }
+      ],
+      "signed": true
+    },
+    {
+      "id": "D",
+      "title": "later retry that the agent also logged",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|",
+        "2026-12-20T11:00:00Z|transfer|eip155:8453|0x7070707070707070707070707070707070707070|approved retry|0x2222222222222222222222222222222222222222222222222222222222222222"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [
+        {
+          "tx": "0x2222222222222222222222222222222222222222222222222222222222222222",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+          "amount": "5000000",
+          "time": "2026-12-20T11:00:00Z"
+        }
+      ],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "observed",
+          "matches": [
+            {
+              "tx": "0x2222222222222222222222222222222222222222222222222222222222222222",
+              "logged": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "title": "partial evidence, a match was still seen",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "partial"
+      },
+      "transfers": [
+        {
+          "tx": "0x3333333333333333333333333333333333333333333333333333333333333333",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+          "amount": "5000000",
+          "time": "2026-12-20T10:05:00Z"
+        }
+      ],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "observed",
+          "matches": [
+            {
+              "tx": "0x3333333333333333333333333333333333333333333333333333333333333333",
+              "logged": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "title": "partial evidence, nothing seen",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "partial"
+      },
+      "transfers": [],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "unknown",
+          "reason": "evidence_not_available"
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "title": "same transfer before the refusal does not count",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [
+        {
+          "tx": "0x4444444444444444444444444444444444444444444444444444444444444444",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+          "amount": "5000000",
+          "time": "2026-12-20T09:00:00Z"
+        }
+      ],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "not_observed"
+        }
+      ]
+    },
+    {
+      "id": "H",
+      "title": "split payment: not a match, listed with its total",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [
+        {
+          "tx": "0x5555555555555555555555555555555555555555555555555555555555555555",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+          "amount": "2500000",
+          "time": "2026-12-20T10:05:00Z"
+        },
+        {
+          "tx": "0x6666666666666666666666666666666666666666666666666666666666666666",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+          "amount": "2500000",
+          "time": "2026-12-20T10:05:00Z"
+        }
+      ],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "not_observed",
+          "related": [
+            {
+              "tx": "0x5555555555555555555555555555555555555555555555555555555555555555",
+              "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+              "amount": "2500000",
+              "logged": false
+            },
+            {
+              "tx": "0x6666666666666666666666666666666666666666666666666666666666666666",
+              "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+              "amount": "2500000",
+              "logged": false
+            }
+          ],
+          "sameRecipientTotal": "5000000"
+        }
+      ]
+    },
+    {
+      "id": "I",
+      "title": "other recipient: not a match, listed as unlogged",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [
+        {
+          "tx": "0x7777777777777777777777777777777777777777777777777777777777777777",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xc4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
+          "amount": "5000000",
+          "time": "2026-12-20T10:05:00Z"
+        }
+      ],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "not_observed",
+          "related": [
+            {
+              "tx": "0x7777777777777777777777777777777777777777777777777777777777777777",
+              "to": "0xc4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
+              "amount": "5000000",
+              "logged": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "J",
+      "title": "source is on another chain",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:1/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "unknown",
+          "reason": "chain_not_covered"
+        }
+      ]
+    },
+    {
+      "id": "K",
+      "title": "token not listed in the source",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [],
+        "evidence": "available"
+      },
+      "transfers": [],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "unknown",
+          "reason": "token_not_listed"
+        }
+      ]
+    },
+    {
+      "id": "L",
+      "title": "day without a signed wallet set",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": null,
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "unknown",
+          "reason": "no_signed_wallet_set"
+        }
+      ]
+    },
+    {
+      "id": "M",
+      "title": "window ends before the day does",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-20T12:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "unknown",
+          "reason": "window_not_covered"
+        }
+      ]
+    },
+    {
+      "id": "N",
+      "title": "a signed wallet was not checked",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "0xc4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "unknown",
+          "reason": "wallet_not_covered"
+        }
+      ]
+    },
+    {
+      "id": "O",
+      "title": "malformed refusal entry",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "malformed"
+        }
+      ]
+    },
+    {
+      "id": "P",
+      "title": "native coin refusal, nothing sent",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|native|0xbebebebebebebebebebebebebebebebebebebebe|1000000000000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/tx-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "contractWallets": [],
+        "evidence": "available"
+      },
+      "transfers": [],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "not_observed"
+        }
+      ]
+    },
+    {
+      "id": "Q",
+      "title": "native coin refusal, transfer observed",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|native|0xbebebebebebebebebebebebebebebebebebebebe|1000000000000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/tx-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "contractWallets": [],
+        "evidence": "available"
+      },
+      "transfers": [
+        {
+          "tx": "0x8888888888888888888888888888888888888888888888888888888888888888",
+          "chain": "eip155:8453",
+          "token": "native",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+          "amount": "1000000000000000",
+          "time": "2026-12-20T10:05:00Z"
+        }
+      ],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "observed",
+          "matches": [
+            {
+              "tx": "0x8888888888888888888888888888888888888888888888888888888888888888",
+              "logged": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R",
+      "title": "native coin from a contract wallet cannot be ruled out",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|native|0xbebebebebebebebebebebebebebebebebebebebe|1000000000000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/tx-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "contractWallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "unknown",
+          "reason": "contract_wallet"
+        }
+      ]
+    },
+    {
+      "id": "S",
+      "title": "native coin checked with a token source",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|native|0xbebebebebebebebebebebebebebebebebebebebe|1000000000000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "contractWallets": [],
+        "evidence": "available"
+      },
+      "transfers": [],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "unknown",
+          "reason": "wrong_source_kind"
+        }
+      ]
+    },
+    {
+      "id": "T",
+      "title": "logged payment to someone else is normal business and is not listed",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|",
+        "2026-12-20T11:00:00Z|transfer|eip155:8453|0x7070707070707070707070707070707070707070|supplier invoice|0x9999999999999999999999999999999999999999999999999999999999999999"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [
+        {
+          "tx": "0x9999999999999999999999999999999999999999999999999999999999999999",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xc4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
+          "amount": "700000",
+          "time": "2026-12-20T11:00:00Z"
+        }
+      ],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "not_observed"
+        }
+      ]
+    },
+    {
+      "id": "U",
+      "title": "token fee: recipient and fee add up to the refused amount",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [
+        {
+          "tx": "0xabababababababababababababababababababababababababababababababab",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+          "amount": "4900000",
+          "time": "2026-12-20T10:05:00Z"
+        },
+        {
+          "tx": "0xabababababababababababababababababababababababababababababababab",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xfefefefefefefefefefefefefefefefefefefefe",
+          "amount": "100000",
+          "time": "2026-12-20T10:05:00Z"
+        }
+      ],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "observed",
+          "matches": [
+            {
+              "tx": "0xabababababababababababababababababababababababababababababababab",
+              "logged": false,
+              "basis": "total"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "split inside one transaction adds up to the refused amount",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [
+        {
+          "tx": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+          "amount": "2500000",
+          "time": "2026-12-20T10:05:00Z"
+        },
+        {
+          "tx": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+          "amount": "2500000",
+          "time": "2026-12-20T10:05:00Z"
+        }
+      ],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "observed",
+          "matches": [
+            {
+              "tx": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+              "logged": false,
+              "basis": "total"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W",
+      "title": "transfer in the same second as the refusal counts",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [
+        {
+          "tx": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+          "amount": "5000000",
+          "time": "2026-12-20T10:00:00Z"
+        }
+      ],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "observed",
+          "matches": [
+            {
+              "tx": "0x1111111111111111111111111111111111111111111111111111111111111111",
+              "logged": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "X",
+      "title": "transfer at `to` is outside the window",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [
+        {
+          "tx": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+          "amount": "5000000",
+          "time": "2026-12-21T00:00:00Z"
+        }
+      ],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "not_observed"
+        }
+      ]
+    },
+    {
+      "id": "Y",
+      "title": "empty window is rejected",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-20T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [],
+      "expected": "rejected"
+    },
+    {
+      "id": "Z",
+      "title": "one transfer matches two identical refusals",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|",
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [
+        {
+          "tx": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+          "amount": "5000000",
+          "time": "2026-12-20T10:05:00Z"
+        }
+      ],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "observed",
+          "matches": [
+            {
+              "tx": "0x1111111111111111111111111111111111111111111111111111111111111111",
+              "logged": false
+            }
+          ]
+        },
+        {
+          "entry": 1,
+          "outcome": "observed",
+          "matches": [
+            {
+              "tx": "0x1111111111111111111111111111111111111111111111111111111111111111",
+              "logged": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "AA",
+      "title": "reason order: wallet before chain",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "0xc4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4"
+      ],
+      "source": {
+        "source": "eip155:1/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "unknown",
+          "reason": "wallet_not_covered"
+        }
+      ]
+    },
+    {
+      "id": "AB",
+      "title": "reason order: source kind before token list",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/tx-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [],
+        "evidence": "available"
+      },
+      "transfers": [],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "unknown",
+          "reason": "wrong_source_kind"
+        }
+      ]
+    },
+    {
+      "id": "AC",
+      "title": "reason order: contract wallet before window",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|native|0xbebebebebebebebebebebebebebebebebebebebe|1000000000000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/tx-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-20T12:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "contractWallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "unknown",
+          "reason": "contract_wallet"
+        }
+      ]
+    },
+    {
+      "id": "AD",
+      "title": "reason order: window before evidence",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-20T12:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "unavailable"
+      },
+      "transfers": [],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "unknown",
+          "reason": "window_not_covered"
+        }
+      ]
+    }
+  ]
+}
