@@ -176,7 +176,8 @@ takes the preimages from the calldata of the proposal:
 node read.mjs <rpc-url> runs/base-sepolia.json
 ```
 
-It reads finalized blocks only. A node that no longer serves the blocks gives an error and no report.
+It reads finalized blocks only. A node that no longer serves the blocks may answer with an error, and then there is no report. It may also answer that it
+has no receipt, and then the entry is `unknown` (`transaction_not_found`).
 
 `runs/base-sepolia.json` is a day of existing executions on Base Sepolia: seven entries about coordinator
 `0xc5E3F06AbC4FD34Cc39D42b62064AA159CB4e8B5` (`VoxelVerseCoordination`, verified source, by this profile's author) on 2025-12-25. The log was made
