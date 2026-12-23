@@ -1,0 +1,600 @@
+{
+  "schemes": {
+    "open": "0x715af0b857c52ca5f3c4ef4f2664f6c2973ac5a27009abb6a46dfb2243c447ba",
+    "voprfP256Sha256": "0x065a829c7cb0afdb112880983dca332a8614b25bdfb5cb2afad800d8040e1365"
+  },
+  "testKey": {
+    "secretKey": "0x7dc49e27f7b980c559aa8cb68fe13a95c5d0ed6efe8a676f62a3b37e2720d1d2",
+    "publicKey": "0x030d41831452cdb84e45c4741e6d9288505aa6871c1e1ad11d6b096c46face6f8d"
+  },
+  "documents": [
+    {
+      "name": "contract: one string for the buyer, one for the seller",
+      "kind": "contract",
+      "input": {
+        "companies": [
+          {
+            "country": "FR",
+            "national": "FR AB 222222222"
+          },
+          {
+            "country": "DE",
+            "national": "DE 111 111 111"
+          }
+        ],
+        "number": "PO 7781/26-B",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:CON:NAT:FR222222222:2026:778126B",
+        "TDE1:CON:NAT:DE111111111:2026:778126B"
+      ]
+    },
+    {
+      "name": "invoice: one string for each identifier of the seller",
+      "kind": "invoice",
+      "input": {
+        "companies": [
+          {
+            "country": "DE",
+            "national": "DE 111 111 111"
+          },
+          {
+            "lei": "0000 00EX AMPL ESEL LR00"
+          }
+        ],
+        "number": "INV-2026/0417",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:INV:NAT:DE111111111:2026:20260417",
+        "TDE1:INV:LEI:000000EXAMPLESELLR00:2026:20260417"
+      ]
+    },
+    {
+      "name": "invoice: label, other punctuation, Arabic digits",
+      "kind": "invoice",
+      "input": {
+        "companies": [
+          {
+            "country": "DE",
+            "national": "DE 111 111 111"
+          }
+        ],
+        "number": "No. ٢٠٢٦-٠٤١٧",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:INV:NAT:DE111111111:2026:20260417"
+      ]
+    },
+    {
+      "name": "annex: number and year of its contract",
+      "kind": "contract",
+      "input": {
+        "companies": [
+          {
+            "country": "FR",
+            "national": "FR AB 222222222"
+          },
+          {
+            "country": "DE",
+            "national": "DE 111 111 111"
+          }
+        ],
+        "number": "SC-2026/88",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:CON:NAT:FR222222222:2026:202688",
+        "TDE1:CON:NAT:DE111111111:2026:202688"
+      ]
+    },
+    {
+      "name": "invoice: a revision mark, first reading",
+      "kind": "invoice",
+      "input": {
+        "companies": [
+          {
+            "country": "DE",
+            "national": "DE 111 111 111"
+          }
+        ],
+        "number": "INV-2026/0417 Rev. 1",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:INV:NAT:DE111111111:2026:20260417REV1"
+      ]
+    },
+    {
+      "name": "invoice: a revision mark, second reading",
+      "kind": "invoice",
+      "input": {
+        "companies": [
+          {
+            "country": "DE",
+            "national": "DE 111 111 111"
+          }
+        ],
+        "number": "INV-2026/0417",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:INV:NAT:DE111111111:2026:20260417"
+      ]
+    },
+    {
+      "name": "invoice: Cyrillic letter that looks like a Latin one",
+      "kind": "invoice",
+      "input": {
+        "companies": [
+          {
+            "country": "DE",
+            "national": "DE 111 111 111"
+          }
+        ],
+        "number": "417-А",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:INV:NAT:DE111111111:2026:417A"
+      ]
+    },
+    {
+      "name": "invoice: letter with an accent",
+      "kind": "invoice",
+      "input": {
+        "companies": [
+          {
+            "country": "DE",
+            "national": "DE 111 111 111"
+          }
+        ],
+        "number": "417-É",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:INV:NAT:DE111111111:2026:417E"
+      ]
+    },
+    {
+      "name": "invoice: seller number that is mostly letters",
+      "kind": "invoice",
+      "input": {
+        "companies": [
+          {
+            "country": "IN",
+            "national": "ABCDE 1234 F"
+          }
+        ],
+        "number": "417",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:INV:NAT:INABCDE1234F:2026:417"
+      ]
+    },
+    {
+      "name": "pro forma invoice",
+      "kind": "invoice",
+      "input": {
+        "companies": [
+          {
+            "country": "DE",
+            "national": "DE 111 111 111"
+          }
+        ],
+        "number": "PI 2026-031",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:INV:NAT:DE111111111:2026:2026031"
+      ]
+    },
+    {
+      "name": "invoice: leading zeros lost in a spreadsheet",
+      "kind": "invoice",
+      "input": {
+        "companies": [
+          {
+            "country": "DE",
+            "national": "DE 111 111 111"
+          }
+        ],
+        "number": "417",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:INV:NAT:DE111111111:2026:417"
+      ]
+    },
+    {
+      "name": "invoice: leading zeros printed",
+      "kind": "invoice",
+      "input": {
+        "companies": [
+          {
+            "country": "DE",
+            "national": "DE 111 111 111"
+          }
+        ],
+        "number": "000417",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:INV:NAT:DE111111111:2026:417"
+      ]
+    },
+    {
+      "name": "invoice: letters after the first digit count",
+      "kind": "invoice",
+      "input": {
+        "companies": [
+          {
+            "country": "DE",
+            "national": "DE 111 111 111"
+          }
+        ],
+        "number": "INV-417/B",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:INV:NAT:DE111111111:2026:417B"
+      ]
+    },
+    {
+      "name": "warehouse receipt, Swiss number with a tax suffix",
+      "kind": "warehouseReceipt",
+      "input": {
+        "companies": [
+          {
+            "country": "CH",
+            "national": "CHE-444.444.444 MWST"
+          }
+        ],
+        "number": "WR 000951",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:WHR:NAT:CH444444444:2026:951"
+      ]
+    },
+    {
+      "name": "warehouse receipt, Greek VAT prefix",
+      "kind": "warehouseReceipt",
+      "input": {
+        "companies": [
+          {
+            "country": "GR",
+            "national": "EL 333333333"
+          }
+        ],
+        "number": "WR 000951",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:WHR:NAT:GR333333333:2026:951"
+      ]
+    },
+    {
+      "name": "bill of lading, printed with a carrier code",
+      "kind": "transportDocument",
+      "input": {
+        "number": "XXXX 123456789",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:TRN:ANY:2026:123456789"
+      ]
+    },
+    {
+      "name": "bill of lading, printed without it",
+      "kind": "transportDocument",
+      "input": {
+        "number": "123456789",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:TRN:ANY:2026:123456789"
+      ]
+    },
+    {
+      "name": "bill of lading, seven digits after letters",
+      "kind": "transportDocument",
+      "input": {
+        "companies": [
+          {
+            "country": "DE",
+            "national": "DE 111 111 111"
+          }
+        ],
+        "number": "XYZ0123456",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:TRN:ANY:2026:Z0123456",
+        "TDE1:TRN:NAT:DE111111111:2026:123456"
+      ]
+    },
+    {
+      "name": "bill of lading, the same without letters",
+      "kind": "transportDocument",
+      "input": {
+        "companies": [
+          {
+            "country": "DE",
+            "national": "DE 111 111 111"
+          }
+        ],
+        "number": "0123456",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:TRN:NAT:DE111111111:2026:123456"
+      ]
+    },
+    {
+      "name": "bill of lading, the same, carrier number unknown",
+      "kind": "transportDocument",
+      "input": {
+        "number": "XYZ0123456",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:TRN:ANY:2026:Z0123456"
+      ]
+    },
+    {
+      "name": "bill of lading under a charter party",
+      "kind": "transportDocument",
+      "input": {
+        "number": "1",
+        "ship": "IMO 0000000",
+        "issued": "2026-03-12",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:TRN:IMO:0000000:20260312:1"
+      ]
+    },
+    {
+      "name": "bill of lading dated 03/04/2026, read both ways",
+      "kind": "transportDocument",
+      "input": {
+        "number": "1",
+        "ship": "IMO 0000000",
+        "issued": [
+          "2026-04-03",
+          "2026-03-04"
+        ],
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:TRN:IMO:0000000:20260403:1",
+        "TDE1:TRN:IMO:0000000:20260304:1"
+      ]
+    },
+    {
+      "name": "road consignment note with a short number",
+      "kind": "transportDocument",
+      "input": {
+        "companies": [
+          {
+            "country": "DE",
+            "national": "DE 111 111 111"
+          }
+        ],
+        "number": "CMR 5512",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:TRN:NAT:DE111111111:2026:5512"
+      ]
+    }
+  ],
+  "indicators": [
+    {
+      "name": "all receivables or stock of a company",
+      "kind": "facility",
+      "input": {
+        "companies": [
+          {
+            "country": "DE",
+            "national": "DE 111 111 111"
+          },
+          {
+            "lei": "0000 00EX AMPL ESEL LR00"
+          }
+        ]
+      },
+      "strings": [
+        "TDE1:ALL:NAT:DE111111111",
+        "TDE1:ALL:LEI:000000EXAMPLESELLR00"
+      ]
+    },
+    {
+      "name": "invoice terms",
+      "kind": "invoiceTerms",
+      "input": {
+        "sellers": [
+          {
+            "country": "DE",
+            "national": "DE 111 111 111"
+          }
+        ],
+        "buyers": [
+          {
+            "country": "FR",
+            "national": "FR AB 222222222"
+          }
+        ],
+        "year": 2026,
+        "currency": "EUR",
+        "minorUnits": "48731255"
+      },
+      "strings": [
+        "TDE1:TERMS:NAT:DE111111111:NAT:FR222222222:2026:EUR:48731255"
+      ]
+    },
+    {
+      "name": "container",
+      "kind": "container",
+      "input": {
+        "number": "XXXU 123456-7",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:CTR:XXXU1234567:2026"
+      ]
+    },
+    {
+      "name": "voyage",
+      "kind": "voyage",
+      "input": {
+        "ship": "IMO 0000000",
+        "shipped": "2026-03-11"
+      },
+      "strings": [
+        "TDE1:VOY:0000000:20260311"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "string": "TDE1:CON:NAT:FR222222222:2026:778126B",
+      "open": "0xfd7257de2ae519cfabd5d773dde580119e557cebd6e4ca7a6e1dbf8c470f8f75",
+      "protected": "0xd5823599346db241916de22133524bad5c33ff8eefb779f8c70072e1c621b422"
+    },
+    {
+      "string": "TDE1:CON:NAT:DE111111111:2026:778126B",
+      "open": "0xa4d1ae7d4705e91f07e8221882efe6c0ad3104b2c9216846a00a1d7f3386bea8",
+      "protected": "0xd579ac83b2fad76ebefbd03f092814773a576aec2bf20863a6466c437add364f"
+    },
+    {
+      "string": "TDE1:INV:NAT:DE111111111:2026:20260417",
+      "open": "0x9e76821d4f8c88bbb8dd866e56615fdb7b5bac21a42107a4ece64a1e6d978a3d",
+      "protected": "0x5ec8c4166c7d52ffbdeca20508fa846c2ddeace4d17089b9a1be5f97c93c0d3a"
+    },
+    {
+      "string": "TDE1:INV:LEI:000000EXAMPLESELLR00:2026:20260417",
+      "open": "0x4236d1b48edcab1451bf9ef16d4cf5ebc802b5ea4eaead01db37a7e6239844d2",
+      "protected": "0xe550002f89406441fd527117065f7c9177a311caa89e425fb78d04d479231ff5"
+    },
+    {
+      "string": "TDE1:CON:NAT:FR222222222:2026:202688",
+      "open": "0xd96be2de952c2aa4741c070065156d5fa27e37108c1172bd9dcf2b430d428d60",
+      "protected": "0xf8fd7b876a3cc2f6b6b438fe31919e394ea3fc810b9adff4ddc0016981c0ede4"
+    },
+    {
+      "string": "TDE1:CON:NAT:DE111111111:2026:202688",
+      "open": "0xf8a50e7c832aac35f02a5c54023e90f0d46b1f0796b92d405e018c4bc6842f0e",
+      "protected": "0xf7f67b00405a5075215c4358bdeda8061b020c2ac5ce3fae5caab550e4b51a10"
+    },
+    {
+      "string": "TDE1:INV:NAT:DE111111111:2026:20260417REV1",
+      "open": "0x686e9c2fbaf6fc259de4cb626d8c08549664cde328aab3ae19da1db115d429d5",
+      "protected": "0xc46c968652cde7d501bcb03d2e91539633e4c1460eb4767c612f606d46c3ed8a"
+    },
+    {
+      "string": "TDE1:INV:NAT:DE111111111:2026:417A",
+      "open": "0x0ddfa8b67f45698edf5df6b30d37b1b1d7c23b972bd965ef997a7ed0e3edf7ff",
+      "protected": "0x16d85134f21d4d9afe023c1e72ba87983ac797ab5d19227d8ce074750950f694"
+    },
+    {
+      "string": "TDE1:INV:NAT:DE111111111:2026:417E",
+      "open": "0x3b7a586d60dfddbd1c1b391ccd976316b161a99b8f17b0a8c0b38dbee4b007d4",
+      "protected": "0xfb578520a3356b8062cff682edea409db474401faaaec00e02cfd63f0d0ff0ca"
+    },
+    {
+      "string": "TDE1:INV:NAT:INABCDE1234F:2026:417",
+      "open": "0xfd29e4cbe79924f31ff279aa2cc467fbfafa3109bc432540783e7306d99fb4dc",
+      "protected": "0x13676dfe4dcc5917d88613836ad4c5a0bf75e3e7857cf7def5c9ca264e467496"
+    },
+    {
+      "string": "TDE1:INV:NAT:DE111111111:2026:2026031",
+      "open": "0x1426379c4f02830d8e179ee6f5fd1403bbc2bbcfb559d517987137c3f1f46d82",
+      "protected": "0xb28ea06b92ed50e706287c8fdf59b72d36d04bf1de65db258e3cd52c52b7da5b"
+    },
+    {
+      "string": "TDE1:INV:NAT:DE111111111:2026:417",
+      "open": "0x541d64aebc72dc2eb237b83853aa1ab265009b4c17d7717b203593f892093b70",
+      "protected": "0x2feb82c87fb3dda4c12ca76a7284186365b0923e6e2622d34c029686afb1a97a"
+    },
+    {
+      "string": "TDE1:INV:NAT:DE111111111:2026:417B",
+      "open": "0xb99c3e32a3cf2207f814bf336a6e533e0ed70e955298344c56d4c12e9e97a638",
+      "protected": "0xfd1017c6cc7574e4519b5c65e81df16cd8533b6740a6734c26ccd2eef086ddb5"
+    },
+    {
+      "string": "TDE1:WHR:NAT:CH444444444:2026:951",
+      "open": "0x71de72e48aa786d4abc6c51bc5e3469f31bd65efc0064d1df5d8e9e2eb85dd46",
+      "protected": "0x314e936873f77f9e87a7d2857bd6426961760c53607b1b53e207fda709506662"
+    },
+    {
+      "string": "TDE1:WHR:NAT:GR333333333:2026:951",
+      "open": "0xe3379a7bf2e64a6457cf0b48acaa74c2fa9730b3979a3884c1e16b1f20a8073b",
+      "protected": "0x9bf64111f7c57daf579c632cdd87aa8d776a58105f96293565ccdc65aff5df9c"
+    },
+    {
+      "string": "TDE1:TRN:ANY:2026:123456789",
+      "open": "0x4863ddc93f31375251c8e38753db4eadfa8d55ec8274425c1a24250e21d26c40",
+      "protected": "0x8b9e1ebb7a679d66c45f633c7a32e506f60d6cc67d5c22db432119d0db74bc72"
+    },
+    {
+      "string": "TDE1:TRN:ANY:2026:Z0123456",
+      "open": "0x513d4dbf95819e22be189694770cbd8885dd00e6255ec244d1f6c34824b9fec8",
+      "protected": "0x2f31e66f4526e35c4be8e9f00758f7bbc46a5db976cf2207a58e3d3bfcfc3b82"
+    },
+    {
+      "string": "TDE1:TRN:NAT:DE111111111:2026:123456",
+      "open": "0xe98d0e304c3145b3a2de082d6154c98d5af083a7151057b1eebcaba88fe88bd8",
+      "protected": "0x6706dcb736800abe6cf1d393a1126f4fcd20cef18302bc4487fbad90ea485ee0"
+    },
+    {
+      "string": "TDE1:TRN:IMO:0000000:20260312:1",
+      "open": "0xad7d2a0dc9e7a00d8c53d635156d97499b9c30479cabefc54416b7c392c1be09",
+      "protected": "0xff74e14a38a07d9195c035d260af308bdfd9c62b6e5d036a2c32291198f8a092"
+    },
+    {
+      "string": "TDE1:TRN:IMO:0000000:20260403:1",
+      "open": "0x9e277a289c176a57aa791769d3005e72659d6300eb83f35b21e2fc296d9c9cd6",
+      "protected": "0x5f4c32dbd7923ca6b9fc801c8df4a8d7a69a8998f8d98af21278253ac21d9461"
+    },
+    {
+      "string": "TDE1:TRN:IMO:0000000:20260304:1",
+      "open": "0x048857001e73a6d8665e1a554451698da232eccb3b60b6a6a295cef3d21f59cf",
+      "protected": "0x6b5372cf611abe61902640c6c0c96a34f4e11027a2909ee4664997fc7b1ecf80"
+    },
+    {
+      "string": "TDE1:TRN:NAT:DE111111111:2026:5512",
+      "open": "0xabad7fccf733bc8206589d2849bf60140e33c2de2128e0afa1efa596c7163383",
+      "protected": "0x8cb2fe4a5bd5cec2c25c7a06257f1d2aeca7a01637f05f397e7314b084f25919"
+    },
+    {
+      "string": "TDE1:ALL:NAT:DE111111111",
+      "open": null,
+      "protected": "0x4f1e99f46c12fb9f5525139a9cfd4a1498a57ca1aad9223ed7a61840b1b1ed50"
+    },
+    {
+      "string": "TDE1:ALL:LEI:000000EXAMPLESELLR00",
+      "open": null,
+      "protected": "0x0294b47698e11ef5e2bdedd0bf1c83916428dcd98f77f20ebb612edb4c686edd"
+    },
+    {
+      "string": "TDE1:TERMS:NAT:DE111111111:NAT:FR222222222:2026:EUR:48731255",
+      "open": null,
+      "protected": "0x3a87ee84ffac34e870946530097f53615905874b5770e1240396ba591f7265e7"
+    },
+    {
+      "string": "TDE1:CTR:XXXU1234567:2026",
+      "open": null,
+      "protected": "0x965dd54fe53fe84c776e8894eb065995a0f98d55547aeac2c4a868d96c1833b1"
+    },
+    {
+      "string": "TDE1:VOY:0000000:20260311",
+      "open": null,
+      "protected": "0xe85d676cbaff0f7cd0732e56eab4f37d0f94e894b0779b27a8a6526d018deaaa"
+    }
+  ]
+}
