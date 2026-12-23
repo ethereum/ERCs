@@ -291,6 +291,54 @@ contract AgentCoordinationCoreTest is Test {
         assertEq(uint8(_status(ih)), uint8(Status.Expired));
     }
 
+    function testReadyReportsExpiredAtIntentExpiry() public {
+        uint64 expiry = uint64(block.timestamp + 3600);
+        (bytes32 ih,) = _proposeSimple(expiry);
+        _acceptAs(ih, alice, aliceKey, expiry + 100);
+        _acceptAs(ih, bob, bobKey, expiry + 100);
+        vm.warp(expiry - 1);
+        assertEq(uint8(_status(ih)), uint8(Status.Ready));
+        vm.warp(expiry);
+        assertEq(uint8(_status(ih)), uint8(Status.Expired));
+        (Status details,,,,,,,) = core.getCoordinationDetails(ih);
+        assertEq(uint8(details), uint8(Status.Expired));
+    }
+
+    /// Every participant accepted, the intent is live, one acceptance lapsed: never executable, and not consumed.
+    function testReadyWithLapsedAcceptanceReportsExpired() public {
+        (bytes32 ih, IAgentCoordination.CoordinationPayload memory pl) = _proposeSimple(uint64(block.timestamp + 3600));
+        uint64 lapse = uint64(block.timestamp + 10);
+        _acceptAs(ih, bob, bobKey, lapse);
+        _acceptAs(ih, alice, aliceKey, uint64(block.timestamp + 3600));
+        vm.warp(lapse - 1);
+        assertEq(uint8(_status(ih)), uint8(Status.Ready));
+        vm.warp(lapse);
+        assertEq(uint8(_status(ih)), uint8(Status.Expired));
+        vm.expectRevert("Acceptance expired");
+        core.executeCoordination(ih, pl, "");
+        assertEq(uint8(_status(ih)), uint8(Status.Expired));
+    }
+
+    /// While an acceptance is still missing, a lapsed one does not change the status.
+    function testProposedWithLapsedAcceptanceStaysProposed() public {
+        (bytes32 ih,) = _proposeSimple(uint64(block.timestamp + 3600));
+        uint64 lapse = uint64(block.timestamp + 10);
+        _acceptAs(ih, bob, bobKey, lapse);
+        vm.warp(lapse);
+        assertEq(uint8(_status(ih)), uint8(Status.Proposed));
+    }
+
+    function testCancelBeforeExpiryRecordsCancelled() public {
+        uint64 expiry = uint64(block.timestamp + 3600);
+        (bytes32 ih,) = _proposeSimple(expiry);
+        vm.warp(expiry - 1);
+        vm.expectEmit(true, true, false, true, address(core));
+        emit IAgentCoordination.CoordinationCancelled(ih, alice, "x", uint8(Status.Cancelled));
+        vm.prank(alice);
+        core.cancelCoordination(ih, "x");
+        assertEq(uint8(_status(ih)), uint8(Status.Cancelled));
+    }
+
     function testAcceptAtIntentExpiryReverts() public {
         uint64 expiry = uint64(block.timestamp + 3600);
         (bytes32 ih,) = _proposeSimple(expiry);
@@ -337,6 +385,8 @@ contract AgentCoordinationCoreTest is Test {
         vm.expectRevert("Not authorised");
         core.cancelCoordination(ih, "too early");
         vm.warp(expiry);
+        vm.expectEmit(true, true, false, true, address(core));
+        emit IAgentCoordination.CoordinationCancelled(ih, charlie, "cleanup", uint8(Status.Cancelled));
         vm.prank(charlie);
         core.cancelCoordination(ih, "cleanup");
         assertEq(uint8(_status(ih)), uint8(Status.Cancelled));
@@ -355,21 +405,60 @@ contract AgentCoordinationCoreTest is Test {
         core.proposeCoordination(it, sig, pl);
     }
 
-    /// Acceptances are authenticated by the participant's signature and may be relayed by anyone.
-    function testRelayedAcceptance() public {
-        (bytes32 ih,) = _proposeSimple(uint64(block.timestamp + 3600));
-        IAgentCoordination.AcceptanceAttestation memory att = IAgentCoordination.AcceptanceAttestation({
+    function _attest(bytes32 ih, address who, uint256 key)
+    internal
+    view
+    returns (IAgentCoordination.AcceptanceAttestation memory att)
+    {
+        att = IAgentCoordination.AcceptanceAttestation({
             intentHash: ih,
-            participant: bob,
+            participant: who,
             nonce: 1,
             expiry: uint64(block.timestamp + 1200),
             conditionsHash: keccak256("ok"),
             signature: ""
         });
-        (att.signature,) = _signAcceptance(att, bobKey);
+        (att.signature,) = _signAcceptance(att, key);
+    }
+
+    /// acceptCoordination MUST revert if the caller is not listed as a participant, even with a valid attestation.
+    function testAcceptByNonParticipantCallerReverts() public {
+        (bytes32 ih,) = _proposeSimple(uint64(block.timestamp + 3600));
+        IAgentCoordination.AcceptanceAttestation memory att = _attest(ih, bob, bobKey);
         vm.prank(charlie);
+        vm.expectRevert("Caller not participant");
+        core.acceptCoordination(ih, att);
+        assertFalse(core.hasAccepted(ih, bob));
+
+        // The refused call consumed nothing: the same attestation still works from a participant
+        vm.prank(bob);
         core.acceptCoordination(ih, att);
         assertTrue(core.hasAccepted(ih, bob));
+    }
+
+    /// One participant may collect the attestations and submit them all.
+    function testParticipantSubmitsAnothersAcceptance() public {
+        (bytes32 ih,) = _proposeSimple(uint64(block.timestamp + 3600));
+        IAgentCoordination.AcceptanceAttestation memory bobs = _attest(ih, bob, bobKey);
+        IAgentCoordination.AcceptanceAttestation memory alices = _attest(ih, alice, aliceKey);
+
+        vm.prank(alice);
+        assertFalse(core.acceptCoordination(ih, bobs));
+        assertTrue(core.hasAccepted(ih, bob));
+        assertFalse(core.hasAccepted(ih, alice)); // the signer accepted, not the caller
+
+        vm.prank(alice);
+        assertTrue(core.acceptCoordination(ih, alices));
+        assertEq(uint8(_status(ih)), uint8(Status.Ready));
+    }
+
+    /// A participant cannot submit an attestation for somebody who is not one.
+    function testParticipantCannotAcceptForOutsider() public {
+        (bytes32 ih,) = _proposeSimple(uint64(block.timestamp + 3600));
+        IAgentCoordination.AcceptanceAttestation memory att = _attest(ih, charlie, charlieKey);
+        vm.prank(alice);
+        vm.expectRevert("Not participant");
+        core.acceptCoordination(ih, att);
     }
 }
 

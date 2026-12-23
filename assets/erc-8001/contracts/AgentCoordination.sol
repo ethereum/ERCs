@@ -300,6 +300,11 @@ contract AgentCoordination is IAgentCoordination {
         // Verify participant using binary search
         (bool isParticipant,) = _binarySearch(st.participants, attestation.participant);
         require(isParticipant, "Not participant");
+
+        // The caller must be a participant, and may submit another participant's attestation
+        (bool isCallerParticipant,) = _binarySearch(st.participants, msg.sender);
+        require(isCallerParticipant, "Caller not participant");
+
         require(!st.accepted[attestation.participant], "Already accepted");
 
         // Verify signature
@@ -403,9 +408,11 @@ contract AgentCoordination is IAgentCoordination {
     // ============ View Functions ============
 
     /// @dev Spec: an intent that is past expiry and was neither executed nor cancelled is Expired.
+    ///      With every acceptance in and one of them lapsed, it is not Ready and can never execute: also Expired.
     function _currentStatus(CoordinationState storage st) internal view returns (Status) {
         Status s = st.status;
         if ((s == Status.Proposed || s == Status.Ready) && block.timestamp >= st.expiry) return Status.Expired;
+        if (s == Status.Ready && block.timestamp >= st.minAcceptanceExpiry) return Status.Expired;
         return s;
     }
 
