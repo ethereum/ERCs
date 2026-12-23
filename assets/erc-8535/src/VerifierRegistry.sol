@@ -37,10 +37,12 @@ contract VerifierRegistry is IVerifierRegistry {
 
         bytes32 system = IProofAdapter(adapter).proofSystem();
         verifierId = computeId(system, e);
-        if (_entryHash[verifierId] != bytes32(0)) revert AlreadyRegistered(verifierId);
-
-        _entries[verifierId] = e;
-        _entryHash[verifierId] = keccak256(abi.encode(e));
+        // The id is a hash of the content, so an entry that exists is this entry. Registering it again
+        // changes nothing and logs the copies that were just examined.
+        if (_entryHash[verifierId] == bytes32(0)) {
+            _entries[verifierId] = e;
+            _entryHash[verifierId] = keccak256(abi.encode(e));
+        }
 
         emit VerifierRegistered(
             verifierId,

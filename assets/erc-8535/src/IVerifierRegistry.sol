@@ -18,8 +18,9 @@ struct VerifierEntry {
 /// @title IVerifierRegistry
 /// @notice Append-only, permissionless list of verifiers, each identified by its content.
 interface IVerifierRegistry {
-    /// @notice Emitted once per verifier. The log carries the whole entry, and the two copies that
-    /// were shown to `register`.
+    /// @notice Emitted by every successful `register`. The log carries the whole entry, and the two
+    /// copies that were shown. The first log of an id creates the entry; later ones only name further
+    /// live copies of the same code.
     /// @dev `target` and `adapter` are hints for finding deployed copies. They are not part of the
     /// entry, a check never uses them, and either account may have been destroyed since, even in the
     /// transaction that emitted this event. Any live copy of the same code serves as well.
@@ -37,7 +38,6 @@ interface IVerifierRegistry {
         bytes32 emptyLane
     );
 
-    error AlreadyRegistered(bytes32 verifierId);
     error NoCode(address account);
     error CodeHashMismatch(address account, bytes32 expected, bytes32 actual);
     error DelegatedAccount(address account);
@@ -45,8 +45,9 @@ interface IVerifierRegistry {
     error ZeroLanes();
     error ZeroVerifyGas();
 
-    /// @notice Register a verifier. Anyone may call this; nobody can change or remove an entry.
-    /// @dev Reverts with `AlreadyRegistered` if the id exists, `NoCode`, `CodeHashMismatch` or
+    /// @notice Register a verifier, or log another live copy of one that is registered already.
+    /// Anyone may call this; nobody can change or remove an entry.
+    /// @dev An existing entry is left as it is. Reverts with `NoCode`, `CodeHashMismatch` or
     /// `DelegatedAccount` if `adapter` or `target` is not the code the entry declares,
     /// `TargetHashWithoutTarget`, `ZeroLanes` or `ZeroVerifyGas` if the entry is malformed, and
     /// with whatever `adapter.proofSystem()` reverts with.

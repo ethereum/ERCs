@@ -11,7 +11,7 @@ import {MockVerifier} from "./mocks/Mocks.sol";
 // The attack that entries without addresses rule out. EIP-6780 still removes an account that runs
 // SELFDESTRUCT in the transaction that created it, so anyone can create a copy of registered code,
 // show it to `register` and destroy it, all in one transaction. If the entry pointed at that copy, its
-// id would exist, could never be checked, and could not be registered again.
+// id would exist but could never be checked, and registering the entry again would not repair it.
 
 /// Called with DELEGATECALL, destroys the account that called it.
 contract Bomb {
@@ -136,6 +136,29 @@ abstract contract DestroyedCopyCase is CheckBase {
         (bytes memory right, bytes memory wrong) = _outputs();
         _assertStatus(_checkCopy(live, right), ProofStatus.Valid);
         _assertStatus(_checkCopy(live, wrong), ProofStatus.Invalid);
+    }
+
+    /// Anyone can log a live copy after the attack, and the entry stays as it was.
+    function test_a_live_copy_can_be_logged_after_the_attack() public {
+        (address a, address t) = _pair(live);
+        bytes32 before = registry.entryHash(id);
+        vm.recordLogs();
+        vm.prank(makeAddr("stranger"));
+        assertEq(registry.register(e, a, t), id);
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        assertEq(logs.length, 1);
+        assertEq(logs[0].topics[1], id, "same id");
+        assertEq(registry.entryHash(id), before, "entry unchanged");
+        assertEq(keccak256(abi.encode(registry.entry(id))), before, "entry unchanged");
+        assertEq(address(uint160(uint256(logs[0].topics[3]))), t, "live target");
+        assertEq(address(uint160(uint256(bytes32(logs[0].data)))), a, "live adapter");
+    }
+
+    /// The dead copy itself can no longer be shown.
+    function test_the_dead_copy_cannot_be_logged_again() public {
+        (address a, address t) = _pair(copy);
+        vm.expectRevert(abi.encodeWithSelector(IVerifierRegistry.NoCode.selector, copy));
+        registry.register(e, a, t);
     }
 
     function test_a_copy_deployed_after_the_attack_checks() public {

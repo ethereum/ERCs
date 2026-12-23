@@ -88,13 +88,25 @@ contract VerifierRegistryTest is CheckBase {
 
     // ── Append-only ─────────────────────────────────────────────────────────────────────────────
 
-    function test_registering_the_same_entry_again_reverts() public {
-        vm.expectRevert(abi.encodeWithSelector(IVerifierRegistry.AlreadyRegistered.selector, soloId));
-        registry.register(soloEntry, address(adapterV4), SOLO);
-
+    function test_registering_the_same_entry_again_changes_nothing() public {
+        bytes32 before = registry.entryHash(soloId);
+        assertEq(registry.register(soloEntry, address(adapterV4), SOLO), soloId);
         vm.prank(makeAddr("stranger"));
-        vm.expectRevert(abi.encodeWithSelector(IVerifierRegistry.AlreadyRegistered.selector, soloId));
-        registry.register(soloEntry, address(adapterV4), SOLO);
+        assertEq(registry.register(soloEntry, address(adapterV4), SOLO), soloId);
+        assertEq(registry.entryHash(soloId), before);
+        _assertSame(registry.entry(soloId), soloEntry);
+    }
+
+    /// The code is examined on every call, also when the entry exists.
+    function test_registering_again_with_other_code_reverts() public {
+        vm.expectRevert(
+            abi.encodeWithSelector(IVerifierRegistry.CodeHashMismatch.selector, K8, SOLO.codehash, K8.codehash)
+        );
+        registry.register(soloEntry, address(adapterV4), K8);
+
+        address nobody = makeAddr("no code");
+        vm.expectRevert(abi.encodeWithSelector(IVerifierRegistry.NoCode.selector, nobody));
+        registry.register(soloEntry, address(adapterV4), nobody);
     }
 
     /// The same code at other addresses is the same entry: one id, whichever copies are shown.
@@ -109,8 +121,7 @@ contract VerifierRegistryTest is CheckBase {
         assertEq(fresh.register(copy, address(otherAdapter), otherTarget), soloId, "same content, same id");
         assertEq(fresh.entryHash(soloId), registry.entryHash(soloId), "same entry");
 
-        vm.expectRevert(abi.encodeWithSelector(IVerifierRegistry.AlreadyRegistered.selector, soloId));
-        registry.register(copy, address(otherAdapter), otherTarget);
+        assertEq(registry.register(copy, address(otherAdapter), otherTarget), soloId, "registered again, same id");
 
         _assertSame(registry.entry(soloId), soloEntry);
         assertEq(registry.entryHash(soloId), keccak256(abi.encode(soloEntry)));
