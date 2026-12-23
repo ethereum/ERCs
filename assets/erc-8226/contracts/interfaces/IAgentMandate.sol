@@ -6,7 +6,7 @@ import {IERC165} from "@openzeppelin/contracts/utils/introspection/IERC165.sol";
 interface IAgentMandate is IERC165 {
     /// @notice Reason a canExecute check passed or failed. OK means the action may execute.
     /// @dev The listed reasons are the normative check set. OTHER is only for implementation-specific
-    ///      checks not covered here, and MUST NOT stand in for one of the listed reasons.
+    ///      checks not covered here, and never stands in for one of the listed reasons.
     ///      The reasons are listed in the order canExecute checks them. A future revision adds new reasons at the end.
     enum MandateReason {
         OK,
@@ -105,7 +105,7 @@ interface IAgentMandate is IERC165 {
     /// @param validFrom Unix timestamp from which the mandate is active.
     /// @param validUntil Unix timestamp after which the mandate expires.
     /// @param principal The address of the principal granting the mandate.
-    /// @param complianceProvider Address of an IComplianceProvider. MUST be a non-zero address.
+    /// @param complianceProvider Address of an IComplianceProvider. Never address(0).
     /// @param identityRef Off-chain identity reference for the principal.
     /// @param target The contract the agent calls.
     /// @param actions The enabled actions, each with its constraints.
@@ -217,8 +217,7 @@ interface IAgentMandate is IERC165 {
     event PrincipalUnfrozen(address indexed principal, address indexed enforcer);
 
     /// @notice Grants a mandate from a principal to an agent.
-    /// @dev If `signature` is empty, msg.sender MUST be params.principal or an approved operator of it. Otherwise the
-    ///      GrantMandate EIP-712 digest MUST be signed by the principal (ERC-1271 supported) or by an approved operator.
+    /// @dev Callable by the principal or an approved operator, directly or by signature.
     /// @param params The mandate parameters.
     /// @param signature Principal or operator signature (EIP-712).
     function grantMandate(GrantMandateParams calldata params, bytes calldata signature) external;
@@ -238,7 +237,7 @@ interface IAgentMandate is IERC165 {
     /// @param agent The agent address.
     /// @param principal The principal address.
     /// @param target The target of the mandate being extended.
-    /// @param newValidUntil New expiry timestamp. MUST be greater than the current validUntil.
+    /// @param newValidUntil New expiry timestamp, later than the current validUntil.
     /// @param deadline Signature expiry timestamp.
     /// @param signature Principal or operator signature (EIP-712).
     function extendMandate(
@@ -291,7 +290,7 @@ interface IAgentMandate is IERC165 {
     /// @notice Records an agent-initiated execution and adds each flow to the cumulativeUsed of its limit.
     /// @param agent The agent address.
     /// @param principal The principal on whose behalf the action is executed.
-    /// @param target The target of the mandate. When the caller is the target, it MUST pass its own address.
+    /// @param target The target of the mandate. A caller that is the target passes its own address.
     /// @param action The action label being executed.
     /// @param data The calldata the constraints are checked against.
     /// @param flows The amounts the execution moves, each asset and direction at most once.
