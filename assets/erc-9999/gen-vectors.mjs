@@ -22,6 +22,8 @@ const documents = [
   ["invoice: letter with an accent", "invoice", { companies: [seller], number: "417-\u00c9", year }],
   ["invoice: seller number that begins with letters", "invoice", { companies: [{ country: "IN", national: "ABCDE 1234 F" }], number: "417", year }],
   ["invoice: seller number with initials, a date and a suffix of letters", "invoice", { companies: [{ country: "MX", national: "EMP010101ABA" }], number: "417", year }],
+  ["invoice: seller number that begins with the letters of the country code", "invoice", { companies: [{ country: "MX", national: "MXA010101AB1" }], number: "417", year }],
+  ["invoice: the same number printed with the country code", "invoice", { companies: [{ country: "MX", national: "MX MXA010101AB1" }], number: "417", year }],
   ["pro forma invoice", "invoice", { companies: [seller], number: "PI 2026-031", year }],
   ["invoice: leading zeros lost in a spreadsheet", "invoice", { companies: [seller], number: "417", year }],
   ["invoice: leading zeros printed", "invoice", { companies: [seller], number: "000417", year }],

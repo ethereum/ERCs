@@ -60,6 +60,20 @@ test("a national number is the same with or without the code in front and the la
   same("FR", "FR AB 222222222", "AB222222222");
 });
 
+test("a national number that begins with the letters of the code is the same with or without the code", () => {
+  const same = (country, ...forms) => {
+    const ids = forms.map((national) => K.company({ country, national }));
+    assert.equal(new Set(ids).size, 1, ids.join(" "));
+  };
+  same("MX", "MXA010101AB1", "MX MXA010101AB1", "MX-MXA010101AB1");
+  same("IN", "INABC1234F", "IN INABC1234F");
+  same("CH", "CH CHE-123.456.789 MWST", "CHE-123.456.789", "123456789");
+  same("GR", "GR EL 999999999", "999999999");
+  assert.equal(K.company({ country: "MX", national: "MX MXA010101AB1" }), "NAT:MXA010101AB1");
+  // Other companies stay apart.
+  assert.notEqual(K.company({ country: "MX", national: "MXA010101AB1" }), K.company({ country: "MX", national: "MXB010101AB1" }));
+});
+
 test("the letters of a national number tell companies apart", () => {
   const differ = (country, a, b) => assert.notEqual(K.company({ country, national: a }), K.company({ country, national: b }));
   differ("IN", "27VWXYZ0939F1ZV", "27ABCDE0939K1ZQ");

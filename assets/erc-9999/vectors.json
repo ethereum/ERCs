@@ -193,6 +193,40 @@
       ]
     },
     {
+      "name": "invoice: seller number that begins with the letters of the country code",
+      "kind": "invoice",
+      "input": {
+        "companies": [
+          {
+            "country": "MX",
+            "national": "MXA010101AB1"
+          }
+        ],
+        "number": "417",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:INV:NAT:MXA010101AB1:2026:417"
+      ]
+    },
+    {
+      "name": "invoice: the same number printed with the country code",
+      "kind": "invoice",
+      "input": {
+        "companies": [
+          {
+            "country": "MX",
+            "national": "MX MXA010101AB1"
+          }
+        ],
+        "number": "417",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:INV:NAT:MXA010101AB1:2026:417"
+      ]
+    },
+    {
       "name": "pro forma invoice",
       "kind": "invoice",
       "input": {
@@ -532,6 +566,11 @@
       "string": "TDE1:INV:NAT:MXEMP010101ABA:2026:417",
       "open": "0x46ba84ece8da8a6f76ff4fdd0680dc990d08e2a7b961813e9a8e888f35121c1b",
       "protected": "0xb046f24a62b6370ed19ecf85d15eb6901b11a47011d3efb0c6d1245223d80c37"
+    },
+    {
+      "string": "TDE1:INV:NAT:MXA010101AB1:2026:417",
+      "open": "0xa07a13f43246f8173a5e22c97cd36fa156f937b52660f06b3d2b4493a1599187",
+      "protected": "0x94b616f3dc4ab9a66ad2f8c5ad1abf8f729dfcff87a75a0a514c4353f86c80a9"
     },
     {
       "string": "TDE1:INV:NAT:DE111111111:2026:2026031",

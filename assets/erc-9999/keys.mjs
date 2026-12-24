@@ -49,10 +49,11 @@ export function company(id) {
   if (id.lei !== undefined) return `LEI:${shaped(id.lei, /^[A-Z0-9]{18}[0-9]{2}$/, "an LEI has 20 characters")}`;
   const country = shaped(id.country, /^(?!EL|UK)[A-Z]{2}$/, "country is an ISO 3166-1 alpha-2 code");
   let number = clean(id.national);
-  // The longest code in front, a label after, leading zeros. Every other character stays.
+  // The codes in front, the longest first and as often as one stands there, a label after, leading zeros.
+  // Every other character stays. A number can begin with the letters of a code, so one pass is not enough:
+  // MXA010101AB1 and MX MXA010101AB1 are one number.
   const codes = [...(CODES_IN_FRONT[country] ?? []), country].sort((a, b) => b.length - a.length);
-  const code = codes.find((c) => number.startsWith(c));
-  if (code) number = number.slice(code.length);
+  for (let code; (code = codes.find((c) => number.startsWith(c))); ) number = number.slice(code.length);
   if (LABEL_AFTER.includes(country)) number = number.replace(/[A-Z]+$/, "");
   number = number.replace(/^0+/, "");
   if (!/[1-9]/.test(number)) throw new Error(`no number in ${JSON.stringify(id.national)}`);
