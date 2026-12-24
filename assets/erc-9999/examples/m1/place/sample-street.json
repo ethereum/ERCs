@@ -1,0 +1,54 @@
+{
+  "arw": "1",
+  "status": "OK",
+  "environment": {
+    "chainId": "1",
+    "resolver": "0x1111111111111111111111111111111111111111",
+    "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  },
+  "place": {
+    "localId": "sample-street",
+    "version": "1"
+  },
+  "observation": {
+    "visibility": "full",
+    "summary": "Sample print: a street of lantern shops beside a canal. Catalogued against the 1908 survey sheet.",
+    "content": [
+      {
+        "mediaType": "text/plain",
+        "data": "Print: a street of lantern shops beside a canal\nCaption: Willow Bank Road, looking north\nGrid D4: Willow Bank Road\nPhotographer: I. Vale\n"
+      }
+    ]
+  },
+  "exits": {
+    "view": {
+      "id": "v1",
+      "coverage": "complete"
+    },
+    "links": [
+      {
+        "rel": "via",
+        "to": {
+          "env": {
+            "chainId": "1",
+            "resolver": "0x1111111111111111111111111111111111111111",
+            "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000002"
+          },
+          "localId": "map-1908"
+        }
+      },
+      {
+        "rel": "author",
+        "to": {
+          "localId": "artist-vale"
+        }
+      },
+      {
+        "rel": "related",
+        "to": {
+          "localId": "skill-colorize"
+        }
+      }
+    ]
+  }
+}

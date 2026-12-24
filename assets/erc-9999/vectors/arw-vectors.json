@@ -1,0 +1,1347 @@
+{
+  "title": "Agent Random Walk test vectors",
+  "version": "0.1.0",
+  "note": "Cases W, L, N, X, I and G carry over the 39 review fixtures of round 2 with the field names of the specification. Cases A, R, T and D were added for the resolver ABI, references, the place template and the descriptor document. Fractions are exact. Draws lie in [0, 1); a bin includes its left edge and excludes its right edge.",
+  "environments": {
+    "m1": {
+      "chainId": "1",
+      "resolver": "0x1111111111111111111111111111111111111111",
+      "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    "m2": {
+      "chainId": "1",
+      "resolver": "0x1111111111111111111111111111111111111111",
+      "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000002"
+    },
+    "m3": {
+      "chainId": "1",
+      "resolver": "0x2222222222222222222222222222222222222222",
+      "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000002"
+    }
+  },
+  "cases": [
+    {
+      "id": "W01",
+      "rule": "wake",
+      "input": {
+        "wakeOpportunity": "local-tick",
+        "assignedObjectives": [],
+        "budgetRemaining": 10,
+        "decision": "rest"
+      },
+      "expected": {
+        "outcome": "NOT_STARTED"
+      }
+    },
+    {
+      "id": "W02",
+      "rule": "wake",
+      "input": {
+        "wakeOpportunity": "local-tick",
+        "assignedObjectives": [],
+        "budgetRemaining": 10,
+        "decision": "go"
+      },
+      "expected": {
+        "outcome": "STARTED_WITHOUT_ASSIGNED_GOAL"
+      }
+    },
+    {
+      "id": "W03",
+      "rule": "wake",
+      "input": {
+        "wakeOpportunity": "local-tick",
+        "assignedObjectives": [
+          "must reach D"
+        ],
+        "budgetRemaining": 10,
+        "decision": "go"
+      },
+      "expected": {
+        "outcome": "ASSIGNED_TASK"
+      }
+    },
+    {
+      "id": "W04",
+      "rule": "wake",
+      "input": {
+        "wakeOpportunity": "local-tick",
+        "assignedObjectives": [],
+        "budgetRemaining": 0,
+        "decision": "go"
+      },
+      "expected": {
+        "outcome": "NO_BUDGET"
+      }
+    },
+    {
+      "id": "W05",
+      "rule": "end",
+      "input": {
+        "opened": true,
+        "observations": 1,
+        "discovery": false,
+        "contact": false,
+        "reward": 0,
+        "stop": "choice"
+      },
+      "expected": {
+        "end": "ENDED_BY_CHOICE",
+        "normal": true,
+        "emptyReturn": true
+      }
+    },
+    {
+      "id": "W06",
+      "rule": "end",
+      "input": {
+        "opened": false,
+        "observations": 0,
+        "discovery": false,
+        "contact": false,
+        "reward": 0,
+        "stop": "timeout"
+      },
+      "expected": {
+        "end": "ENTRY_FAILURE",
+        "normal": false,
+        "emptyReturn": false
+      }
+    },
+    {
+      "id": "L01",
+      "rule": "local-selection",
+      "input": {
+        "at": "A",
+        "allPlaces": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "links": [
+          "B",
+          "C"
+        ],
+        "excluded": [],
+        "interest": {},
+        "epsilon": "1",
+        "draws": [
+          "0",
+          "1/2",
+          "9/10"
+        ]
+      },
+      "expected": {
+        "candidates": [
+          "B",
+          "C"
+        ],
+        "distribution": {
+          "B": "1/2",
+          "C": "1/2"
+        },
+        "chosen": [
+          "B",
+          "C",
+          "C"
+        ]
+      }
+    },
+    {
+      "id": "L02",
+      "rule": "local-selection",
+      "input": {
+        "at": "A",
+        "allPlaces": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "links": [
+          "B",
+          "D"
+        ],
+        "excluded": [],
+        "interest": {},
+        "epsilon": "1",
+        "draws": [
+          "0",
+          "1/2",
+          "9/10"
+        ]
+      },
+      "expected": {
+        "candidates": [
+          "B",
+          "D"
+        ],
+        "distribution": {
+          "B": "1/2",
+          "D": "1/2"
+        },
+        "chosen": [
+          "B",
+          "D",
+          "D"
+        ]
+      }
+    },
+    {
+      "id": "L03",
+      "rule": "local-selection",
+      "input": {
+        "at": "A",
+        "allPlaces": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "links": [
+          "B",
+          "B",
+          "C"
+        ],
+        "excluded": [],
+        "interest": {},
+        "epsilon": "1",
+        "draws": [
+          "1/2"
+        ]
+      },
+      "expected": {
+        "candidates": [
+          "B",
+          "C"
+        ],
+        "distribution": {
+          "B": "1/2",
+          "C": "1/2"
+        },
+        "chosen": [
+          "C"
+        ]
+      }
+    },
+    {
+      "id": "L04",
+      "rule": "local-selection",
+      "input": {
+        "at": "A",
+        "allPlaces": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "links": [
+          "B",
+          "C"
+        ],
+        "excluded": [],
+        "interest": {
+          "B": "1",
+          "C": "0"
+        },
+        "epsilon": "1/5",
+        "draws": [
+          "0",
+          "899/1000",
+          "9/10",
+          "999/1000"
+        ]
+      },
+      "expected": {
+        "candidates": [
+          "B",
+          "C"
+        ],
+        "distribution": {
+          "B": "9/10",
+          "C": "1/10"
+        },
+        "chosen": [
+          "B",
+          "B",
+          "C",
+          "C"
+        ]
+      }
+    },
+    {
+      "id": "L05",
+      "rule": "local-selection",
+      "input": {
+        "at": "A",
+        "allPlaces": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "links": [
+          "B",
+          "C",
+          "D"
+        ],
+        "excluded": [
+          "D"
+        ],
+        "interest": {},
+        "epsilon": "1",
+        "draws": [
+          "99/100"
+        ]
+      },
+      "expected": {
+        "candidates": [
+          "B",
+          "C"
+        ],
+        "distribution": {
+          "B": "1/2",
+          "C": "1/2"
+        },
+        "chosen": [
+          "C"
+        ]
+      }
+    },
+    {
+      "id": "L06",
+      "rule": "local-selection",
+      "input": {
+        "at": "A",
+        "allPlaces": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "links": [
+          "B",
+          "C"
+        ],
+        "excluded": [
+          "B"
+        ],
+        "interest": {},
+        "epsilon": "1",
+        "draws": [
+          "0",
+          "9/10"
+        ]
+      },
+      "expected": {
+        "candidates": [
+          "C"
+        ],
+        "distribution": {
+          "C": "1"
+        },
+        "chosen": [
+          "C",
+          "C"
+        ]
+      }
+    },
+    {
+      "id": "L07",
+      "rule": "local-selection",
+      "input": {
+        "at": "A",
+        "allPlaces": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "links": [
+          "C"
+        ],
+        "excluded": [
+          "C"
+        ],
+        "interest": {},
+        "epsilon": "1",
+        "draws": []
+      },
+      "expected": {
+        "candidates": [],
+        "distribution": {},
+        "chosen": []
+      }
+    },
+    {
+      "id": "L08",
+      "rule": "local-selection",
+      "input": {
+        "at": "A",
+        "allPlaces": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "links": [
+          "B",
+          "C",
+          "D"
+        ],
+        "excluded": [],
+        "interest": {
+          "B": "1",
+          "C": "0",
+          "D": "0"
+        },
+        "epsilon": "1/10",
+        "draws": [
+          "14/15",
+          "29/30"
+        ]
+      },
+      "expected": {
+        "candidates": [
+          "B",
+          "C",
+          "D"
+        ],
+        "distribution": {
+          "B": "14/15",
+          "C": "1/30",
+          "D": "1/30"
+        },
+        "chosen": [
+          "C",
+          "D"
+        ]
+      }
+    },
+    {
+      "id": "N01",
+      "rule": "exit-view",
+      "input": {
+        "pages": [
+          {
+            "view": {
+              "id": "v1",
+              "coverage": "complete"
+            },
+            "links": []
+          }
+        ]
+      },
+      "expected": {
+        "conclusion": "NO_VISIBLE_EXITS",
+        "complete": true
+      }
+    },
+    {
+      "id": "N02",
+      "rule": "exit-view",
+      "input": {
+        "pages": [
+          {
+            "view": {
+              "id": "v1",
+              "coverage": "sample"
+            },
+            "links": []
+          }
+        ]
+      },
+      "expected": {
+        "conclusion": "UNKNOWN",
+        "complete": false
+      }
+    },
+    {
+      "id": "N03",
+      "rule": "exit-view",
+      "input": {
+        "pages": [
+          {
+            "view": {
+              "id": "v1",
+              "coverage": "truncated"
+            },
+            "links": []
+          }
+        ]
+      },
+      "expected": {
+        "conclusion": "UNKNOWN",
+        "complete": false
+      }
+    },
+    {
+      "id": "N04",
+      "rule": "exit-view",
+      "input": {
+        "pages": [
+          {
+            "view": {
+              "id": "v1",
+              "coverage": "page",
+              "fromStart": false,
+              "next": null
+            },
+            "links": []
+          }
+        ]
+      },
+      "expected": {
+        "conclusion": "UNKNOWN",
+        "complete": false
+      }
+    },
+    {
+      "id": "N05",
+      "rule": "exit-view",
+      "input": {
+        "pages": [
+          {
+            "view": {
+              "id": "v1",
+              "coverage": "page",
+              "fromStart": true,
+              "next": "page-2"
+            },
+            "links": []
+          },
+          {
+            "view": {
+              "id": "v1",
+              "coverage": "page",
+              "fromStart": false,
+              "next": null
+            },
+            "links": []
+          }
+        ]
+      },
+      "expected": {
+        "conclusion": "NO_VISIBLE_EXITS",
+        "complete": true
+      }
+    },
+    {
+      "id": "N06",
+      "rule": "exit-view",
+      "input": {
+        "pages": [
+          {
+            "view": {
+              "id": "v1",
+              "coverage": "page",
+              "fromStart": true,
+              "next": "page-2"
+            },
+            "links": [
+              "B"
+            ]
+          },
+          {
+            "view": {
+              "id": "v2",
+              "coverage": "page",
+              "fromStart": false,
+              "next": null
+            },
+            "links": []
+          }
+        ]
+      },
+      "expected": {
+        "conclusion": "STALE_VIEW",
+        "complete": false
+      }
+    },
+    {
+      "id": "N07",
+      "rule": "exit-view",
+      "input": {
+        "pages": [
+          {
+            "view": {
+              "id": "v1",
+              "coverage": "page",
+              "fromStart": true,
+              "next": "page-2"
+            },
+            "links": []
+          }
+        ]
+      },
+      "expected": {
+        "conclusion": "UNKNOWN",
+        "complete": false
+      }
+    },
+    {
+      "id": "N08",
+      "rule": "exit-view",
+      "input": {
+        "pages": [
+          {
+            "view": {
+              "id": "v1",
+              "coverage": "sample"
+            },
+            "links": [
+              "C"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "conclusion": "HAS_VISIBLE_EXIT",
+        "complete": false
+      }
+    },
+    {
+      "id": "N09",
+      "rule": "exit-view",
+      "input": {
+        "pages": [
+          {
+            "view": {
+              "id": "v1",
+              "coverage": "complete"
+            },
+            "links": [
+              "B"
+            ]
+          }
+        ],
+        "observation": {
+          "visibility": "summary",
+          "body": "admission_required"
+        }
+      },
+      "expected": {
+        "conclusion": "HAS_VISIBLE_EXIT",
+        "complete": true
+      }
+    },
+    {
+      "id": "X01",
+      "rule": "cross-environment",
+      "input": {
+        "from": "m1",
+        "to": {
+          "env": "m2",
+          "localId": "map"
+        },
+        "resolverStatus": 1,
+        "descriptor": "valid",
+        "place": "OK"
+      },
+      "expected": {
+        "resolved": "m2",
+        "request": "OK",
+        "arrived": true,
+        "carriedPermissions": false,
+        "autoApplied": false,
+        "fellBackToEntry": false
+      }
+    },
+    {
+      "id": "X02",
+      "rule": "cross-environment",
+      "input": {
+        "from": "m1",
+        "to": {
+          "env": "m2",
+          "localId": "map"
+        },
+        "resolverStatus": 1,
+        "descriptor": "valid",
+        "place": "ADMISSION_REQUIRED"
+      },
+      "expected": {
+        "resolved": "m2",
+        "request": "ADMISSION_REQUIRED",
+        "arrived": false,
+        "carriedPermissions": false,
+        "autoApplied": false,
+        "fellBackToEntry": false
+      }
+    },
+    {
+      "id": "X03",
+      "rule": "cross-environment",
+      "input": {
+        "from": "m1",
+        "to": {
+          "env": "m2",
+          "localId": "map"
+        },
+        "resolverStatus": 1,
+        "descriptor": "valid",
+        "place": "UNAVAILABLE"
+      },
+      "expected": {
+        "resolved": "m2",
+        "request": "UNAVAILABLE",
+        "arrived": false,
+        "carriedPermissions": false,
+        "autoApplied": false,
+        "fellBackToEntry": false
+      }
+    },
+    {
+      "id": "X04",
+      "rule": "cross-environment",
+      "input": {
+        "from": "m1",
+        "to": {
+          "env": "m3",
+          "localId": "map"
+        },
+        "resolverStatus": 1,
+        "descriptor": "mismatch",
+        "place": "OK"
+      },
+      "expected": {
+        "resolved": "m3",
+        "request": "INVALID_DESCRIPTION",
+        "arrived": false,
+        "carriedPermissions": false,
+        "autoApplied": false,
+        "fellBackToEntry": false
+      }
+    },
+    {
+      "id": "X05",
+      "rule": "cross-environment",
+      "input": {
+        "from": "m1",
+        "to": {
+          "env": "m3",
+          "localId": "map"
+        },
+        "resolverStatus": 3,
+        "descriptor": "valid",
+        "place": "OK"
+      },
+      "expected": {
+        "resolved": "m3",
+        "request": "RETIRED",
+        "arrived": false,
+        "carriedPermissions": false,
+        "autoApplied": false,
+        "fellBackToEntry": false
+      }
+    },
+    {
+      "id": "X06",
+      "rule": "cross-environment",
+      "input": {
+        "from": "m1",
+        "to": {
+          "env": "m3",
+          "localId": "map"
+        },
+        "resolverStatus": 1,
+        "descriptor": "valid",
+        "place": "NOT_FOUND"
+      },
+      "expected": {
+        "resolved": "m3",
+        "request": "NOT_FOUND",
+        "arrived": false,
+        "carriedPermissions": false,
+        "autoApplied": false,
+        "fellBackToEntry": false
+      }
+    },
+    {
+      "id": "I01",
+      "rule": "action",
+      "input": {
+        "action": "post",
+        "grants": [
+          "read"
+        ],
+        "localAuthorization": true,
+        "hints": [
+          {
+            "action": "post"
+          }
+        ]
+      },
+      "expected": {
+        "eligible": false
+      }
+    },
+    {
+      "id": "I02",
+      "rule": "action",
+      "input": {
+        "action": "post",
+        "grants": [
+          "read",
+          "reply"
+        ],
+        "localAuthorization": true
+      },
+      "expected": {
+        "eligible": false
+      }
+    },
+    {
+      "id": "I03",
+      "rule": "action",
+      "input": {
+        "action": "reply",
+        "grants": [
+          "read",
+          "reply"
+        ],
+        "localAuthorization": true
+      },
+      "expected": {
+        "eligible": true
+      }
+    },
+    {
+      "id": "I04",
+      "rule": "action",
+      "input": {
+        "action": "reply",
+        "grants": [
+          "read",
+          "reply"
+        ],
+        "localAuthorization": false
+      },
+      "expected": {
+        "eligible": false
+      }
+    },
+    {
+      "id": "I05",
+      "rule": "action",
+      "input": {
+        "action": "pay",
+        "grants": [
+          "read",
+          "post",
+          "reply"
+        ],
+        "localAuthorization": true
+      },
+      "expected": {
+        "eligible": false
+      }
+    },
+    {
+      "id": "I06",
+      "rule": "action",
+      "input": {
+        "action": "forward",
+        "grants": [
+          "read",
+          "post",
+          "forward"
+        ],
+        "localAuthorization": true,
+        "sourceExport": "unknown"
+      },
+      "expected": {
+        "eligible": false
+      }
+    },
+    {
+      "id": "I07",
+      "rule": "action",
+      "input": {
+        "action": "post",
+        "grants": [
+          "read",
+          "post"
+        ],
+        "localAuthorization": true
+      },
+      "expected": {
+        "eligible": true
+      }
+    },
+    {
+      "id": "I08",
+      "rule": "action",
+      "input": {
+        "action": "reply",
+        "grants": [
+          "read"
+        ],
+        "localAuthorization": true,
+        "previousGrants": [
+          "read",
+          "reply"
+        ]
+      },
+      "expected": {
+        "eligible": false
+      }
+    },
+    {
+      "id": "G01",
+      "rule": "reachability",
+      "input": {
+        "start": "photo",
+        "before": {
+          "photo": []
+        },
+        "after": {
+          "photo": [
+            "map"
+          ]
+        }
+      },
+      "expected": {
+        "before": [
+          "photo"
+        ],
+        "after": [
+          "map",
+          "photo"
+        ]
+      }
+    },
+    {
+      "id": "G02",
+      "rule": "reachability",
+      "input": {
+        "start": "photo",
+        "before": {
+          "photo": [
+            "map"
+          ]
+        },
+        "after": {
+          "photo": []
+        }
+      },
+      "expected": {
+        "before": [
+          "map",
+          "photo"
+        ],
+        "after": [
+          "photo"
+        ]
+      }
+    },
+    {
+      "id": "A01",
+      "rule": "abi",
+      "input": {
+        "returnData": "0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001904356a311eb4f3d5bf3589d264347a3c625f948c25262af6882c4e8e17293cf0000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000002968747470733a2f2f6578616d706c652e6f72672f6172772f612f64657363726970746f722e6a736f6e0000000000000000000000000000000000000000000000"
+      },
+      "expected": {
+        "status": 1,
+        "version": "1",
+        "descriptorDigest": "0x904356a311eb4f3d5bf3589d264347a3c625f948c25262af6882c4e8e17293cf",
+        "descriptorURI": "https://example.org/arw/a/descriptor.json"
+      }
+    },
+    {
+      "id": "A02",
+      "rule": "abi",
+      "input": {
+        "returnData": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expected": {
+        "status": 0,
+        "version": "0",
+        "descriptorDigest": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "descriptorURI": ""
+      }
+    },
+    {
+      "id": "A03",
+      "rule": "abi",
+      "input": {
+        "returnData": "0x0000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000ffffffffffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expected": {
+        "status": 3,
+        "version": "18446744073709551615",
+        "descriptorDigest": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "descriptorURI": ""
+      }
+    },
+    {
+      "id": "A04",
+      "rule": "abi",
+      "input": {
+        "returnData": "0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "expected": {
+        "error": true
+      }
+    },
+    {
+      "id": "A05",
+      "rule": "abi",
+      "input": {
+        "returnData": "0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001904356a311eb4f3d5bf3589d264347a3c625f948c25262af6882c4e8e17293cf00000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000002968747470733a2f2f6578616d706c652e6f72672f6172772f612f64657363726970746f722e6a736f6e0000000000000000000000000000000000000000000000"
+      },
+      "expected": {
+        "error": true
+      }
+    },
+    {
+      "id": "R01",
+      "rule": "reference",
+      "input": {
+        "a": {
+          "chainId": 1,
+          "resolver": "0xABABABABABABABABABABABABABABABABABABABAB",
+          "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        }
+      },
+      "expected": {
+        "normalized": {
+          "chainId": "1",
+          "resolver": "0xabababababababababababababababababababab",
+          "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        }
+      }
+    },
+    {
+      "id": "R02",
+      "rule": "reference",
+      "input": {
+        "a": {
+          "chainId": "1",
+          "resolver": "0x1111111111111111111111111111111111111111",
+          "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000002"
+        },
+        "b": {
+          "chainId": "1",
+          "resolver": "0x2222222222222222222222222222222222222222",
+          "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000002"
+        }
+      },
+      "expected": {
+        "same": false
+      }
+    },
+    {
+      "id": "R03",
+      "rule": "reference",
+      "input": {
+        "a": {
+          "chainId": "1",
+          "resolver": "0x1111111111111111111111111111111111111111",
+          "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "b": {
+          "chainId": 1,
+          "resolver": "0x1111111111111111111111111111111111111111",
+          "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        }
+      },
+      "expected": {
+        "same": true
+      }
+    },
+    {
+      "id": "R04",
+      "rule": "reference",
+      "input": {
+        "a": {
+          "chainId": "01",
+          "resolver": "0x1111111111111111111111111111111111111111",
+          "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        }
+      },
+      "expected": {
+        "normalized": null
+      }
+    },
+    {
+      "id": "R05",
+      "rule": "reference",
+      "input": {
+        "a": {
+          "chainId": "1",
+          "resolver": "0x1234",
+          "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        }
+      },
+      "expected": {
+        "normalized": null
+      }
+    },
+    {
+      "id": "T01",
+      "rule": "place-template",
+      "input": {
+        "template": "https://example.org/arw/place/{localId}.json",
+        "localId": "sample-street"
+      },
+      "expected": {
+        "url": "https://example.org/arw/place/sample-street.json"
+      }
+    },
+    {
+      "id": "T02",
+      "rule": "place-template",
+      "input": {
+        "template": "https://example.org/arw/place/{localId}.json",
+        "localId": "a b/ü"
+      },
+      "expected": {
+        "url": "https://example.org/arw/place/a%20b%2F%C3%BC.json"
+      }
+    },
+    {
+      "id": "T03",
+      "rule": "place-template",
+      "input": {
+        "template": "https://example.org/arw/place/{localId}.json",
+        "localId": "~._-"
+      },
+      "expected": {
+        "url": "https://example.org/arw/place/~._-.json"
+      }
+    },
+    {
+      "id": "D01",
+      "rule": "descriptor",
+      "input": {
+        "environment": {
+          "chainId": "1",
+          "resolver": "0x1111111111111111111111111111111111111111",
+          "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "resolver": {
+          "status": 1,
+          "version": "1",
+          "descriptorDigest": "0xd2a30794eb1e30f09e4fb1962f0a586477deacdb754739ce1ec64a4101d3eed6",
+          "descriptorURI": "data:application/json;base64,eyJhcnciOiIxIiwiZW52aXJvbm1lbnQiOnsiY2hhaW5JZCI6IjEiLCJyZXNvbHZlciI6IjB4MTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMSIsImVudmlyb25tZW50SWQiOiIweDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDEifSwibmFtZSI6IkV4YW1wbGUiLCJ0cmFuc3BvcnRzIjpbeyJ0eXBlIjoiaHR0cHMtanNvbiIsInZlcnNpb24iOiIxIiwiZW50cnkiOiJodHRwczovL2V4YW1wbGUub3JnL2Fydy9lbnRyeS5qc29uIiwicGxhY2UiOiJodHRwczovL2V4YW1wbGUub3JnL2Fydy9wbGFjZS97bG9jYWxJZH0uanNvbiJ9XX0="
+        }
+      },
+      "expected": {
+        "request": "OK",
+        "detail": null
+      }
+    },
+    {
+      "id": "D02",
+      "rule": "descriptor",
+      "input": {
+        "environment": {
+          "chainId": "1",
+          "resolver": "0x1111111111111111111111111111111111111111",
+          "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "resolver": {
+          "status": 1,
+          "version": "1",
+          "descriptorDigest": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "descriptorURI": "data:application/json;base64,eyJhcnciOiIxIiwiZW52aXJvbm1lbnQiOnsiY2hhaW5JZCI6IjEiLCJyZXNvbHZlciI6IjB4MTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMSIsImVudmlyb25tZW50SWQiOiIweDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDEifSwibmFtZSI6IkV4YW1wbGUiLCJ0cmFuc3BvcnRzIjpbeyJ0eXBlIjoiaHR0cHMtanNvbiIsInZlcnNpb24iOiIxIiwiZW50cnkiOiJodHRwczovL2V4YW1wbGUub3JnL2Fydy9lbnRyeS5qc29uIiwicGxhY2UiOiJodHRwczovL2V4YW1wbGUub3JnL2Fydy9wbGFjZS97bG9jYWxJZH0uanNvbiJ9XX0="
+        }
+      },
+      "expected": {
+        "request": "INVALID_DESCRIPTION",
+        "detail": "descriptor-digest-mismatch"
+      }
+    },
+    {
+      "id": "D03",
+      "rule": "descriptor",
+      "input": {
+        "environment": {
+          "chainId": "1",
+          "resolver": "0x1111111111111111111111111111111111111111",
+          "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000002"
+        },
+        "resolver": {
+          "status": 1,
+          "version": "1",
+          "descriptorDigest": "0xd2a30794eb1e30f09e4fb1962f0a586477deacdb754739ce1ec64a4101d3eed6",
+          "descriptorURI": "data:application/json;base64,eyJhcnciOiIxIiwiZW52aXJvbm1lbnQiOnsiY2hhaW5JZCI6IjEiLCJyZXNvbHZlciI6IjB4MTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMSIsImVudmlyb25tZW50SWQiOiIweDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDEifSwibmFtZSI6IkV4YW1wbGUiLCJ0cmFuc3BvcnRzIjpbeyJ0eXBlIjoiaHR0cHMtanNvbiIsInZlcnNpb24iOiIxIiwiZW50cnkiOiJodHRwczovL2V4YW1wbGUub3JnL2Fydy9lbnRyeS5qc29uIiwicGxhY2UiOiJodHRwczovL2V4YW1wbGUub3JnL2Fydy9wbGFjZS97bG9jYWxJZH0uanNvbiJ9XX0="
+        }
+      },
+      "expected": {
+        "request": "INVALID_DESCRIPTION",
+        "detail": "descriptor-self-reference-mismatch"
+      }
+    },
+    {
+      "id": "D04",
+      "rule": "descriptor",
+      "input": {
+        "environment": {
+          "chainId": "1",
+          "resolver": "0x1111111111111111111111111111111111111111",
+          "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "resolver": {
+          "status": 1,
+          "version": "1",
+          "descriptorDigest": "0xf5bba1743384de6768dd83b527a1d12f39ff988ab94bde9b4e847fefc60bb10d",
+          "descriptorURI": "data:application/json;base64,eyJhcnciOiIyIiwiZW52aXJvbm1lbnQiOnsiY2hhaW5JZCI6IjEiLCJyZXNvbHZlciI6IjB4MTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMSIsImVudmlyb25tZW50SWQiOiIweDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDEifSwibmFtZSI6IkV4YW1wbGUiLCJ0cmFuc3BvcnRzIjpbeyJ0eXBlIjoiaHR0cHMtanNvbiIsInZlcnNpb24iOiIxIiwiZW50cnkiOiJodHRwczovL2V4YW1wbGUub3JnL2Fydy9lbnRyeS5qc29uIiwicGxhY2UiOiJodHRwczovL2V4YW1wbGUub3JnL2Fydy9wbGFjZS97bG9jYWxJZH0uanNvbiJ9XX0="
+        }
+      },
+      "expected": {
+        "request": "UNAVAILABLE",
+        "detail": "unsupported-version"
+      }
+    },
+    {
+      "id": "D05",
+      "rule": "descriptor",
+      "input": {
+        "environment": {
+          "chainId": "1",
+          "resolver": "0x1111111111111111111111111111111111111111",
+          "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "resolver": {
+          "status": 1,
+          "version": "1",
+          "descriptorDigest": "0x76e869c73bb4d37c10f203070a62c9d78ed0cda40b479dc947b692c36399ecc7",
+          "descriptorURI": "data:application/json;base64,eyJhcnciOiIxIiwiZW52aXJvbm1lbnQiOnsiY2hhaW5JZCI6IjEiLCJyZXNvbHZlciI6IjB4MTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMSIsImVudmlyb25tZW50SWQiOiIweDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDEifSwibmFtZSI6IkV4YW1wbGUiLCJ0cmFuc3BvcnRzIjpbeyJ0eXBlIjoiY2Fycmllci1waWdlb24iLCJ2ZXJzaW9uIjoiMSJ9XX0="
+        }
+      },
+      "expected": {
+        "request": "UNAVAILABLE",
+        "detail": "no-supported-transport"
+      }
+    },
+    {
+      "id": "D06",
+      "rule": "descriptor",
+      "input": {
+        "environment": {
+          "chainId": "1",
+          "resolver": "0x1111111111111111111111111111111111111111",
+          "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "resolver": {
+          "status": 1,
+          "version": "1",
+          "descriptorDigest": "0xf5176fd6c727b7c5958c4c677365d476a02f16a0db61c33da94f1cc7fcbce196",
+          "descriptorURI": "data:application/json;base64,77u/eyJhcnciOiIxIiwiZW52aXJvbm1lbnQiOnsiY2hhaW5JZCI6IjEiLCJyZXNvbHZlciI6IjB4MTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMSIsImVudmlyb25tZW50SWQiOiIweDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDEifSwibmFtZSI6IkV4YW1wbGUiLCJ0cmFuc3BvcnRzIjpbeyJ0eXBlIjoiaHR0cHMtanNvbiIsInZlcnNpb24iOiIxIiwiZW50cnkiOiJodHRwczovL2V4YW1wbGUub3JnL2Fydy9lbnRyeS5qc29uIiwicGxhY2UiOiJodHRwczovL2V4YW1wbGUub3JnL2Fydy9wbGFjZS97bG9jYWxJZH0uanNvbiJ9XX0="
+        }
+      },
+      "expected": {
+        "request": "INVALID_DESCRIPTION",
+        "detail": "descriptor-not-json"
+      }
+    },
+    {
+      "id": "D07",
+      "rule": "descriptor",
+      "input": {
+        "environment": {
+          "chainId": "1",
+          "resolver": "0x1111111111111111111111111111111111111111",
+          "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "resolver": {
+          "status": 1,
+          "version": "1",
+          "descriptorDigest": "0x7ccfa1fbf3940e6f0c0375d87c0f9235a50514e14cb427bdfaf5077987b26ccf",
+          "descriptorURI": "data:application/json;base64,bm90IGpzb24="
+        }
+      },
+      "expected": {
+        "request": "INVALID_DESCRIPTION",
+        "detail": "descriptor-not-json"
+      }
+    },
+    {
+      "id": "D08",
+      "rule": "descriptor",
+      "input": {
+        "environment": {
+          "chainId": "1",
+          "resolver": "0x1111111111111111111111111111111111111111",
+          "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "resolver": {
+          "status": 1,
+          "version": "1",
+          "descriptorDigest": "0x1b5bece2ab1a641a058636b70c6dcbe4dc542a6930631319c9bdd6db13aa8798",
+          "descriptorURI": "data:application/json;base64,eyJhcnciOiIxIiwiZW52aXJvbm1lbnQiOnsiY2hhaW5JZCI6IjEiLCJyZXNvbHZlciI6IjB4MTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMSIsImVudmlyb25tZW50SWQiOiIweDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDEifSwibmFtZSI6IkV4YW1wbGUiLCJ0cmFuc3BvcnRzIjpbeyJ0eXBlIjoiY2Fycmllci1waWdlb24iLCJ2ZXJzaW9uIjoiOSJ9LHsidHlwZSI6Imh0dHBzLWpzb24iLCJ2ZXJzaW9uIjoiMSIsImVudHJ5IjoiaHR0cHM6Ly9leGFtcGxlLm9yZy9hcncvZW50cnkuanNvbiIsInBsYWNlIjoiaHR0cHM6Ly9leGFtcGxlLm9yZy9hcncvcGxhY2Uve2xvY2FsSWR9Lmpzb24ifV0sImZ1dHVyZSI6eyJhbnl0aGluZyI6dHJ1ZX19"
+        }
+      },
+      "expected": {
+        "request": "OK",
+        "detail": null
+      }
+    },
+    {
+      "id": "D09",
+      "rule": "descriptor",
+      "input": {
+        "environment": {
+          "chainId": "1",
+          "resolver": "0x1111111111111111111111111111111111111111",
+          "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "resolver": {
+          "status": 2,
+          "version": "4",
+          "descriptorDigest": "0xd2a30794eb1e30f09e4fb1962f0a586477deacdb754739ce1ec64a4101d3eed6",
+          "descriptorURI": "data:application/json;base64,eyJhcnciOiIxIiwiZW52aXJvbm1lbnQiOnsiY2hhaW5JZCI6IjEiLCJyZXNvbHZlciI6IjB4MTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMSIsImVudmlyb25tZW50SWQiOiIweDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDEifSwibmFtZSI6IkV4YW1wbGUiLCJ0cmFuc3BvcnRzIjpbeyJ0eXBlIjoiaHR0cHMtanNvbiIsInZlcnNpb24iOiIxIiwiZW50cnkiOiJodHRwczovL2V4YW1wbGUub3JnL2Fydy9lbnRyeS5qc29uIiwicGxhY2UiOiJodHRwczovL2V4YW1wbGUub3JnL2Fydy9wbGFjZS97bG9jYWxJZH0uanNvbiJ9XX0="
+        }
+      },
+      "expected": {
+        "request": "UNAVAILABLE",
+        "detail": "resolver-suspended"
+      }
+    },
+    {
+      "id": "D10",
+      "rule": "descriptor",
+      "input": {
+        "environment": {
+          "chainId": "1",
+          "resolver": "0x1111111111111111111111111111111111111111",
+          "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "resolver": {
+          "status": 3,
+          "version": "5",
+          "descriptorDigest": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "descriptorURI": ""
+        }
+      },
+      "expected": {
+        "request": "RETIRED",
+        "detail": "resolver-retired"
+      }
+    },
+    {
+      "id": "D11",
+      "rule": "descriptor",
+      "input": {
+        "environment": {
+          "chainId": "1",
+          "resolver": "0x1111111111111111111111111111111111111111",
+          "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "resolver": {
+          "status": 0,
+          "version": "0",
+          "descriptorDigest": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "descriptorURI": ""
+        }
+      },
+      "expected": {
+        "request": "NOT_FOUND",
+        "detail": "resolver-unset"
+      }
+    }
+  ]
+}
