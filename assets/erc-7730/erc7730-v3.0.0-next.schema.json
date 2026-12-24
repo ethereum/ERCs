@@ -461,7 +461,7 @@
                 },
                 "iteration": {
                     "title": "Group arrays iteration mode",
-                    "description": "Specifies how iteration over arrays in the group should be handled. Sequential mode displays elements grouped by array, ie arr_0[0] ... arr_0[N] arr_1[0] ... arr_1[M]. Bundled mode displays elements of the arrays grouped by index, ie arr_0[0] arr_1[0] arr_0[1] arr_1[1] ... arr_0[N] arr_1[N]. In bundled mode, all arrays MUST be of the same length.",
+                    "description": "Specifies how iteration over arrays in the group should be handled. Sequential mode displays elements grouped by array, ie arr_0[0] ... arr_0[N] arr_1[0] ... arr_1[M]. Bundled mode displays elements of the arrays grouped by index, ie arr_0[0] arr_1[0] arr_0[1] arr_1[1] ... arr_0[N] arr_1[N]. In bundled mode, all arrays MUST be of the same length, and each field of the group MUST contain `.[]` in its path, unless the path of the group ends with `.[]`. If absent, the mode is sequential.",
                     "type": "string",
                     "enum": [ "sequential", "bundled" ]
                 },
@@ -471,6 +471,38 @@
             },
             "required": [
                 "fields"
+            ],
+            "allOf": [
+                {
+                    "$comment": "In bundled mode, each field of the group must contain an array iteration `.[]` in its path. This does not apply to a group whose own path ends with `.[]`, because its fields are members of one element.",
+                    "if": {
+                        "required": [ "iteration" ],
+                        "properties": {
+                            "iteration": { "const": "bundled" }
+                        },
+                        "not": {
+                            "required": [ "path" ],
+                            "properties": {
+                                "path": { "pattern": "\\.\\[\\]$" }
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "fields": {
+                                "items": {
+                                    "if": { "not": { "required": [ "fields" ] } },
+                                    "then": {
+                                        "required": [ "path" ],
+                                        "properties": {
+                                            "path": { "pattern": "\\.\\[\\]" }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             ],
             "additionalProperties": false
         },
