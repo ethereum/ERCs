@@ -575,12 +575,6 @@
                     "type": "string",
                     "$ref": "#/$format/names"
                 },
-                "name": {
-                    "title": "Field Name",
-                    "description": "Optional. Declares a value equal to the output of this field's format, readable by a later field through a path.",
-                    "type": "string",
-                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
-                },
                 "separator": {
                     "title": "Field Separator",
                     "description": "An optional separator string that will be used to separate multiple values when the field is an array. A separator use the interpolated string format with one specific parameter {index} replaced by the index of the element in the array.",
@@ -896,6 +890,12 @@
                 "keyPath": {
                     "type": "string",
                     "description": "The path to the key used to resolve a value using the referenced map."
+                },
+                "mask": {
+                    "title": "Mask",
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]+$|^0b[01]+$",
+                    "description": "Optional. A hex or 0b binary mask applied to the integer before the map keys are looked up."
                 }
             }
         },
