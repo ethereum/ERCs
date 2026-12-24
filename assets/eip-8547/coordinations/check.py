@@ -59,14 +59,19 @@ def hexed(b):
 
 
 def raw(text, size=None):
-    b = bytes.fromhex(text[2:])
-    if text[:2] != "0x" or size not in (None, len(b)):
+    if not re.fullmatch("0x(?:[0-9a-f]{2})*", text) or size not in (None, len(text) // 2 - 1):
         raise ValueError("hex")
-    return b
+    return bytes.fromhex(text[2:])
 
 
 def word(n):
     return int(n).to_bytes(32, "big")
+
+
+def decimal(text):
+    if not re.fullmatch("0|[1-9][0-9]*", text):
+        raise ValueError("decimal")
+    return word(text)
 
 
 def address_word(a):
@@ -89,14 +94,14 @@ PAYLOAD_TYPE = keccak256(b"CoordinationPayload(bytes32 version,bytes32 coordinat
 
 def intent_hash(i):
     return hexed(keccak256(b"".join([
-        INTENT_TYPE, raw(i["payloadHash"], 32), word(i["expiry"]), word(i["nonce"]), address_word(i["agentId"]), raw(i["coordinationType"], 32),
-        word(i["coordinationValue"]), keccak256(b"".join(address_word(p) for p in i["participants"]))])))
+        INTENT_TYPE, raw(i["payloadHash"], 32), decimal(i["expiry"]), decimal(i["nonce"]), address_word(i["agentId"]), raw(i["coordinationType"], 32),
+        decimal(i["coordinationValue"]), keccak256(b"".join(address_word(p) for p in i["participants"]))])))
 
 
 def payload_hash(p, form):
     """ERC-8001 fixes no encoding: `form` is what the listed coordinator computes. ValueError for a form this program does not know."""
     data, meta = raw(p["coordinationData"]), raw(p["metadata"])
-    head = [raw(p["version"], 32), raw(p["coordinationType"], 32)], [raw(p["conditionsHash"], 32), word(p["timestamp"])]
+    head = [raw(p["version"], 32), raw(p["coordinationType"], 32)], [raw(p["conditionsHash"], 32), decimal(p["timestamp"])]
     if form == "abi":
         parts = [*head[0], word(192), *head[1], word(192 + len(tail(data))), tail(data), tail(meta)]
     elif form in ("abi-hashed", "eip712"):

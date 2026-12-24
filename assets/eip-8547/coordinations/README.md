@@ -29,7 +29,8 @@ An entry of kind `erc8001` has exactly seven fields, in one of two forms:
 | coordinator | the ERC-8001 contract |
 | intentHash | the `intentHash` of ERC-8001, which is the struct hash and not the signed digest |
 
-Addresses and hashes are lowercase `0x` hex. An entry with this kind and any other shape is malformed.
+Addresses and hashes are lowercase `0x` hex. An entry with this kind and any other shape is `malformed`. That is a result of this profile: the
+core has its own definition of a malformed entry, and an entry that breaks only this shape does not change the core's `response`.
 
 **Which form.** The core decides: the first when the transaction involves none of the agent's wallets as Validation step 4 defines it, otherwise
 the second. The first is outside step 4 and counts in `uncitedEntries`. This profile gives both the same outcome.
@@ -69,6 +70,9 @@ The verifier reads, from a node the agent does not control:
 - the `CoordinationProposed` and `CoordinationAccepted` events of the coordinator for the intent;
 - the preimages: the intent, and if possible the payload. They are in the calldata of `proposeCoordination`, but may come from anywhere, the
   agent included, since the verifier MUST recompute `intentHash` and `payloadHash` and MUST treat a preimage that does not match as absent.
+
+In a preimage, addresses, hashes and byte strings are lowercase `0x` hex, and numbers are decimal strings without a sign or leading zeros. A
+verifier MUST treat a preimage in any other form as absent.
 
 `payloadHash` is recomputed in the coordinator's listed form. In `intentHash`, `abi.encodePacked(participants)` pads each address to 32 bytes.
 
