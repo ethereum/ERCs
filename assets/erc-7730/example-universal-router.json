@@ -16,6 +16,12 @@
         "contractName": "Universal Router",
         "info": {
             "url": "https://docs.uniswap.org/contracts/universal-router/overview"
+        },
+        "enums": {
+            "allowRevert": {
+                "0x00": "No",
+                "0x80": "Yes"
+            }
         }
     },
     "display": {
@@ -33,74 +39,89 @@
                         }
                     },
                     {
-                        "path": "inputs.[]",
-                        "label": "Command input",
-                        "switch": {
-                            "expression": {
+                        "iteration": "bundled",
+                        "label": "Command {index}",
+                        "fields": [
+                            {
                                 "path": "commands.[]",
-                                "mask": "0x3f"
+                                "label": "Allow revert",
+                                "format": "enum",
+                                "params": {
+                                    "$ref": "$.metadata.enums.allowRevert",
+                                    "mask": "0x80"
+                                }
                             },
-                            "cases": {
-                                "0x00": {
-                                    "(address recipient,uint256 amountIn,uint256 amountOutMinimum,bytes path,bool payerIsUser)": {
-                                        "intent": "Execute swap with exact input and minimum output",
-                                        "fields": [
-                                            {
-                                                "path": "~.recipient",
-                                                "label": "Recipient",
-                                                "format": "addressName"
-                                            },
-                                            {
-                                                "path": "~.amountIn",
-                                                "label": "Amount in",
-                                                "format": "raw"
-                                            },
-                                            {
-                                                "path": "~.amountOutMinimum",
-                                                "label": "Minimum amount out",
-                                                "format": "raw"
-                                            },
-                                            {
-                                                "path": "~.path",
-                                                "label": "Swap path",
-                                                "format": "raw"
-                                            },
-                                            {
-                                                "path": "~.payerIsUser",
-                                                "label": "Pay from wallet",
-                                                "format": "raw"
+                            {
+                                "path": "inputs.[]",
+                                "label": "Command input",
+                                "switch": {
+                                    "expression": {
+                                        "path": "commands.[]",
+                                        "mask": "0x3f"
+                                    },
+                                    "cases": {
+                                        "0x00": {
+                                            "(address recipient,uint256 amountIn,uint256 amountOutMinimum,bytes path,bool payerIsUser)": {
+                                                "intent": "Execute swap with exact input and minimum output",
+                                                "fields": [
+                                                    {
+                                                        "path": "~.recipient",
+                                                        "label": "Recipient",
+                                                        "format": "addressName"
+                                                    },
+                                                    {
+                                                        "path": "~.amountIn",
+                                                        "label": "Amount in",
+                                                        "format": "raw"
+                                                    },
+                                                    {
+                                                        "path": "~.amountOutMinimum",
+                                                        "label": "Minimum amount out",
+                                                        "format": "raw"
+                                                    },
+                                                    {
+                                                        "path": "~.path",
+                                                        "label": "Swap path",
+                                                        "format": "raw"
+                                                    },
+                                                    {
+                                                        "path": "~.payerIsUser",
+                                                        "label": "Pay from wallet",
+                                                        "format": "raw"
+                                                    }
+                                                ]
                                             }
-                                        ]
-                                    }
-                                },
-                                "0x04": {
-                                    "(address token,address recipient,uint256 amountMinimum)": {
-                                        "intent": "Sweep remaining balance",
-                                        "fields": [
-                                            {
-                                                "path": "~.token",
-                                                "label": "Token",
-                                                "format": "addressName"
-                                            },
-                                            {
-                                                "path": "~.recipient",
-                                                "label": "Recipient",
-                                                "format": "addressName"
-                                            },
-                                            {
-                                                "path": "~.amountMinimum",
-                                                "label": "Minimum amount",
-                                                "format": "tokenAmount",
-                                                "params": {
-                                                    "tokenPath": "~.token"
-                                                }
+                                        },
+                                        "0x04": {
+                                            "(address token,address recipient,uint256 amountMinimum)": {
+                                                "intent": "Sweep remaining balance",
+                                                "fields": [
+                                                    {
+                                                        "path": "~.token",
+                                                        "label": "Token",
+                                                        "format": "addressName"
+                                                    },
+                                                    {
+                                                        "path": "~.recipient",
+                                                        "label": "Recipient",
+                                                        "format": "addressName"
+                                                    },
+                                                    {
+                                                        "path": "~.amountMinimum",
+                                                        "label": "Minimum amount",
+                                                        "format": "tokenAmount",
+                                                        "params": {
+                                                            "tokenPath": "~.token"
+                                                        }
+                                                    }
+                                                ]
                                             }
-                                        ]
+                                        },
+                                        "$default": "reject"
                                     }
-                                },
-                                "$default": "reject"
+                                }
                             }
-                        }
+                        ]
                     }
                 ]
             }
