@@ -93,6 +93,8 @@ PAYLOAD_TYPE = keccak256(b"CoordinationPayload(bytes32 version,bytes32 coordinat
 
 
 def intent_hash(i):
+    if not isinstance(i["participants"], list):
+        raise ValueError("participants")
     return hexed(keccak256(b"".join([
         INTENT_TYPE, raw(i["payloadHash"], 32), decimal(i["expiry"]), decimal(i["nonce"]), address_word(i["agentId"]), raw(i["coordinationType"], 32),
         decimal(i["coordinationValue"]), keccak256(b"".join(address_word(p) for p in i["participants"]))])))
