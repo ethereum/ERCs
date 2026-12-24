@@ -2065,16 +2065,7 @@
             "additionalProperties": {
                 "$ref": "#/$customEncoding/switchCaseValue"
             },
-            "propertyNames": {
-                "anyOf": [
-                    {
-                        "pattern": "^0x([0-9a-fA-F]{2})+$"
-                    },
-                    {
-                        "const": "$default"
-                    }
-                ]
-            }
+            "propertyNames": { "minLength": 1 }
         },
         "switchCaseValue": {
             "oneOf": [
@@ -2251,16 +2242,7 @@
                             }
                         ]
                     },
-                    "propertyNames": {
-                        "anyOf": [
-                            {
-                                "pattern": "^0x([0-9a-fA-F]{2})+$"
-                            },
-                            {
-                                "const": "$default"
-                            }
-                        ]
-                    }
+                    "propertyNames": { "minLength": 1 }
                 }
             },
             "required": [
