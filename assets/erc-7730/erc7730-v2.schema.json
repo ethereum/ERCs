@@ -613,6 +613,20 @@
                     "$comment": "interaction is mutually exclusive with format (see the interaction section of ERC-7730)."
                 },
                 {
+                    "not": {
+                        "required": [
+                            "interaction",
+                            "visible"
+                        ],
+                        "properties": {
+                            "visible": {
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "$comment": "interaction has no value for ifNotIn or mustMatch to compare (see the visible section of ERC-7730)."
+                },
+                {
                     "if": {
                         "properties": {
                             "format": {
