@@ -39,15 +39,24 @@ export function core(text) {
   return out;
 }
 
+// Codes printed in front of a national number besides the ISO code of its country, and the
+// countries whose numbers are followed by a label in letters. Both lists are in the Specification.
+const CODES_IN_FRONT = { CH: ["CHE"], GB: ["XI"], GR: ["EL"], IM: ["GB"], JP: ["T"] };
+const LABEL_AFTER = ["CH", "NO"];
+
 /** { country, national } or { lei } to `form:identifier`. */
 export function company(id) {
   if (id.lei !== undefined) return `LEI:${shaped(id.lei, /^[A-Z0-9]{18}[0-9]{2}$/, "an LEI has 20 characters")}`;
-  const whole = clean(id.national);
-  const letters = whole.replace(/[0-9]/g, "").length;
-  // From the first digit to the last, unless the number consists mostly of letters.
-  const digits = core(id.national).replace(/[A-Z]+$/, "");
   const country = shaped(id.country, /^(?!EL|UK)[A-Z]{2}$/, "country is an ISO 3166-1 alpha-2 code");
-  return `NAT:${country}${letters * 2 > whole.length ? whole : digits}`;
+  let number = clean(id.national);
+  // The longest code in front, a label after, leading zeros. Every other character stays.
+  const codes = [...(CODES_IN_FRONT[country] ?? []), country].sort((a, b) => b.length - a.length);
+  const code = codes.find((c) => number.startsWith(c));
+  if (code) number = number.slice(code.length);
+  if (LABEL_AFTER.includes(country)) number = number.replace(/[A-Z]+$/, "");
+  number = number.replace(/^0+/, "");
+  if (!/[1-9]/.test(number)) throw new Error(`no number in ${JSON.stringify(id.national)}`);
+  return `NAT:${country}${number}`;
 }
 
 // Each function returns every string for one number of one document, each string once.

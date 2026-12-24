@@ -26,7 +26,7 @@
         "year": 2026
       },
       "strings": [
-        "TDE1:CON:NAT:FR222222222:2026:778126B",
+        "TDE1:CON:NAT:FRAB222222222:2026:778126B",
         "TDE1:CON:NAT:DE111111111:2026:778126B"
       ]
     },
@@ -86,7 +86,7 @@
         "year": 2026
       },
       "strings": [
-        "TDE1:CON:NAT:FR222222222:2026:202688",
+        "TDE1:CON:NAT:FRAB222222222:2026:202688",
         "TDE1:CON:NAT:DE111111111:2026:202688"
       ]
     },
@@ -159,7 +159,7 @@
       ]
     },
     {
-      "name": "invoice: seller number that is mostly letters",
+      "name": "invoice: seller number that begins with letters",
       "kind": "invoice",
       "input": {
         "companies": [
@@ -173,6 +173,23 @@
       },
       "strings": [
         "TDE1:INV:NAT:INABCDE1234F:2026:417"
+      ]
+    },
+    {
+      "name": "invoice: seller number with initials, a date and a suffix of letters",
+      "kind": "invoice",
+      "input": {
+        "companies": [
+          {
+            "country": "MX",
+            "national": "EMP010101ABA"
+          }
+        ],
+        "number": "417",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:INV:NAT:MXEMP010101ABA:2026:417"
       ]
     },
     {
@@ -434,7 +451,7 @@
         "minorUnits": "48731255"
       },
       "strings": [
-        "TDE1:TERMS:NAT:DE111111111:NAT:FR222222222:2026:EUR:48731255"
+        "TDE1:TERMS:NAT:DE111111111:NAT:FRAB222222222:2026:EUR:48731255"
       ]
     },
     {
@@ -462,9 +479,9 @@
   ],
   "keys": [
     {
-      "string": "TDE1:CON:NAT:FR222222222:2026:778126B",
-      "open": "0xfd7257de2ae519cfabd5d773dde580119e557cebd6e4ca7a6e1dbf8c470f8f75",
-      "protected": "0xd5823599346db241916de22133524bad5c33ff8eefb779f8c70072e1c621b422"
+      "string": "TDE1:CON:NAT:FRAB222222222:2026:778126B",
+      "open": "0x9230422912d46b0ae1669dc3fb98f36585efdfeee3cc18e026bee665d0c82d8c",
+      "protected": "0xf740a6174e974c9aad8106c88fdb689417ea25bb0f7ecb1b0238f6a2fff13ffd"
     },
     {
       "string": "TDE1:CON:NAT:DE111111111:2026:778126B",
@@ -482,9 +499,9 @@
       "protected": "0xe550002f89406441fd527117065f7c9177a311caa89e425fb78d04d479231ff5"
     },
     {
-      "string": "TDE1:CON:NAT:FR222222222:2026:202688",
-      "open": "0xd96be2de952c2aa4741c070065156d5fa27e37108c1172bd9dcf2b430d428d60",
-      "protected": "0xf8fd7b876a3cc2f6b6b438fe31919e394ea3fc810b9adff4ddc0016981c0ede4"
+      "string": "TDE1:CON:NAT:FRAB222222222:2026:202688",
+      "open": "0x3337ac50e72bd8521e3d7d213906e6fa253171a363564109be51ed784bea6b94",
+      "protected": "0x1c958940d2795e835b867d8e152e76f2a6116187dcf875511a32fbf13974ab43"
     },
     {
       "string": "TDE1:CON:NAT:DE111111111:2026:202688",
@@ -510,6 +527,11 @@
       "string": "TDE1:INV:NAT:INABCDE1234F:2026:417",
       "open": "0xfd29e4cbe79924f31ff279aa2cc467fbfafa3109bc432540783e7306d99fb4dc",
       "protected": "0x13676dfe4dcc5917d88613836ad4c5a0bf75e3e7857cf7def5c9ca264e467496"
+    },
+    {
+      "string": "TDE1:INV:NAT:MXEMP010101ABA:2026:417",
+      "open": "0x46ba84ece8da8a6f76ff4fdd0680dc990d08e2a7b961813e9a8e888f35121c1b",
+      "protected": "0xb046f24a62b6370ed19ecf85d15eb6901b11a47011d3efb0c6d1245223d80c37"
     },
     {
       "string": "TDE1:INV:NAT:DE111111111:2026:2026031",
@@ -582,9 +604,9 @@
       "protected": "0x0294b47698e11ef5e2bdedd0bf1c83916428dcd98f77f20ebb612edb4c686edd"
     },
     {
-      "string": "TDE1:TERMS:NAT:DE111111111:NAT:FR222222222:2026:EUR:48731255",
+      "string": "TDE1:TERMS:NAT:DE111111111:NAT:FRAB222222222:2026:EUR:48731255",
       "open": null,
-      "protected": "0x3a87ee84ffac34e870946530097f53615905874b5770e1240396ba591f7265e7"
+      "protected": "0xa6b0393adb3ad90326f61ddfce228107d49838ddd7f327d2ed6845039807596e"
     },
     {
       "string": "TDE1:CTR:XXXU1234567:2026",

@@ -43,24 +43,37 @@ test("labels, prefixes, punctuation, case, scripts and leading zeros do not matt
   assert.equal(K.core("0C80-B"), "80B");
 });
 
-test("a national number is the same with any tax prefix or suffix", () => {
+test("a national number is the same with or without the code in front and the label after", () => {
   const same = (country, ...forms) => {
     const ids = forms.map((national) => K.company({ country, national }));
     assert.equal(new Set(ids).size, 1, ids.join(" "));
   };
   same("DE", "DE 111 111 111", "111111111");
   same("GR", "EL999999999", "999 999 999");
-  same("CH", "CHE-123.456.789", "CHE-123.456.789 MWST", "CHE-123.456.789 TVA", "123456789");
+  same("CH", "CHE-123.456.789", "CHE-123.456.789 MWST", "CHE-123.456.789 TVA", "CHE-123.456.789 HR/MWST", "CH 123456789", "123456789");
   same("GB", "GB 999 9999 73", "XI999999973");
   same("BE", "BE 0123.456.789", "123456789");
-  // Letters between the digits tell companies apart.
-  assert.notEqual(
-    K.company({ country: "IN", national: "27VWXYZ0939F1ZV" }),
-    K.company({ country: "IN", national: "27ABCDE0939K1ZQ" }),
-  );
-  // Mostly letters: the few digits alone would be shared by many companies.
+  same("NO", "NO 999 999 999 MVA", "999 999 999 MVA Foretaksregisteret", "999999999");
+  same("JP", "T1234567890123", "1234567890123");
+  same("IM", "GB 001 2345 67", "001234567");
+  same("AT", "ATU99999999", "U 99999999");
+  same("FR", "FR AB 222222222", "AB222222222");
+});
+
+test("the letters of a national number tell companies apart", () => {
+  const differ = (country, a, b) => assert.notEqual(K.company({ country, national: a }), K.company({ country, national: b }));
+  differ("IN", "27VWXYZ0939F1ZV", "27ABCDE0939K1ZQ");
+  differ("IN", "ABCDE1234F", "VWXYZ1234K");
   assert.equal(K.company({ country: "IN", national: "abcde 1234 f" }), "NAT:INABCDE1234F");
-  assert.notEqual(K.company({ country: "IN", national: "ABCDE1234F" }), K.company({ country: "IN", national: "VWXYZ1234K" }));
+  // Initials in front of a date, and a suffix that can be all letters.
+  differ("MX", "EMP010101ABA", "XYZ010101CDA");
+  differ("MX", "CLIX850101AB1", "CLIY850101AB1");
+  assert.equal(K.company({ country: "MX", national: "emp-010101-aba" }), "NAT:MXEMP010101ABA");
+  // The register in front of the number.
+  differ("GB", "SC123456", "00123456");
+  differ("GB", "SC123456", "NI123456");
+  differ("DE", "HRA 12345", "HRB 12345");
+  assert.equal(K.company({ country: "GB", national: "00123456" }), "NAT:GB123456");
 });
 
 test("a country is written with its ISO code", () => {
@@ -83,6 +96,8 @@ test("each string is given once", () => {
 
 test("a placeholder instead of a tax number is refused", () => {
   assert.throws(() => K.company({ country: "DE", national: "000000000" }), /no number/);
+  assert.throws(() => K.company({ country: "DE", national: "N/A" }), /no number/);
+  assert.throws(() => K.company({ country: "DE", national: "DE" }), /no number/);
 });
 
 test("lenders that know different numbers of one seller meet if they share one of them", () => {

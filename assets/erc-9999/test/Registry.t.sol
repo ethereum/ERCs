@@ -289,7 +289,7 @@ contract RegistryTest is TestBase {
             eq(keccak256(bytes(documentString)), openKey, documentString);
             ++checkedKeys;
         }
-        eq(checkedKeys, 22, "every document string was checked");
+        eq(checkedKeys, 23, "every document string was checked");
     }
 
     function startsWithDocument(string memory s) internal pure returns (bool) {
