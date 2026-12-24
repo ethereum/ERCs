@@ -12,7 +12,7 @@
   "tokens": [
     "eip155:4663:0x3333333333333333333333333333333333333333"
   ],
-  "notes": "Each case: an entry of the day, the receipt a validator fetches for it (null when step 4 fetches none), and the outcome. inStep4 null = refused before step 4 (entry time). Only these checks: entry time in the day; receipt chain = the entry's first eip155 field, else the agentRegistry chain; status 1; block timestamp in the day; the transaction involves a wallet (sender or recipient, a log emitted by a wallet, or a non-zero Transfer from or to a wallet emitted by the token the entry names, when that token is on the validator's published list, `tokens` here, or the wallets sent or received the transaction). Entries that don't end with a transaction hash (including one that carries it in an earlier field, O3) or a non-eip155 chain are outside step 4 and count in uncitedEntries. ERC-4337: a UserOperationEvent emitted by a listed EntryPoint with sender = a wallet is involvement when success is true; when the wallets' only UserOperationEvents have success false, step 4 fails.",
+  "notes": "Each case: an entry of the day, the receipt a validator fetches for it (null when step 4 fetches none), and the outcome. inStep4 null = refused before step 4 (entry time). Only these checks: entry time in the day; receipt chain = the entry's first eip155 field, else the agentRegistry chain; status 1; block timestamp in the day; the transaction involves a wallet (sender or recipient, a log emitted by a wallet, or a non-zero Transfer from or to a wallet emitted by the token the entry names, when that token is on the validator's published list, `tokens` here, or the wallets sent or received the transaction). Entries that don't end with a transaction hash (including one that carries it in an earlier field, O3) or a non-eip155 chain are outside step 4 and count in uncitedEntries. ERC-4337: a UserOperationEvent emitted by a listed EntryPoint with sender = a wallet is involvement when success is true; when the wallets' only UserOperationEvents have success false, step 4 fails. Malformed entries (M1 to M6) are checked before anything else and make response 0; they also count in uncitedEntries. The number of fields of a kind is never checked (K1, K2).",
   "cases": [
     {
       "id": "P1",
@@ -471,6 +471,102 @@
       "id": "O3",
       "title": "executed in a transaction that involves none of the wallets (sent by a coordinator, no listed token moved): the hash is in an earlier field and the entry ends empty; outside step 4, counts in uncitedEntries",
       "entry": "2026-12-08T22:00:00Z|coordinate|eip155:4663|0x0000000000000000000000000000000000000000000000000000000000000021|0x5555555555555555555555555555555555555555|",
+      "receipt": null,
+      "expect": {
+        "inStep4": false,
+        "result": "uncited",
+        "reason": "no-transaction-hash"
+      }
+    },
+    {
+      "id": "M1",
+      "title": "malformed: a line break inside a field",
+      "entry": "2026-12-08T10:00:00Z|swap|eip155:4663|0x3333333333333333333333333333333333333333|buy\n|1|0x0000000000000000000000000000000000000000000000000000000000000030",
+      "receipt": null,
+      "expect": {
+        "inStep4": false,
+        "result": "fail",
+        "reason": "malformed"
+      }
+    },
+    {
+      "id": "M2",
+      "title": "malformed: two fields only",
+      "entry": "2026-12-08T10:00:00Z|swap",
+      "receipt": null,
+      "expect": {
+        "inStep4": false,
+        "result": "fail",
+        "reason": "malformed"
+      }
+    },
+    {
+      "id": "M3",
+      "title": "malformed: an empty kind",
+      "entry": "2026-12-08T10:00:00Z||eip155:4663|0x3333333333333333333333333333333333333333|buy|1|0x0000000000000000000000000000000000000000000000000000000000000031",
+      "receipt": null,
+      "expect": {
+        "inStep4": false,
+        "result": "fail",
+        "reason": "malformed"
+      }
+    },
+    {
+      "id": "M4",
+      "title": "malformed: a time with an offset instead of Z",
+      "entry": "2026-12-08T10:00:00+00:00|swap|eip155:4663|0x3333333333333333333333333333333333333333|buy|1|0x0000000000000000000000000000000000000000000000000000000000000032",
+      "receipt": null,
+      "expect": {
+        "inStep4": false,
+        "result": "fail",
+        "reason": "malformed"
+      }
+    },
+    {
+      "id": "M5",
+      "title": "malformed: a time that does not exist",
+      "entry": "2026-12-08T25:00:00Z|swap|eip155:4663|0x3333333333333333333333333333333333333333|buy|1|0x0000000000000000000000000000000000000000000000000000000000000033",
+      "receipt": null,
+      "expect": {
+        "inStep4": false,
+        "result": "fail",
+        "reason": "malformed"
+      }
+    },
+    {
+      "id": "M6",
+      "title": "malformed: an empty entry",
+      "entry": "",
+      "receipt": null,
+      "expect": {
+        "inStep4": false,
+        "result": "fail",
+        "reason": "malformed"
+      }
+    },
+    {
+      "id": "K1",
+      "title": "an unknown kind with any number of fields is well-formed: step 4 runs as for any entry",
+      "entry": "2026-12-08T10:00:00Z|x-unknown|eip155:4663|0x3333333333333333333333333333333333333333|a|b|c|d|e|f|0x0000000000000000000000000000000000000000000000000000000000000034",
+      "receipt": {
+        "chainId": 4663,
+        "status": 1,
+        "from": "0x1111111111111111111111111111111111111111",
+        "to": "0x5555555555555555555555555555555555555555",
+        "blockTimestamp": 1796720400,
+        "logs": [],
+        "transactionHash": "0x0000000000000000000000000000000000000000000000000000000000000034"
+      },
+      "expect": {
+        "inStep4": true,
+        "result": "pass",
+        "reason": "sender-or-recipient"
+      }
+    },
+    {
+      "id": "K2",
+      "title": "kind `refusal` with fewer fields than the refusal profile defines: that profile reports it malformed, the core treats it as any entry without a hash",
+      "entry": "2026-12-08T10:00:00Z|refusal|policy|",
       "receipt": null,
       "expect": {
         "inStep4": false,
