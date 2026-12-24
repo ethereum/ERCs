@@ -33,23 +33,11 @@
                         }
                     },
                     {
-                        "path": "commands",
-                        "label": "Commands",
-                        "format": "customEncoding",
-                        "params": {
-                            "type": "sequence",
-                            "element": {
-                                "type": "packed_uint",
-                                "length": 1
-                            }
-                        }
-                    },
-                    {
                         "path": "inputs.[]",
                         "label": "Command input",
                         "switch": {
                             "expression": {
-                                "path": "commands.[$index]",
+                                "path": "commands.[]",
                                 "mask": "0x3f"
                             },
                             "cases": {
