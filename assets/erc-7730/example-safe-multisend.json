@@ -23,6 +23,7 @@
             "multiSend(bytes transactions)": {
                 "$id": "MultiSend Batch",
                 "intent": "Execute batch",
+                "callTypes": ["DELEGATECALL"],
                 "fields": [
                     {
                         "path": "transactions",

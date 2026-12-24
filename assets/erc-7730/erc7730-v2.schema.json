@@ -343,6 +343,9 @@
                                     "interpolatedIntent": {
                                         "$ref": "#/$display/interpolatedIntent"
                                     },
+                                    "callTypes": {
+                                        "$ref": "#/$display/callTypes"
+                                    },
                                     "fields": {
                                         "$ref": "#/$display/fields"
                                     }
@@ -358,6 +361,9 @@
                                 "properties": {
                                     "$id": {
                                         "$ref": "#/$definitions/id"
+                                    },
+                                    "callTypes": {
+                                        "$ref": "#/$display/callTypes"
                                     },
                                     "switch": {
                                         "$ref": "#/$customEncoding/topLevelSwitch"
@@ -376,6 +382,19 @@
                 "formats"
             ],
             "additionalProperties": false
+        },
+        "callTypes": {
+            "title": "Call types (Optional)",
+            "description": "The EVM operations for which the description of the function is correct. Defaults to CALL only. Not applicable to EIP-712 messages.",
+            "type": "array",
+            "items": {
+                "enum": [
+                    "CALL",
+                    "DELEGATECALL"
+                ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
         },
         "intent": {
             "oneOf": [
@@ -2334,10 +2353,7 @@
                 {
                     "enum": [
                         "CALL",
-                        "DELEGATECALL",
-                        "CREATE",
-                        "CREATE2",
-                        "CALLCODE"
+                        "DELEGATECALL"
                     ]
                 },
                 {
@@ -2367,10 +2383,7 @@
                             "additionalProperties": {
                                 "enum": [
                                     "CALL",
-                                    "DELEGATECALL",
-                                    "CREATE",
-                                    "CREATE2",
-                                    "CALLCODE"
+                                    "DELEGATECALL"
                                 ]
                             },
                             "propertyNames": {
