@@ -62,6 +62,7 @@
                                     },
                                     {
                                         "name": "dataLength",
+                                        "visible": "never",
                                         "schema": {
                                             "type": "packed_uint",
                                             "length": 32
