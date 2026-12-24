@@ -275,16 +275,33 @@ contract AttacksTest is TestBase {
     }
 
     /// What somebody who looks now and accepts what is there passes to the pool.
-    function review(InvoicePool p, bytes32[] memory k) internal view returns (bytes32[] memory r) {
-        r = new bytes32[](k.length);
-        for (uint256 i = 0; i < k.length; ++i) r[i] = p.digest(k[i]);
+    /// Every record under the keys is to be read again, which suits a short list.
+    function review(InvoicePool p, bytes32[] memory k) internal view returns (InvoicePool.Review memory r) {
+        r.counts = new uint256[](k.length);
+        uint256 n;
+        for (uint256 i = 0; i < k.length; ++i) n += (r.counts[i] = registry.encumbranceCount(k[i]));
+        r.records = new uint256[](n);
+        r.seen = new bytes32[](n);
+        n = 0;
+        for (uint256 i = 0; i < k.length; ++i) {
+            for (uint256 j = 0; j < r.counts[i]; ++j) {
+                r.records[n] = registry.encumbranceAt(k[i], j);
+                r.seen[n] = p.seen(r.records[n]);
+                ++n;
+            }
+        }
     }
 
-    function fund(InvoicePool p, bytes32[] memory k, bytes32[] memory r) internal {
+    /// What somebody who found no record under any of `n` keys passes.
+    function nothingSeen(uint256 n) internal pure returns (InvoicePool.Review memory r) {
+        r.counts = new uint256[](n);
+    }
+
+    function fund(InvoicePool p, bytes32[] memory k, InvoicePool.Review memory r) internal {
         p.fund(k, new bytes32[](0), r, payable(BORROWER), 10 ether, DUE);
     }
 
-    function refuses(InvoicePool p, bytes32[] memory k, bytes32[] memory r, bytes32 key) internal {
+    function refuses(InvoicePool p, bytes32[] memory k, InvoicePool.Review memory r, bytes32 key) internal {
         uint256 paid = BORROWER.balance;
         vm.expectRevert(abi.encodeWithSelector(InvoicePool.ChangedSinceReview.selector, key));
         fund(p, k, r);
@@ -294,12 +311,11 @@ contract AttacksTest is TestBase {
     function testPoolPaysOnceForOneCargo() public {
         InvoicePool first = pool();
         InvoicePool second = pool();
-        bytes32[] memory nothingSeen = new bytes32[](2);
-        fund(first, keys(INVOICE, BILL), nothingSeen);
+        fund(first, keys(INVOICE, BILL), nothingSeen(2));
         eq(BORROWER.balance, 10 ether, "first pool paid");
 
-        refuses(second, keys(REISSUED, BILL), nothingSeen, BILL); // new invoice number, same bill
-        refuses(first, keys(INVOICE, BILL), nothingSeen, INVOICE); // the same pool twice
+        refuses(second, keys(REISSUED, BILL), nothingSeen(2), BILL); // new invoice number, same bill
+        refuses(first, keys(INVOICE, BILL), nothingSeen(2), INVOICE); // the same pool twice
         eq(registry.encumbranceCount(REISSUED), 0, "a refused deal leaves no record");
     }
 
@@ -312,22 +328,56 @@ contract AttacksTest is TestBase {
         registry.offerEncumbrance(id, SECOND);
         vm.prank(SECOND);
         registry.acceptEncumbrance(id, 2);
-        refuses(p, keys(INVOICE, BILL), new bytes32[](2), INVOICE);
+        refuses(p, keys(INVOICE, BILL), nothingSeen(2), INVOICE);
         vm.warp(NOW + 2 days);
         require(registry.encumbrance(id).status == IRegistry.Status.PastEndDate, "past its end date");
-        refuses(p, keys(INVOICE, BILL), new bytes32[](2), INVOICE);
+        refuses(p, keys(INVOICE, BILL), nothingSeen(2), INVOICE);
     }
 
     /// A record that was reviewed and dismissed is sold to a real lender before the pool pays.
     function testPoolStopsWhenAReviewedRecordIsSold() public {
         InvoicePool p = pool();
         uint256 id = file(ATTACKER, keys(INVOICE), 10_000);
-        bytes32[] memory r = review(p, keys(INVOICE));
+        InvoicePool.Review memory r = review(p, keys(INVOICE));
         vm.prank(ATTACKER);
         registry.offerEncumbrance(id, LENDER);
         vm.prank(LENDER);
         registry.acceptEncumbrance(id, 1);
-        refuses(p, keys(INVOICE), r, INVOICE);
+        vm.expectRevert(abi.encodeWithSelector(InvoicePool.RecordChangedSinceReview.selector, id));
+        fund(p, keys(INVOICE), r);
+        eq(BORROWER.balance, 0, "nothing paid");
+    }
+
+    /// Anyone can file and no record is removed, so a contract cannot read every record under a key:
+    /// two thousand of them would take more gas than a transaction has. The pool compares their number
+    /// and reads again only the records that the reviewer names, so it pays with the gas of a short list.
+    function testManyFalseRecordsDoNotStopThePool() public {
+        InvoicePool p = pool();
+        for (uint256 i = 0; i < 2000; ++i) file(address(uint160(0x10000 + i)), keys(INVOICE), 1);
+        uint256 watched = file(ATTACKER, keys(INVOICE), 10_000);
+
+        InvoicePool.Review memory r = nothingSeen(1);
+        r.counts[0] = 2001;
+        r.records = new uint256[](1);
+        r.records[0] = watched;
+        r.seen = new bytes32[](1);
+        r.seen[0] = p.seen(watched);
+        p.fund{gas: 500_000}(keys(INVOICE), new bytes32[](0), r, payable(BORROWER), 10 ether, DUE);
+        eq(BORROWER.balance, 10 ether, "paid");
+    }
+
+    /// Known limit: the pool does not see the sale of a record that it was not told to read again.
+    function testSaleOfARecordNotReadAgainIsNotSeen() public {
+        InvoicePool p = pool();
+        uint256 id = file(ATTACKER, keys(INVOICE), 10_000);
+        InvoicePool.Review memory r = nothingSeen(1);
+        r.counts[0] = 1;
+        vm.prank(ATTACKER);
+        registry.offerEncumbrance(id, LENDER);
+        vm.prank(LENDER);
+        registry.acceptEncumbrance(id, 1);
+        fund(p, keys(INVOICE), r);
+        eq(BORROWER.balance, 10 ether, "paid");
     }
 
     /// A copy of the invoice dated in January has another key. The pool looks one year back without filing there.
@@ -336,7 +386,7 @@ contract AttacksTest is TestBase {
         file(LENDER, keys(INVOICE), 10_000);
         bytes32 january = keccak256("TDE1:INV:NAT:DE111111111:2027:20260417");
         vm.expectRevert(abi.encodeWithSelector(InvoicePool.ChangedSinceReview.selector, INVOICE));
-        p.fund(keys(january), keys(INVOICE), new bytes32[](2), payable(BORROWER), 10 ether, DUE);
+        p.fund(keys(january), keys(INVOICE), nothingSeen(2), payable(BORROWER), 10 ether, DUE);
         eq(BORROWER.balance, 0, "nothing paid");
     }
 
@@ -344,7 +394,7 @@ contract AttacksTest is TestBase {
     function testReviewedJunkDoesNotStopThePool() public {
         InvoicePool p = pool();
         file(ATTACKER, keys(INVOICE, BILL), 10_000);
-        refuses(p, keys(INVOICE, BILL), new bytes32[](2), INVOICE);
+        refuses(p, keys(INVOICE, BILL), nothingSeen(2), INVOICE);
         fund(p, keys(INVOICE, BILL), review(p, keys(INVOICE, BILL)));
         eq(BORROWER.balance, 10 ether, "paid after review");
     }
@@ -353,7 +403,7 @@ contract AttacksTest is TestBase {
     function testJunkBeforeEveryAttemptStopsThePool() public {
         InvoicePool p = pool();
         for (uint256 i = 0; i < 5; ++i) {
-            bytes32[] memory r = review(p, keys(INVOICE));
+            InvoicePool.Review memory r = review(p, keys(INVOICE));
             file(ATTACKER, keys(INVOICE), 1);
             refuses(p, keys(INVOICE), r, INVOICE);
         }
