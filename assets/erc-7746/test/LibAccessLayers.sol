@@ -91,7 +91,7 @@ library LibAccessLayers {
         bytes memory data,
         uint256 value
     ) internal returns (bytes memory) {
-        bytes memory retval = ILayer(layer.layerAddress).beforeCallValidation(
+        bytes memory retval = ILayer(layer.layerAddress).beforeCall(
             layer.layerConfigData,
             _selector,
             sender,
@@ -138,7 +138,7 @@ library LibAccessLayers {
         uint256 value,
         bytes memory beforeCallReturnValue
     ) internal {
-        ILayer(layer.layerAddress).afterCallValidation(
+        ILayer(layer.layerAddress).afterCall(
             layer.layerConfigData,
             _selector,
             sender,
