@@ -10,8 +10,9 @@ import {PolicyAction, PolicyActionLib} from "./PolicyAction.sol";
 /// action params, so this contract recomputes the commitment via the canonical `PolicyActionLib`
 /// — the same preimage the proving program uses. The executor question is resolved cryptographically:
 /// pass `executorAuth = ""` to consume on this contract's own behalf (v.executor == this), or pass a
-/// signature by an end-user `v.executor` and this contract relays it. Because the action is committed
-/// and the executor is bound by signature, front-running `execute()` is neutral.
+/// signature by an end-user `v.executor` and this contract relays it. Front-running `execute()` itself
+/// is neutral, because it runs the committed action. A relayed signature is not: anyone can lift it
+/// and call the Guard's relayed `consume` directly, burning the nullifier without dispatching.
 contract GuardedExecutor is IPolicyGuarded {
     using PolicyActionLib for PolicyAction;
 
