@@ -1,0 +1,32 @@
+{
+  "arw": "1",
+  "status": "OK",
+  "environment": {
+    "chainId": "1",
+    "resolver": "0x1111111111111111111111111111111111111111",
+    "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000002"
+  },
+  "place": {
+    "localId": "reading-room",
+    "version": "1"
+  },
+  "observation": {
+    "visibility": "summary",
+    "summary": "Reading room catalogue. The full catalogue is for admitted readers.",
+    "body": "admission_required"
+  },
+  "exits": {
+    "view": {
+      "id": "v1",
+      "coverage": "complete"
+    },
+    "links": [
+      {
+        "rel": "up",
+        "to": {
+          "localId": "desk"
+        }
+      }
+    ]
+  }
+}
