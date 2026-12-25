@@ -31,9 +31,9 @@ interface IDecryptionContractWithKeyGeneration is IDecryptionContract {
      * return value, or insufficient callback gas MUST revert this completion attempt
      * and leave the inception pending so that completion can be retried.
      * @param id Lifetime-unique identifier of this transfer leg.
-     * @param amount the amount to be transferred.
-     * @param from The address of the sender of the payment.
-     * @param to The address of the receiver of the payment.
+     * @param amount The signed payment amount.
+     * @param from Payer for a nonnegative amount, recipient for a negative amount.
+     * @param to Recipient for a nonnegative amount, payer for a negative amount.
      * @param transaction The transaction specification used to generate the keys.
      * @param callback The contract receiving the completed inception notification, or
      * address(0) when no on-chain callback is required.
@@ -53,9 +53,9 @@ interface IDecryptionContractWithKeyGeneration is IDecryptionContract {
      * from zero or empty returned values. The values MUST NOT change while exists is true.
      * @param id The lifetime-unique transfer-leg identifier.
      * @return exists True if the inception is known.
-     * @return amount The payment amount supplied to inceptTransfer.
-     * @return from The payment sender.
-     * @return to The payment receiver.
+     * @return amount The original signed payment amount.
+     * @return from The original `from` address, even for a negative payment.
+     * @return to The original `to` address, even for a negative payment.
      * @return transaction The transaction specification supplied to inceptTransfer.
      * @return callback The callback bound by the inception, including address(0).
      */
