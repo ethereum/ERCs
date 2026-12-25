@@ -13,6 +13,15 @@ In the single-trade example, each participant can call `setTradeDelegate(partici
 to authorize one delegate for this contract. The zero address revokes the grant.
 Call `initiateSettlement(initiator)` with the participant's address, even when delegated.
 The FX spot example requires direct calls from the participants.
+
+Products that need several operators per participant can inherit the optional
+`TradeAuthorizable` helper. A participant grants or revokes each operator on
+that contract with `setTradeOperator(operator, approved)`. Call
+`_requireTradeAuthorization(party)` for the relevant party on each trade action.
+The product must still validate the party, trade terms and lifecycle state.
+Token allowances, settlement and callbacks require separate authorization.
+This helper leaves `ISDCTrade` and the examples' authorization policies unchanged.
+
 The build uses Solidity 0.8.24.
 
 `FxSpotTrade` represents an FX spot trade with atomic payment-versus-payment (PvP)
@@ -68,6 +77,7 @@ We provide the essential steps to compile the contracts and run the provided uni
 #### Implementations
 
 - `contracts/TradeIdGenerator.sol` - Generates decimal trade identifiers that are never reused
+- `contracts/TradeAuthorizable.sol` - Optional per-contract operator approvals for trade actions
 
 - `contracts/SDCSingleTrade.sol` - SDC abstract contract for an OTC Derivative (single trade case only)
 - `contracts/SDCSingleTradePledgedBalance.sol` - SDC full implementation for an OTC Derivative (single trade case only)
