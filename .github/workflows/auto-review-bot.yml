@@ -8,6 +8,7 @@ on:
 name: Auto Review Bot
 jobs:
   auto-review-bot:
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     name: Run
     steps:
@@ -20,10 +21,20 @@ jobs:
 
       - name: Save PR Number
         id: save-pr-number
-        run: echo "pr=$(cat pr-number.txt)" >> $GITHUB_OUTPUT
+        run: |
+          pr=$(cat pr-number.txt)
+          if [[ "$pr" == skip ]]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$pr" =~ ^[1-9][0-9]*$ ]]; then
+            echo "pr=$pr" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Invalid PR number in artifact"
+            exit 1
+          fi
 
       - name: Auto Review Bot
         id: auto-review-bot
+        if: steps.save-pr-number.outputs.skip != 'true'
         uses: ethereum/eip-review-bot@dist
         continue-on-error: true
         with:
