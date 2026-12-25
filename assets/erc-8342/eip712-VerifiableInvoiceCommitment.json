@@ -7,20 +7,7 @@
         "name": "VerifiableInvoiceCommitment",
         "version": "1"
       },
-      "deployments": [
-        {
-          "chainId": 11155111,
-          "address": "0xa8C5b7D5B413297343ca6CeCe3931F9770D7A2FD"
-        },
-        {
-          "chainId": 84532,
-          "address": "0xa8C5b7D5B413297343ca6CeCe3931F9770D7A2FD"
-        },
-        {
-          "chainId": 421614,
-          "address": "0xa8C5b7D5B413297343ca6CeCe3931F9770D7A2FD"
-        }
-      ],
+      "deployments": [],
       "schemas": [
         {
           "primaryType": "Invoice",
@@ -117,6 +104,10 @@
                 "type": "LineItem[]"
               },
               {
+                "name": "allowanceCharges",
+                "type": "AllowanceCharge[]"
+              },
+              {
                 "name": "jurisdiction",
                 "type": "string"
               },
@@ -183,8 +174,30 @@
                 "type": "uint256"
               },
               {
-                "name": "taxRefIndex",
+                "name": "taxRefIndexes",
+                "type": "uint256[]"
+              }
+            ],
+            "AllowanceCharge": [
+              {
+                "name": "isCharge",
+                "type": "bool"
+              },
+              {
+                "name": "reasonCode",
+                "type": "string"
+              },
+              {
+                "name": "reason",
+                "type": "string"
+              },
+              {
+                "name": "amountMilliUnits",
                 "type": "uint256"
+              },
+              {
+                "name": "taxRefIndexes",
+                "type": "uint256[]"
               }
             ]
           }
@@ -418,6 +431,29 @@
                 }
               }
             ]
+          },
+          {
+            "path": "allowanceCharges.[]",
+            "fields": [
+              {
+                "path": "isCharge",
+                "label": "Charge (false = allowance)",
+                "format": "raw"
+              },
+              {
+                "path": "reason",
+                "label": "Reason",
+                "format": "raw"
+              },
+              {
+                "path": "amountMilliUnits",
+                "label": "Amount",
+                "format": "unit",
+                "params": {
+                  "decimals": 3
+                }
+              }
+            ]
           }
         ],
         "excluded": [
@@ -426,7 +462,9 @@
           "regulatoryData",
           "nonce",
           "taxes.[].baseAmountMilliUnits",
-          "lineItems.[].taxRefIndex"
+          "lineItems.[].taxRefIndexes",
+          "allowanceCharges.[].reasonCode",
+          "allowanceCharges.[].taxRefIndexes"
         ]
       }
     }

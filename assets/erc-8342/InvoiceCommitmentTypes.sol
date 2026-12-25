@@ -3,8 +3,8 @@ pragma solidity ^0.8.26;
 
 /// @title InvoiceCommitmentTypes
 /// @notice Shared struct definitions for ERC-8342 (Verifiable Invoice Commitment).
-/// @dev Kept in a separate library to avoid circular imports between the registrar
-///      and the hashing library.
+/// @dev The registrar uses only PayloadMode. The Invoice structs are for the hashing
+///      library and for contracts that verify an invoice.
 library InvoiceCommitmentTypes {
     enum PayloadMode {
         OffChain,
@@ -30,7 +30,15 @@ library InvoiceCommitmentTypes {
         string  unit;
         uint256 unitPriceMilliUnits;
         uint256 lineTotalMilliUnits;
-        uint256 taxRefIndex;
+        uint256[] taxRefIndexes;
+    }
+
+    struct AllowanceCharge {
+        bool    isCharge;
+        string  reasonCode;
+        string  reason;
+        uint256 amountMilliUnits;
+        uint256[] taxRefIndexes;
     }
 
     struct Invoice {
@@ -55,6 +63,7 @@ library InvoiceCommitmentTypes {
 
         TaxEntry[]   taxes;
         LineItem[]   lineItems;
+        AllowanceCharge[] allowanceCharges;
 
         string       jurisdiction;
         bytes        regulatoryData;
