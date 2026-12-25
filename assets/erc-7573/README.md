@@ -39,12 +39,18 @@ other party's outcome-key material. These explicit arguments let each contract r
 agreement with its immutable inception, so separate inception and confirmation hashes are
 unnecessary.
 
-The `int amount` field uses the same representation as `int256`. The two
-addresses identify the seller and buyer on the asset leg and the payer and
-recipient on the payment leg. A negative sign has no standardized meaning
-that swaps these roles. When deriving a payment from a signed valuation,
-resolve the direction before inception and repeat the agreed terms exactly.
-Conditional key release leaves the amounts and both participants visible.
+Each leg has its own signed `amount` (`int256`). For a positive amount, `from`
+sends `amount` units to `to`. For a negative amount, `to` sends `|amount|` units
+to `from` on that leg alone. For example, an asset leg `(from=A, to=B, amount=+1)` and
+a cash leg `(from=B, to=A, amount=-100)` both move from A to B. A transfers
+one token representing a liability to B and pays B 100 units to assume it.
+
+The success key lets the asset recipient claim the locked tokens. The failure
+key lets the party that supplied them reclaim them. Neither sign changes
+which key corresponds to each outcome. Calls, events and getters preserve the
+original addresses and signed amounts. Generated-key matching compares the
+original address pairs in reverse order, even when both transfers go in the
+same direction. Conditional key release leaves amounts and participants visible.
 
 Every successful token lock emits `TokenLocked(id)` exactly once, after the token has actually
 been locked. This provides one flow-independent completion signal for both classic confirmation
