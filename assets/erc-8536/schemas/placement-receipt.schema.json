@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finchtech.ai/schemas/str/placement-receipt.schema.json",
+  "title": "Swarm Task Recruitment - placement receipt (resolver output)",
+  "description": "The record an independent client assembles for one delivered placement from the registry, the task contract and the sink. Every field is read from chain; nothing is asserted by the client.",
+  "type": "object",
+  "required": ["placementId", "task", "mandate", "assent", "selection", "seat", "now"],
+  "properties": {
+    "placementId": { "type": "string", "pattern": "^0x[0-9a-f]{64}$" },
+    "task": {
+      "type": "object", "required": ["chainId", "target", "id", "version", "taskHash", "live"],
+      "properties": {
+        "chainId": { "type": "integer" }, "target": { "type": "string" }, "id": { "type": "string" },
+        "version": { "type": "integer" }, "taskHash": { "type": "string" },
+        "live": { "type": "object", "properties": { "version": { "type": "integer" }, "taskHash": { "type": "string" }, "cancelled": { "type": "boolean" }, "matches": { "type": "boolean" } } }
+      }
+    },
+    "mandate": {
+      "type": "object", "required": ["kind", "recruiter"],
+      "properties": { "kind": { "enum": ["NONE", "DELEGATED"] }, "recruiter": { "type": "string" }, "mandateId": { "type": "string" }, "publisher": { "type": "string" }, "scopeHash": { "type": "string" }, "revoked": { "type": "boolean" } }
+    },
+    "assent": {
+      "type": "object", "required": ["account", "roleId", "termsHash", "actionRoot", "assentedAt"],
+      "properties": { "account": { "type": "string" }, "roleId": { "type": "string" }, "termsHash": { "type": "string" }, "dataHash": { "type": "string" }, "actionRoot": { "type": "string" }, "bid": { "type": "string" }, "groupId": { "type": "string" }, "groupSize": { "type": "integer" }, "assentedAt": { "type": "integer" }, "signed": { "type": "boolean" }, "termsVersion": { "type": "integer" } }
+    },
+    "selection": {
+      "type": "object", "required": ["status", "ruleRef", "selectedAt"],
+      "properties": { "status": { "enum": ["RECOMMENDED", "WAITLISTED", "CONDITIONAL", "DELIVERABLE"] }, "ruleRef": { "type": "string" }, "selector": { "type": "string" }, "selectorKind": { "enum": ["ADDRESS", "MODULE"] }, "poolRoot": { "type": "string" }, "selectedAt": { "type": "integer" } }
+    },
+    "seat": {
+      "type": "object", "required": ["sink", "swarmId", "kind", "method", "seatEpoch", "phase", "deliveredAt"],
+      "properties": {
+        "sink": { "type": "string" }, "swarmId": { "type": "string" },
+        "kind": { "enum": ["SEATED", "INCUMBENT"] }, "method": { "enum": ["ADMIT", "SUBSTITUTE", "INCUMBENT"] },
+        "seatEpoch": { "type": "string" }, "phase": { "type": "integer" }, "deliveredAt": { "type": "integer" },
+        "previous": { "type": "string" }, "supersededBy": { "type": "string" }
+      }
+    },
+    "now": {
+      "type": "object", "required": ["seatHeld", "charterCurrent"],
+      "properties": {
+        "seatHeld": { "type": "boolean" }, "charterCurrent": { "type": "boolean" },
+        "lapse": { "type": "object", "properties": { "reportedAt": { "type": "integer" }, "standing": { "type": "boolean" } } },
+        "bondLocked": { "type": "string" },
+        "callRetired": { "type": "boolean" }
+      }
+    }
+  }
+}

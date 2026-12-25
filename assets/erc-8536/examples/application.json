@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "roundId": "0x1240c33a92b6b3256acbd7aef252dbbc1318fcb299bad999c73e7b7e18a5424d",
+  "account": "0x7a475a6c0f6C55951E0Ce65d9f60AD8824a8B323",
+  "roleId": "0x0e3a19745aa9b7079f93a3673c0bba2e976f355a1a9469cbe536fcb9df620fc1",
+  "termsHash": "0x0a5be8c765193c4dfe35bc0e9529f9174c5e5e5e1bdcd34b8be7e3a72078af75",
+  "actions": [
+    "0x1869c591881af24534ba519eadc9ee15954e7edb3542901abf13514ceb6d3980",
+    "0xaea80578f5b534b6d135591e5cc8be742dca8b348dde24592212cac0792355d5"
+  ],
+  "capability": "strategy-track worker; reproducible scripts",
+  "capacity": {
+    "compute": "1 GPU-hour per day",
+    "availability": "weekdays",
+    "dataRights": "may read the raw corpus"
+  },
+  "ask": "3",
+  "evidence": [
+    {
+      "kind": "erc-8419-credential",
+      "ref": "kya:0x...",
+      "digest": "sha256:..."
+    }
+  ],
+  "limits": [
+    "no publication outside the swarm"
+  ]
+}
