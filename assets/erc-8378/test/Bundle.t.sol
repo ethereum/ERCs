@@ -15,6 +15,7 @@ import "../contracts/bundle/BundleEngine.sol";
 import "../contracts/mock/AssetToken.sol";
 import "../contracts/interfaces/spec/IERC8378.sol";
 import "../contracts/interfaces/spec/IERC8378NonZeroSum.sol";
+import "../contracts/interfaces/spec/IERC8378Permissions.sol";
 import "../contracts/libraries/Lib.sol";
 
 contract BundleTokenTest is Test {
@@ -141,6 +142,10 @@ contract BundleTokenTest is Test {
             _token().supportsInterface(type(IERC20Metadata).interfaceId)
         );
         assertTrue(_token().supportsInterface(type(IBundleToken).interfaceId));
+        assertFalse(
+            _token().supportsInterface(type(IERC8378Permissions).interfaceId)
+        );
+        assertFalse(_token().supportsInterface(bytes4(0xffffffff)));
     }
 
     // ====== DEPOSIT ======

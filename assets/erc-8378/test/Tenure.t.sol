@@ -13,6 +13,8 @@ import "../contracts/tenure/Tenure.sol";
 import "../contracts/interfaces/ITenureToken.sol";
 import "../contracts/tenure/TenureEngine.sol";
 import "../contracts/interfaces/spec/IERC8378.sol";
+import "../contracts/interfaces/spec/IERC8378NonZeroSum.sol";
+import "../contracts/interfaces/spec/IERC8378Permissions.sol";
 import "../contracts/libraries/Lib.sol";
 
 contract TenureTokenTest is Test {
@@ -95,8 +97,7 @@ contract TenureTokenTest is Test {
         assertEq(_token().balanceOf(admin), 0);
         assertEq(_token().NUMBER_OF_PARAMETERS(), 1);
 
-        IERC8378.ParamConfig[]
-            memory params = new IERC8378.ParamConfig[](1);
+        IERC8378.ParamConfig[] memory params = new IERC8378.ParamConfig[](1);
         params = _token().paramConfig();
         assertEq(params[0].name, "mintTime");
         assertEq(params[0].decimals, 0);
@@ -105,8 +106,17 @@ contract TenureTokenTest is Test {
         assertTrue(_token().supportsInterface(type(IERC8378).interfaceId));
         assertTrue(_token().supportsInterface(type(IERC165).interfaceId));
         assertTrue(_token().supportsInterface(type(IERC20).interfaceId));
-        assertTrue(_token().supportsInterface(type(IERC20Metadata).interfaceId));
+        assertTrue(
+            _token().supportsInterface(type(IERC20Metadata).interfaceId)
+        );
         assertTrue(_token().supportsInterface(type(ITenureToken).interfaceId));
+        assertFalse(
+            _token().supportsInterface(type(IERC8378NonZeroSum).interfaceId)
+        );
+        assertFalse(
+            _token().supportsInterface(type(IERC8378Permissions).interfaceId)
+        );
+        assertFalse(_token().supportsInterface(bytes4(0xffffffff)));
     }
 
     // ====== MINTING ======
@@ -602,7 +612,11 @@ contract TenureTokenTest is Test {
         vm.prank(trader2);
         _token().parametricTransferFrom(trader1, 1, trader2, 0, 0);
 
-        (uint256 subAmt, bool oneOff, ) = _token().allowanceOf(trader1, 1, trader2);
+        (uint256 subAmt, bool oneOff, ) = _token().allowanceOf(
+            trader1,
+            1,
+            trader2
+        );
         assertEq(subAmt, 300e18);
         assertTrue(oneOff);
         assertEq(_mintTime(trader2, 0), t2);
