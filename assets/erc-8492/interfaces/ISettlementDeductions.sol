@@ -22,8 +22,8 @@ interface ISettlementDeductions {
     function onTaskCreated(uint256 taskId, address asset, uint256 amountPerSettlement) external;
 
     /// @notice Called by the escrow before every payout to `payee` on `taskId`.
-    /// @dev Runs on the escrow's fixed gas budget: makes no external calls, and should
-    ///      create no storage. Never answers more than `amount`.
+    /// @dev Runs on the escrow's fixed gas budget: makes no external calls, and writes no
+    ///      storage slot that was zero before the payout. Never answers more than `amount`.
     /// @return total The amount taken out of `amount`; the escrow pays `payee` the rest.
     function deductions(uint256 taskId, uint256 settlementId, address payee, uint256 amount)
         external returns (uint256 total);
@@ -41,7 +41,8 @@ interface ISettlementCredit {
                         address indexed payee, uint256 amount, uint256 deducted);
     /// Also emitted when the policy failed or answered invalidly and the payout was made in full.
     event DeductionsSkipped(uint256 indexed taskId, uint256 indexed settlementId);
-    /// Emitted when the payee could not receive its payout and `amount` was credited to it.
+    /// Emitted whenever a payout's `amount - deducted` is credited to the payee instead of
+    /// transferred, whether or not a transfer was tried; `amount` here is the sum credited.
     event PayoutCredited(uint256 indexed taskId, uint256 indexed settlementId,
                          address indexed payee, uint256 amount);
     /// Emitted when the credit of `account` on `taskId` is withdrawn.
@@ -62,10 +63,9 @@ interface ISettlementCredit {
 }
 
 /// @title  ISettlementVault — where a task's funds are held.
-/// @notice Required of an escrow that holds a task's funds at another address, such as a
-///         vault per task: the transfers that match its events are made from that address.
-///         An escrow without it pays from itself. The same function as `vaultOf` in the
-///         token-bound task tender draft.
+/// @notice Required of every escrow with a policy: the transfers that match its events
+///         are made from the address it returns, the escrow itself or another address
+///         such as a vault per task. The same function as `vaultOf` in ERC-8414.
 interface ISettlementVault {
     /// @notice The address that holds the funds of `taskId` and pays them out. Fixed.
     function vaultOf(uint256 taskId) external view returns (address);
