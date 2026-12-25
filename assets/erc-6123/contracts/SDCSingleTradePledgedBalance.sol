@@ -17,7 +17,7 @@ import "./ERC20Settlement.sol";
  * - ERC-20 token is used for three participants: counterparty1 and counterparty2 and sdc
  * - when prefunding is done sdc contract will hold agreed amounts and perform settlement on those
  * - sdc also keeps track on internal balances for each counterparty
- * - during prefunding sdc will transfer required amounts to its own balance - therefore sufficient approval is needed
+ * - the token manager registers this SDC once before prefunding
  * - upon termination all remaining 'locked' amounts will be transferred back to the counterparties
  *------------------------------------*
      * Setup with Pledge Account
@@ -47,25 +47,37 @@ contract SDCSingleTradePledgedBalance is SDCSingleTrade, ISDC {
     int256[] private settlementAmounts;
     string[] private settlementData;
 
+    address public immutable valuationProvider;
+    address private settlementInitiator;
+    uint256 private pendingTransferID;
+    bool private payingFromPledge;
+    bool private retryingPledge;
+
     constructor(
         address _party1,
         address _party2,
         address _settlementToken,
         uint256 _initialBuffer,         // m
-        uint256 _initalTerminationFee   // p
+        uint256 _initialTerminationFee, // p
+        address _valuationProvider
     ) SDCSingleTrade(_party1,_party2,_settlementToken) {
-        marginRequirements[party1] = MarginRequirement(_initialBuffer, _initalTerminationFee);
-        marginRequirements[party2] = MarginRequirement(_initialBuffer, _initalTerminationFee);
+        require(_valuationProvider != address(0), "Invalid valuation provider");
+        valuationProvider = _valuationProvider;
+        uint256 limit = uint256(type(int256).max);
+        require(_initialBuffer <= limit && _initialTerminationFee <= limit - _initialBuffer,
+            "Pledge exceeds signed transfer range");
+        marginRequirements[party1] = MarginRequirement(_initialBuffer, _initialTerminationFee);
+        marginRequirements[party2] = MarginRequirement(_initialBuffer, _initialTerminationFee);
     }
-
 
     /*
      * Settlement can be initiated when margin accounts are locked, a valuation request event is emitted containing tradeData and valuationViewParty
      * Changes Process State to Valuation&Settlement
      * can be called only when ProcessState = Rebalanced and TradeState = Active
      */
-    function initiateSettlement() external override onlyCounterparty onlyWhenSettled {
-        address initiator = msg.sender;
+    function initiateSettlement(address initiator) external override onlyWhenSettled {
+        requireAuthorizedParty(initiator);
+        settlementInitiator = initiator;
         setTradeState(TradeState.Valuation);
         emit SettlementRequested(initiator, tradeData, settlementData[settlementData.length - 1]);
     }
@@ -76,19 +88,23 @@ contract SDCSingleTradePledgedBalance is SDCSingleTrade, ISDC {
      * Checks Settlement amount according to valuationViewParty: If SettlementAmount is > 0, valuationViewParty receives
      * can be called only when ProcessState = ValuationAndSettlement
      */
-    function performSettlement(int256 settlementAmount, string memory _settlementData) onlyWhenValuation external override {
-        (address settlementPayer,uint256 transferAmount) = determineTransferAmountAndPayerAddress(settlementAmount);
-        int cappedSettlementAmount = settlementPayer == receivingParty ? -int256(transferAmount) : int256(transferAmount);
+    function performSettlement(int256 settlementAmount, string memory _settlementData) external override onlyWhenValuation {
+        require(msg.sender == valuationProvider, "Only valuation provider");
+        int256 cappedSettlementAmount = capSettlementAmount(settlementAmount);
         settlementData.push(_settlementData);
-        settlementAmounts.push(cappedSettlementAmount); // save the capped settlement amount
-        uint256 transactionID = uint256(keccak256(abi.encodePacked(settlementPayer,otherParty(settlementPayer), transferAmount, block.timestamp)));
+        settlementAmounts.push(cappedSettlementAmount);
+
+        // The original ID uses the valuation sign even when the buffer caps the payment at zero.
+        address settlementPayer = settlementAmount > 0 ? otherParty(receivingParty) : receivingParty;
+        uint256 transferAmount = uint256(abs(cappedSettlementAmount));
+        uint256 transactionID = uint256(keccak256(abi.encodePacked(settlementPayer, otherParty(settlementPayer), transferAmount, block.timestamp)));
         address[] memory from = new address[](1);
         address[] memory to = new address[](1);
-        uint256[] memory amounts = new uint256[](1);
-        from[0] = settlementPayer; to[0] = otherParty(settlementPayer); amounts[0] = transferAmount;
-        emit SettlementDetermined(msg.sender, settlementAmount, _settlementData);
+        int256[] memory amounts = new int256[](1);
+        from[0] = otherParty(receivingParty); to[0] = receivingParty; amounts[0] = cappedSettlementAmount;
+        emit SettlementDetermined(settlementInitiator, settlementAmount, _settlementData);
         setTradeState(TradeState.InTransfer);
-        settlementToken.transferBatchFromAndCallback(from,to,amounts,transactionID, IAsyncTransferCallback(this));
+        requestBatch(from, to, amounts, transactionID);
     }
 
     /*
@@ -97,6 +113,11 @@ contract SDCSingleTradePledgedBalance is SDCSingleTrade, ISDC {
     */
     function afterTransfer(bool success, uint256 transactionID, string memory transactionData) external override  {
         require(msg.sender == address(settlementToken), "Only settlement token may call afterTransfer");
+        require(transactionID != 0 && transactionID == pendingTransferID, "Unexpected transfer ID");
+        delete pendingTransferID;
+        if (success) emit TransferSucceeded(transactionID, transactionData);
+        else emit TransferFailed(transactionID, transactionData);
+
         if (inStateConfirmed()) {
             if (success) {
                 setTradeState(TradeState.Settled);
@@ -116,23 +137,17 @@ contract SDCSingleTradePledgedBalance is SDCSingleTrade, ISDC {
             else {  // Settlement & Pledge Case: transferAmount is transferred from SDC balance (i.e. pledged balance).
                 setTradeState(TradeState.InTermination);
                 emit SettlementFailed(transactionID, transactionData);
-                int256 settlementAmount = settlementAmounts[settlementAmounts.length-1];
-                processTerminationWithPledge(settlementAmount);
-                emit TradeTerminated(tradeID, "Settlement Failed - Pledge Transfer");
+                processTerminationWithPledge();
             }
-
-            // To adher to the protocol we call afterSettlement (but all work is done)
-            // - this is for illustration, removing the line may save gas
             this.afterSettlement();
         }
         else if( inStateTermination() ){
             if (success){
                 setTradeState(TradeState.Terminated);
-                emit TradeTerminated(tradeID, "Trade terminated sucessfully");
+                emit TradeTerminated(tradeID, payingFromPledge ? "Pledge Transfer" : "Mutual Termination");
             }
-            else{
-                emit TradeTerminated(tradeID, "Mutual Termination failed - Pledge Transfer");
-                processTerminationWithPledge(getTerminationPayment());
+            else {
+                processTerminationWithPledge();
             }
         }
         else
@@ -142,72 +157,86 @@ contract SDCSingleTradePledgedBalance is SDCSingleTrade, ISDC {
     /*
      * afterSettlement - time tricker to verify that the contract has been prepared for the next settlement.
      */
-    function afterSettlement() external override  {
-        emit SettlementAwaitingInitiation("Awaiting Initiation of next Settlement");
+    function afterSettlement() external override {
+        if (inStateSettled()) {
+            emit SettlementAwaitingInitiation("Awaiting Initiation of next Settlement");
+        }
     }
 
-    /*
-    * internal function which determines the capped settlement amount and poyer address
-    */
-    function determineTransferAmountAndPayerAddress(int256 settlementAmount) internal view returns(address, uint256)  {
-        address settlementReceiver = settlementAmount > 0 ? receivingParty : otherParty(receivingParty);
-        address settlementPayer = otherParty(settlementReceiver);
-
-        uint256 transferAmount;
-        if (settlementAmount > 0)
-            transferAmount = uint256(abs(min( settlementAmount, int256(marginRequirements[settlementPayer].buffer))));
-        else
-            transferAmount = uint256(abs(max( settlementAmount, -int256(marginRequirements[settlementReceiver].buffer))));
-
-        return (settlementPayer,transferAmount);
+    /// @dev Cap before taking the magnitude, including for int256.min.
+    function capSettlementAmount(int256 amount) internal view returns (int256) {
+        int256 lower = -int256(marginRequirements[receivingParty].buffer);
+        int256 upper = int256(marginRequirements[otherParty(receivingParty)].buffer);
+        return max(lower, min(amount, upper));
     }
 
-    /*
-     * internal function which pepares the settlement tranfer after confirmation.
-     * Batched Transfer consists of Upfront Payment and Initial Prefunding to SDC Address
-     */
-
-    function processTradeAfterConfirmation(address upfrontPayer, uint256 upfrontPayment, string memory initialSettlementData) override internal{
+    function processTradeAfterConfirmation(int256 signedPayment, string memory initialSettlementData) override internal {
         settlementAmounts.push(0);
         settlementData.push(initialSettlementData);
-        address[] memory from = new address[](3);
-        address[] memory to = new address[](3);
-        uint256[] memory amounts = new uint256[](3);
-        from[0] = party1;       to[0] = address(this);              amounts[0] = uint(marginRequirements[party1].buffer + marginRequirements[party1].terminationFee );
-        from[1] = party2;       to[1] = address(this);              amounts[1] = uint(marginRequirements[party2].buffer + marginRequirements[party2].terminationFee );
-        from[2] = upfrontPayer; to[2] = otherParty(upfrontPayer);   amounts[2] = upfrontPayment;
-        uint256 transactionID = uint256(keccak256(abi.encodePacked(from,to,amounts)));
-        settlementToken.transferBatchFromAndCallback(from,to,amounts,transactionID, IAsyncTransferCallback(this));      // Batched Transfer
+        transferWithPledges(signedPayment, false);
     }
 
-    /*
-     * internal function which processes mutual termination, transfers termination payment and releases pledged balances from sdc address
-     */
-    function processTradeAfterMutualTermination(address terminationFeePayer, uint256 terminationAmount, string memory terminationData) override internal{
+    function processTradeAfterMutualTermination(int256 signedPayment, string memory terminationData) override internal {
         settlementAmounts.push(0); // termination payment is saved separately
         settlementData.push(terminationData);
+        transferWithPledges(signedPayment, true);
+    }
+
+    function pledge(address party) private view returns (int256) {
+        MarginRequirement storage margin = marginRequirements[party];
+        return int256(margin.buffer + margin.terminationFee);
+    }
+
+    function requestBatch(address[] memory from, address[] memory to, int256[] memory amounts, uint256 transactionID) private {
+        pendingTransferID = transactionID;
+        settlementToken.transferBatchFromAndCallback(from, to, amounts, transactionID, this);
+    }
+
+    /// @dev Funding and release use the same parties, with opposite pledge signs.
+    function transferWithPledges(int256 payment, bool release) private {
         address[] memory from = new address[](3);
         address[] memory to = new address[](3);
-        uint256[] memory amounts = new uint256[](3);
-        from[0] = address(this);       to[0] = party1;              amounts[0] = uint(marginRequirements[party1].buffer + marginRequirements[party1].terminationFee );  // Release buffers
-        from[1] = address(this);       to[1] = party2;              amounts[1] = uint(marginRequirements[party2].buffer + marginRequirements[party2].terminationFee );  // Release buffers
-        from[2] = terminationFeePayer; to[2] = otherParty(terminationFeePayer);   amounts[2] = terminationAmount;
-        uint256 transactionID = uint256(keccak256(abi.encodePacked(from,to,amounts)));
-        settlementToken.transferBatchFromAndCallback(from,to,amounts,transactionID, IAsyncTransferCallback(this));    // Batched Transfer
+        int256[] memory amounts = new int256[](3);
+        from[0] = party1;                     to[0] = address(this);  amounts[0] = release ? -pledge(party1) : pledge(party1);
+        from[1] = party2;                     to[1] = address(this);  amounts[1] = release ? -pledge(party2) : pledge(party2);
+        from[2] = otherParty(receivingParty); to[2] = receivingParty; amounts[2] = payment;
+        requestBatch(from, to, amounts, pledgeBatchID(payment, release));
     }
 
-    /* function which perfoms the "Pledged Booking" in case of failed settlement, transferring open settlement amount as well as termination fee from sdc's own balance
-    */
-    function processTerminationWithPledge(int256 settlementAmount) internal{
-        (address settlementPayer, uint256 transferAmount)  = determineTransferAmountAndPayerAddress(settlementAmount);
-        address settlementReceiver = otherParty(settlementPayer);
+    /// @dev Packed arrays encode each element in 32 bytes, without lengths.
+    /// Reproduce the original from[], to[], amounts[] before signing the legs.
+    function pledgeBatchID(int256 payment, bool release) private view returns (uint256) {
+        address payer = payment > 0 ? otherParty(receivingParty) : receivingParty;
+        return uint256(keccak256(abi.encode(
+            release ? address(this) : party1, release ? address(this) : party2, payer,
+            release ? party1 : address(this), release ? party2 : address(this), otherParty(payer),
+            pledge(party1), pledge(party2), abs(payment)
+        )));
+    }
+
+    /// @dev On failure the SDC pays the capped amount and the defaulting party's
+    ///      fee, returns the other pledge and releases the unused buffer.
+    function processTerminationWithPledge() private {
+        // Retry a reported failure automatically, but bound nested synchronous failures.
+        require(!retryingPledge, "Repeated synchronous pledge failure");
+        retryingPledge = payingFromPledge;
+        payingFromPledge = true;
+        // Mutual termination appends a zero entry. A periodic default retains its capped amount on retry.
+        int256 payment = settlementAmounts[settlementAmounts.length - 1];
+        if (payment == 0) payment = getTerminationPayment();
+        address payer = payment > 0 ? otherParty(receivingParty) : receivingParty;
+        address receiver = otherParty(payer);
+        uint256 amount = uint256(abs(capSettlementAmount(payment)));
+        MarginRequirement storage margin = marginRequirements[payer];
+        address[] memory from = new address[](3);
         address[] memory to = new address[](3);
-        uint256[] memory amounts = new uint256[](3);
-        to[0] = settlementReceiver; amounts[0] = transferAmount+marginRequirements[settlementPayer].terminationFee; // Settlement from Own Balance
-        to[1] = settlementReceiver; amounts[1] = marginRequirements[settlementReceiver].terminationFee + marginRequirements[settlementReceiver].buffer; // Release
-        to[2] = settlementPayer; amounts[2] = marginRequirements[settlementPayer].buffer-transferAmount; // Release of Buffer
-        uint256 transactionID = uint256(keccak256(abi.encodePacked(to,amounts)));
-        settlementToken.transferBatchAndCallback(to,amounts,transactionID, IAsyncTransferCallback(this));
+        int256[] memory amounts = new int256[](3);
+        from[0] = from[1] = from[2] = address(this);
+        to[0] = receiver; amounts[0] = int256(amount + margin.terminationFee);
+        to[1] = receiver; amounts[1] = pledge(receiver);
+        to[2] = payer;    amounts[2] = int256(margin.buffer - amount);
+        uint256 transactionID = uint256(keccak256(abi.encodePacked(to, amounts)));
+        requestBatch(from, to, amounts, transactionID);
+        retryingPledge = false;
     }
-
 }
