@@ -1,4 +1,5 @@
 ---
+eip: 8582
 title: Token-Agnostic Credential Verification
 description: Interfaces for issuing account credentials and verifying them against governed issuer lists, independent of any token.
 author: Innolab - Bank of Taiwan <botservice@mail.bot.com.tw>, Hung-Chih Chen (@hcchen-bankoftaiwan)
