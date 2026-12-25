@@ -1,7 +1,7 @@
 {
     "$schema": "./erc7730-v2.schema.json",
 
-    "$comment": "This is an example of ERC-7730 display schema that demonstrates how to format array iterations in bundled mode, as well as nested calldata formatting with arrays.",
+    "$comment": "This is an example of ERC-7730 display schema that demonstrates how to format array iterations in bundled mode, how to display the members of an array of structs together, as well as nested calldata formatting with arrays.",
 
     "context": {
         "$id": "Example Array Iteration",
@@ -71,6 +71,28 @@
                             "calleePath": "targets.[]",
                             "amountPath": "values.[]"
                         }
+                    }
+                ]
+            },
+            "payMany((address to,uint256 amount)[] payments)": {
+                "intent": "Pay many recipients",
+                "fields": [
+                    {
+                        "label": "Payments",
+                        "iteration": "bundled",
+                        "fields": [
+                            {
+                                "path": "payments.[].to",
+                                "label": "Recipient",
+                                "format": "addressName",
+                                "separator": "Payment {index}"
+                            },
+                            {
+                                "path": "payments.[].amount",
+                                "label": "Amount",
+                                "format": "amount"
+                            }
+                        ]
                     }
                 ]
             }
