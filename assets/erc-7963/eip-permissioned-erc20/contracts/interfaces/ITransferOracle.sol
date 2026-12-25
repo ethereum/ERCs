@@ -12,8 +12,8 @@ interface ITransferOracle {
      * @param issuer The address of the token contract (or designated issuer entity).
      * @param sender The approved sender address.
      * @param recipient The approved recipient address.
-     * @param minAmt The minimum transfer amount approved.
-     * @param maxAmt The maximum transfer amount approved.
+     * @param minAmt The minimum approved amount in milli-units.
+     * @param maxAmt The maximum approved amount in milli-units.
      * @param expiry The Unix timestamp when the approval expires.
      * @param proofId A unique identifier for the proof used to generate this approval.
      */
@@ -32,7 +32,7 @@ interface ITransferOracle {
      * @param issuer The address of the token contract (or designated issuer entity).
      * @param sender The sender address of the transfer.
      * @param recipient The recipient address of the transfer.
-     * @param amount The amount transferred.
+     * @param amount The token base-unit amount transferred.
      * @param proofId The unique identifier of the proof associated with the consumed approval.
      */
     event ApprovalConsumed(
@@ -66,7 +66,7 @@ interface ITransferOracle {
      * @param token The address of the permissioned token contract (MUST equal `msg.sender`).
      * @param sender The sender address of the proposed transfer.
      * @param recipient The recipient address of the proposed transfer.
-     * @param amount The amount of the proposed transfer.
+     * @param amount The proposed token base-unit amount.
      * @return proofId The unique identifier of the proof associated with the consumed approval.
      */
     function canTransfer(
@@ -82,8 +82,8 @@ interface ITransferOracle {
     struct TransferApproval {
         address sender;
         address recipient;
-        uint256 minAmt;
-        uint256 maxAmt;
+        uint256 minAmt; // Milli-units
+        uint256 maxAmt; // Milli-units
         uint256 expiry;
         bytes32 proofId;
     }
