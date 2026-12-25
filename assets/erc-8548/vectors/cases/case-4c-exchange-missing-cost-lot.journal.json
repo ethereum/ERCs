@@ -1,0 +1,29 @@
+{
+  "atb": "1.0",
+  "kind": "journal",
+  "case": "case-4c-exchange-missing-cost-lot",
+  "title": "Acceptance case 4c: the cost lot of the ETH is unknown, so the swap cannot be measured",
+  "description": "The quantity register is complete (ETH out, license in). The amounts of the swap cannot be completed because the ETH cost record is missing; the posting is recorded with quantities only and a measurement gap. The close reports the gap and the affected statements (position, result) instead of entering zero; the coverage ratio is withheld.",
+  "stream": {
+    "streamId": 8,
+    "unit": {"registry": "0x0000000000000000000000000000000000008454", "unitId": 8, "version": 1, "boundaryHash": "unit:agent-z"},
+    "basis": "self",
+    "authorization": {"kind": "definition-controller", "document": "atb:authorization:example:agent-z"},
+    "measurement": "financial", "unitOfAccount": "USD", "amountDecimals": 2, "openedFrom": "2026-11-01T00:00:00Z"
+  },
+  "series": {"ETH": "eip155:11155111/slip44:60", "LICENSE": "atb:series:x:finchtech.ai:license:skill-42", "USDC": "eip155:11155111/erc20:0x1c7d4b196cb0c7b01d743fbc6116a902379c7238"},
+  "postings": [
+    {"ref": "c4c-p1", "period": 1, "occurredAt": "2026-11-01T00:00:00Z", "kind": "carry-over", "memo": "Opening: 1 ETH received earlier, cost record not available; 50 USDC",
+     "amounts": [{"account": "1000", "amount": "50.00"}, {"account": "3000", "amount": "-50.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "50000000", "crossing": "in"}, {"account": "1400", "series": "ETH", "quantity": "1000000000000000000", "crossing": "in"}],
+     "measurement": {"status": "gap", "basis": "cost-lot", "reason": "no cost record for the ETH lot", "affects": ["position"]}},
+    {"ref": "c4c-p2", "period": 1, "occurredAt": "2026-11-08T00:00:00Z", "kind": "normal", "memo": "1 ETH swapped for a license; amounts pending the cost record",
+     "quantities": [{"account": "1400", "series": "ETH", "quantity": "-1000000000000000000", "crossing": "out"}, {"account": "1300", "series": "LICENSE", "quantity": "1", "crossing": "in"}],
+     "measurement": {"status": "gap", "basis": "fair-value-of-consideration", "reason": "disposal result not measurable without the lot cost", "affects": ["position", "result"]}},
+    {"ref": "c4c-p3", "period": 1, "occurredAt": "2026-11-15T00:00:00Z", "kind": "normal", "cashActivity": "operating",
+     "amounts": [{"account": "5000", "amount": "10.00"}, {"account": "1000", "amount": "-10.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "-10000000", "crossing": "out"}]}
+  ],
+  "closes": [{"period": 1, "periodEnd": "2026-12-01T00:00:00Z", "cutoff": 3, "activity": "active"}],
+  "expected": {"measurementGaps": 2, "quantity": {"ETH": "0", "LICENSE": "1"}, "indicators": {"coverage": null}}
+}

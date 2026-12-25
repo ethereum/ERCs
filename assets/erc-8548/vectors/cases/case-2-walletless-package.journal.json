@@ -1,0 +1,57 @@
+{
+  "atb": "1.0",
+  "kind": "journal",
+  "case": "case-2-walletless-package",
+  "title": "Acceptance case 2: a program package with no wallet of its own whose royalties are collected by its hosts",
+  "description": "The package is an ERC-8454 Unit (skill + royalty right, no agent element). Its license assigns royalties to the package Unit; hosts H1 and H2 collect on its behalf and remit to a custodian account designated for the package. H1 collected 40 and remitted it in two transfers to two custodian addresses; H2 collected 25 and has not remitted. One hundred running instances do not multiply the royalty right. Expected: royalty income 65, receivable from H2 25, funds held by the custodian 40, royalty-right quantity 1.",
+  "stream": {
+    "streamId": 2,
+    "unit": {"registry": "0x0000000000000000000000000000000000008454", "unitId": 2, "version": 1, "boundaryHash": "unit:package-7"},
+    "basis": "self",
+    "authorization": {"kind": "unit-definition-authority", "document": "Unit Definition authorities: financial-reporting -> sponsor account"},
+    "measurement": "financial",
+    "unitOfAccount": "USD",
+    "amountDecimals": 2,
+    "openedFrom": "2026-11-01T00:00:00Z",
+    "coverage": {"wallets": ["custodian address A", "custodian address B"], "hosts": ["H1", "H2"], "unknown": ["hosts not under the license"]}
+  },
+  "series": {
+    "USDC": "eip155:11155111/erc20:0x1c7d4b196cb0c7b01d743fbc6116a902379c7238",
+    "RIGHT": "atb:series:x:finchtech.ai:royalty-right:pkg-7"
+  },
+  "postings": [
+    {"ref": "c2-p1", "period": 1, "occurredAt": "2026-11-01T00:00:00Z", "kind": "carry-over", "memo": "The royalty right of the package, received without consideration; carried at zero amount",
+     "quantities": [{"account": "1300", "series": "RIGHT", "quantity": "1", "crossing": "in"}],
+     "measurement": {"basis": "policy", "source": "licenses received without consideration are carried at zero amount"},
+     "evidence": [{"claim": "attribution", "source": "contract", "ref": "license clause 4: royalties accrue to the package Unit"}]},
+    {"ref": "c2-p2", "period": 1, "occurredAt": "2026-11-15T00:00:00Z", "kind": "normal", "memo": "Royalties collected by H1 on behalf of the package during 1-15 November",
+     "amounts": [{"account": "1110", "amount": "40.00"}, {"account": "4020", "amount": "-40.00"}],
+     "dimensions": {"counterparty": "H1", "instances": 60},
+     "measurement": {"basis": "contract", "source": "license: 100% of end-user royalties collected by a host are due to the package"},
+     "evidence": [{"claim": "occurrence", "source": "onchain", "ref": "end-user transfers to H1's wallet"}, {"claim": "attribution", "source": "counterparty", "ref": "H1 collection statement"}, {"claim": "classification", "source": "contract", "ref": "license clause 4"}]},
+    {"ref": "c2-p3", "period": 1, "occurredAt": "2026-11-20T00:00:00Z", "kind": "normal", "memo": "Royalties collected by H2 on behalf of the package",
+     "amounts": [{"account": "1110", "amount": "25.00"}, {"account": "4020", "amount": "-25.00"}],
+     "dimensions": {"counterparty": "H2", "instances": 40},
+     "evidence": [{"claim": "occurrence", "source": "onchain", "ref": "end-user transfers to H2's wallet"}, {"claim": "attribution", "source": "counterparty", "ref": "H2 collection statement"}]},
+    {"ref": "c2-p4", "period": 1, "occurredAt": "2026-11-21T00:00:00Z", "kind": "normal", "cashActivity": "operating", "memo": "H1 remits 25 to custodian address A",
+     "amounts": [{"account": "1050", "amount": "25.00"}, {"account": "1110", "amount": "-25.00"}],
+     "quantities": [{"account": "1050", "series": "USDC", "quantity": "25000000", "crossing": "in"}],
+     "dimensions": {"counterparty": "H1", "wallet": "custodian address A"},
+     "evidence": [{"claim": "occurrence", "source": "onchain", "ref": "ERC-20 Transfer H1 -> custodian A"}]},
+    {"ref": "c2-p5", "period": 1, "occurredAt": "2026-11-22T00:00:00Z", "kind": "normal", "cashActivity": "operating", "memo": "H1 remits the remaining 15 to custodian address B; settles the same receivable, no new income",
+     "amounts": [{"account": "1050", "amount": "15.00"}, {"account": "1110", "amount": "-15.00"}],
+     "quantities": [{"account": "1050", "series": "USDC", "quantity": "15000000", "crossing": "in"}],
+     "dimensions": {"counterparty": "H1", "wallet": "custodian address B"},
+     "evidence": [{"claim": "occurrence", "source": "onchain", "ref": "ERC-20 Transfer H1 -> custodian B"}]}
+  ],
+  "closes": [
+    {"period": 1, "periodEnd": "2026-12-01T00:00:00Z", "cutoff": 5, "activity": "active"}
+  ],
+  "expected": {
+    "result": {"income": "65.00", "expenses": "0.00", "netResult": "65.00"},
+    "trialBalance": {"1050": {"closing": "40.00"}, "1110": {"closing": "25.00"}, "4020": {"closing": "-65.00"}},
+    "flows": {"operating": "40.00", "closing": "40.00"},
+    "position": {"assets": "65.00", "netAssets": "65.00"},
+    "quantity": {"RIGHT": "1"}
+  }
+}

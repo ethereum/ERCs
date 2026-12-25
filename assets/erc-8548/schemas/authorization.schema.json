@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finchtech.ai/schemas/atb/authorization.schema.json",
+  "title": "ATB reporting authorization record (Section 4.2)",
+  "type": "object",
+  "required": ["atb", "kind", "unit", "authorizationKind", "issuer", "grantedBy", "scope", "validFrom"],
+  "properties": {
+    "atb": {"const": "1.0"},
+    "kind": {"const": "reporting-authorization"},
+    "unit": {"$ref": "common.schema.json#/$defs/unitRef"},
+    "authorizationKind": {"$ref": "common.schema.json#/$defs/authorizationKind"},
+    "issuer": {"type": "string", "description": "CAIP-10 account authorized to issue the Unit's books"},
+    "grantedBy": {"type": "string", "description": "the account, governance process or document that confers representation of the Unit"},
+    "scope": {"type": "string", "description": "which rights, obligations and activities the issuer reports on"},
+    "validFrom": {"$ref": "common.schema.json#/$defs/timestamp"},
+    "validUntil": {"$ref": "common.schema.json#/$defs/timestamp"},
+    "evidence": {"type": "array", "items": {"type": "string"}}
+  }
+}
