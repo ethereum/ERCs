@@ -54,6 +54,10 @@ function uint(n) {
   if (v < 0n || v >> 256n) throw new RangeError('uint256');
   return Buffer.from(v.toString(16).padStart(64, '0'), 'hex');
 }
+function decimal(text) {
+  if (typeof text !== 'string' || !/^(?:0|[1-9][0-9]*)$/.test(text)) throw new RangeError('decimal');
+  return uint(text);
+}
 const addr = (a) => Buffer.concat([Buffer.alloc(12), bytes(a, 20)]);
 const dynamic = (b) => Buffer.concat([uint(b.length), b, Buffer.alloc((32 - (b.length % 32)) % 32)]);
 
@@ -64,10 +68,10 @@ const TRANSFER = hashOf(utf8('Transfer(address,address,uint256)'));
 const INTENT_TYPE = keccak256(utf8('AgentIntent(bytes32 payloadHash,uint64 expiry,uint64 nonce,address agentId,bytes32 coordinationType,uint256 coordinationValue,address[] participants)'));
 const PAYLOAD_TYPE = keccak256(utf8('CoordinationPayload(bytes32 version,bytes32 coordinationType,bytes coordinationData,bytes32 conditionsHash,uint256 timestamp,bytes metadata)'));
 
-export const intentHash = (i) => hashOf(INTENT_TYPE, bytes(i.payloadHash, 32), uint(i.expiry), uint(i.nonce), addr(i.agentId),
-  bytes(i.coordinationType, 32), uint(i.coordinationValue), keccak256(Buffer.concat(i.participants.map(addr))));
+export const intentHash = (i) => hashOf(INTENT_TYPE, bytes(i.payloadHash, 32), decimal(i.expiry), decimal(i.nonce), addr(i.agentId),
+  bytes(i.coordinationType, 32), decimal(i.coordinationValue), keccak256(Buffer.concat(i.participants.map(addr))));
 // ERC-8001 fixes no encoding for payloadHash: each listed coordinator names the one it computes.
-const members = (p, data, meta, ...rest) => [bytes(p.version, 32), bytes(p.coordinationType, 32), data, bytes(p.conditionsHash, 32), uint(p.timestamp), meta, ...rest];
+const members = (p, data, meta, ...rest) => [bytes(p.version, 32), bytes(p.coordinationType, 32), data, bytes(p.conditionsHash, 32), decimal(p.timestamp), meta, ...rest];
 const short = (p) => members(p, keccak256(bytes(p.coordinationData)), keccak256(bytes(p.metadata)));
 export const payloadHash = new Map([
   ['abi', (p) => {
