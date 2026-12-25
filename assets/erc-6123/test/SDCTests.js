@@ -42,16 +42,22 @@ describe("Livecycle Unit-Tests for SDC Plege Balance", () => {
     counterparty2 = _counterparty2;
     ERC20Factory = await ethers.getContractFactory("ERC20Settlement");
     SDCFactory = await ethers.getContractFactory("SDCSingleTradePledgedBalance");
-    //oken = await ERC20Factory.deploy();
-   // await token.deployed();
   });
 
 
+  async function deployTrade(buffer = marginBufferAmount, fee = terminationFee) {
+    const token = await ERC20Factory.deploy();
+    await token.mint(counterparty1.address, initialLiquidityBalance);
+    await token.mint(counterparty2.address, initialLiquidityBalance);
+    const sdc = await SDCFactory.deploy(
+      counterparty1.address, counterparty2.address, token.address, buffer, fee, counterparty1.address
+    );
+    await token.connect(tokenManager).setSDCAddress(sdc.address);
+    return { token, sdc };
+  }
+
   it("1. Counterparties incept and confirm a trade successfully, Upfront is transferred from CP1 to CP2", async () => {
-     let token = await ERC20Factory.deploy();
-     await token.connect(counterparty1).mint(counterparty1.address,initialLiquidityBalance);
-     await token.connect(counterparty2).mint(counterparty2.address,initialLiquidityBalance);
-     let sdc = await SDCFactory.deploy(counterparty1.address, counterparty2.address,token.address,marginBufferAmount,terminationFee);
+     const { token, sdc } = await deployTrade();
      let trade_id ="";
      const incept_call = await sdc.connect(counterparty1).inceptTrade(counterparty1.address, counterparty2.address, trade_data, 1, -upfront, "initialMarketData");
      await expect(incept_call).to.emit(sdc, "TradeIncepted");
@@ -70,11 +76,8 @@ describe("Livecycle Unit-Tests for SDC Plege Balance", () => {
    });
 
     it("2a. CP1 is receiving party and pays initial Upfront (no buffers)", async () => {
-        let token = await ERC20Factory.deploy();
         let upfront1 = 150;
-        await token.connect(counterparty1).mint(counterparty1.address,initialLiquidityBalance);
-        await token.connect(counterparty2).mint(counterparty2.address,initialLiquidityBalance);
-        let sdc = await SDCFactory.deploy(counterparty1.address, counterparty2.address,token.address,0,0);
+        const { token, sdc } = await deployTrade(0, 0);
         const incept_call = await sdc.connect(counterparty1).inceptTrade(counterparty1.address, counterparty2.address, trade_data, 1, -upfront1, "initialMarketData");
         const confirm_call = await sdc.connect(counterparty2).confirmTrade(await sdc.getTradeID(), counterparty1.address, counterparty2.address, trade_data, 1, -upfront1, "initialMarketData");
         let cp1_balance = await token.connect(counterparty1).balanceOf(counterparty1.address);
@@ -84,11 +87,8 @@ describe("Livecycle Unit-Tests for SDC Plege Balance", () => {
     });
 
     it("2b. CP1 is paying party and receives initial Upfront (no buffers)", async () => {
-        let token = await ERC20Factory.deploy();
         let upfront1 = 150;
-        await token.connect(counterparty1).mint(counterparty1.address,initialLiquidityBalance);
-        await token.connect(counterparty2).mint(counterparty2.address,initialLiquidityBalance);
-        let sdc = await SDCFactory.deploy(counterparty1.address, counterparty2.address,token.address,0,0);
+        const { token, sdc } = await deployTrade(0, 0);
         const incept_call = await sdc.connect(counterparty1).inceptTrade(counterparty1.address, counterparty2.address, trade_data, -1, upfront1, "initialMarketData");
         const confirm_call = await sdc.connect(counterparty2).confirmTrade(await sdc.getTradeID(), counterparty1.address, counterparty2.address, trade_data, -1, upfront1, "initialMarketData");
         let cp1_balance = await token.connect(counterparty1).balanceOf(counterparty1.address);
@@ -98,11 +98,8 @@ describe("Livecycle Unit-Tests for SDC Plege Balance", () => {
     });
 
     it("2c. CP2 is paying party and pays initial Upfront (no buffers)", async () => {
-        let token = await ERC20Factory.deploy();
         let upfront1 = 150;
-        await token.connect(counterparty1).mint(counterparty1.address,initialLiquidityBalance);
-        await token.connect(counterparty2).mint(counterparty2.address,initialLiquidityBalance);
-        let sdc = await SDCFactory.deploy(counterparty1.address, counterparty2.address,token.address,0,0);
+        const { token, sdc } = await deployTrade(0, 0);
         const incept_call = await sdc.connect(counterparty1).inceptTrade(counterparty1.address, counterparty2.address, trade_data, 1, upfront1, "initialMarketData");
         const confirm_call = await sdc.connect(counterparty2).confirmTrade(await sdc.getTradeID(), counterparty1.address, counterparty2.address, trade_data, 1, upfront1, "initialMarketData");
         let cp1_balance = await token.connect(counterparty1).balanceOf(counterparty1.address);
@@ -112,10 +109,7 @@ describe("Livecycle Unit-Tests for SDC Plege Balance", () => {
     });
 
   it("3. Counterparty incepts and cancels trade successfully", async () => {
-     let token = await ERC20Factory.deploy();
-     await token.connect(counterparty1).mint(counterparty1.address,initialLiquidityBalance);
-     await token.connect(counterparty2).mint(counterparty2.address,initialLiquidityBalance);
-     let sdc = await SDCFactory.deploy(counterparty1.address, counterparty2.address,token.address,marginBufferAmount,terminationFee);
+     const { token, sdc } = await deployTrade();
      let trade_id ="";
      const incept_call = await sdc.connect(counterparty1).inceptTrade(counterparty1.address, counterparty2.address, trade_data, 1, upfront, "initialMarketData");
      await expect(incept_call).to.emit(sdc, "TradeIncepted");
@@ -126,10 +120,7 @@ describe("Livecycle Unit-Tests for SDC Plege Balance", () => {
    });
 
    it("4. Not enough balance to transfer upfront payment", async () => {
-     let token = await ERC20Factory.deploy();
-     await token.connect(counterparty1).mint(counterparty1.address,initialLiquidityBalance);
-     await token.connect(counterparty2).mint(counterparty2.address,initialLiquidityBalance);
-     let sdc = await SDCFactory.deploy(counterparty1.address, counterparty2.address,token.address,marginBufferAmount,terminationFee);
+     const { token, sdc } = await deployTrade();
 
      const incept_call = await sdc.connect(counterparty1).inceptTrade(counterparty1.address, counterparty2.address, trade_data, 1, 2*initialLiquidityBalance, "initialMarketData");
      await expect(incept_call).to.emit(sdc, "TradeIncepted");
@@ -146,10 +137,7 @@ describe("Livecycle Unit-Tests for SDC Plege Balance", () => {
    });
 
    it("5. Trade Matching fails", async () => {
-     let token = await ERC20Factory.deploy();
-     await token.connect(counterparty1).mint(counterparty1.address,initialLiquidityBalance);
-     await token.connect(counterparty2).mint(counterparty2.address,initialLiquidityBalance);
-     let sdc = await SDCFactory.deploy(counterparty1.address, counterparty2.address,token.address,marginBufferAmount,terminationFee);
+     const { token, sdc } = await deployTrade();
      const incept_call = await sdc.connect(counterparty1).inceptTrade(counterparty1.address, counterparty2.address, trade_data, 1, upfront, "initialMarketData");
      await expect(incept_call).to.emit(sdc, "TradeIncepted");
      const confirm_call = sdc.connect(counterparty2).confirmTrade(await sdc.getTradeID(), counterparty1.address, counterparty2.address, "none", 1, upfront, "initialMarketData23");
@@ -157,21 +145,15 @@ describe("Livecycle Unit-Tests for SDC Plege Balance", () => {
    });
 
    it("6. Trade cancellation fails due to wrong party calling cancel", async () => {
-     let token = await ERC20Factory.deploy();
-     await token.connect(counterparty1).mint(counterparty1.address,initialLiquidityBalance);
-     await token.connect(counterparty2).mint(counterparty2.address,initialLiquidityBalance);
-     let sdc = await SDCFactory.deploy(counterparty1.address, counterparty2.address,token.address,marginBufferAmount,terminationFee);
+     const { token, sdc } = await deployTrade();
      const incept_call = await sdc.connect(counterparty1).inceptTrade(counterparty1.address, counterparty2.address, trade_data, 1, upfront, "initialMarketData");
      await expect(incept_call).to.emit(sdc, "TradeIncepted");
      const confirm_call = sdc.connect(counterparty2).cancelTrade(await sdc.getTradeID(), counterparty1.address, counterparty2.address, trade_data, 1, upfront, "initialMarketData");
-     await expect(confirm_call).to.be.revertedWith("Caller must be the trade party");
+     await expect(confirm_call).to.be.revertedWith("Caller must be the trade party or its delegate");
    });
 
    it("7. Trade cancellation fails due to wrong arguments", async () => {
-     let token = await ERC20Factory.deploy();
-     await token.connect(counterparty1).mint(counterparty1.address,initialLiquidityBalance);
-     await token.connect(counterparty2).mint(counterparty2.address,initialLiquidityBalance);
-     let sdc = await SDCFactory.deploy(counterparty1.address, counterparty2.address,token.address,marginBufferAmount,terminationFee);
+     const { token, sdc } = await deployTrade();
 
      const incept_call = await sdc.connect(counterparty1).inceptTrade(counterparty1.address, counterparty2.address, trade_data, 1, upfront, "initialMarketData");
      await expect(incept_call).to.emit(sdc, "TradeIncepted");
@@ -180,10 +162,7 @@ describe("Livecycle Unit-Tests for SDC Plege Balance", () => {
    });
 
   it("8. Counterparties incept and confirm, upfront is transferred from CP2 to CP1, Trade is terminated with Payment from CP2 to CP1", async () => {
-     let token = await ERC20Factory.deploy();
-     await token.connect(counterparty1).mint(counterparty1.address,initialLiquidityBalance);
-     await token.connect(counterparty2).mint(counterparty2.address,initialLiquidityBalance);
-     let sdc = await SDCFactory.deploy(counterparty1.address, counterparty2.address,token.address,marginBufferAmount,terminationFee);
+     const { token, sdc } = await deployTrade();
      const incept_call = await sdc.connect(counterparty1).inceptTrade(counterparty1.address, counterparty2.address, trade_data, 1, upfront, "initialMarketData");
      const receipt = await incept_call.wait();
      const event = receipt.events.find(event => event.event === 'TradeIncepted');
@@ -205,10 +184,7 @@ describe("Livecycle Unit-Tests for SDC Plege Balance", () => {
    });
 
     it("9a. CP1 is Receiving Party, Trade-Termination is incepted by CP2 which receives the termination payment from CP1", async () => {
-        let token = await ERC20Factory.deploy();
-        await token.connect(counterparty1).mint(counterparty1.address,initialLiquidityBalance);
-        await token.connect(counterparty2).mint(counterparty2.address,initialLiquidityBalance);
-        let sdc = await SDCFactory.deploy(counterparty1.address, counterparty2.address,token.address,marginBufferAmount,terminationFee);
+        const { token, sdc } = await deployTrade();
         // Note: position = 1 => counterparty1 is the receivingParty
         const incept_call = await sdc.connect(counterparty1).inceptTrade(counterparty1.address, counterparty2.address, trade_data, 1, 0, "initialMarketData");
         const receipt = await incept_call.wait();
@@ -228,10 +204,7 @@ describe("Livecycle Unit-Tests for SDC Plege Balance", () => {
     });
 
     it("9b. CP1 is Receiving Party, Trade-Termination is incepted by CP1 which pays the termination payment to CP2", async () => {
-        let token = await ERC20Factory.deploy();
-        await token.connect(counterparty1).mint(counterparty1.address,initialLiquidityBalance);
-        await token.connect(counterparty2).mint(counterparty2.address,initialLiquidityBalance);
-        let sdc = await SDCFactory.deploy(counterparty1.address, counterparty2.address,token.address,marginBufferAmount,terminationFee);
+        const { token, sdc } = await deployTrade();
         // Note: position = 1 => counterparty1 is the receivingParty
         const incept_call = await sdc.connect(counterparty1).inceptTrade(counterparty1.address, counterparty2.address, trade_data, 1, 0, "initialMarketData");
         const receipt = await incept_call.wait();
@@ -249,16 +222,13 @@ describe("Livecycle Unit-Tests for SDC Plege Balance", () => {
 
   it("10. Successful Inception with Upfront transferred from CP2 to CP1 + successful settlement transferred from CP1 to CP2", async () => {
      let settlementAmount = -245;
-     let token = await ERC20Factory.deploy();
-     await token.connect(counterparty1).mint(counterparty1.address,initialLiquidityBalance);
-     await token.connect(counterparty2).mint(counterparty2.address,initialLiquidityBalance);
-     let sdc = await SDCFactory.deploy(counterparty1.address, counterparty2.address,token.address,marginBufferAmount,terminationFee);
+     const { token, sdc } = await deployTrade();
      let trade_id ="";
      const incept_call = await sdc.connect(counterparty1).inceptTrade(counterparty1.address, counterparty2.address, trade_data, 1, upfront, "initialMarketData");
      await expect(incept_call).to.emit(sdc, "TradeIncepted");
      const confirm_call = await sdc.connect(counterparty2).confirmTrade(await sdc.getTradeID(), counterparty1.address, counterparty2.address, trade_data, 1, upfront, "initialMarketData");
      await expect(confirm_call).to.emit(sdc, "TradeConfirmed");
-     const initSettlementPhase = sdc.connect(counterparty2).initiateSettlement();
+     const initSettlementPhase = sdc.connect(counterparty2).initiateSettlement(counterparty2.address);
      await expect(initSettlementPhase).to.emit(sdc, "SettlementRequested");
 
      const performSettlementCall = sdc.connect(counterparty1).performSettlement(settlementAmount, "settlementData");
@@ -278,10 +248,7 @@ describe("Livecycle Unit-Tests for SDC Plege Balance", () => {
 
     it("11. Failed settlement followed by Termination with Pledge Case", async () => {
         let settlementAmount = -500;
-        let token = await ERC20Factory.deploy();
-        await token.connect(counterparty1).mint(counterparty1.address,initialLiquidityBalance);
-        await token.connect(counterparty2).mint(counterparty2.address,initialLiquidityBalance);
-        let sdc = await SDCFactory.deploy(counterparty1.address, counterparty2.address,token.address,marginBufferAmount,terminationFee);
+        const { token, sdc } = await deployTrade();
         let trade_id ="";
         let upfront_max = initialLiquidityBalance - marginBufferAmount - terminationFee;
 
@@ -290,7 +257,7 @@ describe("Livecycle Unit-Tests for SDC Plege Balance", () => {
         const confirm_call = await sdc.connect(counterparty2).confirmTrade(await sdc.getTradeID(), counterparty1.address, counterparty2.address, trade_data, 1, -upfront_max, "initialMarketData");
         await expect(confirm_call).to.emit(sdc, "TradeConfirmed");
 
-        const initSettlementPhase = sdc.connect(counterparty2).initiateSettlement();
+        const initSettlementPhase = sdc.connect(counterparty2).initiateSettlement(counterparty2.address);
         await expect(initSettlementPhase).to.emit(sdc, "SettlementRequested");
 
         const performSettlementCall = sdc.connect(counterparty1).performSettlement(settlementAmount, "settlementData");
@@ -308,10 +275,7 @@ describe("Livecycle Unit-Tests for SDC Plege Balance", () => {
     });
 
     it("12. Failed Mutual Termination: Payment from CP1 to CP2 results in pledge case with capped termination fee amount being transferred", async () => {
-        let token = await ERC20Factory.deploy();
-        await token.connect(counterparty1).mint(counterparty1.address,initialLiquidityBalance);
-        await token.connect(counterparty2).mint(counterparty2.address,initialLiquidityBalance);
-        let sdc = await SDCFactory.deploy(counterparty1.address, counterparty2.address,token.address,marginBufferAmount,terminationFee);
+        const { token, sdc } = await deployTrade();
         const incept_call = await sdc.connect(counterparty1).inceptTrade(counterparty1.address, counterparty2.address, trade_data, 1, 0, "initialMarketData");
         const receipt = await incept_call.wait();
         const event = receipt.events.find(event => event.event === 'TradeIncepted');
