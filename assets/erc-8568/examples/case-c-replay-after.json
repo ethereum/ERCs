@@ -1,0 +1,111 @@
+{
+  "format": "sef:observation-manifest/v1",
+  "synthetic": true,
+  "note": "Synthetic design fixture; counts do not describe any real swarm.",
+  "measureId": "0xd9441bb09c4da167ca991fddd8746e093e0227633ae15149de79b33290bbc968",
+  "scopeRuleHash": "0x70a70a9614e5694bd3b7d14d04a6e41dc3f8041048ffa6feb62e6c9023178ef9",
+  "contextHash": "0xea721f0bffdba6bbaa5392fe6b6575ea0ddc9d5f065202413ae3ff4359224a80",
+  "window": {
+    "start": 1766019600,
+    "end": 1766023200
+  },
+  "axes": {
+    "task": [
+      "task-1",
+      "task-2"
+    ],
+    "role": [
+      "role-1",
+      "role-2",
+      "role-3",
+      "role-4"
+    ],
+    "version": [
+      "v1",
+      "v2"
+    ],
+    "timeliness": [
+      "onTime",
+      "confirmedFirstLate",
+      "confirmedMissed",
+      "unknown"
+    ],
+    "entry": [
+      "unique",
+      "duplicate",
+      "conflicting"
+    ]
+  },
+  "tables": [
+    {
+      "name": "allocation",
+      "axes": [
+        "task",
+        "role"
+      ],
+      "counts": [
+        [
+          4,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0
+        ]
+      ],
+      "target": "diagonal",
+      "unknown": 0
+    },
+    {
+      "name": "versions",
+      "axes": [
+        "version"
+      ],
+      "counts": [
+        3,
+        0
+      ],
+      "unknown": 0
+    },
+    {
+      "name": "timeliness",
+      "axes": [
+        "timeliness"
+      ],
+      "counts": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "unknown": 0,
+      "eligible": 3
+    },
+    {
+      "name": "entries",
+      "axes": [
+        "entry"
+      ],
+      "counts": [
+        8,
+        2,
+        0
+      ],
+      "unknown": 0
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "sef.evidence.assignment-log.v1",
+      "digest": "0x081ae49581dc2b0d9ff1e0b5b70d14876c954c7b70d1efde03d9e9045467d6e8"
+    },
+    {
+      "kind": "sef.evidence.version-attestations.v1",
+      "digest": "0x1f7f0f67c8a2f91c8e2fc2a010d3ad032c16f29ab0abd7cd3c68119d1fc6b0f2"
+    }
+  ]
+}
