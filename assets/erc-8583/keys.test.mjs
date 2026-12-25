@@ -269,6 +269,42 @@ test("protected scheme: two of three holders of a split key give the same answer
   assert.deepEqual(combined.toBytes(), K.evaluate(secretKey, publicKey, blinded).evaluated);
 });
 
+test("protected scheme: three of five holders answer with two gone, and can hand the key to new holders", () => {
+  const { Fn, BASE } = p256.Point;
+  // The value at x of the polynomial with these coefficients, lowest first.
+  const at = (coefficients, x) => coefficients.reduceRight((sum, c) => Fn.add(Fn.mul(sum, x), c), 0n);
+  // Lagrange coefficients at zero for a set of holders.
+  const lagrange = (holders) =>
+    holders.map((i) => holders.filter((j) => j !== i).reduce((l, j) => Fn.mul(l, Fn.mul(j, Fn.inv(Fn.create(j - i)))), 1n));
+  const combine = (point, holders, share) =>
+    holders
+      .map((i, k) => point.multiply(share(i)).multiply(lagrange(holders)[k]))
+      .reduce((a, b) => a.add(b))
+      .toBytes();
+
+  const { blinded } = K.blind(inv("0417"));
+  const blindedPoint = p256.Point.fromBytes(blinded);
+  const whole = K.evaluate(secretKey, publicKey, blinded).evaluated;
+
+  // The two higher coefficients must be random and secret in real use.
+  const share = (i) => at([Fn.create(BigInt(vectors.testKey.secretKey)), 123456789n, 987654321n], i);
+  for (const holders of [[1n, 2n, 3n], [1n, 3n, 5n], [2n, 4n, 5n]]) {
+    assert.deepEqual(combine(blindedPoint, holders, share), whole);
+  }
+  assert.notDeepEqual(combine(blindedPoint, [1n, 3n], share), whole);
+
+  // The holders 1, 3 and 5 hand over: each splits its own share among five new holders.
+  const old = [1n, 3n, 5n];
+  const parts = old.map((i) => [share(i), 1111n * i, 2222n + i]);
+  const newShare = (j) => old.reduce((sum, i, k) => Fn.add(sum, Fn.mul(lagrange(old)[k], at(parts[k], j))), 0n);
+  for (const j of [1n, 2n, 3n, 4n, 5n]) assert.notEqual(newShare(j), share(j));
+  assert.deepEqual(combine(blindedPoint, [2n, 3n, 4n], newShare), whole);
+  assert.notDeepEqual(combine(blindedPoint, [2n, 4n], newShare), whole);
+  // The public keys of the new shares still combine to the public key of the registry.
+  assert.deepEqual(combine(BASE, [2n, 3n, 4n], newShare), publicKey);
+  assert.deepEqual(combine(BASE, [1n, 3n, 5n], share), publicKey);
+});
+
 // --- The library against the RFC ---
 
 test("RFC 9497, appendix A.3.2.1 and A.3.2.2", () => {

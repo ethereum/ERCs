@@ -40,6 +40,7 @@ node --test keys.test.mjs
 | Spell the number or the company's tax number differently, or type it with look-alike letters | Same string | `keys.test.mjs` |
 | Print a short transport number with and without the code of the carrier | One common string | `keys.test.mjs` |
 | Answer with a different secret key | Rejected by the proof | `keys.test.mjs` |
+| Close two of five services that hold a split key | The other three still answer and can hand the key to new holders | `keys.test.mjs` |
 
 ## Known limits, also covered by tests
 
