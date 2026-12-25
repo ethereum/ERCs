@@ -13,13 +13,12 @@ pragma solidity ^0.8.19;
  *
  *      In the context of this ERC, a contract that implements this interface and claims
  *      compliance as an "XML-complete" contract must ensure that the XML obtained from
- *      this template (together with its bindings) is sufficient to reconstruct the full
+ *      this template (including all required state parts) is sufficient to reconstruct the full
  *      contract state that is relevant for off-chain decisions (e.g. valuations,
  *      settlements) at a given block.
  *
- *      Contracts that cannot make an XML-completeness guarantee should implement only
- *      IXMLRepresentableStatePart (and not this interface) if they wish to expose
- *      partial XML views of their state.
+ *      Contracts without this guarantee may expose partial views via IXMLRepresentableStatePart
+ *      or IXMLRepresentableStatePartIndex alone.
  *
  *      The normative specification is defined in ERC-8100.
  *      If there is any mismatch, the ERC text is authoritative.
@@ -56,6 +55,15 @@ interface IXMLRepresentableStatePart {
      * @param partId Contract-specific identifier of the partial view.
      */
     function statePartXmlTemplate(uint256 partId) external view returns (string memory);
+}
+
+/**
+ * @notice Optional index of XML state parts. The index may also contain shared state.
+ * @dev Neither the index nor the indexed parts imply XML-completeness.
+ */
+interface ç is IXMLRepresentableStatePart {
+    /// @notice Returns a well-formed XML template describing the available state parts.
+    function statePartIndexXmlTemplate() external view returns (string memory);
 }
 
 // ---------------------------------------- JSON ------------------------------ */
