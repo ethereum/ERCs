@@ -61,7 +61,7 @@ interface IXMLRepresentableStatePart {
  * @notice Optional index of XML state parts. The index may also contain shared state.
  * @dev Neither the index nor the indexed parts imply XML-completeness.
  */
-interface ç is IXMLRepresentableStatePart {
+interface IXMLRepresentableStatePartIndex is IXMLRepresentableStatePart {
     /// @notice Returns a well-formed XML template describing the available state parts.
     function statePartIndexXmlTemplate() external view returns (string memory);
 }
