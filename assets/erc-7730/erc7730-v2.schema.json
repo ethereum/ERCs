@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "type": "object",
     "description": "ERC7730 Clear Signing Specification Schema. Specification located at https://github.com/LedgerHQ/clear-signing-erc7730-registry/tree/master/specs",
     "properties": {
@@ -686,7 +686,9 @@
                     },
                     "then": {
                         "properties": {
-                            "params": false
+                            "params": {
+                                "$ref": "#/$format/rawParameters"
+                            }
                         }
                     }
                 },
@@ -703,7 +705,9 @@
                     },
                     "then": {
                         "properties": {
-                            "params": false
+                            "params": {
+                                "$ref": "#/$format/durationParameters"
+                            }
                         }
                     }
                 },
@@ -1080,6 +1084,9 @@
                             }
                         }
                     ]
+                },
+                "specialValues": {
+                    "$ref": "#/$format/specialAddressValues"
                 }
             },
             "additionalProperties": false
@@ -1266,6 +1273,9 @@
                     "title": "All Message",
                     "type": "string",
                     "description": "The message to display when the amount is greater than or equal to the threshold. Defaults to \"All\"."
+                },
+                "specialValues": {
+                    "$ref": "#/$format/specialValues"
                 }
             },
             "additionalProperties": false
@@ -1341,6 +1351,9 @@
                     "title": "Chain ID Path",
                     "type": "string",
                     "description": "Optional. Path to the chain ID in the structured data. When present, the wallet SHOULD resolve token metadata for the chain at this path. Useful for cross-chain swap clear signing."
+                },
+                "specialValues": {
+                    "$ref": "#/$format/specialValues"
                 }
             },
             "allOf": [
@@ -1387,6 +1400,9 @@
                     "title": "Chain ID Path",
                     "type": "string",
                     "description": "Optional. Path to the chain ID in the structured data. When present, the wallet SHOULD resolve the token ticker for the chain at this path. Useful for cross-chain swap clear signing."
+                },
+                "specialValues": {
+                    "$ref": "#/$format/specialAddressValues"
                 }
             },
             "allOf": [
@@ -1459,6 +1475,9 @@
                         "blockheight",
                         "timestamp"
                     ]
+                },
+                "specialValues": {
+                    "$ref": "#/$format/specialValues"
                 }
             },
             "required": [
@@ -1484,11 +1503,56 @@
                     "title": "Prefix",
                     "type": "boolean",
                     "description": "Whether the value should be converted to a prefixed unit, like k, M, G, etc."
+                },
+                "specialValues": {
+                    "$ref": "#/$format/specialValues"
                 }
             },
             "required": [
                 "base"
             ],
+            "additionalProperties": false
+        },
+        "specialValues": {
+            "title": "Special Values",
+            "type": "object",
+            "description": "The text to display for exact values of the field, in place of the formatted value. Each key is a value of the field: an integer, written in decimal or in 0x hex, or an address, written as 20 bytes in 0x hex. Use it when a contract gives one value a meaning of its own, for example 0 for 'no deadline' or 'everything owed'.",
+            "propertyNames": {
+                "pattern": "^(0x[0-9a-fA-F]+|[0-9]+)$"
+            },
+            "additionalProperties": {
+                "type": "string"
+            }
+        },
+        "specialAddressValues": {
+            "title": "Special Values",
+            "type": "object",
+            "description": "The text to display for exact addresses, in place of the formatted value. Each key is an address, written as 20 bytes in 0x hex, in any letter case. Use it when a contract gives one address a meaning of its own, for example the zero address for 'anyone'.",
+            "propertyNames": {
+                "pattern": "^0x[0-9a-fA-F]{40}$"
+            },
+            "additionalProperties": {
+                "type": "string"
+            }
+        },
+        "rawParameters": {
+            "title": "Raw Formatting Parameters",
+            "type": "object",
+            "properties": {
+                "specialValues": {
+                    "$ref": "#/$format/specialValues"
+                }
+            },
+            "additionalProperties": false
+        },
+        "durationParameters": {
+            "title": "Duration Formatting Parameters",
+            "type": "object",
+            "properties": {
+                "specialValues": {
+                    "$ref": "#/$format/specialValues"
+                }
+            },
             "additionalProperties": false
         },
         "enumParameters": {
