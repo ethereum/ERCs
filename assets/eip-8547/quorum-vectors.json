@@ -1,0 +1,165 @@
+{
+  "title": "ERC-8547 quorum signature vectors (EIP-712 AnchorDay, ERC-5267 domain)",
+  "notes": "validatorKeys are public test keys: never use them. The contract is an example, not a deployment. counted lists the validators whose signatures count, in order; accepted is counted >= quorum. root is the one of anchor-root-vectors.json.",
+  "eip712Domain": {
+    "fields": "0x0f",
+    "name": "ExampleLogAnchor",
+    "version": "1",
+    "chainId": 4663,
+    "verifyingContract": "0x9999999999999999999999999999999999999999",
+    "salt": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "extensions": []
+  },
+  "primaryType": "AnchorDay",
+  "types": {
+    "AnchorDay": [
+      {
+        "name": "day",
+        "type": "uint32"
+      },
+      {
+        "name": "root",
+        "type": "bytes32"
+      },
+      {
+        "name": "agents",
+        "type": "uint32"
+      }
+    ]
+  },
+  "message": {
+    "day": 20795,
+    "root": "0x43e5c35af338c51bf7d7d34dc848574e29026e0919f5557c2af8760864f892df",
+    "agents": 4
+  },
+  "domainSeparator": "0x26ceb8ff57d1a67197db037dbc53a3421113599364927e84d54bfb5c8ad8d604",
+  "structHash": "0xc6fcb633a31b924b82499be9d36cc1b03cec01de6be0002d3efc9d09f11bbb5f",
+  "digest": "0x17bc055bee4b3acec02e4db3c1bc830ecea51a5f6df676eb878e81e467c55bff",
+  "validators": [
+    "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+    "0x1563915e194d8cfba1943570603f7606a3115508",
+    "0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb"
+  ],
+  "validatorKeys": [
+    "0x1111111111111111111111111111111111111111111111111111111111111111",
+    "0x2222222222222222222222222222222222222222222222222222222222222222",
+    "0x3333333333333333333333333333333333333333333333333333333333333333"
+  ],
+  "quorum": 3,
+  "cases": [
+    {
+      "id": "Q1",
+      "title": "three validators",
+      "signatures": [
+        "0x40e594997b1383cb5d3b297bcbbae274f1a82c70bb2959f52216b2eb59a4796c10e320bd5aa01bda376004e6f217b6eb66752e070e4561b436cdbd06076405fd1c",
+        "0x26d8dd6104ef3b855140a75c7fd7fac9691849414bef75ef97f5e61fc684e8317f22a0800d14d4c60fd911d78ea6f6ceb85fdc209a81b4cd1389d6bda4a2ebe21b",
+        "0xd6f253da86e1ec7bd29ac7fc7257ce3e25c97f207cc77f7d02fd5f50bbb4547c4cf750243dd22108d2e9450164b6b3fcbc413b58cd7c6ea1ef2585b1dce709041c"
+      ],
+      "counted": [
+        "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+        "0x1563915e194d8cfba1943570603f7606a3115508",
+        "0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb"
+      ],
+      "accepted": true
+    },
+    {
+      "id": "Q2",
+      "title": "two signatures: below the quorum",
+      "signatures": [
+        "0x40e594997b1383cb5d3b297bcbbae274f1a82c70bb2959f52216b2eb59a4796c10e320bd5aa01bda376004e6f217b6eb66752e070e4561b436cdbd06076405fd1c",
+        "0x26d8dd6104ef3b855140a75c7fd7fac9691849414bef75ef97f5e61fc684e8317f22a0800d14d4c60fd911d78ea6f6ceb85fdc209a81b4cd1389d6bda4a2ebe21b"
+      ],
+      "counted": [
+        "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+        "0x1563915e194d8cfba1943570603f7606a3115508"
+      ],
+      "accepted": false
+    },
+    {
+      "id": "Q3",
+      "title": "one validator twice: counted once",
+      "signatures": [
+        "0x40e594997b1383cb5d3b297bcbbae274f1a82c70bb2959f52216b2eb59a4796c10e320bd5aa01bda376004e6f217b6eb66752e070e4561b436cdbd06076405fd1c",
+        "0x26d8dd6104ef3b855140a75c7fd7fac9691849414bef75ef97f5e61fc684e8317f22a0800d14d4c60fd911d78ea6f6ceb85fdc209a81b4cd1389d6bda4a2ebe21b",
+        "0x26d8dd6104ef3b855140a75c7fd7fac9691849414bef75ef97f5e61fc684e8317f22a0800d14d4c60fd911d78ea6f6ceb85fdc209a81b4cd1389d6bda4a2ebe21b"
+      ],
+      "counted": [
+        "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+        "0x1563915e194d8cfba1943570603f7606a3115508"
+      ],
+      "accepted": false
+    },
+    {
+      "id": "Q4",
+      "title": "one signer is not a registered validator",
+      "signatures": [
+        "0x40e594997b1383cb5d3b297bcbbae274f1a82c70bb2959f52216b2eb59a4796c10e320bd5aa01bda376004e6f217b6eb66752e070e4561b436cdbd06076405fd1c",
+        "0x26d8dd6104ef3b855140a75c7fd7fac9691849414bef75ef97f5e61fc684e8317f22a0800d14d4c60fd911d78ea6f6ceb85fdc209a81b4cd1389d6bda4a2ebe21b",
+        "0xa6f3d2159ae3a9b96f78791bb58ba9b19ce94f4cd6b1e8efd0b0bfe129a6b26a57de6f44bb74e2aefa51f13ac2c29444140ee9b0062db856cbd9cc2ced03d86e1c"
+      ],
+      "counted": [
+        "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+        "0x1563915e194d8cfba1943570603f7606a3115508"
+      ],
+      "accepted": false
+    },
+    {
+      "id": "Q5",
+      "title": "one signature for the same contract address on another chain (8453)",
+      "signatures": [
+        "0x40e594997b1383cb5d3b297bcbbae274f1a82c70bb2959f52216b2eb59a4796c10e320bd5aa01bda376004e6f217b6eb66752e070e4561b436cdbd06076405fd1c",
+        "0x26d8dd6104ef3b855140a75c7fd7fac9691849414bef75ef97f5e61fc684e8317f22a0800d14d4c60fd911d78ea6f6ceb85fdc209a81b4cd1389d6bda4a2ebe21b",
+        "0x81e12d61c3b237bb110ae922eddcf5c48058a3b595cad0f2bc3e70b922a8e81e2c04dbc425e18dacbb3d5ecec4736540c802e65b1d208b921c25f630512b928d1c"
+      ],
+      "counted": [
+        "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+        "0x1563915e194d8cfba1943570603f7606a3115508"
+      ],
+      "accepted": false
+    },
+    {
+      "id": "Q6",
+      "title": "one signature under another domain name",
+      "signatures": [
+        "0x40e594997b1383cb5d3b297bcbbae274f1a82c70bb2959f52216b2eb59a4796c10e320bd5aa01bda376004e6f217b6eb66752e070e4561b436cdbd06076405fd1c",
+        "0x26d8dd6104ef3b855140a75c7fd7fac9691849414bef75ef97f5e61fc684e8317f22a0800d14d4c60fd911d78ea6f6ceb85fdc209a81b4cd1389d6bda4a2ebe21b",
+        "0x5ed5abf9ad2eb7374c740b0ad0b940ffe1251d83fd675e07b1f54de12760966333e98ddb0871689b1be0b144fa1e2c8973eebf9bc263973249c1af7a7feda9661c"
+      ],
+      "counted": [
+        "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+        "0x1563915e194d8cfba1943570603f7606a3115508"
+      ],
+      "accepted": false
+    },
+    {
+      "id": "Q7",
+      "title": "one signature with s in the upper half of the curve order",
+      "signatures": [
+        "0x40e594997b1383cb5d3b297bcbbae274f1a82c70bb2959f52216b2eb59a4796c10e320bd5aa01bda376004e6f217b6eb66752e070e4561b436cdbd06076405fd1c",
+        "0x26d8dd6104ef3b855140a75c7fd7fac9691849414bef75ef97f5e61fc684e8317f22a0800d14d4c60fd911d78ea6f6ceb85fdc209a81b4cd1389d6bda4a2ebe21b",
+        "0xd6f253da86e1ec7bd29ac7fc7257ce3e25c97f207cc77f7d02fd5f50bbb4547cb308afdbc22ddef72d16bafe9b494c01fe6da18de1cc3199d0acd8daf34f383d1b"
+      ],
+      "counted": [
+        "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+        "0x1563915e194d8cfba1943570603f7606a3115508"
+      ],
+      "accepted": false
+    },
+    {
+      "id": "Q8",
+      "title": "a malformed signature (64 bytes) beside a full quorum: skipped",
+      "signatures": [
+        "0xa6f3d2159ae3a9b96f78791bb58ba9b19ce94f4cd6b1e8efd0b0bfe129a6b26a57de6f44bb74e2aefa51f13ac2c29444140ee9b0062db856cbd9cc2ced03d86e",
+        "0x40e594997b1383cb5d3b297bcbbae274f1a82c70bb2959f52216b2eb59a4796c10e320bd5aa01bda376004e6f217b6eb66752e070e4561b436cdbd06076405fd1c",
+        "0x26d8dd6104ef3b855140a75c7fd7fac9691849414bef75ef97f5e61fc684e8317f22a0800d14d4c60fd911d78ea6f6ceb85fdc209a81b4cd1389d6bda4a2ebe21b",
+        "0xd6f253da86e1ec7bd29ac7fc7257ce3e25c97f207cc77f7d02fd5f50bbb4547c4cf750243dd22108d2e9450164b6b3fcbc413b58cd7c6ea1ef2585b1dce709041c"
+      ],
+      "counted": [
+        "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+        "0x1563915e194d8cfba1943570603f7606a3115508",
+        "0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb"
+      ],
+      "accepted": true
+    }
+  ]
+}

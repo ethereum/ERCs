@@ -1,0 +1,73 @@
+{
+  "title": "ERC-8547 key in effect for a day (Registration file extension)",
+  "rule": "the previousKeys entry with the earliest until after the day, else publicKey; until is exclusive; until dates must all differ",
+  "file": {
+    "postQuantum": {
+      "publicKey": "0xd4d4d4d4d4d4d4d4…K4",
+      "previousKeys": [
+        {
+          "publicKey": "0xd1d1d1d1d1d1d1d1…K1",
+          "until": "2026-12-05"
+        },
+        {
+          "publicKey": "0xd3d3d3d3d3d3d3d3…K3",
+          "until": "2026-12-15"
+        },
+        {
+          "publicKey": "0xd2d2d2d2d2d2d2d2…K2",
+          "until": "2026-12-10"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "day": "2026-12-01",
+      "key": "0xd1d1d1d1d1d1d1d1…K1"
+    },
+    {
+      "day": "2026-12-04",
+      "key": "0xd1d1d1d1d1d1d1d1…K1"
+    },
+    {
+      "day": "2026-12-05",
+      "key": "0xd2d2d2d2d2d2d2d2…K2"
+    },
+    {
+      "day": "2026-12-09",
+      "key": "0xd2d2d2d2d2d2d2d2…K2"
+    },
+    {
+      "day": "2026-12-10",
+      "key": "0xd3d3d3d3d3d3d3d3…K3"
+    },
+    {
+      "day": "2026-12-14",
+      "key": "0xd3d3d3d3d3d3d3d3…K3"
+    },
+    {
+      "day": "2026-12-15",
+      "key": "0xd4d4d4d4d4d4d4d4…K4"
+    },
+    {
+      "day": "2026-12-20",
+      "key": "0xd4d4d4d4d4d4d4d4…K4"
+    }
+  ],
+  "nonConforming": {
+    "postQuantum": {
+      "publicKey": "0xd4d4d4d4d4d4d4d4…K4",
+      "previousKeys": [
+        {
+          "publicKey": "0xd1d1d1d1d1d1d1d1…K1",
+          "until": "2026-12-10"
+        },
+        {
+          "publicKey": "0xd2d2d2d2d2d2d2d2…K2",
+          "until": "2026-12-10"
+        }
+      ]
+    },
+    "why": "two previousKeys share an until date, so the key for a day before it is ambiguous"
+  }
+}
