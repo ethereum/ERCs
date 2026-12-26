@@ -1085,6 +1085,22 @@
                         }
                     ]
                 },
+                "contractAddress": {
+                    "title": "Contract Address",
+                    "oneOf": [
+                        {
+                            "type": "string",
+                            "description": "An address equal to this value is interpreted as the contract referenced by `@.to`."
+                        },
+                        {
+                            "type": "array",
+                            "description": "An array of addresses, any of which are interpreted as the contract referenced by `@.to`.",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    ]
+                },
                 "specialValues": {
                     "$ref": "#/$format/specialAddressValues"
                 }
