@@ -6,11 +6,16 @@ with machine-readable bindings to its state and view functions.
 ## Interfaces
 
 - `contracts/IRepresentableState.sol` - Marker interface and optional state version/hash.
-  - `IXMLRepresentableState`  - Contract is XML-complete providing XML template. 
+  - `IXMLRepresentableState` - `stateXmlTemplate()` provides the complete representation directly or by composing state parts.
+  - `IXMLRepresentableStatePart` - `statePartXmlTemplate(partId)` provides a selected view.
+  - `IXMLRepresentableStatePartIndex` - Extends the parts interface with `statePartIndexXmlTemplate()` for discovery and shared state.
   - `IJSONRepresentableState` - Contract is JSON-complete providing JSON template.
   - `IRepresentableStateVersioned` - Contract provides indication on state-change via a version. 
   - `IRepresentableStateHashed` - Contract provides indication on state-change via a hash.
 - `contracts/ITextResource.sol` - Interface for immutable, integrity-verifiable on-chain text resources.
+
+Parts and their optional index can be exposed without a completeness guarantee.
+Only `stateXmlTemplate()` makes that guarantee, after resolving all required parts at the same block.
 
 ## Supporting Reference Implementation
 

@@ -28,7 +28,7 @@ interface ISDCSettlement {
      *     These parameters may be determined by an external oracle (e.g. the valuation oracle).
      *     In that case the external oracle can pass the `settlementData` via {performSettlement} of the previous settlement
      *     and pick it up in the {SettlementRequested} event (allows for stateless external oracles).
-     * @param initiator the address of the requesting party
+     * @param initiator The participant named in initiateSettlement, even for delegated calls.
      * @param tradeData holding the stored trade data
      * @param lastSettlementData holding the settlementData from the previous settlement (next settlement will be the increment of next valuation compared to former valuation).
      *     May also hold additional specification for the settlement (e.g., updated margin buffer values)
@@ -39,8 +39,8 @@ interface ISDCSettlement {
      * @dev Emitted when Settlement has been valued and settlement phase is initiated.
      *    Depending on the implementation, the observation of the `settlementData` can influence required actions
      *    (e.g., pre-funding of margin buffers), that are verified upon a call to {afterSettlement}.
-     * @param initiator the address of the requesting party
-     * @param settlementAmount the settlement amount. If settlementAmount > 0 then receivingParty receives this amount from other party. If settlementAmount < 0 then other party receives -settlementAmount from receivingParty.
+     * @param initiator The participant named in initiateSettlement, even for delegated calls.
+     * @param settlementAmount The signed valuation before any cap. Positive credits the fixed reference party, negative debits it.
      * @param settlementData the tripple (product, previousSettlementData, settlementData) determines the settlementAmount.
      *     May also hold additional specification of the next settlement phase (e.g. updates to the margin buffers).
      *     Determines the value of lastSettlementData in the next emittance of {SettlementRequested}.
@@ -67,15 +67,16 @@ interface ISDCSettlement {
 
     /**
      * @notice Called to trigger a (maybe external) valuation of the underlying contract and afterwards the according settlement process
-     * @dev emits a {SettlementRequested}
+     * @dev Authorize the caller for initiator and emit {SettlementRequested}.
+     * @param initiator The participant requesting settlement.
      */
-    function initiateSettlement() external;
+    function initiateSettlement(address initiator) external;
 
     /**
-     * @notice Called to trigger according settlement on chain-balances callback for initiateSettlement() event handler
+     * @notice Submit the valuation for the pending settlement request.
      * @dev perform settlement checks, may initiate transfers and emits {SettlementDetermined}
-     * @param settlementAmount the settlement amount. If settlementAmount > 0 then receivingParty receives this amount from other party. If settlementAmount < 0 then other party receives -settlementAmount from receivingParty.
-     * @param settlementData. the tripple (product, previousSettlementData, settlementData) determines the settlementAmount.
+     * @param settlementAmount The signed valuation before any cap. Positive credits the fixed reference party, negative debits it.
+     * @param settlementData The triple (product, previousSettlementData, settlementData) determines the settlementAmount.
      *     May also contrain updates to the settlement specification of the next settlement phase.
      *     Determines the value of settlementDate in the next emittance of {SettlementDetermined}
      *     Determines the value of lastSettlementData in the next emittance of {SettlementRequested}.
