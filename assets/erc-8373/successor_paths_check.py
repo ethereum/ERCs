@@ -102,7 +102,7 @@ def admit(c, **m):
     T = (lambda o: key(o["pos"])) if m.get("anchor_times_by_position") else \
         (lambda o: o["pos"]["blockNumber"]) if m.get("successor_time_by_height") else (lambda o: o["anchor_time"])
     if not m.get("standalone_genesis") or b["predecessor"] is not None:
-        if b["predecessor"] != tip["id"] or not T(b) > T(tip):
+        if b["predecessor"] != tip["id"] and not m.get("non_tip_predecessor_accepted") or not T(b) > T(tip):
             return ("refuse", "refuted")
     if unfinal:
         return ("refuse", "unverifiable", "anchor_not_final")
@@ -229,6 +229,7 @@ def run(path, quiet=False, **m):
 MUTANTS = (
     ("succession requires the seller's PQ continuity signature", {"seller_signature_required": True}),
     ("a standalone buyer genesis is accepted (option (b))", {"standalone_genesis": True}),
+    ("a predecessor that is not the current tip is accepted (step 3)", {"non_tip_predecessor_accepted": True}),
     ("the transfer's recipient is not compared with b's classical key", {"recipient_ignored": True}),
     ("the transfer's order against the tip and b is not checked", {"transfer_order_ignored": True}),
     ("a later transfer away before b is ignored", {"later_transfer_ignored": True}),
