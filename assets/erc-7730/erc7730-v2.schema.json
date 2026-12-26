@@ -677,6 +677,57 @@
                     "if": {
                         "properties": {
                             "format": {
+                                "const": "raw"
+                            }
+                        },
+                        "required": [
+                            "format"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "params": false
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "format": {
+                                "const": "duration"
+                            }
+                        },
+                        "required": [
+                            "format"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "params": false
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "format": {
+                                "const": "chainId"
+                            }
+                        },
+                        "required": [
+                            "format"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "params": false
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "format": {
                                 "const": "addressName"
                             }
                         }
