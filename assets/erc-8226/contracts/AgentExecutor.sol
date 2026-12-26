@@ -20,6 +20,7 @@ contract AgentExecutor is IAgentExecutor, IERC1271, SignerEIP7702, ReentrancyGua
     IAgentMandate public immutable rams;
 
     error InvalidData();
+    error ForbiddenTarget(address target);
     error CannotExecute(address agent, address target, bytes4 selector, IAgentMandate.MandateReason reason);
     error CallFailed(bytes returnData);
 
@@ -33,6 +34,7 @@ contract AgentExecutor is IAgentExecutor, IERC1271, SignerEIP7702, ReentrancyGua
     /// @inheritdoc IAgentExecutor
     function execute(address target, bytes calldata data) external nonReentrant returns (bytes memory returnData) {
         if (data.length < 4) revert InvalidData();
+        if (target == address(rams)) revert ForbiddenTarget(target);
 
         address agent = msg.sender;
         bytes32 action = bytes32(bytes4(data[:4]));

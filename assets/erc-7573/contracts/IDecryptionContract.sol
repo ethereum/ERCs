@@ -16,6 +16,9 @@ import {IDecryptionContractInceptionCallback} from "./IDecryptionContractIncepti
  * The other contract performs a conditional decryption of keys, conditional to transfer success or failure: decryption contract.
  *
  * This is the decryption contract's interface.
+ * For a positive amount, `from` pays `to`. A negative amount reverses only the payment leg.
+ * For example, with `from = A`, `to = B` and `amount = -7`, B pays 7 units to A.
+ * The payment outcome determines which key to release, regardless of either sign.
  *
  * The rationale is that a transfer is set up with two encrypted keys, the encryptedSuccessKey and the encryptedFailureKey.
  * Upon transfer, a conditional decryption of one of the encrypted keys is performed.
@@ -34,9 +37,9 @@ interface IDecryptionContract {
     /**
      * @dev Emitted when the transfer is incepted.
      * @param id Lifetime-unique identifier of this transfer leg.
-     * @param amount the amount to be transferred.
-     * @param from The address of the sender of the payment.
-     * @param to The address of the receiver of the payment.
+     * @param amount The signed payment amount.
+     * @param from Payer for a nonnegative amount, recipient for a negative amount.
+     * @param to Recipient for a nonnegative amount, payer for a negative amount.
      * @param transaction Immutable application-specific transfer data.
      * @param keyEncryptedSuccess Encryption of the key that is emitted upon success.
      * @param keyEncryptedFailure Encryption of the key that is emitted upon failure.
@@ -54,9 +57,9 @@ interface IDecryptionContract {
     /**
      * @dev Emitted when the transfer is confirmed.
      * @param id Lifetime-unique identifier of this transfer leg.
-     * @param amount the amount to be transferred.
-     * @param from The address of the sender of the payment.
-     * @param to The address of the receiver of the payment.
+     * @param amount The signed payment amount.
+     * @param from Payer for a nonnegative amount, recipient for a negative amount.
+     * @param to Recipient for a nonnegative amount, payer for a negative amount.
      * @param transaction Immutable application-specific transfer data.
      * @param callback The inception callback. MUST equal the stored asynchronous
      * callback, or address(0) for a synchronous inception.
@@ -101,9 +104,9 @@ interface IDecryptionContract {
      * The success and failure references MUST identify distinct outcome keys.
      * Emits a {TransferIncepted}.
      * @param id Lifetime-unique identifier of this transfer leg.
-     * @param amount the amount to be transferred.
-     * @param from The address of the sender of the payment.
-     * @param to The address of the receiver of the payment.
+     * @param amount The signed payment amount.
+     * @param from Payer for a nonnegative amount, recipient for a negative amount.
+     * @param to Recipient for a nonnegative amount, payer for a negative amount.
      * @param transaction Immutable application-specific transfer data.
      * @param keyEncryptedSuccess Encryption of the key that is emitted upon success.
      * @param keyEncryptedFailure Encryption of the key that is emitted upon failure.
@@ -126,9 +129,9 @@ interface IDecryptionContract {
      * `msg.sender` to be a participant or an authorized operator.
      * Emits a {TransferConfirmed}.
      * @param id Lifetime-unique identifier of this transfer leg.
-     * @param amount the amount to be transferred.
-     * @param from The address of the sender of the payment.
-     * @param to The address of the receiver of the payment.
+     * @param amount The signed payment amount.
+     * @param from Payer for a nonnegative amount, recipient for a negative amount.
+     * @param to Recipient for a nonnegative amount, payer for a negative amount.
      * @param transaction Immutable application-specific transfer data.
      * @param callback The inception callback. MUST equal the stored asynchronous
      * callback, or address(0) for a synchronous inception.
@@ -163,9 +166,9 @@ interface IDecryptionContract {
      * `msg.sender` to be a participant or an authorized operator.
      * Emits a {TransferKeyRequested}.
      * @param id Lifetime-unique identifier of this transfer leg.
-     * @param amount the amount to be transferred.
-     * @param from The address of the sender of the payment.
-     * @param to The address of the receiver of the payment.
+     * @param amount The signed payment amount.
+     * @param from Payer for a nonnegative amount, recipient for a negative amount.
+     * @param to Recipient for a nonnegative amount, payer for a negative amount.
      * @param transaction Immutable application-specific transfer data.
      * @param callback The inception callback. MUST equal the stored asynchronous
      * callback, or address(0) for a synchronous inception.
