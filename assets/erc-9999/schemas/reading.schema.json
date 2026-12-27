@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eips.ethereum.org/assets/eip-9999/schemas/reading.schema.json",
+  "title": "Reading of a meeting",
+  "description": "Section 9.2. Objects whose member names are identifiers or keys map them to what is said about them. The order of members has no meaning.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["meeting", "asOf", "notice", "method", "unsupported", "forming", "speakers", "gaps", "malformed", "notAdmitted", "claims", "items", "scopes", "records", "minutes"],
+  "properties": {
+    "meeting": { "$ref": "#/$defs/id" },
+    "asOf": { "$ref": "#/$defs/number" },
+    "notice": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["convener", "method", "title", "closes", "relations"],
+          "properties": {
+            "convener": { "$ref": "#/$defs/id" },
+            "method": { "$ref": "#/$defs/id" },
+            "title": { "type": "string" },
+            "closes": { "$ref": "#/$defs/number" },
+            "relations": { "description": "Pairs of the identifier of another meeting and the relation to it.", "$ref": "#/$defs/pairs" }
+          }
+        }
+      ]
+    },
+    "method": { "enum": ["known", "invalid", "unknown"] },
+    "unsupported": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+    "forming": { "enum": ["held", "convening", "lapsed", "undeterminable"] },
+    "speakers": { "$ref": "#/$defs/ids" },
+    "gaps": { "$ref": "#/$defs/ids" },
+    "malformed": { "$ref": "#/$defs/ids" },
+    "notAdmitted": { "$ref": "#/$defs/ids" },
+    "claims": { "description": "Pairs of a key and an account.", "$ref": "#/$defs/pairs" },
+    "items": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/item" } },
+    "scopes": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/scope" } },
+    "records": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/record" } },
+    "minutes": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/minutes" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "ids": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "idsOrNull": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ids" }] },
+    "number": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+    "pairs": { "type": "array", "uniqueItems": true, "items": { "type": "array", "minItems": 2, "maxItems": 2, "prefixItems": [{ "$ref": "#/$defs/id" }, { "type": "string" }] } },
+    "position": { "enum": ["support", "no-objection", "oppose", "abstain"] },
+    "byPosition": {
+      "description": "Keys by their current position.",
+      "type": "object",
+      "propertyNames": { "enum": ["support", "no-objection", "oppose", "abstain", "withdraw", "conflict"] },
+      "additionalProperties": { "$ref": "#/$defs/ids" }
+    },
+    "byConfirmation": {
+      "description": "Keys by their current answer.",
+      "type": "object",
+      "propertyNames": { "enum": ["confirm", "dispute", "conflict"] },
+      "additionalProperties": { "$ref": "#/$defs/ids" }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "act", "author", "amends", "positions", "conditional", "objections", "undertakings"],
+      "properties": {
+        "text": { "description": "unavailable: no event with this identifier is at hand. not-an-item: there is one, and it is not an admitted item version.", "enum": ["at-hand", "not-an-item", "unavailable"] },
+        "act": { "enum": ["proposal", "amendment", "action", null] },
+        "author": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/id" }] },
+        "amends": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/id" }] },
+        "positions": { "description": "Positions given outside scopes and without an evidence condition.", "$ref": "#/$defs/byPosition" },
+        "conditional": { "description": "Positions given outside scopes on the evidence in one Record, by the identifier of that Record.", "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/byPosition" } },
+        "objections": { "description": "Statements with the act objection whose e tag names the item.", "$ref": "#/$defs/ids" },
+        "undertakings": { "type": "object", "propertyNames": { "enum": ["accept", "release", "conflict"] }, "additionalProperties": { "$ref": "#/$defs/ids" } }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "required": ["item", "rule", "round", "evidence", "closed", "result"],
+      "properties": {
+        "item": { "$ref": "#/$defs/id" },
+        "rule": { "type": "string" },
+        "round": { "type": "string" },
+        "evidence": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/id" }] },
+        "closed": { "description": "Whether asOf is later than closes.", "type": "boolean" }
+      },
+      "oneOf": [
+        {
+          "required": ["why"],
+          "properties": {
+            "item": true, "rule": true, "round": true, "evidence": true, "closed": true,
+            "result": { "enum": ["undeterminable", "void"] },
+            "why": { "enum": ["method", "extension", "no-scopes", "rule", "opener", "need", "witness", "item"] }
+          },
+          "additionalProperties": false
+        },
+        {
+          "required": ["need", "for", "against", "settled", "open", "seats", "withoutSeat", "notApplied", "knownToOpener"],
+          "properties": {
+            "item": true, "rule": true, "round": true, "evidence": true, "closed": true,
+            "result": { "enum": ["collecting", "satisfied", "not-satisfied", "undeterminable"] },
+            "need": { "$ref": "#/$defs/number" },
+            "for": { "$ref": "#/$defs/number" },
+            "against": { "$ref": "#/$defs/number" },
+            "settled": { "$ref": "#/$defs/number" },
+            "open": { "$ref": "#/$defs/number" },
+            "seats": {
+              "type": "object",
+              "propertyNames": { "$ref": "#/$defs/id" },
+              "additionalProperties": { "enum": ["support", "no-objection", "oppose", "abstain", "withdraw", "conflict", "late", "untimed", "unseen"] }
+            },
+            "withoutSeat": { "$ref": "#/$defs/byPosition" },
+            "notApplied": { "description": "Responses that name the scope with an answer that does not belong to it.", "$ref": "#/$defs/ids" },
+            "knownToOpener": { "description": "Responses with a position on the item version to which the Scope leads back.", "$ref": "#/$defs/ids" },
+            "sealed": { "description": "Only for scopes that use sealed-first-round/1.", "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/sealed" } }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "sealed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["committed", "first", "rejected", "undisclosed", "unlisted", "both"],
+      "properties": {
+        "committed": { "$ref": "#/$defs/ids" },
+        "first": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/position" } },
+        "rejected": { "$ref": "#/$defs/ids" },
+        "undisclosed": { "$ref": "#/$defs/ids" },
+        "unlisted": { "$ref": "#/$defs/ids" },
+        "both": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/position" } } }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["author", "previous", "listed", "contentRoot", "evidenceRoot", "unavailable", "undeclared", "leftOut", "knownWhenConfirmed", "answers"],
+      "properties": {
+        "author": { "$ref": "#/$defs/id" },
+        "previous": { "$ref": "#/$defs/ids" },
+        "listed": { "$ref": "#/$defs/number" },
+        "contentRoot": { "description": "unknown: the list is external and not at hand.", "enum": ["match", "mismatch", "unknown"] },
+        "evidenceRoot": { "description": "differs: another signature of a listed event is at hand, or the stated root is wrong. unknown: a listed event or the list is not at hand.", "enum": ["match", "differs", "unknown"] },
+        "unavailable": { "description": "This and the next three are null if the list is not at hand.", "$ref": "#/$defs/idsOrNull" },
+        "undeclared": { "$ref": "#/$defs/idsOrNull" },
+        "leftOut": { "$ref": "#/$defs/idsOrNull" },
+        "knownWhenConfirmed": { "description": "Contributions left out to which a confirmation of the Record leads back.", "$ref": "#/$defs/idsOrNull" },
+        "answers": { "$ref": "#/$defs/byConfirmation" }
+      }
+    },
+    "minutes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["author", "previous", "record", "unsourced", "unmentioned", "answers"],
+      "properties": {
+        "author": { "$ref": "#/$defs/id" },
+        "previous": { "$ref": "#/$defs/ids" },
+        "record": { "$ref": "#/$defs/id" },
+        "unsourced": { "description": "Positions of the entries, counted from 0, that are not notes and have no reference, or that have a reference which the Record does not list. This and the next one are null if the list of the Record is not at hand.", "oneOf": [{ "type": "null" }, { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/number" } }] },
+        "unmentioned": { "description": "Listed objections that no entry refers to.", "$ref": "#/$defs/idsOrNull" },
+        "answers": { "$ref": "#/$defs/byConfirmation" }
+      }
+    }
+  }
+}

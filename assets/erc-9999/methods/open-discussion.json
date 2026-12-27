@@ -1,0 +1,9 @@
+{
+  "swarmMeetingMethod": "1",
+  "name": "open-discussion",
+  "description": "Anyone may speak. No positions are collected against a roster, so a Reading names who holds which position and gives no totals over a group.",
+  "participation": "open",
+  "scopes": "none",
+  "rules": [],
+  "extensions": []
+}
