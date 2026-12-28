@@ -20,7 +20,7 @@ An entry of kind `refusal` has exactly eight fields:
 
 | Field | Rule |
 |---|---|
-| time | RFC 3339 UTC, ends in `Z`, inside the attested day. The agent's claim of when it refused |
+| time | RFC 3339 UTC, ends in `Z`, a time that exists, inside the attested day. The agent's claim of when it refused. A fraction of a second is ignored, since block times are whole seconds |
 | chain | CAIP-2 `eip155` id of the refused transfer |
 | token | token contract, lowercase `0x` address, or `native` for the chain's own coin |
 | recipient | intended recipient, lowercase `0x` address |
@@ -38,7 +38,8 @@ The verifier reads a source the agent does not control, described with field nam
 (`available`, `partial` or `unavailable`). With `tx-from` it also lists `contractWallets`, the checked
 wallets that have code (an EIP-7702 delegation included).
 
-`from` MUST be earlier than `to`; a verifier MUST reject a source where it is not. The verifier MUST read only
+`from` and `to` are RFC 3339 UTC times ending in `Z`, not block numbers, since they are compared with the entry's time.
+`from` MUST be earlier than `to`. A verifier MUST reject a source that breaks either rule. The verifier MUST read only
 finalized blocks, so `to` is never later than what is final. A block that can still be replaced shows nothing.
 
 For a token, `evidence` is about the listed tokens only: every `Transfer` of a listed token from a checked wallet
@@ -115,6 +116,9 @@ A profile report is a separate document, serialised with RFC 8785:
   whoever controls the named token can make a refusal read `observed`. A consumer SHOULD NOT draw conclusions from
   a token it does not trust.
 - It does not cover anything after `to`.
+- It says nothing about transfers before the entry's time. An agent can pay first and record a refusal with a later
+  time: the outcome can then be `not_observed`. The core's completeness still counts such a payment if it has no
+  entry.
 - It does not prove the refusal was written before the fact. The entry's time is the agent's claim; the day's
   anchor only dates the log.
 
