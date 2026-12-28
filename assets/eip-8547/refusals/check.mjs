@@ -60,7 +60,8 @@ const validTime = (t) => typeof t === 'string' && TIME.test(t) && !Number.isNaN(
 export function evaluate(day, entries, signedWallets, source, transfers) {
   const dayStart = Date.parse(`${day}T00:00:00Z`);
   const dayEnd = dayStart + 86_400_000;
-  if (!validTime(source.from) || !validTime(source.to)) throw new Error('rejected: from and to are not UTC times');
+  // The window stands for block times: whole seconds, so no fraction.
+  if (![source.from, source.to].every((t) => validTime(t) && t.length === 20)) throw new Error('rejected: from and to are not UTC times in whole seconds');
   if (!(Date.parse(source.from) < Date.parse(source.to))) throw new Error('rejected: from is not before to');
   const refusals = [];
   entries.forEach((text, index) => {

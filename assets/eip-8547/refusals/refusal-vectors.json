@@ -1291,6 +1291,56 @@
       },
       "transfers": [],
       "expected": "rejected"
+    },
+    {
+      "id": "AI",
+      "title": "a fraction of a second in from is rejected",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T00:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00.0004Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [],
+      "expected": "rejected"
+    },
+    {
+      "id": "AJ",
+      "title": "a fraction of a second in to is rejected",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T00:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00.5Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [],
+      "expected": "rejected"
     }
   ]
 }

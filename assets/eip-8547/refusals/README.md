@@ -38,7 +38,8 @@ The verifier reads a source the agent does not control, described with field nam
 (`available`, `partial` or `unavailable`). With `tx-from` it also lists `contractWallets`, the checked
 wallets that have code (an EIP-7702 delegation included).
 
-`from` and `to` are RFC 3339 UTC times ending in `Z`, not block numbers, since they are compared with the entry's time.
+`from` and `to` are RFC 3339 UTC times in whole seconds, `YYYY-MM-DDThh:mm:ssZ`: not block numbers, since they are
+compared with the entry's time, and without a fraction, since they stand for block times.
 `from` MUST be earlier than `to`. A verifier MUST reject a source that breaks either rule. The verifier MUST read only
 finalized blocks, so `to` is never later than what is final. A block that can still be replaced shows nothing.
 

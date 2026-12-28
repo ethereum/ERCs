@@ -106,8 +106,9 @@ def evaluate(day, entries, signed, source, transfers):
     start = when(day + "T00:00:00Z")
     end = start + timedelta(days=1)
     cited = {e.split("|")[-1] for e in entries if e.split("|")[1:2] != ["refusal"]} - {""}
-    if not (valid_time(source["from"]) and valid_time(source["to"])):
-        raise ValueError("rejected: from and to are not UTC times")
+    # The window stands for block times: whole seconds, so no fraction.
+    if not all(valid_time(t) and len(t) == 20 for t in (source["from"], source["to"])):
+        raise ValueError("rejected: from and to are not UTC times in whole seconds")
     if not when(source["from"]) < when(source["to"]):
         raise ValueError("rejected: from is not before to")
     results = []
