@@ -43,6 +43,27 @@ contract HelperCallingTarget {
     }
 }
 
+/// The same target with the helper's address in storage, written only by the constructor. Storage is not
+/// part of the code, so copies with different helpers have the same code hash. It reads its own storage,
+/// which the Adapter section forbids. Must not be registered.
+contract StorageHelperTarget {
+    address internal helper;
+
+    constructor(address helper_) {
+        helper = helper_;
+    }
+
+    function verifyDigest(bytes32 digest, bytes calldata proof) external view returns (bool) {
+        (bool success, bytes memory ret) = helper.staticcall(abi.encodeCall(Helper.accepts, (digest, proof)));
+        if (!success || ret.length != 32 || abi.decode(ret, (uint256)) != 1) {
+            assembly {
+                revert(0, 0)
+            }
+        }
+        return true;
+    }
+}
+
 /// The same decision as `Helper`, in a library. Solidity calls a library's external functions with
 /// DELEGATECALL.
 library LinkedHelper {
@@ -293,5 +314,32 @@ contract PinnedHelperTest is CheckBase {
 
         vm.etch(helper, type(OtherHelper).runtimeCode);
         _assertAnswers(unpinned, target, ProofStatus.Valid, ProofStatus.Valid);
+    }
+
+    /// Rationale, Helpers are pinned by code hash: a helper address in storage is not fixed by the code
+    /// hash. Two copies with different helpers have the same code hash and so the same identifier, and the
+    /// presenter chooses the copy. The adapter's comparison does not help: the helper it pins is intact,
+    /// and the other copy calls another contract.
+    function test_a_helper_address_in_storage_is_not_fixed_by_the_code_hash() public {
+        address honest = address(new StorageHelperTarget(helper));
+        address forged = address(new StorageHelperTarget(address(new OtherHelper())));
+        assertEq(forged.codehash, honest.codehash, "same code hash");
+        (bytes32 id,) = _register(pinned, honest);
+        (bytes32 idOfForged,) = _register(pinned, forged);
+        assertEq(idOfForged, id, "same identifier");
+
+        _assertAnswers(pinned, honest, ProofStatus.Valid, ProofStatus.Invalid);
+        _assertAnswers(pinned, forged, ProofStatus.Valid, ProofStatus.Valid);
+    }
+
+    /// An immutable address is part of the runtime code: two copies with different helpers have different
+    /// code hashes, and so different identifiers. The code at the address is not fixed, which is what the
+    /// adapter's comparison is for.
+    function test_an_immutable_helper_address_is_fixed_by_the_code_hash() public {
+        address withOther = address(new HelperCallingTarget(address(new OtherHelper())));
+        assertNotEq(withOther.codehash, target.codehash, "different code hashes");
+        (bytes32 id,) = _register(pinned, target);
+        (bytes32 idWithOther,) = _register(pinned, withOther);
+        assertNotEq(idWithOther, id, "different identifiers");
     }
 }
