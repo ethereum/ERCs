@@ -30,7 +30,7 @@ The verifiers behind the tests are `MockVerifier` contracts, not EZKL-generated 
 - They fail the same way, rejecting by reverting with no data.
 - They spend a fixed amount of gas before deciding, as a generated verifier does before its final pairing.
 
-The registry, the check, the exhaustion rule, the gas reservation and the record are therefore tested here in full. Forge cannot remove a precompile, so `test/MissingPrecompile.t.sol` runs the adapter's code with an account that has no code in place of each precompile it probes. Two files cover what an entry leaves to the presenter:
+The registry, the check, the exhaustion rule, the gas reservation and the record are therefore tested here in full. Forge cannot remove a precompile, so `test/MissingPrecompile.t.sol` runs the adapter's code with an account that has no code in place of each precompile it probes. `test/PinnedHelper.t.sol` covers a target that calls a helper contract, or a linked library through `DELEGATECALL`, with an adapter that pins the helper or library by address and code hash; the reference adapter's verifiers call no helper. Two files cover what an entry leaves to the presenter:
 - `test/DestroyedCopy.t.sol`: a copy is created, registered and destroyed in one transaction, in five ways. In two of them the copied code has no `SELFDESTRUCT` or `DELEGATECALL`, and only its init code does. The attack runs in `setUp`, because Forge commits that as a transaction of its own.
 - `test/SuppliedGas.t.sol`: the gas comes from the caller. It sweeps supplied amounts and gas limits, and raises a verifier's cost by half without changing any registered code.
 

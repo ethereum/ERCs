@@ -5,8 +5,10 @@ pragma solidity ^0.8.24;
 /// @notice A proof-system adapter. One deployment serves every verifying key of its proof system:
 /// the key is either embedded in `target`'s code or passed in as `vkHash`.
 /// @dev An adapter holds no state and reads none: what it answers must depend on its code, its
-/// arguments and the code of `target` only. Consumers identify an adapter by its code hash, and
-/// whoever runs a check chooses which deployed copy of it is called.
+/// arguments, the code of `target`, precompiles and pinned helpers only. A pinned helper is a contract
+/// whose address and code hash the adapter holds as constants; the adapter compares the hash before
+/// every call to `target` and reverts if it differs. Consumers identify an adapter by its code hash,
+/// and whoever runs a check chooses which deployed copy of it is called.
 ///
 /// The statement checked is the same for every proof system. For each lane `i`:
 /// "the circuit behind `target` maps the input committed to by `commitments[i]` to
