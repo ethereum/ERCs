@@ -3,24 +3,24 @@ pragma solidity ^0.8.20;
 
 import {ERC20} from "openzeppelin-contracts/contracts/token/ERC20/ERC20.sol";
 import {IERC20} from "openzeppelin-contracts/contracts/token/ERC20/IERC20.sol";
-import {ERC1404} from "./ERC1404.sol";
-import {IERC1404} from "./IERC1404.sol";
-import {IERC1404SpenderAware} from "./IERC1404SpenderAware.sol";
+import {ERCXXXX} from "./ERCXXXX.sol";
+import {IERCXXXX} from "./IERCXXXX.sol";
+import {IERCXXXXSpenderAware} from "./IERCXXXXSpenderAware.sol";
 
-/// @title ERC1404SpenderAware — Whitelist-based ERC1404 with the spender-aware detection extension.
+/// @title ERCXXXXSpenderAware — Whitelist-based ERCXXXX with the spender-aware detection extension.
 ///
-/// @notice Extends the base {ERC1404} whitelist token with the OPTIONAL spender-aware extension
+/// @notice Extends the base {ERCXXXX} whitelist token with the OPTIONAL spender-aware extension
 ///         (`detectTransferRestrictionFrom`). It reuses the base whitelist, mint/burn and message
 ///         logic unchanged, and only adds the `spender` dimension: a delegated transfer is now also
 ///         rejected when the operator initiating it is not whitelisted.
 ///
-/// Restriction codes (0–2 are inherited from {ERC1404}):
+/// Restriction codes (0–2 are inherited from {ERCXXXX}):
 ///   0  No restriction
 ///   1  Sender not whitelisted
 ///   2  Recipient not whitelisted
 ///   3  Spender not whitelisted  (added by this extension)
-/// Restriction codes 1, 2 and 3 are not standardised by ERC-1404.
-contract ERC1404SpenderAware is ERC1404, IERC1404SpenderAware {
+/// Restriction codes 1, 2 and 3 are not standardised by ERC-XXXX.
+contract ERCXXXXSpenderAware is ERCXXXX, IERCXXXXSpenderAware {
     /**
      * @notice Restriction code returned when the spender initiating a delegated transfer is not whitelisted.
      */
@@ -32,16 +32,16 @@ contract ERC1404SpenderAware is ERC1404, IERC1404SpenderAware {
     string public constant MESSAGE_SPENDER_NOT_WHITELISTED = "Spender not whitelisted";
 
     /**
-     * @notice ERC-165 interface id advertised for the spender-aware ERC-1404 extension.
+     * @notice ERC-165 interface id advertised for the spender-aware ERC-XXXX extension.
      * @dev bytes4(keccak256("detectTransferRestriction(address,address,uint256)"))
      *   XOR bytes4(keccak256("messageForTransferRestriction(uint8)"))
      *   XOR bytes4(keccak256("detectTransferRestrictionFrom(address,address,address,uint256)"))
-     *   The three-selector value is hardcoded on purpose. `type(IERC1404SpenderAware).interfaceId`
+     *   The three-selector value is hardcoded on purpose. `type(IERCXXXXSpenderAware).interfaceId`
      *   covers only the directly declared `detectTransferRestrictionFrom` (Solidity excludes inherited
      *   selectors), so it does not equal this id. The exclusive-or is recomputed and pinned by
-     *   `test_extensionIdIsXorOfThreeSelectors` in ERC1404SpenderAware.t.sol.
+     *   `test_extensionIdIsXorOfThreeSelectors` in ERCXXXXSpenderAware.t.sol.
      */
-    bytes4 private constant _INTERFACE_ID_ERC1404_SPENDER_AWARE = 0x78a8de7d;
+    bytes4 private constant _INTERFACE_ID_ERCXXXX_SPENDER_AWARE = 0x78a8de7d;
 
     /**
      * @notice Deploys the token, whitelists the deployer and mints the initial supply to it.
@@ -50,7 +50,7 @@ contract ERC1404SpenderAware is ERC1404, IERC1404SpenderAware {
      * @param initialSupply Amount minted to the deployer at construction.
      */
     constructor(string memory name_, string memory symbol_, uint256 initialSupply)
-        ERC1404(name_, symbol_, initialSupply)
+        ERCXXXX(name_, symbol_, initialSupply)
     {}
 
     // -------------------------------------------------------------------------
@@ -60,12 +60,12 @@ contract ERC1404SpenderAware is ERC1404, IERC1404SpenderAware {
     /**
      * @inheritdoc IERC20
      * @dev Enforces `detectTransferRestrictionFrom` directly so the enforced code matches the reported
-     *      one, then delegates to {ERC20-transferFrom}. The base {ERC1404-transferFrom} check is a
+     *      one, then delegates to {ERC20-transferFrom}. The base {ERCXXXX-transferFrom} check is a
      *      subset of the spender-aware check and is intentionally bypassed to avoid a redundant lookup.
      */
     function transferFrom(address from, address to, uint256 value)
         public
-        override(ERC1404, IERC20)
+        override(ERCXXXX, IERC20)
         returns (bool)
     {
         _checkRestrictionFrom(msg.sender, from, to, value);
@@ -117,7 +117,7 @@ contract ERC1404SpenderAware is ERC1404, IERC1404SpenderAware {
     }
 
     // -------------------------------------------------------------------------
-    // ERC-1404 spender-aware extension
+    // ERC-XXXX spender-aware extension
     // -------------------------------------------------------------------------
 
     /**
@@ -152,7 +152,7 @@ contract ERC1404SpenderAware is ERC1404, IERC1404SpenderAware {
     function messageForTransferRestriction(uint8 restrictionCode)
         public
         pure
-        override(ERC1404, IERC1404)
+        override(ERCXXXX, IERCXXXX)
         returns (string memory)
     {
         if (restrictionCode == SPENDER_NOT_WHITELISTED) return MESSAGE_SPENDER_NOT_WHITELISTED;
@@ -165,12 +165,12 @@ contract ERC1404SpenderAware is ERC1404, IERC1404SpenderAware {
 
     /**
      * @notice Returns true if the contract implements `interfaceId`.
-     * @dev Advertises both the mandatory ERC-1404 id (`0xab84a5c8`, via the base) and the spender-aware
+     * @dev Advertises both the mandatory ERC-XXXX id (`0xab84a5c8`, via the base) and the spender-aware
      *      extension id (`0x78a8de7d`).
      * @param interfaceId Interface identifier, as defined in ERC-165.
      * @return True if the interface is supported.
      */
-    function supportsInterface(bytes4 interfaceId) public view override(ERC1404) returns (bool) {
-        return interfaceId == _INTERFACE_ID_ERC1404_SPENDER_AWARE || super.supportsInterface(interfaceId);
+    function supportsInterface(bytes4 interfaceId) public view override(ERCXXXX) returns (bool) {
+        return interfaceId == _INTERFACE_ID_ERCXXXX_SPENDER_AWARE || super.supportsInterface(interfaceId);
     }
 }

@@ -3,12 +3,12 @@ pragma solidity ^0.8.20;
 
 import {ERC165} from "openzeppelin-contracts/contracts/utils/introspection/ERC165.sol";
 import {Ownable} from "openzeppelin-contracts/contracts/access/Ownable.sol";
-import {IERC1404Restriction} from "./IERC1404Restriction.sol";
+import {IERCXXXXRestriction} from "./IERCXXXXRestriction.sol";
 
-/// @title WhitelistRuleEngine — standalone ERC-1404 compliance engine.
+/// @title WhitelistRuleEngine — standalone ERC-XXXX compliance engine.
 ///
 /// @notice A token-agnostic rule engine enforcing a sender/recipient whitelist.
-/// It implements only the two ERC-1404 restriction functions and is *not* a
+/// It implements only the two ERC-XXXX restriction functions and is *not* a
 /// token: it never moves or holds balances. One or more tokens can point at the
 /// same engine to share a single, independently-auditable rule set.
 ///
@@ -16,8 +16,8 @@ import {IERC1404Restriction} from "./IERC1404Restriction.sol";
 ///   0  No restriction
 ///   1  Sender not whitelisted
 ///   2  Recipient not whitelisted
-/// Restriction codes 1 and 2 are not defined by ERC-1404; they are issuer-defined.
-contract WhitelistRuleEngine is ERC165, Ownable, IERC1404Restriction {
+/// Restriction codes 1 and 2 are not defined by ERC-XXXX; they are issuer-defined.
+contract WhitelistRuleEngine is ERC165, Ownable, IERCXXXXRestriction {
     /**
      * @notice Restriction code meaning the transfer is unrestricted.
      */
@@ -49,11 +49,11 @@ contract WhitelistRuleEngine is ERC165, Ownable, IERC1404Restriction {
     string public constant MESSAGE_UNKNOWN_RESTRICTION = "Unknown restriction code";
 
     /**
-     * @notice ERC-165 interface id advertised for ERC-1404.
+     * @notice ERC-165 interface id advertised for ERC-XXXX.
      * @dev bytes4(keccak256("detectTransferRestriction(address,address,uint256)"))
      *   XOR bytes4(keccak256("messageForTransferRestriction(uint8)"))
      */
-    bytes4 private constant _INTERFACE_ID_ERC1404 = 0xab84a5c8;
+    bytes4 private constant _INTERFACE_ID_ERCXXXX = 0xab84a5c8;
 
     /**
      * @notice Whitelist status of each address; true means the address may send and receive.
@@ -93,7 +93,7 @@ contract WhitelistRuleEngine is ERC165, Ownable, IERC1404Restriction {
     }
 
     // -------------------------------------------------------------------------
-    // ERC-1404
+    // ERC-XXXX
     // -------------------------------------------------------------------------
 
     /**
@@ -136,13 +136,13 @@ contract WhitelistRuleEngine is ERC165, Ownable, IERC1404Restriction {
     // -------------------------------------------------------------------------
 
     /**
-     * @notice Returns true if the contract implements `interfaceId`, including the ERC-1404 id.
-     * @dev Advertising the ERC-1404 interface id lets tokens discover the engine on-chain.
+     * @notice Returns true if the contract implements `interfaceId`, including the ERC-XXXX id.
+     * @dev Advertising the ERC-XXXX interface id lets tokens discover the engine on-chain.
      *      Interface support alone is not evidence the contract is a token; by design it is not.
      * @param interfaceId Interface identifier, as defined in ERC-165.
      * @return True if the interface is supported.
      */
     function supportsInterface(bytes4 interfaceId) public view override(ERC165) returns (bool) {
-        return interfaceId == _INTERFACE_ID_ERC1404 || super.supportsInterface(interfaceId);
+        return interfaceId == _INTERFACE_ID_ERCXXXX || super.supportsInterface(interfaceId);
     }
 }

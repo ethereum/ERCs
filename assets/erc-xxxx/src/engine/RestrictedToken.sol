@@ -3,19 +3,19 @@ pragma solidity ^0.8.20;
 
 import {ERC20} from "openzeppelin-contracts/contracts/token/ERC20/ERC20.sol";
 import {Ownable} from "openzeppelin-contracts/contracts/access/Ownable.sol";
-import {IERC1404Restriction} from "./IERC1404Restriction.sol";
+import {IERCXXXXRestriction} from "./IERCXXXXRestriction.sol";
 
-/// @title RestrictedToken — an ERC-20 token bound to an external ERC-1404 rule engine.
+/// @title RestrictedToken — an ERC-20 token bound to an external ERC-XXXX rule engine.
 ///
 /// @notice A thin ERC-20 that delegates its address policy to an immutable
-/// `WhitelistRuleEngine` (or any `IERC1404Restriction`), and keeps one restriction
+/// `WhitelistRuleEngine` (or any `IERCXXXXRestriction`), and keeps one restriction
 /// of its own: a global transfer pause. Swap the address policy by pointing a new
 /// token at a different engine, or share one engine across many tokens.
 ///
 /// The engine is consulted in `_update`, the single chokepoint OpenZeppelin's
 /// ERC-20 routes `transfer`, `transferFrom`, `_mint` and `_burn` through.
 ///
-/// @dev This contract is the ERC-1404 *restricted token*; the engine is a
+/// @dev This contract is the ERC-XXXX *restricted token*; the engine is a
 /// *restriction source*. The enforcement-consistency requirement binds this
 /// contract, not the engine, because this is the contract an integrator queries
 /// and the contract that performs the transfer. Two consequences are visible below:
@@ -37,11 +37,11 @@ import {IERC1404Restriction} from "./IERC1404Restriction.sol";
 ///   3  Transfers paused            (this token)
 /// Code 3 is allocated by this token, which owns the aggregate code space and must
 /// keep its own codes clear of the ones its sources can return.
-contract RestrictedToken is ERC20, Ownable, IERC1404Restriction {
+contract RestrictedToken is ERC20, Ownable, IERCXXXXRestriction {
     /**
      * @notice The external compliance engine consulted on every holder-to-holder transfer.
      */
-    IERC1404Restriction public immutable rules;
+    IERCXXXXRestriction public immutable rules;
 
     /**
      * @notice Restriction code meaning the transfer is unrestricted.
@@ -86,7 +86,7 @@ contract RestrictedToken is ERC20, Ownable, IERC1404Restriction {
      * @param initialSupply Amount minted to the deployer at construction.
      * @param rules_ Compliance engine consulted on every holder-to-holder transfer.
      */
-    constructor(string memory name_, string memory symbol_, uint256 initialSupply, IERC1404Restriction rules_)
+    constructor(string memory name_, string memory symbol_, uint256 initialSupply, IERCXXXXRestriction rules_)
         ERC20(name_, symbol_)
         Ownable(msg.sender)
     {
@@ -127,7 +127,7 @@ contract RestrictedToken is ERC20, Ownable, IERC1404Restriction {
     }
 
     // -------------------------------------------------------------------------
-    // ERC-1404 — the aggregate view of this token's transfer path
+    // ERC-XXXX — the aggregate view of this token's transfer path
     // -------------------------------------------------------------------------
 
     /**

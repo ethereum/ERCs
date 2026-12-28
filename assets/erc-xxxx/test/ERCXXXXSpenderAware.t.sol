@@ -2,21 +2,21 @@
 pragma solidity ^0.8.20;
 
 import {Test} from "forge-std/Test.sol";
-import {ERC1404SpenderAware} from "../src/ERC1404SpenderAware.sol";
-import {ERC1404} from "../src/ERC1404.sol";
-import {IERC1404SpenderAware} from "../src/IERC1404SpenderAware.sol";
-import {IERC1404} from "../src/IERC1404.sol";
+import {ERCXXXXSpenderAware} from "../src/ERCXXXXSpenderAware.sol";
+import {ERCXXXX} from "../src/ERCXXXX.sol";
+import {IERCXXXXSpenderAware} from "../src/IERCXXXXSpenderAware.sol";
+import {IERCXXXX} from "../src/IERCXXXX.sol";
 
 /**
- * @notice Tests for the spender-aware extension added by {ERC1404SpenderAware}.
- * @dev The base whitelist behaviour is already covered by {ERC1404Test}; these tests focus on
+ * @notice Tests for the spender-aware extension added by {ERCXXXXSpenderAware}.
+ * @dev The base whitelist behaviour is already covered by {ERCXXXXTest}; these tests focus on
  *      `detectTransferRestrictionFrom`, its enforcement in `transferFrom`, and the extension ERC-165 id.
  */
-contract ERC1404SpenderAwareTest is Test {
+contract ERCXXXXSpenderAwareTest is Test {
     /**
      * @notice The restricted token instance under test.
      */
-    ERC1404SpenderAware token;
+    ERCXXXXSpenderAware token;
 
     /**
      * @notice The deploying account, which owns the token and is whitelisted by construction.
@@ -44,7 +44,7 @@ contract ERC1404SpenderAwareTest is Test {
      * @notice Deploys a fresh spender-aware restricted token before each test.
      */
     function setUp() public {
-        token = new ERC1404SpenderAware("Restricted Token", "RST", SUPPLY);
+        token = new ERCXXXXSpenderAware("Restricted Token", "RST", SUPPLY);
     }
 
     // -------------------------------------------------------------------------
@@ -132,7 +132,7 @@ contract ERC1404SpenderAwareTest is Test {
         string memory expectedMessage = token.MESSAGE_SPENDER_NOT_WHITELISTED();
 
         vm.prank(carol);
-        vm.expectRevert(abi.encodeWithSelector(ERC1404.TransferRestricted.selector, expectedCode, expectedMessage));
+        vm.expectRevert(abi.encodeWithSelector(ERCXXXX.TransferRestricted.selector, expectedCode, expectedMessage));
         // forge-lint: disable-next-line(erc20-unchecked-transfer) — call is expected to revert
         token.transferFrom(alice, bob, 1e18);
     }
@@ -182,10 +182,10 @@ contract ERC1404SpenderAwareTest is Test {
     // -------------------------------------------------------------------------
 
     /**
-     * @notice supportsInterface reports both the mandatory ERC-1404 id and the extension id.
+     * @notice supportsInterface reports both the mandatory ERC-XXXX id and the extension id.
      */
     function test_supportsBothInterfaceIds() public view {
-        assertTrue(token.supportsInterface(0xab84a5c8)); // mandatory ERC-1404
+        assertTrue(token.supportsInterface(0xab84a5c8)); // mandatory ERC-XXXX
         assertTrue(token.supportsInterface(0x78a8de7d)); // spender-aware extension
         assertTrue(token.supportsInterface(0x01ffc9a7)); // ERC-165
         assertFalse(token.supportsInterface(0xdeadbeef));
@@ -198,9 +198,9 @@ contract ERC1404SpenderAwareTest is Test {
      *         id against accidental drift and documents why it is hardcoded rather than derived.
      */
     function test_extensionIdIsXorOfThreeSelectors() public view {
-        bytes4 xorOfThree = IERC1404.detectTransferRestriction.selector
-            ^ IERC1404.messageForTransferRestriction.selector
-            ^ IERC1404SpenderAware.detectTransferRestrictionFrom.selector;
+        bytes4 xorOfThree = IERCXXXX.detectTransferRestriction.selector
+            ^ IERCXXXX.messageForTransferRestriction.selector
+            ^ IERCXXXXSpenderAware.detectTransferRestrictionFrom.selector;
 
         assertTrue(xorOfThree == bytes4(0x78a8de7d), "extension id must equal XOR of all three selectors");
         assertTrue(token.supportsInterface(xorOfThree));
@@ -208,10 +208,10 @@ contract ERC1404SpenderAwareTest is Test {
         // Footgun guard: type(I).interfaceId covers only the directly declared method, so it must not
         // be used to derive the extension id.
         assertTrue(
-            type(IERC1404SpenderAware).interfaceId == IERC1404SpenderAware.detectTransferRestrictionFrom.selector,
+            type(IERCXXXXSpenderAware).interfaceId == IERCXXXXSpenderAware.detectTransferRestrictionFrom.selector,
             "type().interfaceId should cover only the directly declared method"
         );
-        assertTrue(type(IERC1404SpenderAware).interfaceId != bytes4(0x78a8de7d));
+        assertTrue(type(IERCXXXXSpenderAware).interfaceId != bytes4(0x78a8de7d));
     }
 
     // -------------------------------------------------------------------------
@@ -277,7 +277,7 @@ contract ERC1404SpenderAwareTest is Test {
 
         // Resolved before the prank: any call to the token would consume it.
         bytes memory expectedError = abi.encodeWithSelector(
-            ERC1404.TransferRestricted.selector,
+            ERCXXXX.TransferRestricted.selector,
             token.SPENDER_NOT_WHITELISTED(),
             token.MESSAGE_SPENDER_NOT_WHITELISTED()
         );
@@ -299,7 +299,7 @@ contract ERC1404SpenderAwareTest is Test {
 
         // Resolved before the prank: any call to the token would consume it.
         bytes memory expectedError = abi.encodeWithSelector(
-            ERC1404.TransferRestricted.selector,
+            ERCXXXX.TransferRestricted.selector,
             token.SPENDER_NOT_WHITELISTED(),
             token.MESSAGE_SPENDER_NOT_WHITELISTED()
         );

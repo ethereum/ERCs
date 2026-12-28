@@ -3,16 +3,16 @@ pragma solidity ^0.8.20;
 
 import {Test} from "forge-std/Test.sol";
 import {Ownable} from "openzeppelin-contracts/contracts/access/Ownable.sol";
-import {ERC1404} from "../src/ERC1404.sol";
+import {ERCXXXX} from "../src/ERCXXXX.sol";
 
 /**
- * @notice Tests for the {ERC1404} whitelist-restricted token.
+ * @notice Tests for the {ERCXXXX} whitelist-restricted token.
  */
-contract ERC1404Test is Test {
+contract ERCXXXXTest is Test {
     /**
      * @notice The restricted token instance under test.
      */
-    ERC1404 token;
+    ERCXXXX token;
 
     /**
      * @notice The deploying account, which owns the token.
@@ -36,7 +36,7 @@ contract ERC1404Test is Test {
      * @notice Deploys a fresh restricted token before each test.
      */
     function setUp() public {
-        token = new ERC1404("Restricted Token", "RST", SUPPLY);
+        token = new ERCXXXX("Restricted Token", "RST", SUPPLY);
     }
 
     // -------------------------------------------------------------------------
@@ -185,7 +185,7 @@ contract ERC1404Test is Test {
      * @notice Whitelisting the zero address reverts.
      */
     function test_setWhitelistedZeroAddressReverts() public {
-        vm.expectRevert(ERC1404.AddressZeroNotAllowed.selector);
+        vm.expectRevert(ERCXXXX.AddressZeroNotAllowed.selector);
         token.setWhitelisted(address(0), true);
     }
 
@@ -214,7 +214,7 @@ contract ERC1404Test is Test {
     function test_mintRevertsWhenRecipientNotWhitelisted() public {
         vm.expectRevert(
             abi.encodeWithSelector(
-                ERC1404.TransferRestricted.selector,
+                ERCXXXX.TransferRestricted.selector,
                 token.RECIPIENT_NOT_WHITELISTED(),
                 token.MESSAGE_RECIPIENT_NOT_WHITELISTED()
             )
@@ -248,7 +248,7 @@ contract ERC1404Test is Test {
         deal(address(token), alice, 10e18);
         vm.expectRevert(
             abi.encodeWithSelector(
-                ERC1404.TransferRestricted.selector,
+                ERCXXXX.TransferRestricted.selector,
                 token.SENDER_NOT_WHITELISTED(),
                 token.MESSAGE_SENDER_NOT_WHITELISTED()
             )
@@ -336,7 +336,7 @@ contract ERC1404Test is Test {
     }
 
     /**
-     * @notice The unknown-code message is the exact string of the optional ERC-1404 convention.
+     * @notice The unknown-code message is the exact string of the optional ERC-XXXX convention.
      * @dev Pinned as a literal rather than against the contract's own constant: a caller that
      *      recognises the condition compares byte-for-byte, so changing the string is a breaking
      *      change and a self-referential assertion would not catch it.
@@ -347,9 +347,9 @@ contract ERC1404Test is Test {
     }
 
     /**
-     * @notice supportsInterface reports support for the ERC-1404 interface id.
+     * @notice supportsInterface reports support for the ERC-XXXX interface id.
      */
-    function test_supportsERC1404Interface() public view {
+    function test_supportsERCXXXXInterface() public view {
         assertTrue(token.supportsInterface(0xab84a5c8));
     }
 

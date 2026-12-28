@@ -2,14 +2,14 @@
 pragma solidity ^0.8.20;
 
 import {Script, console} from "forge-std/Script.sol";
-import {ERC1404} from "../src/ERC1404.sol";
+import {ERCXXXX} from "../src/ERCXXXX.sol";
 
 /**
- * @notice Deploys an `ERC1404` token from `TOKEN_NAME`, `TOKEN_SYMBOL` and `TOKEN_INITIAL_SUPPLY` env vars.
+ * @notice Deploys an `ERCXXXX` token from `TOKEN_NAME`, `TOKEN_SYMBOL` and `TOKEN_INITIAL_SUPPLY` env vars.
  */
-contract ERC1404Script is Script {
+contract ERCXXXXScript is Script {
     /**
-     * @notice Broadcasts the deployment of a new `ERC1404` token and logs its address.
+     * @notice Broadcasts the deployment of a new `ERCXXXX` token and logs its address.
      */
     function run() public {
         string memory name = vm.envString("TOKEN_NAME");
@@ -18,9 +18,9 @@ contract ERC1404Script is Script {
 
         vm.startBroadcast();
 
-        ERC1404 token = new ERC1404(name, symbol, initialSupply);
+        ERCXXXX token = new ERCXXXX(name, symbol, initialSupply);
 
-        console.log("ERC1404 deployed at:", address(token));
+        console.log("ERCXXXX deployed at:", address(token));
         console.log("Owner:              ", token.owner());
         console.log("Initial supply:     ", token.totalSupply());
 

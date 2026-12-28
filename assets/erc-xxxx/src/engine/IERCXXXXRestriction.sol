@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: CC0-1.0
 pragma solidity ^0.8.20;
 
-/// @title IERC1404Restriction — token-agnostic ERC-1404 restriction interface.
+/// @title IERCXXXXRestriction — token-agnostic ERC-XXXX restriction interface.
 ///
-/// @notice The two ERC-1404 restriction functions, extracted from `IERC20`.
+/// @notice The two ERC-XXXX restriction functions, extracted from `IERC20`.
 ///
 /// A contract implementing *only* this interface is a standalone compliance /
 /// rule engine: it answers "is this transfer allowed?" and never itself moves
 /// or holds tokens. A token (ERC-20, ERC-777, …) consults it inside its
-/// transfer path. See `EXAMPLE_ERC_1404.md`.
-interface IERC1404Restriction {
+/// transfer path.
+interface IERCXXXXRestriction {
     /// @notice Returns a restriction code for a proposed transfer, or 0 if unrestricted.
     /// @param from  Sender address.
     /// @param to    Recipient address.

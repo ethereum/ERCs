@@ -5,16 +5,16 @@ import {ERC20} from "openzeppelin-contracts/contracts/token/ERC20/ERC20.sol";
 import {IERC20} from "openzeppelin-contracts/contracts/token/ERC20/IERC20.sol";
 import {ERC165} from "openzeppelin-contracts/contracts/utils/introspection/ERC165.sol";
 import {Ownable} from "openzeppelin-contracts/contracts/access/Ownable.sol";
-import {IERC1404} from "./IERC1404.sol";
+import {IERCXXXX} from "./IERCXXXX.sol";
 
-/// @title ERC1404 — Whitelist-based reference implementation of EIP-1404.
+/// @title ERCXXXX — Whitelist-based reference implementation of ERC-XXXX.
 ///
 /// Restriction codes:
 ///   0  No restriction
 ///   1  Sender not whitelisted
 ///   2  Recipient not whitelisted
-/// Restriction codes 1 and 2 are not include in ERC-1404
-contract ERC1404 is ERC20, ERC165, Ownable, IERC1404 {
+/// Restriction codes 1 and 2 are not include in ERC-XXXX
+contract ERCXXXX is ERC20, ERC165, Ownable, IERCXXXX {
     /**
      * @notice Restriction code meaning the transfer is unrestricted.
      */
@@ -46,11 +46,11 @@ contract ERC1404 is ERC20, ERC165, Ownable, IERC1404 {
     string public constant MESSAGE_UNKNOWN_RESTRICTION = "Unknown restriction code";
 
     /**
-     * @notice ERC-165 interface id advertised for ERC-1404.
+     * @notice ERC-165 interface id advertised for ERC-XXXX.
      * @dev bytes4(keccak256("detectTransferRestriction(address,address,uint256)"))
      *   XOR bytes4(keccak256("messageForTransferRestriction(uint8)"))
      */
-    bytes4 private constant _INTERFACE_ID_ERC1404 = 0xab84a5c8;
+    bytes4 private constant _INTERFACE_ID_ERCXXXX = 0xab84a5c8;
 
     /**
      * @notice Whitelist status of each address; true means the address may send and receive.
@@ -110,7 +110,7 @@ contract ERC1404 is ERC20, ERC165, Ownable, IERC1404 {
 
     /**
      * @notice Mint `amount` tokens to a whitelisted `to` address.
-     * @dev Enforced through `detectTransferRestriction` using the ERC-1404 mint encoding
+     * @dev Enforced through `detectTransferRestriction` using the ERC-XXXX mint encoding
      *      (`from == address(0)`), so the reported code and the enforced one cannot drift.
      * @param to Recipient of the newly minted tokens; must be whitelisted.
      * @param amount Amount of tokens to mint.
@@ -122,7 +122,7 @@ contract ERC1404 is ERC20, ERC165, Ownable, IERC1404 {
 
     /**
      * @notice Burn `amount` tokens from a whitelisted `from` address.
-     * @dev Enforced through `detectTransferRestriction` using the ERC-1404 burn encoding
+     * @dev Enforced through `detectTransferRestriction` using the ERC-XXXX burn encoding
      *      (`to == address(0)`).
      * @param from Holder whose tokens are burned; must be whitelisted.
      * @param amount Amount of tokens to burn.
@@ -153,14 +153,14 @@ contract ERC1404 is ERC20, ERC165, Ownable, IERC1404 {
     }
 
     // -------------------------------------------------------------------------
-    // ERC-1404
+    // ERC-XXXX
     // -------------------------------------------------------------------------
 
     /**
      * @notice Returns a restriction code for the proposed transfer, or 0 if unrestricted.
      * @dev `value` is unused in this implementation; override to add amount-based restrictions.
      *
-     *      Supply-changing operations are expressed with the ERC-1404 encoding: `from == address(0)`
+     *      Supply-changing operations are expressed with the ERC-XXXX encoding: `from == address(0)`
      *      is a mint and `to == address(0)` is a burn. The policy branches on that encoding rather
      *      than looking `address(0)` up in the whitelist. Whitelisting the zero address to make mints
      *      pass would also make it an acceptable *recipient*, silently opening a burn path through
@@ -209,12 +209,12 @@ contract ERC1404 is ERC20, ERC165, Ownable, IERC1404 {
     // -------------------------------------------------------------------------
 
     /**
-     * @notice Returns true if the contract implements `interfaceId`, including the ERC-1404 id.
+     * @notice Returns true if the contract implements `interfaceId`, including the ERC-XXXX id.
      * @param interfaceId Interface identifier, as defined in ERC-165.
      * @return True if the interface is supported.
      */
     function supportsInterface(bytes4 interfaceId) public view virtual override(ERC165) returns (bool) {
-        return interfaceId == _INTERFACE_ID_ERC1404 || super.supportsInterface(interfaceId);
+        return interfaceId == _INTERFACE_ID_ERCXXXX || super.supportsInterface(interfaceId);
     }
 
     // -------------------------------------------------------------------------

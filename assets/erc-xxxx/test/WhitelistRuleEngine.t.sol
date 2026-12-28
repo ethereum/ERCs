@@ -5,7 +5,7 @@ import {Test} from "forge-std/Test.sol";
 import {Ownable} from "openzeppelin-contracts/contracts/access/Ownable.sol";
 import {WhitelistRuleEngine} from "../src/engine/WhitelistRuleEngine.sol";
 import {RestrictedToken} from "../src/engine/RestrictedToken.sol";
-import {IERC1404Restriction} from "../src/engine/IERC1404Restriction.sol";
+import {IERCXXXXRestriction} from "../src/engine/IERCXXXXRestriction.sol";
 
 /**
  * @notice Tests for the standalone {WhitelistRuleEngine} and a {RestrictedToken} bound to it.
@@ -52,7 +52,7 @@ contract WhitelistRuleEngineTest is Test {
     }
 
     // -------------------------------------------------------------------------
-    // detectTransferRestriction — mirrors the table in EXAMPLE_ERC_1404.md
+    // detectTransferRestriction — engine-level cases
     // -------------------------------------------------------------------------
 
     /**
@@ -127,7 +127,7 @@ contract WhitelistRuleEngineTest is Test {
      */
     function test_constructorRejectsZeroEngine() public {
         vm.expectRevert(RestrictedToken.EngineAddressZero.selector);
-        new RestrictedToken("Bad", "BAD", 0, IERC1404Restriction(address(0)));
+        new RestrictedToken("Bad", "BAD", 0, IERCXXXXRestriction(address(0)));
     }
 
     /**
@@ -301,7 +301,7 @@ contract WhitelistRuleEngineTest is Test {
     }
 
     /**
-     * @notice The unknown-code message is the exact string of the optional ERC-1404 convention.
+     * @notice The unknown-code message is the exact string of the optional ERC-XXXX convention.
      * @dev Pinned as a literal rather than against the contract's own constant: a caller that
      *      recognises the condition compares byte-for-byte, so changing the string is a breaking
      *      change and a self-referential assertion would not catch it.
@@ -316,9 +316,9 @@ contract WhitelistRuleEngineTest is Test {
     // -------------------------------------------------------------------------
 
     /**
-     * @notice The engine reports support for the ERC-1404 interface id.
+     * @notice The engine reports support for the ERC-XXXX interface id.
      */
-    function test_supportsERC1404Interface() public view {
+    function test_supportsERCXXXXInterface() public view {
         assertTrue(engine.supportsInterface(0xab84a5c8));
     }
 

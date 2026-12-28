@@ -1,13 +1,19 @@
-# ERC-1404 Reference Implementation
+# ERC-XXXX Reference Implementation
 
 > [!WARNING]
-> **This project has not been audited.** It is provided solely to illustrate an example implementation of ERC-1404. Do not use in production without a thorough independent security review.
+> **This project has not been audited.** It is provided solely to illustrate an example implementation of ERC-XXXX. Do not use in production without a thorough independent security review.
 
-A minimal, auditable reference implementation of [EIP-1404](https://eips.ethereum.org/EIPS/eip-1404) (Restricted Token with Restriction Codes) built with Foundry and OpenZeppelin Contracts v5.6.1.
+A minimal, auditable reference implementation of ERC-XXXX (Reworked Restricted Token with Codes) built with Foundry and OpenZeppelin Contracts v5.6.1.
+
+> **Note:** `XXXX` is a placeholder until a proposal number is assigned.
+
+## Relationship to ERC-1404
+
+This proposal reworks the original [ERC-1404, Simple Restricted Token Standard](https://github.com/ethereum/EIPs/issues/1404), published in 2018 by Ron Gierlach, James Poole, Mason Borda, and Lawson Baker. The two mandatory functions and their ERC-165 interface identifier, `0xab84a5c8`, are unchanged, so an integration written for ERC-1404 works with these contracts.
 
 ## Overview
 
-ERC-1404 extends ERC-20 with two functions that allow token issuers to enforce transfer restrictions on-chain while providing machine-readable status codes and human-readable messages to callers. This is useful for securities, real-world assets, and any token that must enforce compliance rules such as KYC/AML checks, lock-up periods, or jurisdiction-based allowlists.
+ERC-XXXX extends ERC-20 with two functions that allow token issuers to enforce transfer restrictions on-chain while providing machine-readable status codes and human-readable messages to callers. This is useful for securities, real-world assets, and any token that must enforce compliance rules such as KYC/AML checks, lock-up periods, or jurisdiction-based allowlists.
 
 The standard adds:
 
@@ -22,18 +28,18 @@ A return value of `0` from `detectTransferRestriction` means the transfer is unr
 
 This repository ships **two** worked examples of the standard:
 
-**Example 1: ERC-1404 baked into the token** (the classic ERC-20 extension):
+**Example 1: ERC-XXXX baked into the token** (the classic ERC-20 extension):
 
 | File | Description |
 |------|-------------|
-| `src/IERC1404.sol` | Interface: extends `IERC20` with the two ERC-1404 functions |
-| `src/ERC1404.sol` | Concrete implementation: whitelist-based, with ERC-165 support |
+| `src/IERCXXXX.sol` | Interface: extends `IERC20` with the two ERC-XXXX functions |
+| `src/ERCXXXX.sol` | Concrete implementation: whitelist-based, with ERC-165 support |
 
-**Example 2: ERC-1404 as a standalone rule engine bound to an ERC-20**
+**Example 2: ERC-XXXX as a standalone rule engine bound to an ERC-20**
 
 | File | Description |
 |------|-------------|
-| `src/engine/IERC1404Restriction.sol` | Token-agnostic interface: the two ERC-1404 functions only, no `IERC20` |
+| `src/engine/IERCXXXXRestriction.sol` | Token-agnostic interface: the two ERC-XXXX functions only, no `IERC20` |
 | `src/engine/WhitelistRuleEngine.sol` | Standalone compliance engine: implements the restriction logic, holds no balances |
 | `src/engine/RestrictedToken.sol` | Thin ERC-20 that consults the engine in its `_update` hook |
 

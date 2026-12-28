@@ -1,13 +1,13 @@
 ---
-eip: 1404
-title: Restricted Token with Restriction Codes
+eip: xxxx
+title: Reworked Restricted Token with Codes
 description: An interface for enforcing token transfer restrictions with machine-readable status codes.
-author: Ron Gierlach (@rongierlach), James Poole (@pooleja), Mason Borda (@masonicgit), Lawson Baker (@lwsnbaker), Ryan Sauge (@rya-sge)
+author: Ryan Sauge (@rya-sge)
 discussions-to: https://ethereum-magicians.org/t/erc-1404-simple-restricted-token-standard/1405
 status: Draft
 type: Standards Track
 category: ERC
-created: 2018-07-27
+created: 2026-04-22
 ---
 
 ## Abstract
@@ -17,6 +17,8 @@ Tokens that carry compliance obligations — securities rules, lock-up periods, 
 This standard adds two view methods to such a token. `detectTransferRestriction(from, to, value)` returns a `uint8` restriction code for a proposed transfer, where `0` means unrestricted; `messageForTransferRestriction(code)` resolves a code to a human-readable string. Enforcement is bound to agree with the prediction: a transfer is rejected for restriction reasons exactly when the predictor returns a non-zero code for it. An integrator can therefore determine off-chain whether a transfer will be permitted, and show the holder a reason when it will not.
 
 The restriction policy itself, and the meaning assigned to each non-zero code, are left to the issuer. What this standard fixes is the interface, the agreement between prediction and enforcement, and an [ERC-165](./eip-165.md) identifier through which the interface can be discovered on-chain. An optional extension adds a `spender` parameter so that delegated transfers can be predicted as well.
+
+The two methods are those of the Simple Restricted Token Standard, proposed in 2018 as issue 1404 of the Ethereum EIPs repository and never merged as a proposal document. This standard reworks that text and stays compatible with it.
 
 ## Motivation
 
@@ -35,13 +37,19 @@ The design lets an issuer change its restriction policy without changing the tok
 
 This standard also provides a pattern by which human-readable messages may be returned when token transfers are reverted. A caller that learns only that a transfer failed cannot distinguish a compliance rejection from an insufficient balance, and cannot tell the holder what to fix.
 
+### Relationship to the original proposal
+
+The interface originates in the Simple Restricted Token Standard, written by Ron Gierlach, James Poole, Mason Borda, and Lawson Baker, and published in 2018 as issue 1404 of the Ethereum EIPs repository. It is referred to below as the *original proposal*. Tokens have been deployed against it under that number, but it remained an issue and was never merged as a proposal document, so there is no canonical, maintained text for implementers to cite.
+
+This standard is a rework of the original proposal under a number of its own. It keeps the two function signatures, and therefore the interface identifier, and it specifies what the original left open: how prediction and enforcement have to agree, how a token reports the outcome of a separate compliance contract, how mint and burn are expressed, and how a delegated transfer is predicted. [Backwards Compatibility](#backwards-compatibility) describes what this means for existing deployments, and the [reference implementation notes](../assets/eip-xxxx/README.md) link to the original text.
+
 ## Specification
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174.
 
-[ERC-1404](./eip-1404.md) defines a transfer-restriction interface consisting of the two methods below. It is designed to be applied to a fungible token whose transfer moves a single `uint256` amount from one address to another: canonically [ERC-20](./eip-20.md), and equally applicable to compatible token interfaces such as [ERC-777](./eip-777.md).
+This standard defines a transfer-restriction interface consisting of the two methods below. It is designed to be applied to a fungible token whose transfer moves a single `uint256` amount from one address to another: canonically [ERC-20](./eip-20.md), and equally applicable to compatible token interfaces such as [ERC-777](./eip-777.md).
 
-A token claiming [ERC-1404](./eip-1404.md) compliance MUST implement the two methods below. It SHOULD preserve the function signatures and events of its underlying token interface (for example, [ERC-20](./eip-20.md)) and SHOULD NOT remove or alter them, so that integrators can continue to treat it as that interface; the restriction logic affects only whether a transfer succeeds, not the interface itself.
+A token claiming compliance with this standard MUST implement the two methods below. It SHOULD preserve the function signatures and events of its underlying token interface (for example, [ERC-20](./eip-20.md)) and SHOULD NOT remove or alter them, so that integrators can continue to treat it as that interface; the restriction logic affects only whether a transfer succeeds, not the interface itself.
 
 ### Methods
 
@@ -111,7 +119,7 @@ An implementation that exposes `detectTransferRestrictionFrom`:
 
 - MUST NOT change the meaning of, or the enforcement consistency required of, `detectTransferRestriction`. The base method continues to describe the `from`/`to`/`value` conditions; the extension adds only the `spender` dimension, so a caller that does not care about the spender can keep using the base method unchanged.
 
-The extension is OPTIONAL and does not change the mandatory [ERC-1404](./eip-1404.md) interface identifier `0xab84a5c8`, which is the exclusive-or of the selectors of the two mandatory methods alone. 
+The extension is OPTIONAL and does not change the mandatory interface identifier `0xab84a5c8`, which is the exclusive-or of the selectors of the two mandatory methods alone. 
 
 The extension is advertised under a *second, separate* identifier, `0x78a8de7d`, which is the exclusive-or of the selectors of **all three** methods: `detectTransferRestriction`, `messageForTransferRestriction`, and `detectTransferRestrictionFrom`.
 
@@ -131,19 +139,19 @@ These requirements apply alongside the two method definitions above.
 
 #### Conformance classes
 
-- A **compliance contract** — one that holds transfer rules and is consulted by a token, rather than holding balances and moving them itself — MAY implement the [ERC-1404](./eip-1404.md) restriction interface without implementing any token interface at all. Deployments call this contract a rule engine, a compliance module, or, in [ERC-3643](./eip-3643.md), the *Compliance* contract bound to a token; the name does not affect what this specification requires of it. Such a contract conforms here as a **restriction source**: `detectTransferRestriction` and `messageForTransferRestriction` MUST behave as specified above, but the enforcement-consistency requirement does not apply to it, because it performs no transfers and therefore has no enforcement path of its own.
+- A **compliance contract** — one that holds transfer rules and is consulted by a token, rather than holding balances and moving them itself — MAY implement the restriction interface of this standard without implementing any token interface at all. Deployments call this contract a rule engine, a compliance module, or, in [ERC-3643](./eip-3643.md), the *Compliance* contract bound to a token; the name does not affect what this specification requires of it. Such a contract conforms here as a **restriction source**: `detectTransferRestriction` and `messageForTransferRestriction` MUST behave as specified above, but the enforcement-consistency requirement does not apply to it, because it performs no transfers and therefore has no enforcement path of its own.
 
-- A contract that performs transfers and advertises [ERC-1404](./eip-1404.md) is a **restricted token** and remains fully bound by the enforcement-consistency requirement, including where it obtains its restriction decisions from one or more compliance contracts acting as restriction sources. Consulting a restriction source does not transfer that obligation to the source: the restricted token is the contract an integrator queries, so it is the contract whose reported code MUST match what its transfer path does.
+- A contract that performs transfers and advertises this interface is a **restricted token** and remains fully bound by the enforcement-consistency requirement, including where it obtains its restriction decisions from one or more compliance contracts acting as restriction sources. Consulting a restriction source does not transfer that obligation to the source: the restricted token is the contract an integrator queries, so it is the contract whose reported code MUST match what its transfer path does.
 
 #### Interface detection
 
-- Implementations MAY add [ERC-165](./eip-165.md) interface detection support for [ERC-1404](./eip-1404.md).
+- Implementations MAY add [ERC-165](./eip-165.md) interface detection support for this standard.
 
-- The [ERC-165](./eip-165.md) interface identifier for [ERC-1404](./eip-1404.md) is `0xab84a5c8` (the two mandatory methods). The identifier for the optional spender-aware extension is `0x78a8de7d` (all three methods, including `detectTransferRestrictionFrom`); an implementation exposing the extension advertises both, as described under [Extension: spender-aware restriction detection](#extension-spender-aware-restriction-detection-optional).
+- The [ERC-165](./eip-165.md) interface identifier for this standard is `0xab84a5c8` (the two mandatory methods). The identifier for the optional spender-aware extension is `0x78a8de7d` (all three methods, including `detectTransferRestrictionFrom`); an implementation exposing the extension advertises both, as described under [Extension: spender-aware restriction detection](#extension-spender-aware-restriction-detection-optional).
 
 #### Supply-changing operations
 
-- Implementations MAY apply analogous restriction checks to token supply-changing operations (for example, mint and burn). Such checks are OPTIONAL and are not required for [ERC-1404](./eip-1404.md) compliance. Where they are applied, the following hold.
+- Implementations MAY apply analogous restriction checks to token supply-changing operations (for example, mint and burn). Such checks are OPTIONAL and are not required for compliance with this standard. Where they are applied, the following hold.
 
   - **Encoding.** An implementation that evaluates a supply-changing operation through the restriction methods of this specification MUST encode a mint as `from == address(0)` and a burn as `to == address(0)`, matching the [ERC-20](./eip-20.md) `Transfer` event convention for issuance and redemption. This makes the operation expressible in the three-parameter signature and lets an off-chain caller construct the same query the token evaluates. An implementation MAY instead expose separate predictors for supply-changing operations, in which case this encoding does not apply to it.
 
@@ -177,7 +185,7 @@ These are stated so that the guarantees the preceding requirements provide are n
 
 - Integrators MUST NOT treat a `0` from `detectTransferRestriction` as a prediction that a `transferFrom` will succeed, because the base method cannot observe the `spender`.
 
-- Integrators MUST NOT treat a `0` from a restriction source as a prediction about any particular token's transfer path, and MUST NOT assume that a contract advertising [ERC-1404](./eip-1404.md) is itself a transferable token.
+- Integrators MUST NOT treat a `0` from a restriction source as a prediction about any particular token's transfer path, and MUST NOT assume that a contract advertising this interface is itself a transferable token.
 
 - Restriction codes are not stable identifiers across time. Integrators MUST NOT cache a mapping from code to meaning, and MUST resolve a code through `messageForTransferRestriction` against the state in which it was obtained.
 
@@ -196,13 +204,13 @@ The standard proposes two functions on top of an underlying token interface (can
 
 ### A token-agnostic interface
 
-Although [ERC-1404](./eip-1404.md) was originally designed as an [ERC-20](./eip-20.md) extension, its two methods only assume a transfer that moves a single `uint256` amount between two addresses. The interface is therefore reused unchanged with other compatible token interfaces such as [ERC-777](./eip-777.md), and can be implemented by a standalone compliance contract that is itself not a token. The standard deliberately does not require [ERC-20](./eip-20.md), so that it can describe the restriction behavior independently of the token it is attached to.
+Although the original proposal was designed as an [ERC-20](./eip-20.md) extension, its two methods only assume a transfer that moves a single `uint256` amount between two addresses. The interface is therefore reused unchanged with other compatible token interfaces such as [ERC-777](./eip-777.md), and can be implemented by a standalone compliance contract that is itself not a token. The standard deliberately does not require [ERC-20](./eip-20.md), so that it can describe the restriction behavior independently of the token it is attached to.
 
 Interface discovery is kept optional for the same reason the original text left it out: implementations may expose [ERC-165](./eip-165.md) support, and those that predate the identifier remain conformant without it.
 
 ### The spender-aware extension
 
-The mandatory `detectTransferRestriction` is kept at three parameters (`from`, `to`, `value`) so that it stays token-agnostic and matches the original [ERC-1404](./eip-1404.md) signature that integrators already call.
+The mandatory `detectTransferRestriction` is kept at three parameters (`from`, `to`, `value`) so that it stays token-agnostic and matches the signature of the original proposal that integrators already call.
 
 - The `spender` dimension needed to predict a delegated transfer (`transferFrom`) is therefore split into an optional extension rather than added to the base method, which would have broken its selector and its [ERC-165](./eip-165.md) identifier and imposed a parameter on the many policies that do not restrict the spender. Splitting it also lets an integrator detect, via a distinct [ERC-165](./eip-165.md) identifier, whether a given token can predict `transferFrom` outcomes at all. A token without the extension simply cannot, and the integrator learns this rather than relying on a prediction that is silently wrong. The extension does not require `detectTransferRestrictionFrom(from, from, …)` to equal `detectTransferRestriction(from, …)`.
 
@@ -214,27 +222,27 @@ The mandatory `detectTransferRestriction` is kept at three parameters (`from`, `
 
 The deployed shape of a permissioned token is frequently a token delegating to a separate, independently upgradeable compliance contract, which may itself compose several policies: a rule engine in many deployments, and the modular *Compliance* contract in [ERC-3643](./eip-3643.md). Defining a restriction source as a distinct conformance class keeps that architecture explicitly in scope without weakening the guarantee integrators rely on: the enforcement-consistency requirement stays attached to the contract that actually performs the transfer, because that is the contract an integrator queries and the only one whose report can be checked against an outcome. Requiring the restricted token to report the *aggregate* outcome, rather than the outcome of any single source, keeps the guarantee meaningful once a transfer path consults more than one source. A token that forwards one engine's `0` while its own pause flag blocks the transfer would otherwise be conformant while misreporting.
 
-- Two possibilities were considered and left out. A reserved code for "cannot be determined" would reassign a value deployed tokens are already free to use, since codes `1`–`255` have been issuer-defined since the original [ERC-1404](./eip-1404.md); the condition is handled instead through a documentation duty and guidance to callers. An entry-point-aware predictor (a fourth method taking, say, a selector) would resolve the many-entry-points case, but at the cost of a third interface identifier and an obligation on each token to publish the selectors it can answer for; a selector also fails to discriminate between entry points that share internal logic. Naming the limitation and requiring implementations to scope their predictors avoids both costs and still tells an integrator what an answer covers.
+- Two possibilities were considered and left out. A reserved code for "cannot be determined" would reassign a value deployed tokens are already free to use, since codes `1`–`255` have been issuer-defined since the original proposal; the condition is handled instead through a documentation duty and guidance to callers. An entry-point-aware predictor (a fourth method taking, say, a selector) would resolve the many-entry-points case, but at the cost of a third interface identifier and an obligation on each token to publish the selectors it can answer for; a selector also fails to discriminate between entry points that share internal logic. Naming the limitation and requiring implementations to scope their predictors avoids both costs and still tells an integrator what an answer covers.
 
 - The corollary is that code allocation cannot be solved at the level of this specification. A `uint8` space cannot be divided up across policies authored independently of one another, and any allocation convention this specification imposed would be unenforceable and would age badly. The requirement is therefore placed where it can be met and tested: the aggregating implementation resolves collisions within its own deployment and answers for every code it surfaces.
 
 ### Mint and burn
 
-Restriction checks on supply-changing operations remain optional, because the original [ERC-1404](./eip-1404.md) did not define them and requiring them would strand conformant implementations. But an implementation that opts in and evaluates them through this interface needs a way to express "there is no sender" in a signature that has no room for one, and integrators need to construct the same query the token evaluates. The `address(0)` encoding is not new: [ERC-20](./eip-20.md) already establishes `address(0)` as the mint and burn counterparty in its `Transfer` event, so writing it down here records existing practice. Extending the enforcement-consistency requirement to these operations leaves implementations that do not opt in unaffected, and closes the case where an implementation reports a mint restriction that it does not enforce.
+Restriction checks on supply-changing operations remain optional, because the original proposal did not define them and requiring them would strand conformant implementations. But an implementation that opts in and evaluates them through this interface needs a way to express "there is no sender" in a signature that has no room for one, and integrators need to construct the same query the token evaluates. The `address(0)` encoding is not new: [ERC-20](./eip-20.md) already establishes `address(0)` as the mint and burn counterparty in its `Transfer` event, so writing it down here records existing practice. Extending the enforcement-consistency requirement to these operations leaves implementations that do not opt in unaffected, and closes the case where an implementation reports a mint restriction that it does not enforce.
 
 ## Backwards Compatibility
 
-By design [ERC-1404](./eip-1404.md) only adds new methods and leaves the underlying token interface untouched, so it is interface-compatible with [ERC-20](./eip-20.md) (and other compatible token interfaces such as [ERC-777](./eip-777.md)). Transfer restrictions may, however, introduce behavioral differences, because otherwise-valid transfers can be rejected.
+By design this standard only adds new methods and leaves the underlying token interface untouched, so it is interface-compatible with [ERC-20](./eip-20.md) (and other compatible token interfaces such as [ERC-777](./eip-777.md)). Transfer restrictions may, however, introduce behavioral differences, because otherwise-valid transfers can be rejected.
 
-This revision is also compatible with the original [ERC-1404](./eip-1404.md) text: an implementation conformant with that text remains conformant here, and no deployed implementation is invalidated.
+This standard is also compatible with the original proposal, issue 1404 of the Ethereum EIPs repository (see [Relationship to the original proposal](#relationship-to-the-original-proposal)): an implementation conformant with that text is conformant here, and no deployed implementation is invalidated.
 
 - The two mandatory method signatures are unchanged, so no deployed [ERC-165](./eip-165.md) identifier, ABI, or integration breaks.
 - The original required `detectTransferRestriction` to be evaluated inside `transfer` and `transferFrom` and the transaction to be reverted on a non-zero code. An implementation that does so satisfies the enforcement-consistency requirement by construction, and is the aggregate of its own single restriction source, so the requirement on delegating implementations is vacuous for it.
-- Every other requirement this revision adds is either a recommendation rather than an absolute requirement (the treatment of unrecognized codes, message coverage, and not reverting from `detectTransferRestriction`) or conditional on a feature the original did not define: [ERC-165](./eip-165.md) signaling, restriction checks on supply-changing operations, and the spender-aware extension. An implementation that uses none of them is unaffected by all of them.
-- The original left the meaning of codes other than `0` to the issuer, and this revision states that explicitly rather than narrowing it. No further code is reserved, so no deployed implementation's code allocation is disturbed.
-- Opting in to restriction checks on supply-changing operations is affirmative, and an implementation that has not opted in is not required to do anything about the `address(0)`-encoded queries, including implementations that predate the encoding being specified at all. Where this revision constrains that case, it constrains the integrator, who is required not to infer a mint or burn outcome from a predictor that was never designated for one.
+- Every other requirement this standard adds is either a recommendation rather than an absolute requirement (the treatment of unrecognized codes, message coverage, and not reverting from `detectTransferRestriction`) or conditional on a feature the original did not define: [ERC-165](./eip-165.md) signaling, restriction checks on supply-changing operations, and the spender-aware extension. An implementation that uses none of them is unaffected by all of them.
+- The original left the meaning of codes other than `0` to the issuer, and this standard states that explicitly rather than narrowing it. No further code is reserved, so no deployed implementation's code allocation is disturbed.
+- Opting in to restriction checks on supply-changing operations is affirmative, and an implementation that has not opted in is not required to do anything about the `address(0)`-encoded queries, including implementations that predate the encoding being specified at all. Where this standard constrains that case, it constrains the integrator, who is required not to infer a mint or burn outcome from a predictor that was never designated for one.
 
-The one substantive obligation this revision adds for existing deployments is directed at implementations the original did not describe: a token that obtains its restriction decisions from a separate compliance contract and reports that contract's code verbatim, while its own transfer path can reject for further reasons, now misreports and must aggregate instead. Such an implementation was outside the original's scope rather than permitted by it.
+The one substantive obligation this standard adds for existing deployments is directed at implementations the original did not describe: a token that obtains its restriction decisions from a separate compliance contract and reports that contract's code verbatim, while its own transfer path can reject for further reasons, now misreports and must aggregate instead. Such an implementation was outside the original's scope rather than permitted by it.
 
 ## Test Cases
 
@@ -316,7 +324,7 @@ For implementations that expose [ERC-165](./eip-165.md) support:
 
 | Input to `supportsInterface` | Expected return |
 |---|---|
-| `0xab84a5c8` ([ERC-1404](./eip-1404.md) interface identifier) | `true` |
+| `0xab84a5c8` (interface identifier of this standard) | `true` |
 | `0x01ffc9a7` ([ERC-165](./eip-165.md) interface identifier) | `true` |
 | Any unrecognized selector | `false` |
 
@@ -324,12 +332,12 @@ For implementations that also expose the optional spender-aware extension:
 
 | Input to `supportsInterface` | Expected return |
 |---|---|
-| `0xab84a5c8` (mandatory [ERC-1404](./eip-1404.md) methods) | `true` |
+| `0xab84a5c8` (mandatory methods of this standard) | `true` |
 | `0x78a8de7d` (extension: all three methods, including `detectTransferRestrictionFrom`) | `true` |
 | `0x01ffc9a7` ([ERC-165](./eip-165.md) interface identifier) | `true` |
 | Any unrecognized selector | `false` |
 
-A complete Foundry test suite covering all the cases above is available in the assets folder, split across [`test/ERC1404.t.sol`](../assets/eip-1404/test/ERC1404.t.sol), [`test/ERC1404SpenderAware.t.sol`](../assets/eip-1404/test/ERC1404SpenderAware.t.sol) and [`test/WhitelistRuleEngine.t.sol`](../assets/eip-1404/test/WhitelistRuleEngine.t.sol).
+A complete Foundry test suite covering all the cases above is available in the assets folder, split across [`test/ERCXXXX.t.sol`](../assets/eip-xxxx/test/ERCXXXX.t.sol), [`test/ERCXXXXSpenderAware.t.sol`](../assets/eip-xxxx/test/ERCXXXXSpenderAware.t.sol) and [`test/WhitelistRuleEngine.t.sol`](../assets/eip-xxxx/test/WhitelistRuleEngine.t.sol).
 
 ## Reference Implementation
 
@@ -337,18 +345,18 @@ A complete reference implementation built with Foundry and OpenZeppelin Contract
 
 | File | Description |
 |------|-------------|
-| [`src/IERC1404.sol`](../assets/eip-1404/src/IERC1404.sol) | Interface: extends `IERC20` with the two [ERC-1404](./eip-1404.md) functions |
-| [`src/ERC1404.sol`](../assets/eip-1404/src/ERC1404.sol) | Restricted token: whitelist-based, with [ERC-165](./eip-165.md) support and mint/burn checks |
-| [`src/IERC1404SpenderAware.sol`](../assets/eip-1404/src/IERC1404SpenderAware.sol) | Interface for the optional spender-aware extension |
-| [`src/ERC1404SpenderAware.sol`](../assets/eip-1404/src/ERC1404SpenderAware.sol) | Restricted token exposing `detectTransferRestrictionFrom` and both interface identifiers |
-| [`src/engine/IERC1404Restriction.sol`](../assets/eip-1404/src/engine/IERC1404Restriction.sol) | The two restriction methods without `IERC20`; the restriction-source interface |
-| [`src/engine/WhitelistRuleEngine.sol`](../assets/eip-1404/src/engine/WhitelistRuleEngine.sol) | Restriction source: a standalone compliance contract (rule engine) that is not a token |
-| [`src/engine/RestrictedToken.sol`](../assets/eip-1404/src/engine/RestrictedToken.sol) | Restricted token delegating to a compliance contract, aggregating it with a policy of its own |
-| [`test/ERC1404.t.sol`](../assets/eip-1404/test/ERC1404.t.sol) | Foundry test suite covering all mandatory behaviors |
-| [`test/ERC1404SpenderAware.t.sol`](../assets/eip-1404/test/ERC1404SpenderAware.t.sol) | Tests for the optional spender-aware extension |
-| [`test/WhitelistRuleEngine.t.sol`](../assets/eip-1404/test/WhitelistRuleEngine.t.sol) | Tests for the restriction-source and aggregation behaviors |
+| [`src/IERCXXXX.sol`](../assets/eip-xxxx/src/IERCXXXX.sol) | Interface: extends `IERC20` with the two restriction functions |
+| [`src/ERCXXXX.sol`](../assets/eip-xxxx/src/ERCXXXX.sol) | Restricted token: whitelist-based, with [ERC-165](./eip-165.md) support and mint/burn checks |
+| [`src/IERCXXXXSpenderAware.sol`](../assets/eip-xxxx/src/IERCXXXXSpenderAware.sol) | Interface for the optional spender-aware extension |
+| [`src/ERCXXXXSpenderAware.sol`](../assets/eip-xxxx/src/ERCXXXXSpenderAware.sol) | Restricted token exposing `detectTransferRestrictionFrom` and both interface identifiers |
+| [`src/engine/IERCXXXXRestriction.sol`](../assets/eip-xxxx/src/engine/IERCXXXXRestriction.sol) | The two restriction methods without `IERC20`; the restriction-source interface |
+| [`src/engine/WhitelistRuleEngine.sol`](../assets/eip-xxxx/src/engine/WhitelistRuleEngine.sol) | Restriction source: a standalone compliance contract (rule engine) that is not a token |
+| [`src/engine/RestrictedToken.sol`](../assets/eip-xxxx/src/engine/RestrictedToken.sol) | Restricted token delegating to a compliance contract, aggregating it with a policy of its own |
+| [`test/ERCXXXX.t.sol`](../assets/eip-xxxx/test/ERCXXXX.t.sol) | Foundry test suite covering all mandatory behaviors |
+| [`test/ERCXXXXSpenderAware.t.sol`](../assets/eip-xxxx/test/ERCXXXXSpenderAware.t.sol) | Tests for the optional spender-aware extension |
+| [`test/WhitelistRuleEngine.t.sol`](../assets/eip-xxxx/test/WhitelistRuleEngine.t.sol) | Tests for the restriction-source and aggregation behaviors |
 
-The concrete implementation applies a whitelist policy and defines the following restriction codes. Codes `1` and `2` are specific to this implementation, as [ERC-1404](./eip-1404.md) assigns no meaning to codes other than `0`.
+The concrete implementation applies a whitelist policy and defines the following restriction codes. Codes `1` and `2` are specific to this implementation, as this standard assigns no meaning to codes other than `0`.
 
 | Code | Constant | Message |
 |------|----------|---------|
@@ -396,9 +404,9 @@ Normative requirements live in [Specification](#specification). This section exp
 
 - Restriction codes are not stable identifiers across time. Reordering a policy set, replacing one policy with another, or upgrading a restriction source can change which code is returned for the same underlying cause, and the determinism required of restriction checks is defined for the same state and inputs; it does not constrain what happens across state changes. A code-to-meaning mapping cached across time will therefore go stale silently.
 
-- [ERC-1404](./eip-1404.md) interface support alone is not evidence that a contract implements a full token interface such as [ERC-20](./eip-20.md) or [ERC-777](./eip-777.md); a restriction source can expose the [ERC-1404](./eip-1404.md) restriction interface and interface support while implementing no token transfer behavior at all. A `0` from a restriction source describes only that source's own policy, while the token that consults it may impose others.
+- Interface support for this standard alone is not evidence that a contract implements a full token interface such as [ERC-20](./eip-20.md) or [ERC-777](./eip-777.md); a restriction source can expose the restriction interface and interface support while implementing no token transfer behavior at all. A `0` from a restriction source describes only that source's own policy, while the token that consults it may impose others.
 
-- The original [ERC-1404](./eip-1404.md) text did not require [ERC-165](./eip-165.md) signaling. Therefore, older implementations may still implement [ERC-1404](./eip-1404.md) while not returning `true` for the [ERC-165](./eip-165.md) interface identifier `0xab84a5c8`.
+- The original proposal did not require [ERC-165](./eip-165.md) signaling. Therefore, older implementations may implement the two methods while not returning `true` for the [ERC-165](./eip-165.md) interface identifier `0xab84a5c8`.
 
 ### Policy design and operational limits
 
