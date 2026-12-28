@@ -63,7 +63,27 @@ contract LibraryCallingTarget {
     }
 }
 
-/// An adapter for `HelperCallingTarget` and `LibraryCallingTarget` that does not look at the helper.
+/// The same library with a function that is neither view nor pure, so that solc refuses direct calls to
+/// it: the code compares ADDRESS with the library's own address, with or without `via_ir`. For a view or
+/// pure function solc emits that comparison only without `via_ir`.
+library GuardedLibrary {
+    function accepts(bytes32 digest, bytes calldata proof) external returns (bool) {
+        return proof.length == 32 && bytes32(proof) == keccak256(abi.encode("helper", digest));
+    }
+}
+
+contract GuardedLibraryCallingTarget {
+    function verifyDigest(bytes32 digest, bytes calldata proof) external returns (bool) {
+        if (!GuardedLibrary.accepts(digest, proof)) {
+            assembly {
+                revert(0, 0)
+            }
+        }
+        return true;
+    }
+}
+
+/// An adapter for `HelperCallingTarget` and the two library-calling targets that does not look at the helper.
 /// Must not be registered.
 contract UnpinnedHelperAdapter is IProofAdapter {
     error TargetGasExhausted();
@@ -228,6 +248,38 @@ contract PinnedHelperTest is CheckBase {
         assertEq(idWithOtherLibrary, id, "same identifier");
         _assertAnswers(unpinned, t, ProofStatus.Valid, ProofStatus.Valid);
         _assertAnswers(a, t, ProofStatus.Unverifiable, ProofStatus.Unverifiable);
+    }
+
+    /// A library whose code compares ADDRESS with its own address. The first assertion fails if the compiler
+    /// leaves that comparison out, so the test cannot pass without it.
+    function test_a_pinned_library_that_compares_its_own_address() public {
+        address library_ = address(GuardedLibrary);
+        assertTrue(_comparesOwnAddress(library_), "the library compares ADDRESS with its own address");
+        (bool ok,) = library_.call(abi.encodeCall(Helper.accepts, (bytes32(0), "")));
+        assertFalse(ok, "a direct call is refused");
+
+        address t = address(new GuardedLibraryCallingTarget());
+        address a = address(new PinnedHelperAdapter(library_, library_.codehash));
+        _assertAnswers(a, t, ProofStatus.Valid, ProofStatus.Invalid);
+
+        vm.etch(library_, type(OtherHelper).runtimeCode);
+        _assertAnswers(a, t, ProofStatus.Unverifiable, ProofStatus.Unverifiable);
+    }
+
+    /// Whether the code at `account` has solc's library guard: ADDRESS (0x30) and EQ (0x14) next to a push of
+    /// `account` itself, as PUSH20 without `via_ir` and as PUSH32 with it.
+    function _comparesOwnAddress(address account) internal view returns (bool) {
+        return _contains(account.code, abi.encodePacked(hex"73", account, hex"3014"))
+            || _contains(account.code, abi.encodePacked(hex"307f", abi.encode(account), hex"14"));
+    }
+
+    function _contains(bytes memory data, bytes memory part) internal pure returns (bool) {
+        for (uint256 i = 0; i + part.length <= data.length; i++) {
+            uint256 j = 0;
+            while (j < part.length && data[i + j] == part[j]) j++;
+            if (j == part.length) return true;
+        }
+        return false;
     }
 
     /// Why the rule exists: behind the same adapter without the comparison, the right helper gives the
