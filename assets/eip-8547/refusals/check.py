@@ -88,10 +88,26 @@ ENTRY = re.compile(
     rf"({ADDRESS}|native)\|({ADDRESS})\|([1-9][0-9]*)\|[^|\r\n]*\|")
 
 
+TIME = r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?Z"
+
+
+def valid_time(text):
+    """A UTC time of the required form that exists: no minute 61, no hour 24."""
+    if not isinstance(text, str) or not re.fullmatch(TIME, text):
+        return False
+    try:
+        datetime.strptime(text[:19], "%Y-%m-%dT%H:%M:%S")
+    except ValueError:
+        return False
+    return True
+
+
 def evaluate(day, entries, signed, source, transfers):
     start = when(day + "T00:00:00Z")
     end = start + timedelta(days=1)
     cited = {e.split("|")[-1] for e in entries if e.split("|")[1:2] != ["refusal"]} - {""}
+    if not (valid_time(source["from"]) and valid_time(source["to"])):
+        raise ValueError("rejected: from and to are not UTC times")
     if not when(source["from"]) < when(source["to"]):
         raise ValueError("rejected: from is not before to")
     results = []
@@ -99,10 +115,12 @@ def evaluate(day, entries, signed, source, transfers):
         if text.split("|")[1:2] != ["refusal"]:
             continue
         match = ENTRY.fullmatch(text)
-        if not match or not start <= when(match[1]) < end:
+        # Block times are whole seconds, so a fraction in the entry's time is ignored.
+        at = when(match[1][:19] + "Z") if match and valid_time(match[1]) else None
+        if at is None or not start <= at < end:
             results.append({"entry": index, "outcome": "malformed"})
             continue
-        at, chain, token, recipient, amount = when(match[1]), match[2], match[3], match[4], match[5]
+        chain, token, recipient, amount = match[2], match[3], match[4], match[5]
         checked = set(signed or []) | set(source["wallets"])
         later = sorted(
             (t for t in transfers if (t["chain"], t["token"]) == (chain, token)

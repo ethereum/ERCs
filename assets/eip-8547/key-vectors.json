@@ -133,5 +133,17 @@
         "why": "the current key"
       }
     ]
+  },
+  "conflicting": {
+    "rule": "two validly signed messages for one day. For a retired key, undated ones are set aside if any is dated; then the only one left, or the only one proving into rootOf(day), is the day's log; else none (null). dated: null when the key is not retired",
+    "cases": [
+      {"id": "C1", "keyRetired": false, "A": {"dated": null, "provesIntoRoot": true}, "B": {"dated": null, "provesIntoRoot": false}, "daysLog": "A", "why": "only A is in the root"},
+      {"id": "C2", "keyRetired": false, "A": {"dated": null, "provesIntoRoot": false}, "B": {"dated": null, "provesIntoRoot": false}, "daysLog": null, "why": "neither is in the root"},
+      {"id": "C3", "keyRetired": true, "A": {"dated": true, "provesIntoRoot": false}, "B": {"dated": false, "provesIntoRoot": false}, "daysLog": "A", "why": "dated by a validation request; B is set aside"},
+      {"id": "C4", "keyRetired": true, "A": {"dated": true, "provesIntoRoot": true}, "B": {"dated": true, "provesIntoRoot": false}, "daysLog": "A", "why": "both dated, A is in the root"},
+      {"id": "C5", "keyRetired": true, "A": {"dated": true, "provesIntoRoot": false}, "B": {"dated": true, "provesIntoRoot": false}, "daysLog": null, "why": "both dated, neither in the root"},
+      {"id": "C6", "keyRetired": true, "A": {"dated": false, "provesIntoRoot": true}, "B": {"dated": false, "provesIntoRoot": false}, "daysLog": "A", "why": "neither dated, A is in the root"},
+      {"id": "C7", "keyRetired": true, "A": {"dated": true, "provesIntoRoot": false}, "B": {"dated": false, "provesIntoRoot": true}, "daysLog": "A", "why": "B was anchored after the cut-off, so it is set aside"}
+    ]
   }
 }

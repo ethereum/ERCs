@@ -52,15 +52,22 @@ export function integrity(att) {
 
 const ENTRY = /^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?Z)\|refusal\|(eip155:[0-9]+)\|(0x[0-9a-f]{40}|native)\|(0x[0-9a-f]{40})\|([1-9][0-9]*)\|([^|\r\n]*)\|$/;
 
+// A UTC time of the required form that exists: no minute 61, no hour 24.
+const TIME = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?Z$/;
+const validTime = (t) => typeof t === 'string' && TIME.test(t) && !Number.isNaN(Date.parse(t))
+  && new Date(Date.parse(t)).toISOString().slice(0, 19) === t.slice(0, 19);
+
 export function evaluate(day, entries, signedWallets, source, transfers) {
   const dayStart = Date.parse(`${day}T00:00:00Z`);
   const dayEnd = dayStart + 86_400_000;
+  if (!validTime(source.from) || !validTime(source.to)) throw new Error('rejected: from and to are not UTC times');
   if (!(Date.parse(source.from) < Date.parse(source.to))) throw new Error('rejected: from is not before to');
   const refusals = [];
   entries.forEach((text, index) => {
     if (text.split('|')[1] !== 'refusal') return;
     const m = ENTRY.exec(text);
-    const at = m ? Date.parse(m[1]) : NaN;
+    // Block times are whole seconds, so a fraction in the entry's time is ignored.
+    const at = m && validTime(m[1]) ? Date.parse(`${m[1].slice(0, 19)}Z`) : NaN;
     if (!m || !(at >= dayStart && at < dayEnd)) { refusals.push({ entry: index, outcome: 'malformed' }); return; }
     const [, , chain, token, recipient, amount] = m;
     const wallets = new Set([...(signedWallets ?? []), ...source.wallets]);
