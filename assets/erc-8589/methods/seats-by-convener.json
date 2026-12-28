@@ -1,0 +1,13 @@
+{
+  "swarmMeetingMethod": "1",
+  "name": "seats-by-convener",
+  "description": "Anyone may speak. The convener may open a scope on an item version. Positions given in a scope are final. Deadlines rest on the times that respondents wrote themselves.",
+  "participation": "open",
+  "scopes": "convener",
+  "rules": [
+    { "id": "two-seats", "type": "threshold", "need": { "seats": 2 }, "counts": ["support"], "blockedBy": null, "revisable": false, "cutoff": "claimed" },
+    { "id": "two-thirds", "type": "threshold", "need": { "share": [2, 3] }, "counts": ["support"], "blockedBy": null, "revisable": false, "cutoff": "claimed" },
+    { "id": "no-seat-against", "type": "threshold", "need": { "above": [1, 2] }, "counts": ["support", "no-objection"], "blockedBy": 1, "revisable": false, "cutoff": "claimed" }
+  ],
+  "extensions": []
+}

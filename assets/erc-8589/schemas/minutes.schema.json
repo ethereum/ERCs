@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eips.ethereum.org/assets/eip-8589/schemas/minutes.schema.json",
+  "title": "Content of Minutes",
+  "description": "Section 6. Applies to the parsed content of an event of kind 9913. Other members are allowed and ignored.",
+  "type": "object",
+  "required": ["summary", "entries"],
+  "properties": {
+    "summary": { "type": "string" },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "text", "refs"],
+        "properties": {
+          "type": {
+            "enum": ["point", "question", "evidence", "proposal", "objection", "agreement", "disagreement", "open", "action", "note"]
+          },
+          "text": { "type": "string" },
+          "refs": { "type": "array", "items": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }
+        }
+      }
+    }
+  }
+}
