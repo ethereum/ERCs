@@ -14,13 +14,15 @@ pragma solidity >=0.7.0;
  * The other contract performs a conditional decryption of keys, conditional to transfer success or failure: decryption contract.
  *
  * This is the locking contract's interface.
+ * For a positive amount, `from` delivers tokens to `to`. A negative amount reverses
+ * only the asset leg. For example, with `from = A`, `to = B` and `amount = -7`,
+ * B locks 7 tokens. On payment success A can claim them. On failure B can reclaim them.
  *
  * The rationale is that the token is locked with two encrypted keys
  * or hashes of keys associated with two different addresses (buyer/seller).
  *
- * The asset is transferred to the address of the buyer, if the buyer's key is presented.
- *
- * The asset in (re-)transferred to the address of the seller, if the seller's key is presented.
+ * The success key lets the buyer claim the locked asset. The failure key lets
+ * the seller reclaim it. Neither sign changes the meaning of these keys.
  */
 interface ILockingContract {
 
@@ -29,9 +31,9 @@ interface ILockingContract {
     /**
      * @dev Emitted when the transfer for the token is incepted.
      * @param id Lifetime-unique identifier of this transfer leg.
-     * @param amount the number of tokens to be transferred.
-     * @param from The address of the seller.
-     * @param to The address of the buyer.
+     * @param amount The signed asset amount.
+     * @param from Seller for a nonnegative amount, buyer for a negative amount.
+     * @param to Buyer for a nonnegative amount, seller for a negative amount.
      * @param transaction Immutable application-specific transfer data.
      * @param keyHashedSeller Hashing (or, alternatively, encryption) of the key that can be used by the seller to (re-)claim the token.
      * @param keyEncryptedSeller Encryption of the key that can be used by the seller to (re-)claim the token, if it was provided to inceptTransfer.
@@ -49,9 +51,9 @@ interface ILockingContract {
     /**
      * @dev Emitted when the transfer for the token is confirmed.
      * @param id Lifetime-unique identifier of this transfer leg.
-     * @param amount the number of tokens to be transferred.
-     * @param from The address of the seller.
-     * @param to The address of the buyer.
+     * @param amount The signed asset amount.
+     * @param from Seller for a nonnegative amount, buyer for a negative amount.
+     * @param to Buyer for a nonnegative amount, seller for a negative amount.
      * @param transaction Immutable application-specific transfer data.
      * @param keyHashedBuyer Hashing (or, alternatively, encryption) of the key that can be used by the buyer to claim the token.
      * @param keyEncryptedBuyer Encryption of the key that can be used by the buyer to claim the token, if it was provided to confirmTransfer.
@@ -98,9 +100,9 @@ interface ILockingContract {
      * Implementations MAY require `msg.sender` to be a participant or an authorized operator.
      * Emits a {TransferIncepted}.
      * @param id Lifetime-unique identifier of this transfer leg.
-     * @param amount the number of tokens to be transferred.
-     * @param from The address of the seller.
-     * @param to The address of the buyer.
+     * @param amount The signed asset amount.
+     * @param from Seller for a nonnegative amount, buyer for a negative amount.
+     * @param to Buyer for a nonnegative amount, seller for a negative amount.
      * @param transaction Immutable application-specific transfer data.
      * @param keyHashedSeller Hashing (or, alternatively, encryption) of the key that can be used by the seller to (re-)claim the token.
      * @param keyEncryptedSeller Encryption of the key that can be used by the seller to (re-)claim the token. This parameter is optional if keyHashedSeller and keyEncryptedSeller agree. If they do not agree, the method will emit both, to allow observing the pair.
@@ -125,9 +127,9 @@ interface ILockingContract {
      * Emits a {TransferConfirmed} and, after the token has been successfully locked,
      * a {TokenLocked}.
      * @param id Lifetime-unique identifier of this transfer leg.
-     * @param amount the number of tokens to be transferred.
-     * @param from The address of the seller.
-     * @param to The address of the buyer.
+     * @param amount The signed asset amount.
+     * @param from Seller for a nonnegative amount, buyer for a negative amount.
+     * @param to Buyer for a nonnegative amount, seller for a negative amount.
      * @param transaction Immutable application-specific transfer data.
      * @param keyHashedBuyer Hashing (or, alternatively, encryption) of the key that can be used by the buyer to claim the token.
      * @param keyEncryptedBuyer Encryption of the key that can be used by the buyer to claim the token. This parameter is optional if keyHashedBuyer and keyEncryptedBuyer agree. If they do not agree, the method will emit both, to allow observing the pair.
@@ -149,9 +151,9 @@ interface ILockingContract {
      * and MUST NOT, by itself, determine either participant. Implementations MAY require
      * `msg.sender` to be a participant or an authorized operator.
      * @param id Lifetime-unique identifier of this transfer leg.
-     * @param amount the number of tokens to be transferred.
-     * @param from The address of the seller.
-     * @param to The address of the buyer.
+     * @param amount The signed asset amount.
+     * @param from Seller for a nonnegative amount, buyer for a negative amount.
+     * @param to Buyer for a nonnegative amount, seller for a negative amount.
      * @param transaction Immutable application-specific transfer data.
      * @param keyHashedSeller Hashing (or, alternatively, encryption) of the key that can be used by the seller to (re-)claim the token.
      * @param keyEncryptedSeller Encryption of the key that can be used by the seller to (re-)claim the token. This parameter is optional if keyHashedSeller and keyEncryptedSeller agree. If they do not agree, the method will emit both, to allow observing the pair.
