@@ -106,6 +106,17 @@ library SwarmMeetingEvents {
         }
     }
 
+    /// @notice `value` in decimal digits.
+    function toDecimal(uint256 value) internal pure returns (bytes memory out) {
+        uint256 digits = 1;
+        for (uint256 x = value; x >= 10; x /= 10) ++digits;
+        out = new bytes(digits);
+        while (digits > 0) {
+            out[--digits] = bytes1(uint8(48 + value % 10));
+            value /= 10;
+        }
+    }
+
     /// @notice BIP-340 verification of the signature (r, s) by `key` over `id`.
     /// @dev Uses ecrecover to compute s*G - e*P and compares the result with the point that r stands for. Returns
     ///      false for the negligible share of keys whose x coordinate is not below the group order.

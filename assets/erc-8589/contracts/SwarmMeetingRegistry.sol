@@ -111,7 +111,7 @@ contract SwarmMeetingRegistry is ISwarmMeetingRegistry {
     function relianceTag(bytes32 termsId) public view returns (bytes memory) {
         return abi.encodePacked(
             '["reliance","eip155:',
-            _decimal(block.chainid),
+            SwarmMeetingEvents.toDecimal(block.chainid),
             ":0x",
             SwarmMeetingEvents.toHex(bytes20(address(this)), 20),
             '","',
@@ -239,15 +239,5 @@ contract SwarmMeetingRegistry is ISwarmMeetingRegistry {
             ++kept;
         }
         while (list.length > kept) list.pop();
-    }
-
-    function _decimal(uint256 v) private pure returns (bytes memory out) {
-        uint256 digits = 1;
-        for (uint256 x = v; x >= 10; x /= 10) ++digits;
-        out = new bytes(digits);
-        while (digits > 0) {
-            out[--digits] = bytes1(uint8(48 + v % 10));
-            v /= 10;
-        }
     }
 }
