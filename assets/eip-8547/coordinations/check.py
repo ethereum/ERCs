@@ -157,7 +157,9 @@ def topic_address(t):
 
 def preimage(evidence, coordinator, ih):
     """(intent, payload) as far as they are available and match their hashes."""
-    pre = evidence["preimages"].get(ih, {})
+    pre = evidence["preimages"].get(ih)
+    if not isinstance(pre, dict):
+        return None, None
     intent = checked(intent_hash, pre.get("intent"), ih)
     return intent, intent and checked(lambda p: payload_hash(p, coordinator.get("payloadHash")), pre.get("payload"), intent["payloadHash"])
 
