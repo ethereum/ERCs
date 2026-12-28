@@ -2,11 +2,11 @@
 pragma solidity ^0.8.24;
 
 import {ERC721} from "openzeppelin-contracts/contracts/token/ERC721/ERC721.sol";
-import {ERC1643} from "./erc-1643/ERC1643.sol";
+import {ERCXXXX} from "./erc-xxxx/ERCXXXX.sol";
 
 /// @title ERC721DocumentToken
-/// @notice ERC-721 reference implementation with attached ERC-1643 module.
-contract ERC721DocumentToken is ERC1643, ERC721 {
+/// @notice ERC-721 reference implementation with attached ERC-XXXX module.
+contract ERC721DocumentToken is ERCXXXX, ERC721 {
     /**
      * @notice Deploys the token and assigns ownership of the document module.
      * @param name_ ERC-721 collection name.
@@ -15,12 +15,12 @@ contract ERC721DocumentToken is ERC1643, ERC721 {
      */
     constructor(string memory name_, string memory symbol_, address initialOwner)
         ERC721(name_, symbol_)
-        ERC1643(initialOwner)
+        ERCXXXX(initialOwner)
     {}
 
     /**
      * @notice Mints a new token to an account.
-     * @dev Restricted to the owner. Provided so the example token is usable; not part of ERC-1643.
+     * @dev Restricted to the owner. Provided so the example token is usable; not part of ERC-XXXX.
      * @param to Recipient of the minted token.
      * @param tokenId Identifier of the token to mint.
      */
@@ -30,11 +30,11 @@ contract ERC721DocumentToken is ERC1643, ERC721 {
 
     /**
      * @notice Reports whether this contract implements a given interface.
-     * @dev Resolves the ERC-165 implementations inherited from both `ERC1643` and `ERC721`.
+     * @dev Resolves the ERC-165 implementations inherited from both `ERCXXXX` and `ERC721`.
      * @param interfaceId ERC-165 identifier to query.
      * @return True when either base supports `interfaceId`.
      */
-    function supportsInterface(bytes4 interfaceId) public view virtual override(ERC1643, ERC721) returns (bool) {
-        return ERC1643.supportsInterface(interfaceId) || ERC721.supportsInterface(interfaceId);
+    function supportsInterface(bytes4 interfaceId) public view virtual override(ERCXXXX, ERC721) returns (bool) {
+        return ERCXXXX.supportsInterface(interfaceId) || ERC721.supportsInterface(interfaceId);
     }
 }

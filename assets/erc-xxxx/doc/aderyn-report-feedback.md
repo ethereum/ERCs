@@ -24,18 +24,18 @@ Companion to [`aderyn-report.md`](./aderyn-report.md). Every finding below was o
 
 ### L-1: Centralization Risk — *By design* (5 instances)
 
-Flagged: `ERC1643.sol:10` (`is IERC1643, Ownable, ERC165`), `ERC1643.sol:49` (`setDocument`),
-`ERC1643.sol:72` (`removeDocument`), `ERC20DocumentToken.sol:27` and `ERC721DocumentToken.sol:27`
+Flagged: `ERCXXXX.sol:10` (`is IERCXXXX, Ownable, ERC165`), `ERCXXXX.sol:49` (`setDocument`),
+`ERCXXXX.sol:72` (`removeDocument`), `ERC20DocumentToken.sol:27` and `ERC721DocumentToken.sol:27`
 (`mint`).
 
-This is the intended architecture, not an oversight. ERC-1643's Security Considerations state that
+This is the intended architecture, not an oversight. ERC-XXXX's Security Considerations state that
 implementations *should* protect `setDocument` and `removeDocument` with appropriate authorization —
 an unpermissioned document module would let anyone rewrite a token's legal references, which is the
 actual vulnerability this detector's inverse would represent. OpenZeppelin `Ownable` is the documented
 choice, and `README.md` plus the ERC's Reference Implementation section both say so explicitly.
 
 The two `mint` instances are example-token scaffolding, present so the ERC-20/ERC-721 samples are
-deployable and testable. They are not part of the ERC-1643 module.
+deployable and testable. They are not part of the ERC-XXXX module.
 
 Integrators who need distributed control can override `setDocument`/`removeDocument` — both are
 `public virtual` — and substitute `AccessControl`, a timelock, or a multisig owner. No change needed
@@ -45,8 +45,8 @@ in this repository.
 
 Flagged: `^0.8.24` at line 2 of all four source files.
 
-Pinning would be wrong here. `ERC1643` is an `abstract` module intended to be inherited by consumer
-contracts, and `IERC1643` is an interface others import; a hard-pinned `pragma solidity 0.8.34` would
+Pinning would be wrong here. `ERCXXXX` is an `abstract` module intended to be inherited by consumer
+contracts, and `IERCXXXX` is an interface others import; a hard-pinned `pragma solidity 0.8.34` would
 force every downstream project onto that exact compiler. Floating pragmas are standard for library and
 interface code, which is why OpenZeppelin ships them too.
 

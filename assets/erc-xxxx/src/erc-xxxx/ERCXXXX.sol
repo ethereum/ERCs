@@ -3,11 +3,11 @@ pragma solidity ^0.8.24;
 
 import {Ownable} from "openzeppelin-contracts/contracts/access/Ownable.sol";
 import {ERC165} from "openzeppelin-contracts/contracts/utils/introspection/ERC165.sol";
-import {IERC1643} from "./IERC1643.sol";
+import {IERCXXXX} from "./IERCXXXX.sol";
 
-/// @title ERC1643
-/// @notice Reusable ERC-1643 document management module with owner-restricted writes.
-abstract contract ERC1643 is IERC1643, Ownable, ERC165 {
+/// @title ERCXXXX
+/// @notice Reusable ERC-XXXX document management module with owner-restricted writes.
+abstract contract ERCXXXX is IERCXXXX, Ownable, ERC165 {
     /**
      * @notice Metadata stored for a single document entry.
      * @dev `exists` distinguishes a live entry from a default-initialized slot, so a document
@@ -41,13 +41,13 @@ abstract contract ERC1643 is IERC1643, Ownable, ERC165 {
 
     /**
      * @notice Creates a document entry or overwrites an existing one, refreshing its timestamp.
-     * @dev Reverts with `ERC1643InvalidName` when `name` is zero. Emits `DocumentUpdated`.
+     * @dev Reverts with `ERCXXXXInvalidName` when `name` is zero. Emits `DocumentUpdated`.
      * @param name Identifier of the document.
      * @param uri Off-chain location of the document; MAY be empty.
      * @param documentHash Hash of the document contents; MAY be zero.
      */
     function setDocument(bytes32 name, string calldata uri, bytes32 documentHash) public virtual onlyOwner {
-        if (name == bytes32(0)) revert ERC1643InvalidName();
+        if (name == bytes32(0)) revert ERCXXXXInvalidName();
         Document storage doc = _documents[name];
 
         if (!doc.exists) {
@@ -66,12 +66,12 @@ abstract contract ERC1643 is IERC1643, Ownable, ERC165 {
     /**
      * @notice Removes an existing document entry and drops it from the enumeration.
      * @dev Uses swap-and-pop for O(1) removal, so the position of an unrelated name may change.
-     * Reverts with `ERC1643MissingDocument` when the entry does not exist. Emits `DocumentRemoved`.
+     * Reverts with `ERCXXXXMissingDocument` when the entry does not exist. Emits `DocumentRemoved`.
      * @param name Identifier of the document to remove.
      */
     function removeDocument(bytes32 name) public virtual onlyOwner {
         Document storage doc = _documents[name];
-        if (!doc.exists) revert ERC1643MissingDocument();
+        if (!doc.exists) revert ERCXXXXMissingDocument();
 
         string memory removedUri = doc.uri;
         bytes32 removedHash = doc.documentHash;
@@ -124,9 +124,9 @@ abstract contract ERC1643 is IERC1643, Ownable, ERC165 {
     /**
      * @notice Reports whether this contract implements a given interface.
      * @param interfaceId ERC-165 identifier to query.
-     * @return True for `IERC1643`, for ERC-165 itself, and for any interface a base supports.
+     * @return True for `IERCXXXX`, for ERC-165 itself, and for any interface a base supports.
      */
     function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
-        return interfaceId == type(IERC1643).interfaceId || super.supportsInterface(interfaceId);
+        return interfaceId == type(IERCXXXX).interfaceId || super.supportsInterface(interfaceId);
     }
 }

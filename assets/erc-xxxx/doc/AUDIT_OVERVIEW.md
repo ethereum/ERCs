@@ -1,6 +1,6 @@
 # Audit Overview
 
-Security status of the ERC-1643 reference implementation.
+Security status of the ERC-XXXX reference implementation.
 
 > **This repository has not been audited.** No manual security review or third-party audit has been
 > performed. The analyses listed below are automated static analysis only. Do not use this code in
@@ -12,8 +12,8 @@ In scope: the four contracts under `src/`.
 
 | File | Role |
 | --- | --- |
-| `src/erc-1643/IERC1643.sol` | Interface — 4 functions, 2 events, 2 custom errors |
-| `src/erc-1643/ERC1643.sol` | Abstract module — storage, enumeration, owner-gated writes |
+| `src/erc-xxxx/IERCXXXX.sol` | Interface — 4 functions, 2 events, 2 custom errors |
+| `src/erc-xxxx/ERCXXXX.sol` | Abstract module — storage, enumeration, owner-gated writes |
 | `src/ERC20DocumentToken.sol` | Example ERC-20 integration |
 | `src/ERC721DocumentToken.sol` | Example ERC-721 integration |
 
@@ -30,7 +30,7 @@ forge-std v1.16.1).
 | Third-party audit | — | — | Not performed | — |
 
 > **Note on the Slither report.** Its output is kept as a local artifact only and is not published in
-> this table, because the file must not be carried into the EIP repository's `assets/eip-1643/`
+> this table, because the file must not be carried into the EIP repository's `assets/eip-xxxx/`
 > directory — an extra document there breaks the EIP/ERC validation check. The result is stated in
 > full below. Reproduce it with the command under "Reproducing".
 
@@ -57,7 +57,7 @@ these four files.
 
 None to date. No static-analysis or review finding has required a source change.
 
-Spec-conformance verification against `erc-1643.md` (2026-07-28) confirmed that every normative
+Spec-conformance verification against `erc-xxxx.md` (2026-07-28) confirmed that every normative
 MUST/SHOULD clause is satisfied, and that the interface and its ERC-165 id (`0xecfecec8`) match the
 specification exactly.
 

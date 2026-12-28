@@ -1,6 +1,12 @@
-# ERC-1643 Reference Implementation (ERC-20 + ERC-721)
+# ERC-XXXX Reference Implementation (ERC-20 + ERC-721)
 
-Reference implementation of the ERC-1643 document management standard attached to both ERC-20 and ERC-721 token modules.
+Reference implementation of the ERC-XXXX document management standard attached to both ERC-20 and ERC-721 token modules.
+
+> **Note:** `XXXX` is a placeholder until a proposal number is assigned.
+
+## Relationship to ERC-1643
+
+This proposal reworks the original [ERC-1643, Document Management Standard](https://github.com/ethereum/EIPs/issues/1643), published in 2018 by Adam Dossa, Pablo Ruiz, Fabian Vogelsteller, and Stephane Gosselin. The four functions and the two events are unchanged.
 
 ## Security Notice
 
@@ -10,21 +16,21 @@ This repository is a reference implementation and **has not been audited**. Do n
 
 This implementation provides:
 
-- `IERC1643` interface per `erc-1643.md`
-- Reusable `ERC1643` module with OpenZeppelin `Ownable` access control
-- `ERC20DocumentToken` example attaching ERC-1643 to ERC-20
-- `ERC721DocumentToken` example attaching ERC-1643 to ERC-721
+- `IERCXXXX` interface per `erc-xxxx.md`
+- Reusable `ERCXXXX` module with OpenZeppelin `Ownable` access control
+- `ERC20DocumentToken` example attaching ERC-XXXX to ERC-20
+- `ERC721DocumentToken` example attaching ERC-XXXX to ERC-721
 
 `setDocument` and `removeDocument` are owner-restricted. Enumeration is maintained with O(1) removal (swap-and-pop + index mapping).
 
 ## Contracts
 
-- `src/erc-1643/IERC1643.sol`
-- `src/erc-1643/ERC1643.sol`
+- `src/erc-xxxx/IERCXXXX.sol`
+- `src/erc-xxxx/ERCXXXX.sol`
 - `src/ERC20DocumentToken.sol`
 - `src/ERC721DocumentToken.sol`
 
-## ERC-1643 Behavior Implemented
+## ERC-XXXX Behavior Implemented
 
 - `getDocument(bytes32)` returns `(uri, documentHash, lastModified)` and returns empty values for missing docs
 - `setDocument(bytes32,string,bytes32)` creates or updates entries and emits `DocumentUpdated`
@@ -65,7 +71,7 @@ slither . --checklist --filter-paths "node_modules,submodules,test,forge-std,moc
 
 Aderyn's three Low findings are accepted by design or are deployment-target considerations; none requires a source change. Slither reports no findings in scope — `lib` is filtered because every unfiltered result is anchored in OpenZeppelin, which is out of scope.
 
-The Slither output is kept as a local artifact and is intentionally not linked here: it must not be carried into the EIP repository's `assets/eip-1643/` directory, where an extra document breaks the EIP/ERC validation check. Reproduce it with the command above.
+The Slither output is kept as a local artifact and is intentionally not linked here: it must not be carried into the EIP repository's `assets/eip-xxxx/` directory, where an extra document breaks the EIP/ERC validation check. Reproduce it with the command above.
 
 ## Deployment Security Warning
 

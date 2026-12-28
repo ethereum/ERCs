@@ -5,10 +5,10 @@ import {Test} from "forge-std/Test.sol";
 import {ERC20DocumentToken} from "src/ERC20DocumentToken.sol";
 import {ERC721DocumentToken} from "src/ERC721DocumentToken.sol";
 import {Ownable} from "openzeppelin-contracts/contracts/access/Ownable.sol";
-import {IERC1643} from "src/erc-1643/IERC1643.sol";
+import {IERCXXXX} from "src/erc-xxxx/IERCXXXX.sol";
 import {IERC165} from "openzeppelin-contracts/contracts/utils/introspection/IERC165.sol";
 
-contract ERC1643ModuleTest is Test {
+contract ERCXXXXModuleTest is Test {
     event DocumentUpdated(bytes32 indexed name, string uri, bytes32 documentHash);
     event DocumentRemoved(bytes32 indexed name, string uri, bytes32 documentHash);
 
@@ -154,11 +154,11 @@ contract ERC1643ModuleTest is Test {
 
     function testRemoveMissingDocumentReverts() public {
         vm.prank(owner);
-        vm.expectRevert(IERC1643.ERC1643MissingDocument.selector);
+        vm.expectRevert(IERCXXXX.ERCXXXXMissingDocument.selector);
         erc20.removeDocument(bytes32("MISSING"));
     }
 
-    /// @dev ERC-1643 requires getDocument to return empty values, not revert, for names that were
+    /// @dev ERC-XXXX requires getDocument to return empty values, not revert, for names that were
     /// never set. Distinct from the post-removal reads elsewhere in this suite: this covers the
     /// contract's initial state, including the zero name that setDocument itself rejects.
     function testERC20_UnknownDocumentReturnsEmpty() public view {
@@ -178,7 +178,7 @@ contract ERC1643ModuleTest is Test {
 
     function testERC20_ZeroNameReverts() public {
         vm.prank(owner);
-        vm.expectRevert(IERC1643.ERC1643InvalidName.selector);
+        vm.expectRevert(IERCXXXX.ERCXXXXInvalidName.selector);
         erc20.setDocument(bytes32(0), "ipfs://zero-name", keccak256("zero-name-doc"));
     }
 
@@ -195,15 +195,15 @@ contract ERC1643ModuleTest is Test {
     }
 
     function testERC165Support_ERC20AndERC721() public view {
-        bytes4 erc1643Id = type(IERC1643).interfaceId;
+        bytes4 interfaceId = type(IERCXXXX).interfaceId;
         bytes4 erc165Id = type(IERC165).interfaceId;
         bytes4 randomId = 0x12345678;
 
-        assertTrue(erc20.supportsInterface(erc1643Id));
+        assertTrue(erc20.supportsInterface(interfaceId));
         assertTrue(erc20.supportsInterface(erc165Id));
         assertFalse(erc20.supportsInterface(randomId));
 
-        assertTrue(erc721.supportsInterface(erc1643Id));
+        assertTrue(erc721.supportsInterface(interfaceId));
         assertTrue(erc721.supportsInterface(erc165Id));
         assertFalse(erc721.supportsInterface(randomId));
     }

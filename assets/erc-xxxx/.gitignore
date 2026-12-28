@@ -2,6 +2,9 @@
 cache/
 out/
 
+# Dependencies, installed locally and never committed
+lib/
+
 # Ignores development broadcast logs
 !/broadcast
 /broadcast/*/31337/

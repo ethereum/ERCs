@@ -13,8 +13,8 @@ contract DeployDocumentTokensScript is Script {
         public
         returns (ERC20DocumentToken deployedErc20, ERC721DocumentToken deployedErc721)
     {
-        deployedErc20 = new ERC20DocumentToken("ERC1643 Reference ERC20", "R1643", initialOwner);
-        deployedErc721 = new ERC721DocumentToken("ERC1643 Reference ERC721", "R1643NFT", initialOwner);
+        deployedErc20 = new ERC20DocumentToken("ERCXXXX Reference ERC20", "RXXXX", initialOwner);
+        deployedErc721 = new ERC721DocumentToken("ERCXXXX Reference ERC721", "RXXXXNFT", initialOwner);
 
         erc20Token = deployedErc20;
         erc721Token = deployedErc721;

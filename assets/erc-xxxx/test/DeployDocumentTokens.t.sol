@@ -16,11 +16,11 @@ contract DeployDocumentTokensScriptTest is Test {
         assertEq(erc20.owner(), initialOwner);
         assertEq(erc721.owner(), initialOwner);
 
-        assertEq(erc20.name(), "ERC1643 Reference ERC20");
-        assertEq(erc20.symbol(), "R1643");
+        assertEq(erc20.name(), "ERCXXXX Reference ERC20");
+        assertEq(erc20.symbol(), "RXXXX");
 
-        assertEq(erc721.name(), "ERC1643 Reference ERC721");
-        assertEq(erc721.symbol(), "R1643NFT");
+        assertEq(erc721.name(), "ERCXXXX Reference ERC721");
+        assertEq(erc721.symbol(), "RXXXXNFT");
 
         assertEq(address(script.erc20Token()), address(erc20));
         assertEq(address(script.erc721Token()), address(erc721));

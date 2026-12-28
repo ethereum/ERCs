@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title IERC1643 Document Management
-interface IERC1643 {
+/// @title IERCXXXX Document Management
+interface IERCXXXX {
     /// @notice Emitted when a document is created or updated.
     /// @param name Identifier of the document.
     /// @param uri Document location.
@@ -16,10 +16,10 @@ interface IERC1643 {
     event DocumentRemoved(bytes32 indexed name, string uri, bytes32 documentHash);
 
     /// @notice Reverts when `setDocument` is called with `name == bytes32(0)`.
-    error ERC1643InvalidName();
+    error ERCXXXXInvalidName();
 
     /// @notice Reverts when `removeDocument` is called for a missing document.
-    error ERC1643MissingDocument();
+    error ERCXXXXMissingDocument();
 
     /// @notice Creates or updates a document entry.
     /// @dev MUST emit `DocumentUpdated` on success.
