@@ -17,6 +17,7 @@ import {
   CallbackForOneTokenPolicy,
   EchoContract,
   ForgetfulPolicy,
+  FrozenReaderPolicy,
   GasBurningPolicy,
   InstallRecorderPolicy,
   ReentrantInstallPolicy,
@@ -775,6 +776,16 @@ contract ERC8473IntegrationTest is Helpers {
     _token.setFrozenTokens(_actors[0], 950);
     vm.expectEmit(address(_token));
     emit IERC7943Fungible.Frozen(_actors[0], 900);
+    vm.prank(_enforcer);
+    _token.forcedTransfer(_actors[0], _actors[2], 100);
+    assertEq(_token.getFrozenTokens(_actors[0]), 900);
+  }
+
+  /// @notice The frozen amount is lowered before the policy is asked, so a policy that reads it sees what the move leaves
+  function test_WhenAForcedMoveLowersTheFrozenAmount_ItDoesSoBeforeThePolicyIsAsked() public {
+    _install(address(new FrozenReaderPolicy(900)));
+    vm.prank(_enforcer);
+    _token.setFrozenTokens(_actors[0], 950);
     vm.prank(_enforcer);
     _token.forcedTransfer(_actors[0], _actors[2], 100);
     assertEq(_token.getFrozenTokens(_actors[0]), 900);

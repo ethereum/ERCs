@@ -219,20 +219,22 @@ contract LaunchDeclarations is ILaunchDeclarations, IERC165 {
         if (!_isValidSignature(creator, digest, signature)) revert NotAuthorizedByCreator();
     }
 
-    /// @dev A 65-byte ECDSA signature by `signer` with a low `s`, or, where `signer` has code, its ERC-1271 approval.
+    /// @dev Where `signer` has code, an EIP-7702 delegation indicator included, only its ERC-1271 approval, so a key the
+    ///      code no longer accepts cannot sign for it; otherwise a 65-byte ECDSA signature by `signer` with a low `s`.
+    ///      A zero address from `ecrecover` matches no signer.
     function _isValidSignature(address signer, bytes32 digest, bytes calldata signature) private view returns (bool) {
-        if (signature.length == 65) {
-            bytes32 r = bytes32(signature[0:32]);
-            bytes32 s = bytes32(signature[32:64]);
-            uint8 v = uint8(signature[64]);
-            if (uint256(s) <= HALF_ORDER && (v == 27 || v == 28)) {
-                address recovered = ecrecover(digest, v, r, s);
-                if (recovered != address(0) && recovered == signer) return true;
-            }
+        if (signer.code.length != 0) {
+            (bool ok, bytes memory ret) =
+                signer.staticcall(abi.encodeCall(IERC1271.isValidSignature, (digest, signature)));
+            return ok && ret.length >= 32 && abi.decode(ret, (bytes32)) == bytes32(ERC1271_MAGIC);
         }
-        if (signer.code.length == 0) return false;
-        (bool ok, bytes memory ret) = signer.staticcall(abi.encodeCall(IERC1271.isValidSignature, (digest, signature)));
-        return ok && ret.length >= 32 && abi.decode(ret, (bytes32)) == bytes32(ERC1271_MAGIC);
+        if (signature.length != 65) return false;
+        bytes32 r = bytes32(signature[0:32]);
+        bytes32 s = bytes32(signature[32:64]);
+        uint8 v = uint8(signature[64]);
+        if (uint256(s) > HALF_ORDER || (v != 27 && v != 28)) return false;
+        address recovered = ecrecover(digest, v, r, s);
+        return recovered != address(0) && recovered == signer;
     }
 
     // ------------------------------------------------------------------ declaring facts

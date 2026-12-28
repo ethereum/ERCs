@@ -99,6 +99,12 @@ contract AgentExecutorTest is Test {
         assertEq(mandate.getLimits(agent, principal, address(token))[0].cumulativeUsed, 500);
     }
 
+    function test_RevertsRegistryTarget() public {
+        vm.prank(agent);
+        vm.expectRevert(abi.encodeWithSelector(AgentExecutor.ForbiddenTarget.selector, address(mandate)));
+        executor.execute(address(mandate), abi.encodeCall(IAgentMandate.setOperator, (principal, agent, true, 0, "")));
+    }
+
     function test_RevertsOverPerTxCap() public {
         vm.prank(agent);
         vm.expectRevert(

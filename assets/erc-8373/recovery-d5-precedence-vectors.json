@@ -1,5 +1,5 @@
 {
-  "description": "Two discriminating probes for D5 evidence precedence (from d5_01 and d5_22)",
+  "description": "Three discriminating probes for D5 evidence precedence (P1 from d5_01, P2 from d5_22; P3: a refuted successor anchor and an incomplete terminal history, where step 1 decides and completeness is never evaluated for an unproven t_b)",
   "cases": [
     {
       "case_id": "P1",
@@ -78,6 +78,37 @@
       },
       "expected_verdict": "bind_reject",
       "expected_evidence": "unverifiable",
+      "expected_state_patch": {},
+      "related_upstream_case_ids": []
+    },
+    {
+      "case_id": "P3",
+      "mode": "d5_transition",
+      "state": {
+        "subject": "registry:8",
+        "tip": "old-binding",
+        "tip_anchor": 1600,
+        "terminals": [],
+        "history": "unverifiable",
+        "lifted_through": -1,
+        "consumed_epoch": 0,
+        "current_fleet_epoch": 1
+      },
+      "bind": {
+        "subject": "registry:8",
+        "predecessor": "old-binding",
+        "digest": "new-binding",
+        "key": "new-key",
+        "algorithm": "ML-DSA-65",
+        "anchor": 1600,
+        "possession": "verified",
+        "canonical": "verified",
+        "anchor_proof": "refuted",
+        "normal_authority": "verified"
+      },
+      "recovery": null,
+      "expected_verdict": "bind_reject",
+      "expected_evidence": "refuted",
       "expected_state_patch": {},
       "related_upstream_case_ids": []
     }
