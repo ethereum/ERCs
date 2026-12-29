@@ -155,19 +155,23 @@ differ per account, such as a public seed, are exposed by functions the scheme d
     and SHOULD check that the key in force is one it can derive; if it is not, somebody else recovered
     the account and the wallet MUST NOT sign. If the chain is behind a number the wallet has already
     signed for there, the wallet MUST refuse: it is looking at the wrong network or another account. The
-    wallet MUST keep this record separately for each chain id.
+    wallet MUST keep this record separately for each chain id and account.
 15. **Restored wallets assume the worst.** A wallet rebuilt from seeds MUST treat every one-time key of
     the current sequence number as used, and MUST obtain a new key by recovery before signing.
 16. **One signer per one-time key.** A wallet MUST NOT sign from two copies of the same state. A wallet
     that supports several devices MUST give each device its own one-time keys of every sequence number,
     so that no two devices can choose the same one.
-17. **One chain per one-time key.** A one-time key MUST NOT sign messages for more than one chain. The
-    wallet MUST derive the keys of each chain separately, with the chain id in the derivation, so that
-    no key of one chain is a key of another. Where chains have to share a key, such as a first key that
-    gives an account the same address on each of them, the wallet MUST assign each one-time key of that
-    key to one chain before any of them signs, as rule 16 assigns them to devices, and the key that the
-    first action on each chain installs MUST be derived for that chain. A chain that has no one-time
-    key of the shared key left to it MUST start by recovery.
+17. **One chain and one account per one-time key.** A one-time key MUST NOT sign messages for more than
+    one chain, or for more than one account on a chain. The wallet MUST derive the keys of each chain
+    separately, with the chain id in the derivation, so that no key of one chain is a key of another. It
+    MUST also put the account's address in the derivation wherever the address is known before the key
+    is made, which is every key except one the address itself depends on. Where chains have to share a
+    key, such as a first key that gives an account the same address on each of them, the wallet MUST
+    assign each one-time key of that key to one chain before any of them signs, as rule 16 assigns them
+    to devices, and the key that the first action on each chain installs MUST be derived for that chain.
+    A chain that has no one-time key of the shared key left to it MUST start by recovery. So does an
+    account at an address whose first key was made for another chain: that key MUST NOT sign there, and
+    the recovery installs a key derived for that chain and that address.
 
 ### ERC-4337
 
@@ -217,8 +221,11 @@ each format.
 **Why a rule about chains.** Rule 2 puts the chain id into the message so that a signature made for one
 chain is worth nothing on another. The same binding makes the messages of two chains different, so a key
 that signs on both has signed twice. An account sees its own chain and no other, and only the wallet can
-keep the keys apart. The first version of this document did not say so, and its reference wallet kept
-one record per file without asking which chain the file was for.
+keep the keys apart. The account's address is in the message for the same reason and has the same
+effect. A wallet can come to hold two accounts on one chain, the one it made there and one recovered at
+an address that was first made for another chain, and it must not use one key for both. The first
+version of this document did not say so, and its reference wallet kept one record per file without
+asking which chain the file was for.
 
 **Why not ERC-1271.** An application that asks for a signature expects to be able to ask again. A
 one-time key cannot give that. Applications can use on-chain approvals instead, which roll the key like
@@ -291,7 +298,8 @@ A wallet that follows it passes at least these:
   none is left it refuses;
 * restored from its seeds, it refuses to sign until a recovery has installed a new key;
 * it refuses to sign when the chain is behind its record, and when the key in force is not one of its own;
-* it keeps a sequence number for each chain id, and no one-time key of it signs for two chains.
+* it keeps a sequence number for each chain id and account, and no one-time key of it signs for two
+  chains or for two accounts.
 
 ## Reference Implementation
 
@@ -372,9 +380,9 @@ target-sum Winternitz keys and its recovery key is FORS, both over keccak256. It
 clone factory for per-user instances, an account for frame transactions, and two wallets that implement
 rules 11 to 16: a command-line signer, which can also split the one-time keys of every sequence number
 between two devices, and a page that signs in a browser tab. Neither implements rule 17 yet: they derive
-keys from the seeds alone, so one pair of seeds has to stay on one chain. Rules 1 to 4 and 8 are checked
-symbolically for every answer a verifier could give, and the account has sent user operations on Sepolia
-through two public bundlers.
+keys from the seeds alone, so one pair of seeds has to stay with one account on one chain. Rules 1 to 4 and
+8 are checked symbolically for every answer a verifier could give, and the account has sent user operations
+on Sepolia through two public bundlers.
 
 As the sender of an EIP-8141 frame transaction, on the executable specification of that draft's devnet, the
 same account pays 70,722 gas for a transaction with one call.
@@ -427,7 +435,18 @@ but can: where the same factory is deployed, anyone can create the account with 
 may already be waiting at the address. There the owner creates the account and recovers, in one
 transaction if the format allows. A recovery key shared between chains has one budget. The recoveries on
 all of them count towards the number `recoveryBudget` reports, and an account can count only its own.
-Both were raised in the discussion of this document by douglasborthwick-cry.
+
+**An address made for another chain.** A wallet that derives per chain has a different address on each
+chain where the address depends on the first key. The address of one chain can still come to exist on
+another: where the same factory is deployed, anyone can create the account there with the first key of
+its original chain, and people do send funds to the right address on the wrong chain. Under rule 17
+that first key does not sign there. The owner creates the account and recovers it to a key derived for
+that chain and that address, so the funds stay reachable, at the cost of one recovery from the shared
+budget for each such address. A factory that put the chain id into the address would make these funds
+unreachable instead.
+
+The cases in these three paragraphs were raised in the discussion of this document by
+douglasborthwick-cry.
 
 **Lifetime.** Security bounds of hash-based schemes count the one-time keys made under one public
 parameter. An account that never stops rolling has to move to fresh public parameters at a bounded
