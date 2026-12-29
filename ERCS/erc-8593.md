@@ -3,7 +3,7 @@ eip: 8593
 title: Accounts with Rolling One-Time Keys
 description: Interface and wallet rules for smart accounts whose signing key is used up by signing
 author: Artem Martiukhin (@artemmartyhin)
-discussions-to: https://ethereum-magicians.org/t/rolling-xmss-a-post-quantum-smart-account-with-572-byte-hash-based-signatures/30969
+discussions-to: https://ethereum-magicians.org/t/erc-8593-accounts-with-rolling-one-time-keys/31026
 status: Draft
 type: Standards Track
 category: ERC
