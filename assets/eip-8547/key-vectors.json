@@ -71,11 +71,11 @@
     "why": "two previousKeys share an until date, so the key for a day before it is ambiguous"
   },
   "dated": {
-    "rule": "a log of a retired key is dated when its anchor or its ValidationRequest is in a block before the end of the UTC day named by until; an undated one gets response 0. null: the key is not retired, so the rule does not apply",
+    "rule": "a log of a retired key is dated when its anchor or its ValidationRequest is in a block before the end of the UTC day after the one named by until; an undated one gets response 0. null: the key is not retired, so the rule does not apply",
     "cutOff": {
       "key": "0xd1d1d1d1d1d1d1d1…K1",
       "until": "2026-12-05",
-      "timestamp": 1796515200
+      "timestamp": 1796601600
     },
     "cases": [
       {
@@ -86,27 +86,77 @@
           "blockTimestamp": 1796430000
         },
         "dated": true,
-        "why": "anchored on the until day, the first day on which the key's last day can be anchored"
-      },
-      {
-        "day": "2026-12-04",
-        "key": "0xd1d1d1d1d1d1d1d1…K1",
-        "evidence": {
-          "type": "validationRequest",
-          "blockTimestamp": 1796515199
-        },
-        "dated": true,
-        "why": "last second before the cut-off"
+        "why": "anchored on the until day"
       },
       {
         "day": "2026-12-04",
         "key": "0xd1d1d1d1d1d1d1d1…K1",
         "evidence": {
           "type": "anchor",
-          "blockTimestamp": 1796515200
+          "blockTimestamp": 1796515389
+        },
+        "dated": true,
+        "why": "anchored just after the until day ends, by validators that take logs for the key's last day until then"
+      },
+      {
+        "day": "2026-12-04",
+        "key": "0xd1d1d1d1d1d1d1d1…K1",
+        "evidence": {
+          "type": "anchor",
+          "blockTimestamp": 1796601599
+        },
+        "dated": true,
+        "why": "anchor: one second before the cut-off"
+      },
+      {
+        "day": "2026-12-04",
+        "key": "0xd1d1d1d1d1d1d1d1…K1",
+        "evidence": {
+          "type": "anchor",
+          "blockTimestamp": 1796601600
         },
         "dated": false,
-        "why": "at the cut-off"
+        "why": "anchor: at the cut-off"
+      },
+      {
+        "day": "2026-12-04",
+        "key": "0xd1d1d1d1d1d1d1d1…K1",
+        "evidence": {
+          "type": "anchor",
+          "blockTimestamp": 1796601601
+        },
+        "dated": false,
+        "why": "anchor: one second after the cut-off"
+      },
+      {
+        "day": "2026-12-04",
+        "key": "0xd1d1d1d1d1d1d1d1…K1",
+        "evidence": {
+          "type": "validationRequest",
+          "blockTimestamp": 1796601599
+        },
+        "dated": true,
+        "why": "validationRequest: one second before the cut-off"
+      },
+      {
+        "day": "2026-12-04",
+        "key": "0xd1d1d1d1d1d1d1d1…K1",
+        "evidence": {
+          "type": "validationRequest",
+          "blockTimestamp": 1796601600
+        },
+        "dated": false,
+        "why": "validationRequest: at the cut-off"
+      },
+      {
+        "day": "2026-12-04",
+        "key": "0xd1d1d1d1d1d1d1d1…K1",
+        "evidence": {
+          "type": "validationRequest",
+          "blockTimestamp": 1796601601
+        },
+        "dated": false,
+        "why": "validationRequest: one second after the cut-off"
       },
       {
         "day": "2026-12-04",
@@ -116,7 +166,7 @@
           "blockTimestamp": 1797724800
         },
         "dated": false,
-        "why": "requested after the cut-off"
+        "why": "requested long after the cut-off"
       },
       {
         "day": "2026-12-04",
