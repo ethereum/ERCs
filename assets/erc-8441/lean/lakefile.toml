@@ -1,0 +1,12 @@
+name = "erc8441"
+defaultTargets = ["ERC8441"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "ERC8441"
+
+[[lean_exe]]
+name = "replay"
+root = "Main"
