@@ -154,12 +154,20 @@ differ per account, such as a public seed, are exposed by functions the scheme d
     sequence number. If the chain is ahead of the wallet's record, the wallet moves to the chain's number
     and SHOULD check that the key in force is one it can derive; if it is not, somebody else recovered
     the account and the wallet MUST NOT sign. If the chain is behind a number the wallet has already
-    signed for, the wallet MUST refuse: it is looking at another chain or another account.
+    signed for there, the wallet MUST refuse: it is looking at the wrong network or another account. The
+    wallet MUST keep this record separately for each chain id.
 15. **Restored wallets assume the worst.** A wallet rebuilt from seeds MUST treat every one-time key of
     the current sequence number as used, and MUST obtain a new key by recovery before signing.
 16. **One signer per one-time key.** A wallet MUST NOT sign from two copies of the same state. A wallet
     that supports several devices MUST give each device its own one-time keys of every sequence number,
     so that no two devices can choose the same one.
+17. **One chain per one-time key.** A one-time key MUST NOT sign messages for more than one chain. The
+    wallet MUST derive the keys of each chain separately, with the chain id in the derivation, so that
+    no key of one chain is a key of another. Where chains have to share a key, such as a first key that
+    gives an account the same address on each of them, the wallet MUST assign each one-time key of that
+    key to one chain before any of them signs, as rule 16 assigns them to devices, and the key that the
+    first action on each chain installs MUST be derived for that chain. A chain that has no one-time
+    key of the shared key left to it MUST start by recovery.
 
 ### ERC-4337
 
@@ -206,12 +214,18 @@ key-change step that carried value reverted and left the signed key in force, an
 its meaning between two releases of the draft. The rule states the property and leaves the conditions to
 each format.
 
+**Why a rule about chains.** Rule 2 puts the chain id into the message so that a signature made for one
+chain is worth nothing on another. The same binding makes the messages of two chains different, so a key
+that signs on both has signed twice. An account sees its own chain and no other, and only the wallet can
+keep the keys apart. The first version of this document did not say so, and its reference wallet kept
+one record per file without asking which chain the file was for.
+
 **Why not ERC-1271.** An application that asks for a signature expects to be able to ask again. A
 one-time key cannot give that. Applications can use on-chain approvals instead, which roll the key like
 any other action.
 
 **What this does not cover.** Accounts with one long-lived Merkle tree and a leaf counter are stateful
-too, and rules 5 and 11 to 16 apply to them unchanged with the leaf index in place of the sequence
+too, and rules 5 and 11 to 17 apply to them unchanged with the leaf index in place of the sequence
 number. Their key does not roll, so rules 1 and 3 do not apply. Stateless schemes need none of this.
 
 ### Relation to other proposals
@@ -228,7 +242,9 @@ nothing has to be waited for. That proposal's rationale counts an on-chain recor
 among the costs of committing to several. No such record is needed when the keys belong to one
 sequence number, because accepting any of them replaces them all. It also differs on recovery. There a
 second authority, which may be a classical key, starts a delayed replacement. Here the recovery key is
-checked by the account, needs no signer state and is no weaker than the rolling key (rule 7).
+checked by the account, needs no signer state and is no weaker than the rolling key (rule 7). The
+derivation it recommends for a signer's secrets takes the chain id, the verifier and the account, so
+keys derived that way follow rule 17 as they are.
 
 **Post-Quantum Account Facts** (ethereum/ERCs pull request 2327) defines a read-only interface through
 which an account states its scheme, its key commitment, its key index and every classical key that can
@@ -239,9 +255,9 @@ That proposal recommends a small Merkle root of one-time keys for operations tha
 **Key derivation and signer state.** [ERC-8499](./eip-8499.md) specifies how a wallet derives
 post-quantum keys from a recovery phrase, and its note on stateful keys requires the signer to store
 its state before releasing a signature and to start a new instance after a restore from the phrase
-alone. Rules 11, 12 and 15 agree with it. Rules 13, 14 and 16 add what follows from the account holding
-the sequence number: which one-time key signs a replaced operation, what the wallet does when the chain
-and its record disagree, and how two devices share one account.
+alone. Rules 11, 12 and 15 agree with it. Rules 13, 14, 16 and 17 add what follows from the account
+holding the sequence number: which one-time key signs a replaced operation, what the wallet does when
+the chain and its record disagree, and how two devices, or two chains, share one account.
 
 **Validator keys.** [EIP-8559](./eip-8559.md) defines a file that carries the record of used one-time
 keys of a leanXMSS validator key between signers. A verifier there accepts a signature by any one-time
@@ -274,7 +290,8 @@ A wallet that follows it passes at least these:
 * asked to sign a second message for the same sequence number, it uses another one-time key, and when
   none is left it refuses;
 * restored from its seeds, it refuses to sign until a recovery has installed a new key;
-* it refuses to sign when the chain is behind its record, and when the key in force is not one of its own.
+* it refuses to sign when the chain is behind its record, and when the key in force is not one of its own;
+* it keeps a sequence number for each chain id, and no one-time key of it signs for two chains.
 
 ## Reference Implementation
 
@@ -350,11 +367,12 @@ abstract contract RollingKeyAccount is IRollingKeyAccount {
 }
 ```
 
-The author's full implementation is the `rolling-xmss` project. Its key is the root of a Merkle tree of
-four target-sum Winternitz keys and its recovery key is FORS, both over keccak256. It has an ERC-4337
-account, a clone factory for per-user instances, an account for frame transactions, and two wallets that
-implement rules 11 to 16: a command-line signer, which can also split the one-time keys of every sequence
-number between two devices, and a page that signs in a browser tab. Rules 1 to 4 and 8 are checked
+The author's full implementation is the `rolling-xmss` project. Its key is the root of a Merkle tree of four
+target-sum Winternitz keys and its recovery key is FORS, both over keccak256. It has an ERC-4337 account, a
+clone factory for per-user instances, an account for frame transactions, and two wallets that implement
+rules 11 to 16: a command-line signer, which can also split the one-time keys of every sequence number
+between two devices, and a page that signs in a browser tab. Neither implements rule 17 yet: they derive
+keys from the seeds alone, so one pair of seeds has to stay on one chain. Rules 1 to 4 and 8 are checked
 symbolically for every answer a verifier could give, and the account has sent user operations on Sepolia
 through two public bundlers.
 
@@ -372,7 +390,7 @@ Measured cost of following these rules, whole transactions with an empty inner c
 
 ## Security Considerations
 
-**Key reuse cannot be prevented on chain.** If a signer breaks rules 11 to 16, two signatures by one
+**Key reuse cannot be prevented on chain.** If a signer breaks rules 11 to 17, two signatures by one
 one-time key exist and the account cannot know. For the reference scheme this was measured: two or four
 signatures by one key did not yield a forgery in about a thousand attempts each, eight did in
 1 to 3% of attempts and sixteen in a quarter to a third, depending on the parameter set. Reuse is never
@@ -396,6 +414,20 @@ one seed for everything, defeats the purpose.
 
 **Griefing through recovery.** A recovery invalidates pending actions. Only the holder of the recovery
 key can do that.
+
+**More than one chain.** An account made from the same secrets on two chains has the same keys on both.
+A wallet that keeps a correct record for each chain then signs two messages with every one-time key, and
+neither account can know. A factory that derives the address from the first key makes this easy to reach:
+the same address on two chains is the same first key. Rule 17 is the only protection.
+
+**Recovery is per chain.** `recover` replaces the key on the chain it runs on and on no other. When a
+signer's secret is stolen, the owner has to recover on every chain where keys from that secret are in
+force, each time to a key from a new secret. That includes chains where the account does not exist yet
+but can: where the same factory is deployed, anyone can create the account with its first key, and funds
+may already be waiting at the address. There the owner creates the account and recovers, in one
+transaction if the format allows. A recovery key shared between chains has one budget. The recoveries on
+all of them count towards the number `recoveryBudget` reports, and an account can count only its own.
+Both were raised in the discussion of this document by douglasborthwick-cry.
 
 **Lifetime.** Security bounds of hash-based schemes count the one-time keys made under one public
 parameter. An account that never stops rolling has to move to fresh public parameters at a bounded
