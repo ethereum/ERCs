@@ -329,6 +329,60 @@ contract CAPVTest is Test {
         gx.execute(v, "proof", "", address(sink), 0, cd);
     }
 
+    // 17. A relayed executorAuth is readable from the pending transaction. Anyone can lift it and
+    // call the Guard's relayed `consume` directly, which burns the nullifier and dispatches
+    // nothing. The guarded call then reverts, and a re-issued verdict for the same action at the
+    // same nonce carries the same nullifier, so it is refused too.
+    function test_LiftedExecutorAuthBurnsNullifierWithoutAction() public {
+        GuardedExecutor gx = new GuardedExecutor(guard, DOMAIN);
+        Sink sink = new Sink();
+        bytes memory cd = abi.encodeWithSignature("ping()");
+
+        uint256 pk = 0xA11CE;
+        Verdict memory v = _verdict();
+        v.executor = vm.addr(pk);
+        v.actionCommitment = gx.actionCommitmentOf(v.agentId, address(sink), 0, cd);
+        (uint8 sv, bytes32 sr, bytes32 ss) = vm.sign(pk, guard.verdictDigest(v));
+        bytes memory sig = abi.encodePacked(sr, ss, sv);
+
+        vm.prank(address(0xBAD)); // front-runs gx.execute with the lifted signature
+        guard.consume(v, "proof", sig);
+        assertTrue(guard.isConsumed(DOMAIN, v.nullifier));
+        assertEq(sink.pings(), 0);
+
+        vm.expectRevert(abi.encodeWithSelector(IConfidentialPolicyVerdict.VerdictReplayed.selector, v.nullifier));
+        gx.execute(v, "proof", sig, address(sink), 0, cd);
+
+        // The nonce did not advance, so the commitment and the nullifier derived from it are unchanged.
+        assertEq(gx.actionCommitmentOf(v.agentId, address(sink), 0, cd), v.actionCommitment);
+        v.expiry = uint64(block.timestamp + 2 hours);
+        (sv, sr, ss) = vm.sign(pk, guard.verdictDigest(v));
+        vm.expectRevert(abi.encodeWithSelector(IConfidentialPolicyVerdict.VerdictReplayed.selector, v.nullifier));
+        gx.execute(v, "proof", abi.encodePacked(sr, ss, sv), address(sink), 0, cd);
+    }
+
+    // 18. With the guarded contract as executor and the direct path, a lifted verdict cannot be
+    // consumed at the Guard by anyone else, and replaying the guarded call runs the committed action.
+    function test_DirectPathFrontRunIsNeutral() public {
+        GuardedExecutor gx = new GuardedExecutor(guard, DOMAIN);
+        Sink sink = new Sink();
+        bytes memory cd = abi.encodeWithSignature("ping()");
+
+        Verdict memory v = _verdict();
+        v.executor = address(gx);
+        v.actionCommitment = gx.actionCommitmentOf(v.agentId, address(sink), 0, cd);
+
+        vm.prank(address(0xBAD));
+        vm.expectRevert(
+            abi.encodeWithSelector(IConfidentialPolicyVerdict.ExecutorMismatch.selector, address(gx), address(0xBAD))
+        );
+        guard.consume(v, "proof", "");
+
+        vm.prank(address(0xBAD));
+        gx.execute(v, "proof", "", address(sink), 0, cd);
+        assertEq(sink.pings(), 1);
+    }
+
     // 7. Cross-chain / cross-domain replay. `chainId` and `domainId` are the two leading fields of
     // the commitment preimage, so the identical action commits to a different value on another
     // chain or under another policy domain, and a verdict minted for one never matches the
