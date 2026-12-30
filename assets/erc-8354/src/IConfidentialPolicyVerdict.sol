@@ -75,9 +75,9 @@ interface IConfidentialPolicyVerdict is IERC165 {
     function consume(Verdict calldata v, bytes calldata proof) external;
 
     /// @notice Relayed consume. `msg.sender` MAY be any address if `executorAuth` is a valid
-    /// EIP-712 signature (ECDSA or ERC-1271) by v.executor over verdictDigest(v). Because the
-    /// action is committed and the executor is bound cryptographically, front-running the
-    /// submission is neutral: any submitter causes the identical committed execution.
+    /// EIP-712 signature (ECDSA or ERC-1271) by v.executor over verdictDigest(v). This call
+    /// dispatches no action, and `executorAuth` is readable from the pending transaction, so
+    /// whoever submits it first burns the nullifier.
     function consume(Verdict calldata v, bytes calldata proof, bytes calldata executorAuth) external;
 
     function isConsumed(bytes32 domainId, bytes32 nullifier) external view returns (bool);
