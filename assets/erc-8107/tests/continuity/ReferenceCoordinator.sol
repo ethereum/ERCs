@@ -27,13 +27,16 @@ interface IBaseRegistrarExpiry {
 ///         B) with the complete history to B:
 ///         1. the gate, which validates with `enforceExpiry` set;
 ///         2. the continuity check under "Wrapped Name Lifecycle", via RegistrationBoundary;
-///         3. the liveness check: every wrapped trustor on the path has a controller;
+///         3. the expiry check: no `.eth` second-level name the path depends on has reached
+///         the end of its grace period, from which it can be registered in ENSv2 with no
+///         ENSv1 event;
+///         4. the liveness check: every wrapped trustor on the path has a controller;
 ///         and it records the BaseRegistrar expiry at B of every `.eth` second-level name
 ///         the path depends on, as pins.
 ///
 ///         At execution, `execute` applies, in the executing transaction:
-///         1. for each pin, the deadline from the pinned expiry, or the expiry unchanged,
-///            which together show that no such name has been registered since B;
+///         1. the expiry check from each pinned expiry, which shows that no such name has
+///            been registered since B;
 ///         2. the liveness check again, which the gate does not perform for trustors;
 ///         3. the gate again.
 ///
@@ -46,7 +49,8 @@ contract ReferenceCoordinator {
         Ok,
         Gate,
         Continuity,
-        Liveness
+        Liveness,
+        Expiry
     }
 
     /// The BaseRegistrar expiry the operator read at B for one `.eth` second-level name
@@ -56,7 +60,7 @@ contract ReferenceCoordinator {
     }
 
     error NotOperator();
-    error RegisteredSinceDecision(uint256 labelhash);
+    error PastGracePeriod(uint256 labelhash);
     error NoController(bytes32 node);
     error GateRejected();
 
@@ -101,9 +105,12 @@ contract ReferenceCoordinator {
             RB.Query(registry, address(base), address(nameWrapper), nodes, scope, proofs, uint64(block.number)), h
         );
         if (continuity.verdict != RB.Verdict.Eligible) return (Stage.Continuity, continuity, pins);
+        pins = _pins(proofs);
+        for (uint256 i = 0; i < pins.length; i++) {
+            if (!_inTime(pins[i])) return (Stage.Expiry, continuity, pins);
+        }
         (bool live,) = _live(nodes);
-        if (!live) return (Stage.Liveness, continuity, pins);
-        return (Stage.Ok, continuity, _pins(proofs));
+        return (live ? Stage.Ok : Stage.Liveness, continuity, pins);
     }
 
     /// Executes on a decision `decide` returned `Ok` for. Only the operator may supply
@@ -112,17 +119,18 @@ contract ReferenceCoordinator {
     function execute(address participant, bytes32[] calldata nodes, ExpiryPin[] calldata pins) external {
         if (msg.sender != operator) revert NotOperator();
         for (uint256 i = 0; i < pins.length; i++) {
-            // A registration needs block.timestamp past the expiry plus grace, and moves
-            // the expiry; nothing lowers it. Either condition rules one out since B
-            bool inDeadline = block.timestamp <= pins[i].expires + grace;
-            if (!inDeadline && base.nameExpires(pins[i].labelhash) != pins[i].expires) {
-                revert RegisteredSinceDecision(pins[i].labelhash);
-            }
+            if (!_inTime(pins[i])) revert PastGracePeriod(pins[i].labelhash);
         }
         (bool live, bytes32 dead) = _live(nodes);
         if (!live) revert NoController(dead);
         if (!_gate(participant, nodes)) revert GateRejected();
         executions++;
+    }
+
+    /// No one can register the name before its expiry plus grace: ENSv2 allows it from that
+    /// second, the BaseRegistrar from the next
+    function _inTime(ExpiryPin memory pin) internal view returns (bool) {
+        return block.timestamp < pin.expires + grace;
     }
 
     function _gate(address participant, bytes32[] memory nodes) internal view returns (bool) {
