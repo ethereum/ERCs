@@ -360,8 +360,8 @@
                             }
                         ],
                         "not": {
-                            "description": "A comma is not followed by white space. This condition overrides the patterns above, which allow white space after a comma.",
-                            "pattern": ",\\s"
+                            "description": "The only white space in a key is a single space inside a parameter, for example between a type and its name. This condition overrides the patterns above, which allow more white space.",
+                            "pattern": "[^\\S ]|[,(] | [,() ]|^ | $"
                         }
                     },
 
