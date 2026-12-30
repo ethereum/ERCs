@@ -360,7 +360,7 @@
                             }
                         ],
                         "not": {
-                            "description": "A comma is not followed by a space.",
+                            "description": "A comma is not followed by white space.",
                             "pattern": ",\\s"
                         }
                     },
