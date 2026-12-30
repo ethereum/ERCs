@@ -34,7 +34,10 @@ def powMod (b e m : Nat) : Nat :=
     let r := powMod (b * b % m) (e / 2) m
     if e % 2 = 1 then b % m * r % m else r
 termination_by e
-decreasing_by omega
+decreasing_by
+  -- Not `omega`, whose proofs depend on `Classical.choice`.
+  rw [Nat.div_lt_iff_lt_mul (by decide), Nat.mul_two]
+  exact Nat.lt_add_of_pos_right (Nat.pos_of_ne_zero _h)
 
 /-- The inverse modulo `p`, as `a ^ (p - 2)`. -/
 def inv (a : Nat) : Nat := powMod a (p - 2) p

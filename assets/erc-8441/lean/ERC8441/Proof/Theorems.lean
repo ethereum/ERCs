@@ -235,10 +235,10 @@ would list `sorryAx`.
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in #print axioms offset_preimage_ne_view_tag_preimage
 
-/-- info: 'ERC8441.master_of_stealth_sk' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ERC8441.master_of_stealth_sk' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in #print axioms master_of_stealth_sk
 
-/-- info: 'ERC8441.decompress_sound' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ERC8441.decompress_sound' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in #print axioms decompress_sound
 
 /-- info: 'ERC8441.hybrid_combine_reduction' depends on axioms: [propext, Classical.choice,

@@ -361,7 +361,14 @@ def hash (message : ByteArray) : ByteArray :=
 
 /-- SHA-256 of a message, as its 32 bytes. -/
 def hash32 (message : ByteArray) : Vector UInt8 32 :=
-  ⟨(hash message).data, by simp [hash, digest]; rfl⟩
+  ⟨(hash message).data, by
+    -- The digest pushes 32 bytes onto an empty array, whatever the state.
+    have size : ∀ H : State, (digest H).data.size = 32 := by
+      intro H
+      unfold digest
+      simp only [ByteArray.data_push, Array.size_push]
+      rfl
+    exact size _⟩
 
 end ERC8441.EthLib.Cryptography.Hash.Sha256
 

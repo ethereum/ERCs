@@ -68,17 +68,15 @@ theorem stealth_sk_lt (s h : Nat) : stealth_sk s h < n := Nat.mod_lt _ (by decid
 
 theorem master_of_stealth_sk' {s h : Nat} (hs' : s < n) (hh : h < n) :
     (stealth_sk s h + n - h) % n = s := by
+  -- Not `omega`, whose proofs depend on `Classical.choice`.
   unfold stealth_sk
-  have hn : 0 < n := by decide
   by_cases hlt : s + h < n
-  · rw [Nat.mod_eq_of_lt hlt]
-    have : s + h + n - h = s + n := by omega
-    rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hs']
-  · have h₁ : (s + h) % n = s + h - n := by
-      rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
-    rw [h₁]
-    have : s + h - n + n - h = s := by omega
-    rw [this, Nat.mod_eq_of_lt hs']
+  · rw [Nat.mod_eq_of_lt hlt, Nat.add_right_comm, Nat.add_sub_cancel, Nat.add_mod_right,
+      Nat.mod_eq_of_lt hs']
+  · have hle : n ≤ s + h := Nat.le_of_not_lt hlt
+    have hlt' : s + h - n < n := Nat.sub_lt_left_of_lt_add hle (Nat.add_lt_add hs' hh)
+    rw [Nat.mod_eq_sub_mod hle, Nat.mod_eq_of_lt hlt', Nat.sub_add_cancel hle,
+      Nat.add_sub_cancel, Nat.mod_eq_of_lt hs']
 
 theorem stealth_address_eq_some {S : Nat × Nat} {ss addr : Bytes}
     (h : stealth_address hs S ss = some addr) :

@@ -43,7 +43,7 @@ about the security of the scheme.
 
 ## Checking it
 
-Install Lean with `elan`. The file `lean-toolchain` names the version, 4.36.0, and there are no
+Install Lean with `elan`. The file `lean-toolchain` names the version, 4.37.0, and there are no
 other dependencies. Then, in this directory:
 
 ```sh
