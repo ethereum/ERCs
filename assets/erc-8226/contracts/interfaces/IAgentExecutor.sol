@@ -7,7 +7,6 @@ interface IAgentExecutor {
     ///      standalone executor serves. The action label is the
     ///      selector bytes4(data). Calls canExecute and reverts if false, forwards the call, then measures the
     ///      change of the principal's balance in each token that the mandate limits, checks it against the limits
-    ///      and records it. An approval moves no funds, so it spends nothing: a mandate that enables approve MUST
-    ///      constrain the spender and the amount.
+    ///      and records it. An approval moves no funds, so it spends nothing.
     function execute(address target, bytes calldata data) external returns (bytes memory);
 }

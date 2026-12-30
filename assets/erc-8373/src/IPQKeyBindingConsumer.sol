@@ -136,6 +136,8 @@ interface IPQCompanionVerifier {
     /// @notice Verify a detached companion over an artifact's 32-byte content-address.
     /// @dev    Pure FIPS 204 / FIPS 205 verification with an empty context; the message is the 32 raw
     ///         bytes of artifactContentAddress, never its hexadecimal text (see Signature verification).
+    ///         The contract cannot recompute the content-address, so the caller MUST pass the value it recomputed
+    ///         from the artifact itself, never one read from the companion envelope.
     /// @dev    The enforcer also calls this for a terminal-record authorization, passing the
     ///         domain-separated terminal message as the 32 bytes and the tip's key. The operation is the
     ///         same pure verification over 32 bytes; only the message differs.
