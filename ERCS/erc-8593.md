@@ -146,7 +146,10 @@ differ per account, such as a public seed, are exposed by functions the scheme d
     before the signature leaves the signer.
 12. **Same message, same signature.** For a message it has already signed for the current sequence
     number, the wallet MUST return the stored signature and MUST NOT sign again, including with a
-    different randomizer.
+    different randomizer. The message here is the digest the account verifies, and two requests are the
+    same message only if that digest is the same. Whatever changes it makes a new message, a fee
+    included where the transaction format puts the fee under the signature. The wallet SHOULD keep the
+    signatures of a sequence number until the block that moved the chain past it is final.
 13. **Different message, different one-time key.** For each new message under one sequence number the
     wallet MUST use a one-time key that has not signed. When `signaturesPerKey` are used and nothing has
     landed, the wallet MUST stop and offer recovery.
@@ -154,8 +157,10 @@ differ per account, such as a public seed, are exposed by functions the scheme d
     sequence number. If the chain is ahead of the wallet's record, the wallet moves to the chain's number
     and SHOULD check that the key in force is one it can derive; if it is not, somebody else recovered
     the account and the wallet MUST NOT sign. If the chain is behind a number the wallet has already
-    signed for there, the wallet MUST refuse: it is looking at the wrong network or another account. The
-    wallet MUST keep this record separately for each chain id and account.
+    signed for there, the wallet MUST NOT sign a new message: it is looking at the wrong network or
+    another account, or the chain was reorganised. It MAY return the signatures it stored for the
+    chain's number and for the numbers after it, as rule 12 says, if the key in force is the one they
+    were made under. The wallet MUST keep this record separately for each chain id and account.
 15. **Restored wallets assume the worst.** A wallet rebuilt from seeds MUST treat every one-time key of
     the current sequence number as used, and MUST obtain a new key by recovery before signing.
 16. **One signer per one-time key.** A wallet MUST NOT sign from two copies of the same state. A wallet
@@ -297,7 +302,8 @@ A wallet that follows it passes at least these:
 * asked to sign a second message for the same sequence number, it uses another one-time key, and when
   none is left it refuses;
 * restored from its seeds, it refuses to sign until a recovery has installed a new key;
-* it refuses to sign when the chain is behind its record, and when the key in force is not one of its own;
+* it refuses to sign a new message when the chain is behind its record, and any message when the key in
+  force is not one of its own;
 * it keeps a sequence number for each chain id and account, and no one-time key of it signs for two
   chains or for two accounts.
 
@@ -447,6 +453,14 @@ unreachable instead.
 
 The cases in these three paragraphs were raised in the discussion of this document by
 douglasborthwick-cry.
+
+**Reorganisations.** A reorganisation can remove the transaction that rolled the key after the wallet
+has signed for the next sequence number. The chain is then behind the wallet's record with the old key in
+force. The removed signature is public and verifies again, for the same message, so sending it again
+uses no one-time key twice, and once it lands the signature for the next number verifies too. What the
+wallet must not do there is sign something new (rule 14). A wallet that has dropped its stored
+signatures can take them from the removed block, and if it cannot, it waits or recovers. Raised by
+siriusthemaster in the review of this document.
 
 **Lifetime.** Security bounds of hash-based schemes count the one-time keys made under one public
 parameter. An account that never stops rolling has to move to fresh public parameters at a bounded
