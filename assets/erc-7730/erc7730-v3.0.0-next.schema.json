@@ -360,7 +360,7 @@
                             }
                         ],
                         "not": {
-                            "description": "A comma is not followed by white space.",
+                            "description": "A comma is not followed by white space. This condition overrides the patterns above, which allow white space after a comma.",
                             "pattern": ",\\s"
                         }
                     },
