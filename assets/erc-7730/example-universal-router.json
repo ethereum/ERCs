@@ -40,11 +40,12 @@
                     },
                     {
                         "iteration": "bundled",
-                        "label": "Command {index}",
+                        "label": "Commands",
                         "fields": [
                             {
                                 "path": "commands.[]",
                                 "label": "Allow revert",
+                                "separator": "Command {index}",
                                 "format": "enum",
                                 "params": {
                                     "$ref": "$.metadata.enums.allowRevert",
