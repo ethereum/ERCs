@@ -177,6 +177,8 @@ differ per account, such as a public seed, are exposed by functions the scheme d
     A chain that has no one-time key of the shared key left to it MUST start by recovery. So does an
     account at an address whose first key was made for another chain: that key MUST NOT sign there, and
     the recovery installs a key derived for that chain and that address.
+    After a chain split both sides hold the same key in force. On a side that takes a new chain id that
+    key was made for another chain: it MUST NOT sign there, and that side starts by recovery as well.
 
 ### ERC-4337
 
@@ -461,6 +463,17 @@ uses no one-time key twice, and once it lands the signature for the next number 
 wallet must not do there is sign something new (rule 14). A wallet that has dropped its stored
 signatures can take them from the removed block, and if it cannot, it waits or recovers. Raised by
 siriusthemaster in the review of this document.
+
+**Chain splits.** After a split both sides hold the same account with the same key in force, and that key
+was derived for the chain id before the split. While the two sides share a chain id, a signed action is
+valid on both. Sending it to the other side is the same message under the same one-time key, so no key is
+used twice, and rule 14 keeps the wallet from signing a new message where a side is behind its record.
+Once a side takes a new chain id, its messages differ, and the key in force must not sign there
+(rule 17). The owner recovers on that side to a key derived for the new chain id. The recovery key is
+shared as well: its messages on the two sides differ, and both count towards one budget. A wallet that
+knows for certain which one-time keys of the key in force have signed could give the others to the new
+chain, as rule 17 does for a shared first key. A wallet that is not certain recovers. Raised by wighawag
+in the discussion of this document.
 
 **Lifetime.** Security bounds of hash-based schemes count the one-time keys made under one public
 parameter. An account that never stops rolling has to move to fresh public parameters at a bounded
