@@ -128,6 +128,8 @@ interface IPQCompanionVerifier {
     /// @notice Verify a detached companion over an artifact's 32-byte content-address.
     /// @dev    Pure FIPS 204 / FIPS 205 verification with an empty context; the message is the 32 raw
     ///         bytes of artifactContentAddress, never its hexadecimal text (see Signature verification).
+    ///         The contract cannot recompute the content-address, so the caller MUST pass the value it recomputed
+    ///         from the artifact itself, never one read from the companion envelope.
     /// @dev    MUST return false rather than revert on a malformed companion, so that a bad
     ///         signature is a reject and only an unavailable verifier is unverifiable.
     function verifyCompanion(bytes32 artifactContentAddress, bytes calldata pqPubkey, bytes calldata companion)
