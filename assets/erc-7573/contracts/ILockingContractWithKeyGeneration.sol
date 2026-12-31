@@ -18,9 +18,9 @@ interface ILockingContractWithKeyGeneration is
      * @dev Emitted when the buyer authorizes a decryption contract as the key
      * source for a transfer whose key material is not available yet.
      * @param id Lifetime-unique identifier of this transfer leg.
-     * @param amount The number of tokens to be transferred.
-     * @param from The address of the seller.
-     * @param to The address of the buyer.
+     * @param amount The signed asset amount.
+     * @param from Seller for a nonnegative amount, buyer for a negative amount.
+     * @param to Buyer for a nonnegative amount, seller for a negative amount.
      * @param transaction Immutable application-specific transfer data.
      * @param decryptionContract The authorized generated-key source.
      */
@@ -40,13 +40,13 @@ interface ILockingContractWithKeyGeneration is
      * Implementations MAY require `msg.sender` to be a participant or an authorized operator.
      * The locking contract MUST store the exact context and
      * decryptionContract. It MUST accept key material only from an inception whose
-     * id and transaction match, whose payment sender is this asset buyer (to), whose
-     * payment receiver is this asset seller (from), and whose callback is this
-     * locking contract.
+     * id and transaction match and whose callback is this locking contract.
+     * Match `payment.from == asset.to` and `payment.to == asset.from` as supplied.
+     * Apply each sign independently. Both legs may debit the same account.
      * @param id Lifetime-unique identifier of this transfer leg.
-     * @param amount The number of tokens to be transferred.
-     * @param from The address of the seller.
-     * @param to The address of the buyer.
+     * @param amount The signed asset amount.
+     * @param from Seller for a nonnegative amount, buyer for a negative amount.
+     * @param to Buyer for a nonnegative amount, seller for a negative amount.
      * @param transaction Immutable application-specific transfer data.
      * @param decryptionContract The authorized generated-key source.
      */
@@ -64,8 +64,8 @@ interface ILockingContractWithKeyGeneration is
      * authorized decryption contract.
      * @dev This function MAY be called by anyone: the caller conveys no authority.
      * The implementation MUST authenticate the stored decryption contract and match
-     * the id, reversed participants, transaction and exact callback address. The
-     * asset and payment amounts are independent and need not match. It MUST
+     * the id, original addresses in reverse order, transaction and exact callback address.
+     * The asset and payment amounts may differ in magnitude and sign. It MUST
      * require explicit key availability, and make this transition one-shot and
      * idempotent.
      * The first successful locking transition MUST emit {TokenLocked} exactly once,
@@ -78,8 +78,9 @@ interface ILockingContractWithKeyGeneration is
 
     /**
      * @notice Cancels an asynchronous asset inception before it has been locked.
-     * @dev The buyer MUST be loaded from the stored inception rather than inferred from
-     * `msg.sender`. Implementations MAY require `msg.sender` to be the buyer or an
+     * @dev The buyer MUST be determined from the stored asset amount and addresses
+     * (`from` for a negative amount, otherwise `to`). `msg.sender` MUST NOT, by itself,
+     * determine the buyer. Implementations MAY require `msg.sender` to be the buyer or an
      * authorized operator.
      * The implementation MUST retain the immutable context as a cancellation
      * tombstone and acknowledge a later matching authenticated completion without
