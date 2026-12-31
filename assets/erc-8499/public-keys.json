@@ -127,6 +127,42 @@
           "public_key_sha256": "9c872b9aa0172d725fa9d3c52ef463fc03f1fab381919dccc50a7a7647e25d64"
         }
       ]
+    },
+    {
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
+      "passphrase": "TREZOR",
+      "wallet_identifier_display": "e3541043",
+      "cases": [
+        {
+          "path": [
+            "SLIP-0028",
+            "60",
+            "10",
+            "mldsa65-v1",
+            "ML-DSA-65",
+            "12"
+          ],
+          "public_key_sha256": "daf0894c00a5815a207ecdce2722bd5c2e6ded21d1a401b9be18da4b967d74c5"
+        }
+      ]
+    },
+    {
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
+      "passphrase": "Contraseña nº 1",
+      "wallet_identifier_display": "c832fa54",
+      "cases": [
+        {
+          "path": [
+            "SLIP-0028",
+            "60",
+            "10",
+            "mldsa65-v1",
+            "ML-DSA-65",
+            "12"
+          ],
+          "public_key_sha256": "ed46287a2217372625721f127412cc4481afbebc3236fed1a3148ead095c7133"
+        }
+      ]
     }
   ]
 }

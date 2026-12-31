@@ -119,6 +119,8 @@ def account_secret(secret, account, application_label, secret_label):
 PHRASES = [
     {"mnemonic": " ".join(["abandon"] * 23 + ["art"]), "passphrase": ""},
     {"mnemonic": " ".join(["all"] * 12), "passphrase": ""},
+    {"mnemonic": " ".join(["abandon"] * 23 + ["art"]), "passphrase": "TREZOR"},
+    {"mnemonic": " ".join(["abandon"] * 23 + ["art"]), "passphrase": "Contrase\u00f1a n\u00ba 1"},  # needs NFKD
 ]
 
 KEYS = [
@@ -130,6 +132,8 @@ KEYS = [
     (0, "example.org/account", "SLH-DSA-SHAKE-128s", 0),
     (0, "example.org/stealth", "ML-KEM-768", 0),
 ]
+
+PASSPHRASE_KEYS = [(10, "mldsa65-v1", "ML-DSA-65", 12)]
 
 STATEFUL = (0, "example.org/account", "LMS_SHA256_M32_H10_W4", bytes(range(32)), bytes(range(32, 64)))
 
@@ -151,7 +155,7 @@ def vectors():
             "wallet_identifier_display": identifier[:8],
             "keys": [],
         }
-        for account, account_type, scheme, index in KEYS:
+        for account, account_type, scheme, index in PASSPHRASE_KEYS if p["passphrase"] else KEYS:
             path = ethereum_path(account, account_type, scheme, index)
             values = input_values(seed, path, scheme)
             entry["keys"].append({"path": path, "scheme": scheme,
