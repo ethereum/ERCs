@@ -19,6 +19,7 @@ contract SimpleCreditLineTest is Test {
         uint256 indexed loanId, uint256 indexed agentId, address indexed payer, uint256 principal, uint256 fee
     );
     event Defaulted(uint256 indexed loanId, uint256 indexed agentId, address indexed owner, uint256 principal);
+    event LineSet(uint256 indexed agentId, uint256 limit, uint16 feeBps);
 
     uint256 constant AGENT = 6197;
     uint64 constant GRACE = 3 days;
@@ -197,6 +198,20 @@ contract SimpleCreditLineTest is Test {
         assertEq(uint8(lender.loanInfo(loanId).status), uint8(IAgentCreditLine.LoanStatus.Defaulted));
         assertEq(lender.amountDue(loanId), 0);
         assertEq(lender.availableCredit(AGENT), 0); // no new credit after a default
+    }
+
+    function test_markDefault_emitsLineSetWithAZeroLimit_andDefaulted() public {
+        uint256 loanId = _borrow(10e6, 7 days);
+        vm.warp(lender.loanInfo(loanId).defaultableAt);
+        vm.expectEmit(true, true, true, true, address(lender));
+        emit LineSet(AGENT, 0, FEE_BPS); // the default changes the line, so a reader of LineSet sees it
+        vm.expectEmit(true, true, true, true, address(lender));
+        emit Defaulted(loanId, AGENT, owner, 10e6);
+        lender.markDefault(loanId);
+
+        (uint256 limit,, uint16 feeBps) = lender.lines(AGENT);
+        assertEq(limit, 0);
+        assertEq(feeBps, FEE_BPS);
     }
 
     // ------------------------------------------------------------- controllers

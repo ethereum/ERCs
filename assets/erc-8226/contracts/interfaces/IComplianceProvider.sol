@@ -37,9 +37,9 @@ interface IComplianceProvider is IERC165 {
     /// @param principal The on-chain address of the principal.
     /// @param identityRef An off-chain identity reference (e.g., keccak256 of a Decentralized Identifier (DID) or attestation ID).
     /// @return eligible True if the principal is compliant.
-    /// @return reason Reason code. MUST be COMPLIANT when eligible is true.
-    /// @return expiresAt Unix timestamp at which the eligibility ends. 0 means no expiry when eligible is true; when
-    ///         eligible is false the value carries no meaning, so consumers MUST read eligible and reason first.
+    /// @return reason Reason code. COMPLIANT when eligible is true.
+    /// @return expiresAt Unix timestamp at which the eligibility ends. 0 means no expiry when eligible is true. The
+    ///         value carries no meaning when eligible is false.
     function checkPrincipal(address principal, bytes32 identityRef)
         external
         view

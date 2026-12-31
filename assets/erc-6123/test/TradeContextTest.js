@@ -6,7 +6,8 @@ describe("ERC-6123 trade context", () => {
     const [, a, b, outsider] = await ethers.getSigners();
     const token = await (await ethers.getContractFactory("ERC20Settlement")).deploy();
     const sdc = await (await ethers.getContractFactory("SDCSingleTradePledgedBalance"))
-      .deploy(a.address, b.address, token.address, 0, 0);
+      .deploy(a.address, b.address, token.address, 0, 0, a.address);
+    await token.setSDCAddress(sdc.address);
     await token.mint(a.address, 10000);
     await token.mint(b.address, 10000);
     const args = [a.address, b.address, "terms", 1, 0, "market"];
@@ -54,9 +55,9 @@ describe("ERC-6123 trade context", () => {
     expect(await sdc.getTradeState()).to.equal(0);
   });
 
-  it("requires direct calls from the participant responsible for each action", async () => {
+  it("rejects callers without authority for the named participant", async () => {
     const { a, b, outsider, sdc, args } = await fixture();
-    const rejected = (call) => expect(call).to.be.revertedWith("Caller must be the trade party");
+    const rejected = (call) => expect(call).to.be.revertedWith("Caller must be the trade party or its delegate");
     for (const caller of [b, outsider]) await rejected(sdc.connect(caller).inceptTrade(...args));
     await sdc.connect(a).inceptTrade(...args);
     const id = await sdc.getTradeID();

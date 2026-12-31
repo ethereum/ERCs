@@ -29,8 +29,10 @@ for (const v of suite.vectors) {
   }
   const provider = {
     eth_chainId: async () => v.fixtures.eth_chainId,
+    // provider_mode 'return_fixture': the endpoint answers with the fixture receipt whatever tx_hash is asked,
+    // so the verifier itself (not this harness) must catch a receipt that belongs to another transaction.
     eth_getTransactionReceipt: async (h) =>
-      h === v.fixtures.receipt.transactionHash ? v.fixtures.receipt : null,
+      v.fixtures.provider_mode === 'return_fixture' || h === v.fixtures.receipt.transactionHash ? v.fixtures.receipt : null,
   };
   const obs = Uint8Array.from(v.observation_hex.slice(2).match(/.{2}/g) ?? [], x => parseInt(x, 16));
   const result = await verify(v.envelope, obs, provider);

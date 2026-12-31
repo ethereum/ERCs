@@ -21,7 +21,7 @@ interface IERC165 {
 /// @notice Reference implementation of the Agent Credit Lines draft. One admin sets each agent's line and fee rate; the
 ///         contract's own balance of the asset is its liquidity. Fees are pro rata: `feeBps` per 30 days of term,
 ///         rounded up. A delegate is bound to the owner who named it and lapses while anyone else holds the agent.
-/// @dev Not audited. A reference for the interface, not a lender to deploy with real money.
+/// @dev A reference for the interface, not a lender to deploy with real money.
 contract SimpleCreditLine is IAgentCreditLine, IERC165 {
     uint256 private constant BPS = 10_000;
     uint256 private constant FEE_PERIOD = 30 days;
@@ -38,14 +38,14 @@ contract SimpleCreditLine is IAgentCreditLine, IERC165 {
     }
 
     IERC721OwnerOf private immutable _registry;
-    IERC20Minimal private immutable _asset;
+    IERC20Minimal internal immutable _asset;
     uint64 public immutable grace;
     uint64 public immutable maxTerm;
     address public immutable admin;
 
     mapping(uint256 => Line) public lines;
     mapping(uint256 => Delegation) private _delegations;
-    mapping(uint256 => LoanInfo) private _loans;
+    mapping(uint256 => LoanInfo) internal _loans;
     uint256 public loanCount;
 
     event LineSet(uint256 indexed agentId, uint256 limit, uint16 feeBps);
@@ -136,7 +136,7 @@ contract SimpleCreditLine is IAgentCreditLine, IERC165 {
         return _loans[loanId];
     }
 
-    function supportsInterface(bytes4 interfaceId) external pure returns (bool) {
+    function supportsInterface(bytes4 interfaceId) public pure virtual returns (bool) {
         return interfaceId == type(IAgentCreditLine).interfaceId || interfaceId == type(IERC165).interfaceId;
     }
 
@@ -185,7 +185,7 @@ contract SimpleCreditLine is IAgentCreditLine, IERC165 {
         if (!_asset.transferFrom(msg.sender, address(this), paid)) revert TransferFailed();
     }
 
-    function markDefault(uint256 loanId) external {
+    function markDefault(uint256 loanId) public virtual {
         LoanInfo storage loan = _loans[loanId];
         if (loan.status != LoanStatus.Active) revert NotActive();
         if (block.timestamp < loan.defaultableAt) revert NotDefaultable(loan.defaultableAt);
@@ -194,6 +194,7 @@ contract SimpleCreditLine is IAgentCreditLine, IERC165 {
         Line storage line = lines[loan.agentId];
         line.outstanding -= loan.principal;
         line.limit = 0; // a defaulted agent gets no new credit here
+        emit LineSet(loan.agentId, 0, line.feeBps);
 
         emit Defaulted(loanId, loan.agentId, loan.owner, loan.principal);
     }
