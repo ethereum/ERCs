@@ -1,0 +1,115 @@
+{
+  "title": "ERC-8547 anchor root vector: leaf order with several registries and looks",
+  "day": "2026-12-08",
+  "leafFormat": "pq-leaf-v2",
+  "notes": "The root is over the attestation leaves ordered by (agentRegistry, agentId), then the look leaves ordered by (agentRegistry, agentId, at, leaf). agentRegistry is compared as lowercase text, byte by byte (eip155:4663 before eip155:56), agentId as a number (9 before 10), at as an instant (12:00:00Z before 12:00:00.500Z, which is the reverse of text order), leaf by its bytes. The signatures are placeholder bytes: this vector is about the tree, not about ML-DSA. attestations and looks are given in the wrong order on purpose; ordered lists the leaves in the right one.",
+  "attestations": [
+    {
+      "agentRegistry": "eip155:8453:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": "3",
+      "message": "{\"v\":1,\"standard\":\"pq-agent-log\",\"agentRegistry\":\"eip155:8453:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"agentId\":3,\"day\":\"2026-12-08\",\"entries\":0,\"root\":\"0xf2ee15ea639b73fa3db9b34a245bdfa015c260c598b211bf05a1ecc4b3e3b4f2\"}",
+      "signature": "0x0404040404040404",
+      "leaf": "0x92d3e9b0cd8bb5f7404bc33a3abe23f8fb2e521027c93717ce83d54a771bd57f"
+    },
+    {
+      "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": "10",
+      "message": "{\"v\":1,\"standard\":\"pq-agent-log\",\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"agentId\":10,\"day\":\"2026-12-08\",\"entries\":0,\"root\":\"0xf2ee15ea639b73fa3db9b34a245bdfa015c260c598b211bf05a1ecc4b3e3b4f2\"}",
+      "signature": "0x0202020202020202",
+      "leaf": "0x86aa665e8489a51d0484cf15599cf2df6abc0ac7ae6607afb545efa8d93a1b66"
+    },
+    {
+      "agentRegistry": "eip155:56:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": "3",
+      "message": "{\"v\":1,\"standard\":\"pq-agent-log\",\"agentRegistry\":\"eip155:56:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"agentId\":3,\"day\":\"2026-12-08\",\"entries\":0,\"root\":\"0xf2ee15ea639b73fa3db9b34a245bdfa015c260c598b211bf05a1ecc4b3e3b4f2\"}",
+      "signature": "0x0303030303030303",
+      "leaf": "0x7e5e965b920ffdeea41c0d5a2ab0c02defdbab40cc89888cbdbc6e3f475b5a3e"
+    },
+    {
+      "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": "9",
+      "message": "{\"v\":1,\"standard\":\"pq-agent-log\",\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"agentId\":9,\"day\":\"2026-12-08\",\"entries\":0,\"root\":\"0xf2ee15ea639b73fa3db9b34a245bdfa015c260c598b211bf05a1ecc4b3e3b4f2\"}",
+      "signature": "0x0101010101010101",
+      "leaf": "0x45091641d1bd98fe993e4283fab96fbc871d972814cd108ffa820f0974cd9340"
+    }
+  ],
+  "looks": [
+    {
+      "agentRegistry": "eip155:8453:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": "3",
+      "at": "2026-12-08T06:00:00Z",
+      "look": "{\"v\":1,\"kind\":\"pq-agent-wallet-look\",\"agentRegistry\":\"eip155:8453:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"agentId\":3,\"at\":\"2026-12-08T06:00:00Z\",\"owner\":\"0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"agentWallet\":\"0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"fileHash\":\"0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"wallets\":[\"0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"0xdddddddddddddddddddddddddddddddddddddddd\"]}",
+      "leaf": "0xea2007ccb2ab6b7e49b1bb715089251221c468f27606ed79521c768d602ce2fa"
+    },
+    {
+      "agentRegistry": "eip155:56:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": "3",
+      "at": "2026-12-08T00:30:00Z",
+      "look": "{\"v\":1,\"kind\":\"pq-agent-wallet-look\",\"agentRegistry\":\"eip155:56:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"agentId\":3,\"at\":\"2026-12-08T00:30:00Z\",\"owner\":\"0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"agentWallet\":\"0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"fileHash\":\"0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"wallets\":[\"0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"]}",
+      "leaf": "0x8b2067e33e72ca22acdf9e015f439e89f3f7c4621a2d697ac3383152c351ca0c"
+    },
+    {
+      "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": "9",
+      "at": "2026-12-08T12:00:00.500Z",
+      "look": "{\"v\":1,\"kind\":\"pq-agent-wallet-look\",\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"agentId\":9,\"at\":\"2026-12-08T12:00:00.500Z\",\"owner\":\"0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"agentWallet\":\"0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"fileHash\":\"0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"wallets\":[\"0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"]}",
+      "leaf": "0x81e2505b245dc4730013c8c2e13385f5da586deee29b347012b3f01740927221"
+    },
+    {
+      "agentRegistry": "eip155:8453:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": "3",
+      "at": "2026-12-08T06:00:00Z",
+      "look": "{\"v\":1,\"kind\":\"pq-agent-wallet-look\",\"agentRegistry\":\"eip155:8453:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"agentId\":3,\"at\":\"2026-12-08T06:00:00Z\",\"owner\":\"0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"agentWallet\":\"0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"fileHash\":\"0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"wallets\":[\"0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"]}",
+      "leaf": "0x54e4006736535bfe23348eb24a03162a7e82de8f25de5abc40f1b6eaf25ed69d"
+    },
+    {
+      "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": "10",
+      "at": "2026-12-08T01:00:00Z",
+      "look": "{\"v\":1,\"kind\":\"pq-agent-wallet-look\",\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"agentId\":10,\"at\":\"2026-12-08T01:00:00Z\",\"owner\":\"0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"agentWallet\":\"0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"fileHash\":\"0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"wallets\":[\"0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"]}",
+      "leaf": "0x0c8be468a61d940c47e93483a1fbd9b59bb8e6aaa5b983ec19765501049122da"
+    },
+    {
+      "agentRegistry": "eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": "9",
+      "at": "2026-12-08T12:00:00Z",
+      "look": "{\"v\":1,\"kind\":\"pq-agent-wallet-look\",\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"agentId\":9,\"at\":\"2026-12-08T12:00:00Z\",\"owner\":\"0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"agentWallet\":\"0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"fileHash\":\"0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"wallets\":[\"0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"]}",
+      "leaf": "0x00e508da69de58e543b94bb29e4c20e9a4504272f4c88cdddec635ec48164748"
+    }
+  ],
+  "ordered": [
+    "0x45091641d1bd98fe993e4283fab96fbc871d972814cd108ffa820f0974cd9340",
+    "0x86aa665e8489a51d0484cf15599cf2df6abc0ac7ae6607afb545efa8d93a1b66",
+    "0x7e5e965b920ffdeea41c0d5a2ab0c02defdbab40cc89888cbdbc6e3f475b5a3e",
+    "0x92d3e9b0cd8bb5f7404bc33a3abe23f8fb2e521027c93717ce83d54a771bd57f",
+    "0x00e508da69de58e543b94bb29e4c20e9a4504272f4c88cdddec635ec48164748",
+    "0x81e2505b245dc4730013c8c2e13385f5da586deee29b347012b3f01740927221",
+    "0x0c8be468a61d940c47e93483a1fbd9b59bb8e6aaa5b983ec19765501049122da",
+    "0x8b2067e33e72ca22acdf9e015f439e89f3f7c4621a2d697ac3383152c351ca0c",
+    "0x54e4006736535bfe23348eb24a03162a7e82de8f25de5abc40f1b6eaf25ed69d",
+    "0xea2007ccb2ab6b7e49b1bb715089251221c468f27606ed79521c768d602ce2fa"
+  ],
+  "root": "0x43e5c35af338c51bf7d7d34dc848574e29026e0919f5557c2af8760864f892df",
+  "nonConforming": [
+    {
+      "order": "looks ordered by agentId then at, without agentRegistry",
+      "root": "0x6de51c287fc621699028a6f97b7eadbe338fe167b65481083f8ddb2f96f30ceb"
+    },
+    {
+      "order": "at compared as text",
+      "root": "0x2c422b2241febaa7cef40ad82bc6e3c8b55290821679ec6076e5e00e8c4aa63d"
+    },
+    {
+      "order": "agentId compared as text",
+      "root": "0x249381fff94d26e7f6cec9b5c402cd6a03e271752af3018036ae1e13cf46dc59"
+    },
+    {
+      "order": "agentRegistry ordered by chain id as a number (looks only)",
+      "root": "0xf6a717704a9e139929285c36356087e2e05ec4cdadac70bdd7e7e009f5bba5ca"
+    },
+    {
+      "order": "equal looks in descending leaf order",
+      "root": "0x0a8fc8b5b2bb35cb060ab8fa904ed0d89849da8c24dba1ad3fa6041b8ad50e70"
+    }
+  ]
+}
