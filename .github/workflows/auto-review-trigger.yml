@@ -12,7 +12,7 @@ on:
       - created
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'issue_comment' && (contains(github.event.comment.body, '@eth-bot rerun') && format('rerun-{0}', github.event.issue.number) || format('comment-{0}', github.event.issue.number)) || github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 name: Auto Review Bot Trigger
@@ -48,6 +48,10 @@ jobs:
         if: github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, '@eth-bot rerun')
         env:
           PR_NUMBER: ${{ github.event.issue.number }}
+
+      - name: Mark Unrelated Comment
+        run: echo skip > pr-number.txt
+        if: github.event_name == 'issue_comment' && !(github.event.issue.pull_request && contains(github.event.comment.body, '@eth-bot rerun'))
       
       - name: Check File Existence
         uses: andstor/file-existence-action@20b4d2e596410855db8f9ca21e96fbe18e12930b
