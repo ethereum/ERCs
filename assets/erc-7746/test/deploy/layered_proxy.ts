@@ -14,10 +14,10 @@ const func: DeployFunction = async (hre: HardhatRuntimeEnvironment) => {
   const simpleLayerContract = (await ethers.getContractAt(simpleLayer.abi, simpleLayer.address)) as RateLimitLayer;
 
   let layer: LibAccessLayers.LayerStructStruct = {
-    layerAddess: simpleLayer.address,
-    beforeSig: simpleLayerContract.interface.getSighash(simpleLayerContract.interface.functions["beforeCallValidation(bytes,bytes4,address,uint256,bytes)"]),
+    layerAddress: simpleLayer.address,
+    beforeSig: simpleLayerContract.interface.getSighash(simpleLayerContract.interface.functions["beforeCall(bytes,bytes4,address,uint256,bytes)"]),
     afterSig: simpleLayerContract.interface.getSighash(
-      simpleLayerContract.interface.functions["afterCallValidation(bytes,bytes4,address,uint256,bytes,bytes)"]
+      simpleLayerContract.interface.functions["afterCall(bytes,bytes4,address,uint256,bytes,bytes)"]
     ),
     layerConfigData: ethers.utils.defaultAbiCoder.encode(["uint256"], [10]),
   };
@@ -28,7 +28,7 @@ const func: DeployFunction = async (hre: HardhatRuntimeEnvironment) => {
     skipIfAlreadyDeployed: true,
   });
 
-  const lp = await deploy("MockERC20", {
+  const lp = await deploy("Protected", {
     from: deployer,
     args: [owner, [layer], result.address],
     skipIfAlreadyDeployed: true,
