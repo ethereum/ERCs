@@ -9,7 +9,8 @@ import {
     IPQKeyBindingConsumer,
     PQDecision,
     PQEvidence,
-    PQReason
+    PQReason,
+    PQRule
 } from "../src/IPQKeyBindingConsumer.sol";
 
 contract MockAnchorRegistry is IPQAnchorRegistry {
@@ -53,6 +54,8 @@ contract PQCutoffEnforcerTest is Test {
     uint64 constant CUTOFF = 1_800_000_000;
     address constant CLASSICAL = address(0xC1a551ca1);
     address constant IMPOSTOR = address(0xBAD);
+    address constant REGISTRY = 0x8004A169FB4a3325136EB29fA0ceB6D2e539a432;
+    uint256 constant AGENT_ID = 8;
 
     bytes32 constant GENESIS = keccak256("binding-genesis");
     bytes32 constant ROTATED = keccak256("binding-rotated");
@@ -68,7 +71,7 @@ contract PQCutoffEnforcerTest is Test {
     function setUp() public {
         reg = new MockAnchorRegistry();
         ver = new MockCompanionVerifier();
-        enf = new PQCutoffEnforcer(CUTOFF, reg, ver, CLASSICAL);
+        enf = new PQCutoffEnforcer(CUTOFF, reg, ver, CLASSICAL, address(0), 0);
 
         reg.anchor(GENESIS, CUTOFF - 1000, CLASSICAL);
         enf.registerBinding(GENESIS, bytes32(0), PK1);
@@ -192,7 +195,7 @@ contract PQCutoffEnforcerTest is Test {
     /// And when nothing anchored is left, that is its own reason rather than an empty chain.
     function test_only_unanchored_bindings_reports_binding_anchor_unavailable() public {
         MockAnchorRegistry sub = new MockAnchorRegistry();
-        PQCutoffEnforcer bare = new PQCutoffEnforcer(CUTOFF, sub, ver, CLASSICAL);
+        PQCutoffEnforcer bare = new PQCutoffEnforcer(CUTOFF, sub, ver, CLASSICAL, address(0), 0);
         vm.prank(CLASSICAL);
         bare.registerBinding(keccak256("ghost"), bytes32(0), PK2);
 
@@ -229,18 +232,207 @@ contract PQCutoffEnforcerTest is Test {
     /// the identity on a key it can no longer rotate away from, which is the situation this
     /// contract exists to let it escape.
     function test_stranger_cannot_close_the_chain() public {
+        PQCutoffEnforcer named = _withRegistry();
         vm.prank(address(0xBAD));
         vm.expectRevert(
             abi.encodeWithSelector(PQCutoffEnforcer.NotClassicalAddress.selector, CLASSICAL, address(0xBAD))
         );
-        enf.markTerminal(GENESIS);
+        named.recordTerminal(GENESIS, "terminal_owner", COMPANION);
+    }
+
+    /// An enforcer on the same chain whose identity names a registry, with GENESIS as its tip.
+    function _withRegistry() internal returns (PQCutoffEnforcer named) {
+        named = new PQCutoffEnforcer(CUTOFF, reg, ver, CLASSICAL, REGISTRY, AGENT_ID);
+        named.registerBinding(GENESIS, bytes32(0), PK1);
+        vm.warp(CUTOFF - 900);
+    }
+
+    /// ERC-8373 Signer of a terminal record: a classical key alone cannot retire the identity. The
+    /// owner's own transaction with no PQ signature is refuted and records nothing.
+    function test_classical_only_terminal_owner_is_refuted() public {
+        PQCutoffEnforcer named = _withRegistry();
+        vm.prank(CLASSICAL);
+        vm.expectRevert(PQCutoffEnforcer.TerminalSignatureRefuted.selector);
+        named.recordTerminal(GENESIS, "terminal_owner", "");
+        assertEq(named.terminalCount(), 0);
+    }
+
+    /// This consumer has no fleet recovery route, so a classical-only incident is refuted too.
+    function test_classical_only_terminal_incident_is_refuted_without_a_route() public {
+        PQCutoffEnforcer named = _withRegistry();
+        vm.prank(CLASSICAL);
+        vm.expectRevert(PQCutoffEnforcer.TerminalSignatureRefuted.selector);
+        named.recordTerminal(GENESIS, "terminal_incident", "");
+    }
+
+    /// A signature that fails is refuted and holds nothing.
+    function test_failing_terminal_signature_is_refuted() public {
+        PQCutoffEnforcer named = _withRegistry();
+        ver.set(false, false);
+        vm.prank(CLASSICAL);
+        vm.expectRevert(PQCutoffEnforcer.TerminalSignatureRefuted.selector);
+        named.recordTerminal(GENESIS, "terminal_owner", COMPANION);
+    }
+
+    /// The signature is checked over the domain-separated message, under the tip's key.
+    function test_terminal_signature_is_over_the_domain_message_under_the_tip_key() public {
+        PQCutoffEnforcer named = _withRegistry();
+        bytes32 m = named.terminalMessage("terminal_owner", GENESIS);
+        vm.expectCall(address(ver), abi.encodeCall(IPQCompanionVerifier.verifyCompanion, (m, PK1, COMPANION)));
+        vm.prank(CLASSICAL);
+        named.recordTerminal(GENESIS, "terminal_owner", COMPANION);
+        (,, uint64 at,, PQCutoffEnforcer.TerminalAuthority a) = named.terminalAt(0);
+        assertEq(at, uint64(block.timestamp), "anchored by this transaction");
+        assertEq(uint256(a), uint256(PQCutoffEnforcer.TerminalAuthority.Verified));
+    }
+
+    /// authority_binding must name the tip at the record's position: a superseded key cannot retire it.
+    function test_terminal_record_must_name_the_tip() public {
+        PQCutoffEnforcer named = _withRegistry();
+        reg.anchor(ROTATED, CUTOFF - 950, CLASSICAL);
+        named.registerBinding(ROTATED, GENESIS, PK2);
+        vm.prank(CLASSICAL);
+        vm.expectRevert(abi.encodeWithSelector(PQCutoffEnforcer.TerminalAuthorityNotTip.selector, ROTATED, GENESIS));
+        named.recordTerminal(GENESIS, "terminal_owner", COMPANION);
+    }
+
+    /// An unlifted incident admits no ordinary rotation, and this consumer has no recovery path.
+    function test_incident_refuses_a_later_successor() public {
+        PQCutoffEnforcer named = _withRegistry();
+        vm.prank(CLASSICAL);
+        named.recordTerminal(GENESIS, "terminal_incident", COMPANION);
+        reg.anchor(ROTATED, CUTOFF - 900, CLASSICAL); // same timestamp as the record: ties apply
+        vm.warp(CUTOFF - 800);
+        vm.expectRevert(PQCutoffEnforcer.TerminalIncidentUnlifted.selector);
+        named.registerBinding(ROTATED, GENESIS, PK2);
+    }
+
+    /// A record applies only to successors anchored at or after it.
+    function test_successor_anchored_before_the_record_is_admitted() public {
+        PQCutoffEnforcer named = _withRegistry();
+        vm.prank(CLASSICAL);
+        named.recordTerminal(GENESIS, "terminal_owner", COMPANION);
+        reg.anchor(ROTATED, CUTOFF - 901, CLASSICAL);
+        vm.warp(CUTOFF - 800);
+        named.registerBinding(ROTATED, GENESIS, PK2);
+        assertEq(named.chainLength(), 2);
+    }
+
+    /// A record whose authority could not be checked holds every admission (step 2b).
+    function test_unverifiable_terminal_authority_holds_admission() public {
+        PQCutoffEnforcer named = _withRegistry();
+        ver.set(true, true);
+        vm.prank(CLASSICAL);
+        named.recordTerminal(GENESIS, "terminal_owner", COMPANION);
+        (,,,, PQCutoffEnforcer.TerminalAuthority a) = named.terminalAt(0);
+        assertEq(uint256(a), uint256(PQCutoffEnforcer.TerminalAuthority.Unverifiable));
+        reg.anchor(ROTATED, CUTOFF - 950, CLASSICAL); // even before the record
+        vm.expectRevert(PQCutoffEnforcer.TerminalAuthorityUnverifiable.selector);
+        named.registerBinding(ROTATED, GENESIS, PK2);
+    }
+
+    /// Once the verifier answers, the record's authority is judged again and the hold ends.
+    function test_unverifiable_terminal_authority_can_be_checked_again() public {
+        PQCutoffEnforcer named = _withRegistry();
+        ver.set(true, true);
+        vm.prank(CLASSICAL);
+        named.recordTerminal(GENESIS, "terminal_incident", COMPANION);
+        ver.set(false, false);
+        assertEq(uint256(named.recheckTerminal(0)), uint256(PQCutoffEnforcer.TerminalAuthority.Refuted));
+        reg.anchor(ROTATED, CUTOFF - 850, CLASSICAL);
+        vm.warp(CUTOFF - 800);
+        named.registerBinding(ROTATED, GENESIS, PK2);
+        assertEq(named.chainLength(), 2, "a refuted record holds nothing");
+    }
+
+    /// A verified record of a subtype this ERC does not define holds admission (step 6b).
+    function test_unknown_subtype_refuses_a_later_successor() public {
+        PQCutoffEnforcer named = _withRegistry();
+        vm.prank(CLASSICAL);
+        named.recordTerminal(GENESIS, "terminal_retired_v2", COMPANION);
+        reg.anchor(ROTATED, CUTOFF - 850, CLASSICAL);
+        vm.warp(CUTOFF - 800);
+        vm.expectRevert(PQCutoffEnforcer.TerminalSubtypeUnknown.selector);
+        named.registerBinding(ROTATED, GENESIS, PK2);
+    }
+
+    /// A record refuted on a second check ends nothing for later artifacts.
+    function test_refuted_on_recheck_does_not_end_authority() public {
+        PQCutoffEnforcer named = _withRegistry();
+        ver.set(true, true);
+        vm.prank(CLASSICAL);
+        named.recordTerminal(GENESIS, "terminal_owner", COMPANION);
+        ver.set(false, false);
+        named.recheckTerminal(0);
+        bytes32 a = keccak256("after");
+        reg.anchor(a, uint64(block.timestamp) + 10, CLASSICAL);
+        vm.warp(block.timestamp + 20);
+        (PQDecision d,,,) = named.verifyArtifact(a, "");
+        assertEq(uint256(d), uint256(PQDecision.Admit));
+        assertEq(named.inForceBindingAt(uint64(block.timestamp) - 10), GENESIS);
+    }
+
+    /// A successor anchored in the current block could still be followed by a record at its own
+    /// timestamp, so the history is not complete for it yet (step 2a).
+    function test_successor_in_the_current_block_waits_for_a_later_one() public {
+        PQCutoffEnforcer named = _withRegistry();
+        reg.anchor(ROTATED, uint64(block.timestamp), CLASSICAL);
+        vm.expectRevert(
+            abi.encodeWithSelector(PQCutoffEnforcer.TerminalHistoryUnverifiable.selector, uint64(block.timestamp))
+        );
+        named.registerBinding(ROTATED, GENESIS, PK2);
+        vm.warp(block.timestamp + 1);
+        named.registerBinding(ROTATED, GENESIS, PK2);
+    }
+
+    /// A verified terminal_owner ends the binding's authority from its own anchor time, ties
+    /// included: an artifact anchored then or later is refused even before the cutoff, and an earlier
+    /// one is unchanged. Marking the identity terminal used to block rotation only.
+    function test_terminal_owner_ends_authority_from_its_anchor_time() public {
+        PQCutoffEnforcer named = _withRegistry();
+        vm.prank(CLASSICAL);
+        named.recordTerminal(GENESIS, "terminal_owner", COMPANION);
+        uint64 T = uint64(block.timestamp);
+        bytes32 before_ = keccak256("before");
+        bytes32 at_ = keccak256("at");
+        reg.anchor(before_, T - 1, CLASSICAL);
+        reg.anchor(at_, T, CLASSICAL);
+        vm.warp(T + 1);
+
+        (PQDecision d, PQEvidence e, PQReason r, PQRule rule) = named.verifyArtifact(before_, "");
+        assertEq(uint256(d), uint256(PQDecision.Admit), "earlier artifact unchanged");
+        assertEq(named.inForceBindingAt(T - 1), GENESIS);
+
+        (d, e, r, rule) = named.verifyArtifact(at_, "");
+        assertEq(uint256(d), uint256(PQDecision.Refuse), "refused even before the cutoff");
+        assertEq(uint256(e), uint256(PQEvidence.Refuted));
+        assertEq(uint256(r), uint256(PQReason.TerminalAuthorityEnded));
+        assertEq(uint256(rule), uint256(PQRule.TerminalAuthorityEnded));
+        assertEq(named.inForceBindingAt(T), bytes32(0));
+    }
+
+    /// An artifact in the current block is not yet covered by the terminal history.
+    function test_artifact_in_the_current_block_is_unverifiable() public {
+        PQCutoffEnforcer named = _withRegistry();
+        bytes32 a = keccak256("now");
+        reg.anchor(a, uint64(block.timestamp), CLASSICAL);
+        (, PQEvidence e, PQReason r,) = named.verifyArtifact(a, "");
+        assertEq(uint256(e), uint256(PQEvidence.Unverifiable));
+        assertEq(uint256(r), uint256(PQReason.TerminalHistoryUnverifiable));
+    }
+
+    /// With no registry the identity cannot issue terminal records.
+    function test_no_registry_no_terminal_records() public {
+        vm.prank(CLASSICAL);
+        vm.expectRevert(PQCutoffEnforcer.NoRegistry.selector);
+        enf.recordTerminal(GENESIS, "terminal_owner", COMPANION);
     }
 
     /// It cannot force an admission, but it can flip an identity's evidence from Unverifiable to
     /// Refuted before the owner has loaded anything, and that distinction is the point.
     function test_stranger_cannot_declare_the_chain_empty() public {
         MockAnchorRegistry sub = new MockAnchorRegistry();
-        PQCutoffEnforcer bare = new PQCutoffEnforcer(CUTOFF, sub, ver, CLASSICAL);
+        PQCutoffEnforcer bare = new PQCutoffEnforcer(CUTOFF, sub, ver, CLASSICAL, address(0), 0);
 
         vm.prank(address(0xBAD));
         vm.expectRevert(
@@ -258,7 +450,7 @@ contract PQCutoffEnforcerTest is Test {
     /// A chain nobody loaded is not a chain that resolves to nothing.
     function test_unloaded_chain_is_unverifiable_not_refuted() public {
         MockAnchorRegistry sub = new MockAnchorRegistry();
-        PQCutoffEnforcer bare = new PQCutoffEnforcer(CUTOFF, sub, ver, CLASSICAL);
+        PQCutoffEnforcer bare = new PQCutoffEnforcer(CUTOFF, sub, ver, CLASSICAL, address(0), 0);
 
         bytes32 art = keccak256("artifact");
         sub.anchor(art, CUTOFF - 1, CLASSICAL);
@@ -351,16 +543,18 @@ contract PQCutoffEnforcerTest is Test {
 
     /// A terminal binding cannot be routed around by naming one of its ancestors as predecessor.
     function test_terminal_cannot_be_bypassed_through_an_ancestor() public {
-        reg.anchor(ROTATED, CUTOFF - 500, CLASSICAL);
-        enf.registerBinding(ROTATED, GENESIS, PK2);
+        PQCutoffEnforcer named = _withRegistry();
+        reg.anchor(ROTATED, CUTOFF - 950, CLASSICAL);
+        named.registerBinding(ROTATED, GENESIS, PK2);
         vm.prank(CLASSICAL);
-        enf.markTerminal(ROTATED);
+        named.recordTerminal(ROTATED, "terminal_owner", COMPANION);
         bytes32 revive = keccak256("binding-revive");
-        reg.anchor(revive, CUTOFF - 400, CLASSICAL);
+        reg.anchor(revive, CUTOFF - 850, CLASSICAL);
+        vm.warp(CUTOFF - 800);
         vm.expectRevert();
-        enf.registerBinding(revive, GENESIS, hex"c3c3");
+        named.registerBinding(revive, GENESIS, hex"c3c3");
         vm.expectRevert(PQCutoffEnforcer.ChainIsTerminal.selector);
-        enf.registerBinding(revive, ROTATED, hex"c3c3");
+        named.registerBinding(revive, ROTATED, hex"c3c3");
     }
 
     /// A registry that reverts has not answered: the artifact is unverifiable, and the call returns.
