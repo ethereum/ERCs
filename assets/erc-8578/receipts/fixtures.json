@@ -1,0 +1,1839 @@
+{
+ "author": "Sirius (@siriusthemaster)",
+ "note": "Test material only. Disposable placeholder addresses, no keys, no network. The receipt object is a local model for these vectors, not a protocol-defined structure. Gas values in receipts are illustrative and MODELLED, none was measured on a chain.",
+ "reason_codes": [
+  "ok",
+  "bad_receipt_shape",
+  "wrong_chain",
+  "receipt_id_mismatch",
+  "replayed_receipt",
+  "wrong_account",
+  "frame_failed",
+  "runtime_size_mismatch",
+  "runtime_hash_mismatch",
+  "wrong_recipient",
+  "wrong_amount",
+  "transfer_not_executed",
+  "balance_delta_mismatch"
+ ],
+ "check_order": "shape, chain, id integrity, replay, account, frame status, runtime size, runtime hash, recipient, amount, balance delta",
+ "runtime": {
+  "note": "stand-in bytes, not the real account runtime; the real size gets pinned here once the account contract is final",
+  "size": 183,
+  "sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3",
+  "hex": "0x6080604052030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3da"
+ },
+ "expect_defaults": {
+  "chain_id": 705632405,
+  "account": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+  "recipient": "0x3333333333333333333333333333333333333333",
+  "amount": "1000000000000000",
+  "runtime_size": 183,
+  "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+ },
+ "placeholders": {
+  "paymaster": "0x2222222222222222222222222222222222222222",
+  "destination": "0x3333333333333333333333333333333333333333",
+  "other_recipient": "0x4444444444444444444444444444444444444444",
+  "other_devnet_chain_id": 705632407
+ },
+ "cases": [
+  {
+   "id": "pos-self-paid",
+   "kind": "positive",
+   "why": "bootstrap receipt, self paid, four frames succeeded",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0xb2820b56a9a1fc8fb501f8792bd8e1247f40d56ce469183e43ce7a1be4bec619"
+   },
+   "expected": {
+    "verdict": "accept",
+    "reason": "ok"
+   }
+  },
+  {
+   "id": "pos-self-paid-and",
+   "kind": "positive",
+   "why": "MODE_AND account, five frames succeeded",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x00292b5fa28737ef68762024afd9351189245514",
+    "nonce": 0,
+    "payer": "0x00292b5fa28737ef68762024afd9351189245514",
+    "layout": "self paid MODE_AND",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 9000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 4,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0x43ab53b19658ab9dbe48e87c53ec5ede5617344647618a7ccb4700b7506edc68"
+   },
+   "expect": {
+    "account": "0x00292b5fa28737ef68762024afd9351189245514"
+   },
+   "expected": {
+    "verdict": "accept",
+    "reason": "ok"
+   }
+  },
+  {
+   "id": "pos-sponsored",
+   "kind": "positive",
+   "why": "sponsored by a paymaster stand-in, five frames succeeded",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x2222222222222222222222222222222222222222",
+    "layout": "sponsored",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 3000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 30000
+     },
+     {
+      "index": 4,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0xa238e3873e7a9d60de6c9343b544cc234fd8615586b9e4783268f5118e57f93a"
+   },
+   "expected": {
+    "verdict": "accept",
+    "reason": "ok"
+   }
+  },
+  {
+   "id": "pos-already-deployed",
+   "kind": "positive",
+   "why": "deploy frame omitted, account code already present, same pinned runtime",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 1,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "already deployed",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0x4bd82aa5b30cfcb765ed21d6f5a2045cc6f45e8eb0dd0464c3cfc272b9142d72"
+   },
+   "expected": {
+    "verdict": "accept",
+    "reason": "ok"
+   }
+  },
+  {
+   "id": "pos-full-runtime-supplied",
+   "kind": "positive",
+   "why": "runtime bytes supplied, size and sha256 recomputed from them",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0xb2820b56a9a1fc8fb501f8792bd8e1247f40d56ce469183e43ce7a1be4bec619"
+   },
+   "runtime_hex": "0x6080604052030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3da",
+   "expected": {
+    "verdict": "accept",
+    "reason": "ok"
+   }
+  },
+  {
+   "id": "pos-new-nonce-same-body",
+   "kind": "positive",
+   "why": "same layout with a different nonce is a different receipt and is accepted after the first",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 7,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0x26dcdb3a677a5f0ebf990f0033756968a41de79da5b789b13d91de5381421bf8"
+   },
+   "seen": [
+    "0xb2820b56a9a1fc8fb501f8792bd8e1247f40d56ce469183e43ce7a1be4bec619"
+   ],
+   "expected": {
+    "verdict": "accept",
+    "reason": "ok"
+   }
+  },
+  {
+   "id": "neg-failed-user_op",
+   "kind": "negative",
+   "why": "user_op frame (index 3) reverted",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 0,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0x0cdb140e30c1332b5cd642a177a472d0c415d010cac515c80a79bbc57cb5f2c8"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "frame_failed",
+    "frame": 3
+   }
+  },
+  {
+   "id": "neg-failed-deploy",
+   "kind": "negative",
+   "why": "deploy frame (index 1) failed",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 0,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0x0c1a32817efa932e18f8252d23534389c68f7a4386541685fd853896396270d6"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "frame_failed",
+    "frame": 1
+   }
+  },
+  {
+   "id": "neg-failed-self_verify",
+   "kind": "negative",
+   "why": "self_verify frame (index 2) failed",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 0,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0x3489ad12e34cc1774b9330dac6f839de595ea645b8a1923aca63f790e6f18c8d"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "frame_failed",
+    "frame": 2
+   }
+  },
+  {
+   "id": "neg-failed-first-of-many",
+   "kind": "negative",
+   "why": "proof frame failed; first failure is reported even when later frames also failed",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 0,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 0,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 0,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0xb909670f12b5f3a68980303bd4e0d080806ab30c1bae9ee0d8da54e76a946885"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "frame_failed",
+    "frame": 0
+   }
+  },
+  {
+   "id": "neg-wrong-recipient",
+   "kind": "negative",
+   "why": "transfer went to a different address, receipt otherwise valid",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x4444444444444444444444444444444444444444",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0x52e4b21bfb3831f9b96d4b9fc7ae448c3a6caf9f342bbf3e8fa36d96efe2d2f8"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "wrong_recipient"
+   }
+  },
+  {
+   "id": "neg-wrong-recipient-case",
+   "kind": "negative",
+   "why": "recipient in mixed case is not normalised, fixtures use lowercase",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3A33333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0xe1577cbf61cf12d094d3d7c9b3f63d87f2d9f11e5f3288eb5ec5c8d30138ba91"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "bad_receipt_shape"
+   }
+  },
+  {
+   "id": "neg-wrong-amount-less",
+   "kind": "negative",
+   "why": "amount is one unit below the expectation",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "999999999999999",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "5999999999999999"
+    },
+    "id": "0x6daf89974ec969a7b2bab81e0a7524e1081f180a84dc06968bf2cbfb66f0a4bc"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "wrong_amount"
+   }
+  },
+  {
+   "id": "neg-wrong-amount-more",
+   "kind": "negative",
+   "why": "amount is one unit above the expectation",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000001",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000001"
+    },
+    "id": "0x69d937ab02c820180e14b9cb466db3228c073e37c2a0fb92d713a5d29103f401"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "wrong_amount"
+   }
+  },
+  {
+   "id": "neg-wrong-amount-leading-zero",
+   "kind": "negative",
+   "why": "amount with a leading zero is not a canonical decimal",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "01000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0xc92a8bb2ff2632b039872d4f1d68172c1fce4bd3c6e9f753939133246db636d3"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "bad_receipt_shape"
+   }
+  },
+  {
+   "id": "neg-replayed",
+   "kind": "negative",
+   "why": "the accepted receipt is presented a second time",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0xb2820b56a9a1fc8fb501f8792bd8e1247f40d56ce469183e43ce7a1be4bec619"
+   },
+   "seen": [
+    "0xb2820b56a9a1fc8fb501f8792bd8e1247f40d56ce469183e43ce7a1be4bec619"
+   ],
+   "expected": {
+    "verdict": "reject",
+    "reason": "replayed_receipt"
+   }
+  },
+  {
+   "id": "neg-wrong-chain-other-devnet",
+   "kind": "negative",
+   "why": "receipt from a different devnet chain id",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632407,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0x2a19815e111cd805381d8da735eeda1a2697fe06854ac9277543fea846e8fb21"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "wrong_chain"
+   }
+  },
+  {
+   "id": "neg-wrong-chain-mainnet-like",
+   "kind": "negative",
+   "why": "receipt carrying chain id 1",
+   "receipt": {
+    "version": 1,
+    "chain_id": 1,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0xd145fddd5c52dd7149efbf5743f2cc0c6916254ec384e59d78b2cb038bd1f34f"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "wrong_chain"
+   }
+  },
+  {
+   "id": "neg-wrong-account",
+   "kind": "negative",
+   "why": "receipt for a different account than the one expected",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x00292b5fa28737ef68762024afd9351189245514",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0x35f52a8b3777ef9f19eb71732be346af6aab8325038b0d84f2acefc6da7309eb"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "wrong_account"
+   }
+  },
+  {
+   "id": "neg-runtime-size-short",
+   "kind": "negative",
+   "why": "deployed runtime is 1 byte shorter than the pinned size",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 182,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0xed09c7e0049920a6adb2077961497c8dba7da82feb491108c2238d1d33fc5c8d"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "runtime_size_mismatch"
+   }
+  },
+  {
+   "id": "neg-runtime-size-long",
+   "kind": "negative",
+   "why": "deployed runtime is larger than the pinned size",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 215,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0x1891293da89f5394d0596309f536d3c255adb1e7f194d0148da3dce7d2698e2d"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "runtime_size_mismatch"
+   }
+  },
+  {
+   "id": "neg-runtime-same-size-other-code",
+   "kind": "negative",
+   "why": "same size, different code: sha256 differs from the pinned value",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x77adbec1a597f9a31d8692375a2369a4db26d0e05e030e28fa8c00a06c84c6d8"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0xbf6aef80df8dda1e343f8ea84cdd78add46e1f4d979fb3dd1d1cf3e97057be91"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "runtime_hash_mismatch"
+   }
+  },
+  {
+   "id": "neg-runtime-bytes-wrong-size",
+   "kind": "negative",
+   "why": "supplied runtime bytes are longer than the pinned size",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0xb2820b56a9a1fc8fb501f8792bd8e1247f40d56ce469183e43ce7a1be4bec619"
+   },
+   "runtime_hex": "0x6080604052030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3da0000000000000000000000000000000000000000000000000000000000000000",
+   "expected": {
+    "verdict": "reject",
+    "reason": "runtime_size_mismatch"
+   }
+  },
+  {
+   "id": "neg-runtime-bytes-other-code",
+   "kind": "negative",
+   "why": "supplied runtime bytes have the pinned size but hash differently",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0xb2820b56a9a1fc8fb501f8792bd8e1247f40d56ce469183e43ce7a1be4bec619"
+   },
+   "runtime_hex": "0x608060405205101b26313c47525d68737e89949faab5c0cbd6e1ecf7020d18232e39444f5a65707b86919ca7b2bdc8d3dee9f4ff0a15202b36414c57626d78838e99a4afbac5d0dbe6f1fc07121d28333e49545f6a75808b96a1acb7c2cdd8e3eef9040f1a25303b46515c67727d88939ea9b4bfcad5e0ebf6010c17222d38434e59646f7a85909ba6b1bcc7d2dde8f3fe09141f2a35404b56616c77828d98a3aeb9c4cfdae5f0fb06111c27323d48535e69747f8a95a0",
+   "expected": {
+    "verdict": "reject",
+    "reason": "runtime_hash_mismatch"
+   }
+  },
+  {
+   "id": "neg-edited-amount-after-id",
+   "kind": "negative",
+   "why": "amount edited without recomputing the id",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "5",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0xb2820b56a9a1fc8fb501f8792bd8e1247f40d56ce469183e43ce7a1be4bec619"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "receipt_id_mismatch"
+   }
+  },
+  {
+   "id": "neg-edited-recipient-after-id",
+   "kind": "negative",
+   "why": "recipient edited without recomputing the id",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x4444444444444444444444444444444444444444",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0xb2820b56a9a1fc8fb501f8792bd8e1247f40d56ce469183e43ce7a1be4bec619"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "receipt_id_mismatch"
+   }
+  },
+  {
+   "id": "neg-edited-frame-status-after-id",
+   "kind": "negative",
+   "why": "a failed frame flipped to success without recomputing the id",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52001
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0xb2820b56a9a1fc8fb501f8792bd8e1247f40d56ce469183e43ce7a1be4bec619"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "receipt_id_mismatch"
+   }
+  },
+  {
+   "id": "neg-sender-guard-all-frames-success-zero-delta",
+   "kind": "negative",
+   "why": "GHOST report on ERCs pull 2406: every frame reports success but the SENDER caller guard blocked the transfer, recipient balance unchanged; status-only checks accept it",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "5000000000000000"
+    },
+    "id": "0x19368ef4511bb7c9be768370d6113c05e63f63d313102b4e1a3c12a03248f2a0"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "transfer_not_executed"
+   }
+  },
+  {
+   "id": "neg-sender-guard-sponsored-zero-delta",
+   "kind": "negative",
+   "why": "same guard failure on a sponsored layout, five frames succeed, delta zero",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x2222222222222222222222222222222222222222",
+    "layout": "sponsored",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 3000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 30000
+     },
+     {
+      "index": 4,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "5000000000000000"
+    },
+    "id": "0x5f0007f12fcb8b508fbd76a982130a808f39d7e134912cc3e715690d449a9228"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "transfer_not_executed"
+   }
+  },
+  {
+   "id": "neg-delta-partial",
+   "kind": "negative",
+   "why": "recipient balance rose by less than the amount",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "5999999999999999"
+    },
+    "id": "0xf0f379a70f0de2be1cdf6b1a1dc6755865f9f2e207ae8c7d96954bd972fe7ce2"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "balance_delta_mismatch"
+   }
+  },
+  {
+   "id": "neg-delta-excess",
+   "kind": "negative",
+   "why": "recipient balance rose by more than the amount",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000001"
+    },
+    "id": "0xbe61de3cf9a5b2320a84dca0bfd82f6d134c7b77723168117d39ca06400b1f1f"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "balance_delta_mismatch"
+   }
+  },
+  {
+   "id": "neg-delta-negative",
+   "kind": "negative",
+   "why": "recipient balance after is below before",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "4999999999999999"
+    },
+    "id": "0xe29fc4066da0667d3b10fb4c0459e2f02c52301276fbe2ca59463761a9bf804e"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "balance_delta_mismatch"
+   }
+  },
+  {
+   "id": "neg-balance-evidence-missing",
+   "kind": "negative",
+   "why": "receipt without balance evidence is not accepted on status alone",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000"
+    },
+    "id": "0x9872d8777042b491f36a78de5911dcc7cef18f086fb303b41fd6c4f01fc769ae"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "bad_receipt_shape"
+   }
+  },
+  {
+   "id": "neg-missing-transfer",
+   "kind": "negative",
+   "why": "receipt without a transfer object",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "id": "0xb2820b56a9a1fc8fb501f8792bd8e1247f40d56ce469183e43ce7a1be4bec619"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "bad_receipt_shape"
+   }
+  },
+  {
+   "id": "neg-no-frames",
+   "kind": "negative",
+   "why": "receipt with an empty frame list",
+   "receipt": {
+    "version": 1,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0x5d18a2c55086f8cc0554d8414f311d3560388bfb3d8f27e6087654a3dcd2180e"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "bad_receipt_shape"
+   }
+  },
+  {
+   "id": "neg-bad-version",
+   "kind": "negative",
+   "why": "unknown receipt version",
+   "receipt": {
+    "version": 2,
+    "chain_id": 705632405,
+    "sender": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "nonce": 0,
+    "payer": "0x86c3ce32808c7d35e3ca940833d752446cafa4e3",
+    "layout": "self paid",
+    "frames": [
+     {
+      "index": 0,
+      "status": 1,
+      "gas_used": 21000
+     },
+     {
+      "index": 1,
+      "status": 1,
+      "gas_used": 41000
+     },
+     {
+      "index": 2,
+      "status": 1,
+      "gas_used": 26000
+     },
+     {
+      "index": 3,
+      "status": 1,
+      "gas_used": 52000
+     }
+    ],
+    "account_code": {
+     "runtime_size": 183,
+     "runtime_sha256": "0x6c5fd5c2b900b3485aa719f1c90c3c7a045719ff6683b977c205a342d2008da3"
+    },
+    "transfer": {
+     "to": "0x3333333333333333333333333333333333333333",
+     "amount": "1000000000000000",
+     "recipient_balance_before": "5000000000000000",
+     "recipient_balance_after": "6000000000000000"
+    },
+    "id": "0x1b383b68c3e0cf9ee32b4fb3c5bef485ae4b6c5f4717ccb627735ac98eef1a55"
+   },
+   "expected": {
+    "verdict": "reject",
+    "reason": "bad_receipt_shape"
+   }
+  }
+ ]
+}

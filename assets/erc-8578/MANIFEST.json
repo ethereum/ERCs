@@ -1,0 +1,27 @@
+{
+  "name": "eip8571-pq-stealth-keystore-interop",
+  "suite_version": "1.0.0",
+  "author": "Sirius (@siriusthemaster)",
+  "pinned_devnet": "hegota-devnet-2",
+  "note": "Test material only. Disposable placeholders, no keys, no network. Hashes are sha256 of the raw file bytes.",
+  "fixtures": [
+    {
+      "suite": "derivation",
+      "path": "derivation/fixtures.json",
+      "cases": 14,
+      "sha256": "4c426e4597f96a94c060ae3edd539df22ba2f3a26afcbfb1aa6c311c4689a711"
+    },
+    {
+      "suite": "frames",
+      "path": "frames/fixtures.json",
+      "cases": 18,
+      "sha256": "0df00ad9c5490ac1851d79c6ee975dcca5cc4c04ee7350a61c925009a62a47fc"
+    },
+    {
+      "suite": "receipts",
+      "path": "receipts/fixtures.json",
+      "cases": 36,
+      "sha256": "ae0866e81f3823129339f2dd982a713a12220be9331f03cf7cc4c696cb4a0a41"
+    }
+  ]
+}
