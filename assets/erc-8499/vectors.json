@@ -282,5 +282,115 @@
         "secret": "fb153da25cab4993e0d3ede2c8629bb0eee982e14edf2fbef24bfccd7091998d"
       }
     ]
+  },
+  {
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
+    "passphrase": "TREZOR",
+    "bip39_seed": "bda85446c68413707090a52022edd26a1c9462295029f2e60cd7c4f2bbd3097170af7a4d73245cafa9c3cca8d561a7c3de6f5d4a10be8ed2a5e608d68f92fcc8",
+    "wallet_identifier": "e3541043ea5f86049b21743a42d3c0134a67ea455c15dad7b51f32ad6663cf6a",
+    "wallet_identifier_display": "e3541043",
+    "keys": [
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "10",
+          "mldsa65-v1",
+          "ML-DSA-65",
+          "12"
+        ],
+        "scheme": "ML-DSA-65",
+        "input_values": {
+          "seed": "c11d5fb86871675433b7cee0857de658e4168e7fd5155ab1ffb197df19561a38"
+        }
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "example.org/account",
+          "LMS_SHA256_M32_H10_W4",
+          "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+          "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+        ],
+        "scheme": "LMS_SHA256_M32_H10_W4",
+        "binary_labels": [
+          5,
+          6
+        ],
+        "input_values": {
+          "I": "af3eb842268588ca12f7ff3952281eec",
+          "SEED": "99fee612bae9a2f0f6b76d24cf19768d6e808cd6b77df54c6e27b0ff30617421"
+        }
+      }
+    ],
+    "account_secrets": [
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "example.org/app",
+          "secret"
+        ],
+        "secret": "063f35396fd2d66ff885f9f5fa78d337330b4f13b88fbf3f377054eb8b574398"
+      }
+    ]
+  },
+  {
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
+    "passphrase": "Contrase\u00f1a n\u00ba 1",
+    "bip39_seed": "49da6b7114c5c63ffb5b7898dd2260b72e6831072bd29be7d85d886bf47c55d8a2b205a8bbae5a717760bde8fdaa76c53830067e2359ae7cb56df607f742d0e6",
+    "wallet_identifier": "c832fa54a79510b810a8eb0b4b19942e46bb1997b0fad16b1d5f46823068d9dd",
+    "wallet_identifier_display": "c832fa54",
+    "keys": [
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "10",
+          "mldsa65-v1",
+          "ML-DSA-65",
+          "12"
+        ],
+        "scheme": "ML-DSA-65",
+        "input_values": {
+          "seed": "b53337486cf30ba960020daca6a84bee0875a1135530bbb7c07db696ee26b6f7"
+        }
+      },
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "example.org/account",
+          "LMS_SHA256_M32_H10_W4",
+          "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+          "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+        ],
+        "scheme": "LMS_SHA256_M32_H10_W4",
+        "binary_labels": [
+          5,
+          6
+        ],
+        "input_values": {
+          "I": "f047ff73ec09dfcb37562d8d7cf9a9a9",
+          "SEED": "160b798e40548b16b3031ce521c01f7fc34e67424a341802d2a4719d2771c17c"
+        }
+      }
+    ],
+    "account_secrets": [
+      {
+        "path": [
+          "SLIP-0028",
+          "60",
+          "0",
+          "example.org/app",
+          "secret"
+        ],
+        "secret": "15b380ed15035a984c24e59667aca857a5efe776a33dadf1c6d8e9f0822ec2cf"
+      }
+    ]
   }
 ]
