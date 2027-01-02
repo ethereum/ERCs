@@ -1,0 +1,15 @@
+# The adapter's code hash is part of every verifier id, so these settings are part of the
+# reference ids in test/ReferenceIds.t.sol: the bytecode must not depend on paths, comments
+# or metadata.
+[profile.default]
+src = "src"
+test = "test"
+libs = ["lib"]
+remappings = ["forge-std/=lib/forge-std/src/"]
+solc = "0.8.28"
+evm_version = "osaka"
+optimizer = true
+optimizer_runs = 1_000_000
+via_ir = true
+bytecode_hash = "none"
+cbor_metadata = false
