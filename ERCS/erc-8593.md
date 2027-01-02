@@ -301,6 +301,9 @@ An account that follows this document passes at least these:
 A wallet that follows it passes at least these:
 
 * asked twice to sign one message, it returns the same bytes;
+* after a restart, asked again for a message it had signed, it returns the same bytes;
+* when the record of a one-time key cannot be made durable, no signature leaves the signer; after a
+  restart the same request is still refused while the record is not durable, even if it can be read;
 * asked to sign a second message for the same sequence number, it uses another one-time key, and when
   none is left it refuses;
 * restored from its seeds, it refuses to sign until a recovery has installed a new key;
