@@ -1,0 +1,13 @@
+[profile.default]
+src = "contracts"
+test = "test"
+out = "out"
+libs = []
+solc = "0.8.26"
+optimizer = true
+fs_permissions = [{ access = "read", path = "./vectors.json" }]
+
+[profile.default.invariant]
+runs = 32
+depth = 64
+fail_on_revert = true
