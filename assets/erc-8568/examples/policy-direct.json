@@ -1,0 +1,13 @@
+{
+  "format": "sef:comparison-policy/v1",
+  "question": "Did the quantities change between two windows of the same scope rule?",
+  "allowedToChange": [
+    "window",
+    "instance"
+  ],
+  "controls": [
+    "measure",
+    "scopeRule"
+  ],
+  "defaultMode": "DIRECT"
+}

@@ -1,0 +1,356 @@
+{
+  "purpose": "SEF R2 design fixtures only. Not an ABI, schema, deployment record or causal claim.",
+  "convention": "Counts are integers in declared order. Log base 2. Round final unrounded values to nearest 1e-6, ties to even. Null means undefined. Paired tables use X0 rows and X1 columns. Allocation and composition tables use task rows and role columns. Allocation target for row i is role i. Standard weights are relative.",
+  "histograms": [
+    {
+      "counts": [
+        0,
+        0
+      ],
+      "expected": {
+        "n": 0,
+        "kDeclared": 2,
+        "kObserved": 0,
+        "hMicrobit": null,
+        "normalizedPpm": null
+      }
+    },
+    {
+      "counts": [
+        8
+      ],
+      "expected": {
+        "n": 8,
+        "kDeclared": 1,
+        "kObserved": 1,
+        "hMicrobit": 0,
+        "normalizedPpm": null
+      }
+    },
+    {
+      "counts": [
+        8,
+        0
+      ],
+      "expected": {
+        "n": 8,
+        "kDeclared": 2,
+        "kObserved": 1,
+        "hMicrobit": 0,
+        "normalizedPpm": 0
+      }
+    },
+    {
+      "counts": [
+        5,
+        5,
+        0,
+        0
+      ],
+      "expected": {
+        "n": 10,
+        "kDeclared": 4,
+        "kObserved": 2,
+        "hMicrobit": 1000000,
+        "normalizedPpm": 500000
+      }
+    },
+    {
+      "counts": [
+        8,
+        1,
+        1
+      ],
+      "expected": {
+        "n": 10,
+        "kDeclared": 3,
+        "kObserved": 3,
+        "hMicrobit": 921928,
+        "normalizedPpm": 581672
+      }
+    },
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "expected": {
+        "n": 2,
+        "kDeclared": 2,
+        "kObserved": 2,
+        "hMicrobit": 1000000,
+        "normalizedPpm": 1000000
+      }
+    },
+    {
+      "counts": [
+        9,
+        1
+      ],
+      "expected": {
+        "n": 10,
+        "kDeclared": 2,
+        "kObserved": 2,
+        "hMicrobit": 468996,
+        "normalizedPpm": 468996
+      }
+    },
+    {
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "expected": {
+        "n": 3,
+        "kDeclared": 3,
+        "kObserved": 3,
+        "hMicrobit": 1584963,
+        "normalizedPpm": 1000000
+      }
+    }
+  ],
+  "allocation": [
+    {
+      "table": [
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "expected": {
+        "hTaskMicrobit": 1000000,
+        "hRoleMicrobit": 1000000,
+        "hRoleGivenTaskMicrobit": 0,
+        "hTaskGivenRoleMicrobit": 0,
+        "miMicrobit": 1000000,
+        "uTaskFromRolePpm": 1000000,
+        "mismatchPpm": 0
+      }
+    },
+    {
+      "table": [
+        [
+          0,
+          4
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "expected": {
+        "hTaskMicrobit": 1000000,
+        "hRoleMicrobit": 1000000,
+        "hRoleGivenTaskMicrobit": 0,
+        "hTaskGivenRoleMicrobit": 0,
+        "miMicrobit": 1000000,
+        "uTaskFromRolePpm": 1000000,
+        "mismatchPpm": 1000000
+      }
+    },
+    {
+      "table": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "expected": {
+        "hTaskMicrobit": 1000000,
+        "hRoleMicrobit": 1000000,
+        "hRoleGivenTaskMicrobit": 1000000,
+        "hTaskGivenRoleMicrobit": 1000000,
+        "miMicrobit": 0,
+        "uTaskFromRolePpm": 0,
+        "mismatchPpm": 500000
+      }
+    },
+    {
+      "table": [
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "expected": {
+        "hTaskMicrobit": 1000000,
+        "hRoleMicrobit": 0,
+        "hRoleGivenTaskMicrobit": 0,
+        "hTaskGivenRoleMicrobit": 1000000,
+        "miMicrobit": 0,
+        "uTaskFromRolePpm": 0,
+        "mismatchPpm": 500000
+      }
+    },
+    {
+      "table": [
+        [
+          4,
+          4
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "expected": {
+        "hTaskMicrobit": 0,
+        "hRoleMicrobit": 1000000,
+        "hRoleGivenTaskMicrobit": 1000000,
+        "hTaskGivenRoleMicrobit": 0,
+        "miMicrobit": 0,
+        "uTaskFromRolePpm": null,
+        "mismatchPpm": 500000
+      }
+    }
+  ],
+  "paired": [
+    {
+      "table": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "expected": {
+        "forwardMicrobit": 0,
+        "backwardMicrobit": 0,
+        "netMicrobit": 0
+      }
+    },
+    {
+      "table": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "expected": {
+        "forwardMicrobit": 1000000,
+        "backwardMicrobit": 1000000,
+        "netMicrobit": 0
+      }
+    },
+    {
+      "table": [
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "expected": {
+        "forwardMicrobit": 0,
+        "backwardMicrobit": 1000000,
+        "netMicrobit": -1000000
+      }
+    }
+  ],
+  "composition": {
+    "table0": [
+      [
+        3,
+        3,
+        3,
+        3
+      ],
+      [
+        4,
+        0,
+        0,
+        0
+      ]
+    ],
+    "table1": [
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        6,
+        6,
+        0,
+        0
+      ]
+    ],
+    "standardWeights": [
+      1,
+      1
+    ],
+    "expectedMicrobits": {
+      "raw0": 1500000,
+      "raw1": 1250000,
+      "rawDelta": -250000,
+      "within": 500000,
+      "composition": -750000,
+      "standard0": 1000000,
+      "standard1": 1500000,
+      "standardDelta": 500000
+    }
+  },
+  "propagation": [
+    {
+      "versions": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "target": 2,
+      "expected": {
+        "hVersionMicrobit": 0,
+        "targetCoveragePpm": 0
+      }
+    },
+    {
+      "versions": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "target": 2,
+      "expected": {
+        "hVersionMicrobit": 0,
+        "targetCoveragePpm": 1000000
+      }
+    },
+    {
+      "due": 8,
+      "onTime": 5,
+      "confirmedFirstLate": 1,
+      "confirmedMissed": 1,
+      "unknown": 1,
+      "expected": {
+        "lowerPpm": 625000,
+        "upperPpm": 750000
+      }
+    }
+  ]
+}

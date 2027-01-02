@@ -1,0 +1,26 @@
+{
+  "format": "sef:comparison-policy/v1",
+  "question": "Which swarm assigns work more crisply within task classes, holding task composition fixed at 50/50?",
+  "allowedToChange": [
+    "subject",
+    "instance",
+    "composition"
+  ],
+  "controls": [
+    "measure",
+    "scopeRule"
+  ],
+  "defaultMode": "DIRECT",
+  "perMetric": {
+    "sef:allocation/h-role-given-task/v1": {
+      "mode": "ADJUSTED",
+      "adjustment": {
+        "kind": "standardized-weights",
+        "weights": [
+          1,
+          1
+        ]
+      }
+    }
+  }
+}

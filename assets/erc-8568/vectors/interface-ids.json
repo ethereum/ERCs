@@ -1,0 +1,5 @@
+{
+  "ISEFMeasureRegistry": "0x2fa64a3d",
+  "ISwarmEntropyRegistry": "0x1290218a",
+  "note": "ERC-165 identifiers computed from the interface ABIs; verified against supportsInterface of the reference deployment"
+}

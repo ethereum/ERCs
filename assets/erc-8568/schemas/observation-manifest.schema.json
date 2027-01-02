@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/garyyang-finchip/swarm-entropy-framework/schemas/observation-manifest.schema.json",
+  "title": "SEF observation manifest (sef:observation-manifest/v1)",
+  "description": "The primary data of one observation: integer tables with explicit axes, labels, unknown and eligible counts, the evidence set, and the window. Clients derive the metric values and the three commitments from it.",
+  "type": "object",
+  "required": ["format", "measureId", "scopeRuleHash", "window", "axes", "tables", "evidence"],
+  "additionalProperties": true,
+  "properties": {
+    "format": { "const": "sef:observation-manifest/v1" },
+    "synthetic": { "type": "boolean", "description": "true when the counts are design fixtures and not measurements of a real swarm" },
+    "measureId": { "type": "string", "pattern": "^0x[0-9a-fA-F]{64}$" },
+    "seriesId": { "type": "string", "pattern": "^0x[0-9a-fA-F]{64}$" },
+    "scopeRuleHash": { "type": "string", "pattern": "^0x[0-9a-fA-F]{64}$" },
+    "scopeInstanceHash": { "type": "string", "pattern": "^0x[0-9a-fA-F]{64}$" },
+    "contextHash": { "type": "string", "pattern": "^0x[0-9a-fA-F]{64}$" },
+    "window": {
+      "type": "object",
+      "required": ["start", "end"],
+      "properties": { "start": { "type": "integer", "minimum": 0 }, "end": { "type": "integer", "minimum": 1 } }
+    },
+    "source": { "type": "object", "properties": { "blockNumber": { "type": "integer" }, "blockHash": { "type": "string" } } },
+    "axes": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true } },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "axes", "counts"],
+        "properties": {
+          "name": { "type": "string" },
+          "axes": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 2 },
+          "counts": {
+            "oneOf": [
+              { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+              { "type": "array", "items": { "type": "array", "items": { "type": "integer", "minimum": 0 } } }
+            ]
+          },
+          "unknown": { "type": "integer", "minimum": 0, "default": 0 },
+          "eligible": { "type": "integer", "minimum": 0, "description": "Defaults to observed + unknown; must equal it when given." },
+          "target": { "oneOf": [{ "const": "diagonal" }, { "type": "object", "additionalProperties": { "type": "string" } }] }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "digest"],
+        "properties": { "kind": { "type": "string" }, "digest": { "type": "string", "pattern": "^0x[0-9a-fA-F]{64}$" }, "uri": { "type": "string" } }
+      }
+    },
+    "disclosure": { "enum": ["full", "salted", "aggregate"], "description": "To which level a reader can recompute this manifest." }
+  }
+}

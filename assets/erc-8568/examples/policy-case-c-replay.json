@@ -1,0 +1,85 @@
+{
+  "format": "sef:comparison-policy/v1",
+  "question": "Did the retained group become more crisply assigned, comparing the same group before and after?",
+  "allowedToChange": [
+    "window"
+  ],
+  "controls": [
+    "measure",
+    "scopeRule",
+    "selection"
+  ],
+  "defaultMode": "ADJUSTED",
+  "perMetric": {
+    "sef:allocation/h-task/v1": {
+      "mode": "ADJUSTED",
+      "adjustment": {
+        "kind": "common-scope-replay",
+        "replayRef": "case-c-replay"
+      }
+    },
+    "sef:allocation/h-role/v1": {
+      "mode": "ADJUSTED",
+      "adjustment": {
+        "kind": "common-scope-replay",
+        "replayRef": "case-c-replay"
+      }
+    },
+    "sef:allocation/h-role-given-task/v1": {
+      "mode": "ADJUSTED",
+      "adjustment": {
+        "kind": "common-scope-replay",
+        "replayRef": "case-c-replay"
+      }
+    },
+    "sef:allocation/h-task-given-role/v1": {
+      "mode": "ADJUSTED",
+      "adjustment": {
+        "kind": "common-scope-replay",
+        "replayRef": "case-c-replay"
+      }
+    },
+    "sef:allocation/mi-task-role/v1": {
+      "mode": "ADJUSTED",
+      "adjustment": {
+        "kind": "common-scope-replay",
+        "replayRef": "case-c-replay"
+      }
+    },
+    "sef:allocation/u-task-from-role/v1": {
+      "mode": "ADJUSTED",
+      "adjustment": {
+        "kind": "common-scope-replay",
+        "replayRef": "case-c-replay"
+      }
+    },
+    "sef:allocation/mismatch/v1": {
+      "mode": "ADJUSTED",
+      "adjustment": {
+        "kind": "common-scope-replay",
+        "replayRef": "case-c-replay"
+      }
+    },
+    "sef:propagation/h-version/v1": {
+      "mode": "EXCLUDE"
+    },
+    "sef:propagation/target-coverage/v1": {
+      "mode": "EXCLUDE"
+    },
+    "sef:propagation/on-time-lower/v1": {
+      "mode": "EXCLUDE"
+    },
+    "sef:propagation/on-time-upper/v1": {
+      "mode": "EXCLUDE"
+    },
+    "sef:knowledge/duplicate-share/v1": {
+      "mode": "EXCLUDE"
+    },
+    "sef:knowledge/conflict-share/v1": {
+      "mode": "EXCLUDE"
+    },
+    "sef:knowledge/entries/v1": {
+      "mode": "EXCLUDE"
+    }
+  }
+}
