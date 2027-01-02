@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eips.ethereum.org/assets/eip-8589/schemas/method.schema.json",
+  "title": "Method of the Swarm Meeting Protocol",
+  "description": "Section 8. The identifier of a method is the SHA-256 hash of its canonical form (RFC 8785). A schema cannot express that rule identifiers are different and that a is not greater than b.",
+  "type": "object",
+  "required": ["swarmMeetingMethod", "name", "description", "participation", "scopes", "rules", "extensions"],
+  "properties": {
+    "swarmMeetingMethod": { "const": "1" },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "participation": { "enum": ["open", "invited"] },
+    "scopes": { "enum": ["none", "convener", "anyone"] },
+    "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } },
+    "extensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "required"],
+        "properties": { "id": { "type": "string" }, "required": { "type": "boolean" } }
+      }
+    }
+  },
+  "if": { "properties": { "scopes": { "const": "none" } } },
+  "then": { "properties": { "rules": { "maxItems": 0 } } },
+  "else": { "properties": { "rules": { "minItems": 1 } } },
+  "$defs": {
+    "count": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+    "ratio": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/count" } },
+    "rule": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": { "id": { "type": "string", "minLength": 1 }, "type": { "type": "string" } },
+      "if": { "properties": { "type": { "const": "threshold" } } },
+      "then": {
+        "required": ["need", "counts", "blockedBy", "revisable", "cutoff"],
+        "properties": {
+          "need": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "seats": { "$ref": "#/$defs/count" },
+              "share": { "$ref": "#/$defs/ratio" },
+              "above": { "$ref": "#/$defs/ratio" }
+            }
+          },
+          "counts": {
+            "type": "array",
+            "uniqueItems": true,
+            "contains": { "const": "support" },
+            "items": { "enum": ["support", "no-objection"] }
+          },
+          "blockedBy": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/count" }] },
+          "revisable": { "type": "boolean" },
+          "cutoff": { "enum": ["claimed", "witnessed", "anchored"] }
+        },
+        "if": { "properties": { "revisable": { "const": true } } },
+        "then": { "properties": { "cutoff": { "const": "witnessed" } } }
+      }
+    }
+  }
+}

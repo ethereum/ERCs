@@ -1,0 +1,12 @@
+{
+  "swarmMeetingMethod": "1",
+  "name": "seats-with-witness",
+  "description": "Anyone may speak and any speaker may open a scope, so that the meeting can go on without its convener. Under the first rule positions may be revised until the scope closes, and the witnesses named in the scope establish what they received by then. Under the second rule positions are final, and a clock outside the meeting establishes the time.",
+  "participation": "open",
+  "scopes": "anyone",
+  "rules": [
+    { "id": "two-thirds", "type": "threshold", "need": { "share": [2, 3] }, "counts": ["support"], "blockedBy": null, "revisable": true, "cutoff": "witnessed" },
+    { "id": "two-thirds-anchored", "type": "threshold", "need": { "share": [2, 3] }, "counts": ["support"], "blockedBy": null, "revisable": false, "cutoff": "anchored" }
+  ],
+  "extensions": [ { "id": "sealed-first-round/1", "required": false } ]
+}
