@@ -1,0 +1,17 @@
+{
+  "arw": "1",
+  "environment": {
+    "chainId": "1",
+    "resolver": "0x1111111111111111111111111111111111111111",
+    "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  },
+  "name": "Lantern Market (static demonstration)",
+  "transports": [
+    {
+      "type": "https-json",
+      "version": "1",
+      "entry": "https://example.org/arw/m1/entry.json",
+      "place": "https://example.org/arw/m1/place/{localId}.json"
+    }
+  ]
+}

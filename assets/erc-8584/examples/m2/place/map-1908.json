@@ -1,0 +1,68 @@
+{
+  "arw": "1",
+  "status": "OK",
+  "environment": {
+    "chainId": "1",
+    "resolver": "0x1111111111111111111111111111111111111111",
+    "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000002"
+  },
+  "place": {
+    "localId": "map-1908",
+    "version": "1"
+  },
+  "observation": {
+    "visibility": "full",
+    "summary": "Survey sheet, 1908.",
+    "content": [
+      {
+        "mediaType": "text/plain",
+        "data": "Sheet: survey of 1908\nGrid C4: Lantern Row\nGrid D4: Willow Bank Road\nGrid D5: Ash Creek, open channel\n"
+      }
+    ]
+  },
+  "exits": {
+    "view": {
+      "id": "v1",
+      "coverage": "complete"
+    },
+    "links": [
+      {
+        "rel": "successor-version",
+        "to": {
+          "localId": "map-1931"
+        }
+      },
+      {
+        "rel": "related",
+        "to": {
+          "env": {
+            "chainId": "1",
+            "resolver": "0x1111111111111111111111111111111111111111",
+            "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+          },
+          "localId": "sample-street"
+        }
+      },
+      {
+        "rel": "replies",
+        "to": {
+          "localId": "board-placenames"
+        }
+      },
+      {
+        "rel": "up",
+        "to": {
+          "localId": "desk"
+        }
+      }
+    ]
+  },
+  "interaction": [
+    {
+      "action": "post",
+      "at": {
+        "localId": "board-placenames"
+      }
+    }
+  ]
+}

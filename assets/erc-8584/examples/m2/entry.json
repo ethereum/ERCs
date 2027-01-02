@@ -1,0 +1,22 @@
+{
+  "arw": "1",
+  "status": "OK",
+  "environment": {
+    "chainId": "1",
+    "resolver": "0x1111111111111111111111111111111111111111",
+    "environmentId": "0x0000000000000000000000000000000000000000000000000000000000000002"
+  },
+  "view": {
+    "id": "v1",
+    "selection": "sample",
+    "coverage": "sample"
+  },
+  "places": [
+    {
+      "localId": "map-1931"
+    },
+    {
+      "localId": "board-placenames"
+    }
+  ]
+}
