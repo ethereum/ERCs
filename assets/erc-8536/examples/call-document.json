@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "task": {
+    "chainId": 11155111,
+    "target": "0xA62059A498E40C4Ae4aF926E2B00C1Ff122bDdb7",
+    "id": "53",
+    "version": 1,
+    "taskHash": "0x7f88af9c5949dac2096630a39e7b04d1bd6f285ac1ee2041f0cdde82cc06685e",
+    "taskURI": "https://finchtech.ai/examples/str/task-53.json"
+  },
+  "mandate": {
+    "kind": "DELEGATED",
+    "mandateId": "0xec64f53e9889a8a94a5ef01772eb80ab5a854c30a301ce7399c25351409ae5af",
+    "scopeURI": "https://finchtech.ai/examples/str/mandate-scope.json",
+    "statement": "The task publisher mandates the coordinator to recruit one team for task version 1; the mandate expires with the version."
+  },
+  "roster": {
+    "sink": "0xfbb7637E23e7570B68049FF23cb82DB555890B56",
+    "sinkKind": "erc-8447-swarm",
+    "swarmId": "0x6b56ca6c81aec3a986fd0d60624c2b9e7dddf331c65e3cde7159ad66afe74875",
+    "charterURI": "https://github.com/garyyang-finchip/swarm-task-recruitment/blob/main/deployments/sepolia/case-a/swarm-pack.json",
+    "formation": "before-recruitment"
+  },
+  "requirement": {
+    "roles": [
+      {
+        "roleId": "0x0e3a19745aa9b7079f93a3673c0bba2e976f355a1a9469cbe536fcb9df620fc1",
+        "name": "sai.role.worker",
+        "min": 2,
+        "max": 0,
+        "independence": "none"
+      },
+      {
+        "roleId": "0x4d6df248c346f8e44caed1ae0425fc572afe51cc97c22054d85a5a492e3be35b",
+        "name": "sai.role.reviewer",
+        "min": 1,
+        "max": 1,
+        "independence": "must not hold a worker seat in this swarm"
+      }
+    ],
+    "throughout": [
+      "at least one reviewer seated while any worker is seated"
+    ]
+  },
+  "workProfile": [
+    "review:internal",
+    "data:read-raw"
+  ]
+}

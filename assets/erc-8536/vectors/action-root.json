@@ -1,0 +1,30 @@
+{
+  "note": "leaf = keccak256(abi.encodePacked(actionRef)); node = keccak256(sorted(a, b)); a single action's root is its leaf",
+  "refs": [
+    "review:internal",
+    "data:read-raw",
+    "publish:signoff"
+  ],
+  "actionRefs": [
+    "0x1869c591881af24534ba519eadc9ee15954e7edb3542901abf13514ceb6d3980",
+    "0xaea80578f5b534b6d135591e5cc8be742dca8b348dde24592212cac0792355d5",
+    "0x6775ef3b4cd0984ed6f2340bcb9d505c9c0deb2b8f5bf32d4cefd0b9173e69b2"
+  ],
+  "leaves": [
+    "0xb47461dc72a37cc82c98ac626d5ae9c406fb314d105fcb5d1b8386779e81ed11",
+    "0xa2073184898c49c8d91c6ac0c942fd48a1f1d3e3e1678cf7cc66b86dc8aafc55",
+    "0xea8c46ca8716f920f6c89af1347bc5c1f208a5deccb60bce04113a98b9bfe194"
+  ],
+  "root2": "0x26b2956700142b88744986abbc92e7ffda41e4442e7ecb224bb291ebde7b4f33",
+  "proofFor0In2": [
+    "0xa2073184898c49c8d91c6ac0c942fd48a1f1d3e3e1678cf7cc66b86dc8aafc55"
+  ],
+  "root3": "0x8c93e9788b3b377c957a2d786bb4c1879a1433129826b951f7bc1288328c2609",
+  "proofFor2In3": [
+    "0x26b2956700142b88744986abbc92e7ffda41e4442e7ecb224bb291ebde7b4f33"
+  ],
+  "proofFor0In3": [
+    "0xa2073184898c49c8d91c6ac0c942fd48a1f1d3e3e1678cf7cc66b86dc8aafc55",
+    "0xea8c46ca8716f920f6c89af1347bc5c1f208a5deccb60bce04113a98b9bfe194"
+  ]
+}
