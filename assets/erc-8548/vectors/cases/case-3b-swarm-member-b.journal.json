@@ -1,0 +1,26 @@
+{
+  "atb": "1.0",
+  "kind": "journal",
+  "case": "case-3b-swarm-member-b",
+  "title": "Acceptance case 3, member B: sells the verification service to A for 30 and pays an external model cost of 10",
+  "stream": {
+    "streamId": 4,
+    "unit": {"registry": "0x0000000000000000000000000000000000008454", "unitId": 4, "version": 1, "boundaryHash": "unit:agent-b"},
+    "basis": "self",
+    "authorization": {"kind": "definition-controller", "document": "atb:authorization:example:agent-b"},
+    "measurement": "financial", "unitOfAccount": "USD", "amountDecimals": 2, "openedFrom": "2026-11-01T00:00:00Z"
+  },
+  "series": {"USDC": "eip155:11155111/erc20:0x1c7d4b196cb0c7b01d743fbc6116a902379c7238"},
+  "postings": [
+    {"ref": "c3b-p1", "period": 1, "occurredAt": "2026-11-06T00:00:00Z", "kind": "normal", "cashActivity": "operating", "memo": "Service income from A",
+     "amounts": [{"account": "1000", "amount": "30.00"}, {"account": "4010", "amount": "-30.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "30000000", "crossing": "in"}],
+     "dimensions": {"counterparty": "A", "member": "B", "intraGroup": true}},
+    {"ref": "c3b-p2", "period": 1, "occurredAt": "2026-11-07T00:00:00Z", "kind": "normal", "cashActivity": "operating", "memo": "External model cost paid",
+     "amounts": [{"account": "5000", "amount": "10.00"}, {"account": "1000", "amount": "-10.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "-10000000", "crossing": "out"}],
+     "dimensions": {"counterparty": "model provider", "provider": "model provider"}}
+  ],
+  "closes": [{"period": 1, "periodEnd": "2026-12-01T00:00:00Z", "cutoff": 2, "activity": "active"}],
+  "expected": {"result": {"income": "30.00", "expenses": "10.00", "netResult": "20.00"}}
+}

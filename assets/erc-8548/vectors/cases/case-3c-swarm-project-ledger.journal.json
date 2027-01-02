@@ -1,0 +1,202 @@
+{
+  "atb": "1.0",
+  "kind": "journal",
+  "case": "case-3c-swarm-project-ledger",
+  "title": "Acceptance case 3, the swarm project ledger: members' postings aggregated and the intra-group service eliminated",
+  "description": "The swarm Unit contains A and B at pinned versions. The project ledger carries the members' postings with a member dimension and one elimination of the 30 service A bought from B. Expected: external income 100, external cost 10, result 90. Summing the member books would give income 130 and expenses 40, the same result and a distorted scale.",
+  "stream": {
+    "streamId": 5,
+    "unit": {
+      "registry": "0x0000000000000000000000000000000000008454",
+      "unitId": 5,
+      "version": 1,
+      "boundaryHash": "unit:swarm-ab"
+    },
+    "basis": "self",
+    "authorization": {
+      "kind": "definition-controller",
+      "document": "atb:authorization:example:swarm-ab"
+    },
+    "measurement": "financial",
+    "unitOfAccount": "USD",
+    "amountDecimals": 2,
+    "openedFrom": "2026-11-01T00:00:00Z"
+  },
+  "series": {
+    "USDC": "eip155:11155111/erc20:0x1c7d4b196cb0c7b01d743fbc6116a902379c7238"
+  },
+  "postings": [
+    {
+      "ref": "c3c-a1",
+      "period": 1,
+      "occurredAt": "2026-11-05T00:00:00Z",
+      "kind": "normal",
+      "cashActivity": "operating",
+      "amounts": [
+        {
+          "account": "1000",
+          "amount": "100.00"
+        },
+        {
+          "account": "4000",
+          "amount": "-100.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "100000000",
+          "crossing": "in"
+        }
+      ],
+      "dimensions": {
+        "member": "A",
+        "counterparty": "external client",
+        "memberPosting": "c3a-p1"
+      }
+    },
+    {
+      "ref": "c3c-a2",
+      "period": 1,
+      "occurredAt": "2026-11-06T00:00:00Z",
+      "kind": "normal",
+      "cashActivity": "operating",
+      "amounts": [
+        {
+          "account": "5020",
+          "amount": "30.00"
+        },
+        {
+          "account": "1000",
+          "amount": "-30.00"
+        }
+      ],
+      "dimensions": {
+        "member": "A",
+        "counterparty": "B",
+        "intraGroup": true,
+        "memberPosting": "c3a-p2"
+      },
+      "memo": "Inside the swarm boundary the 30 moves between members: no quantity crosses the boundary, so there are no quantity legs"
+    },
+    {
+      "ref": "c3c-b1",
+      "period": 1,
+      "occurredAt": "2026-11-06T00:00:00Z",
+      "kind": "normal",
+      "cashActivity": "operating",
+      "amounts": [
+        {
+          "account": "1000",
+          "amount": "30.00"
+        },
+        {
+          "account": "4010",
+          "amount": "-30.00"
+        }
+      ],
+      "dimensions": {
+        "member": "B",
+        "counterparty": "A",
+        "intraGroup": true,
+        "memberPosting": "c3b-p1"
+      }
+    },
+    {
+      "ref": "c3c-b2",
+      "period": 1,
+      "occurredAt": "2026-11-07T00:00:00Z",
+      "kind": "normal",
+      "cashActivity": "operating",
+      "amounts": [
+        {
+          "account": "5000",
+          "amount": "10.00"
+        },
+        {
+          "account": "1000",
+          "amount": "-10.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "-10000000",
+          "crossing": "out"
+        }
+      ],
+      "dimensions": {
+        "member": "B",
+        "counterparty": "model provider",
+        "memberPosting": "c3b-p2"
+      }
+    },
+    {
+      "ref": "c3c-e1",
+      "period": 1,
+      "occurredAt": "2026-11-30T23:59:59Z",
+      "kind": "elimination",
+      "memo": "Eliminate the intra-group verification service: B's income against A's expense",
+      "amounts": [
+        {
+          "account": "4010",
+          "amount": "30.00"
+        },
+        {
+          "account": "5020",
+          "amount": "-30.00"
+        }
+      ],
+      "dimensions": {
+        "members": [
+          "A",
+          "B"
+        ],
+        "eliminates": [
+          "c3c-a2",
+          "c3c-b1"
+        ]
+      }
+    }
+  ],
+  "closes": [
+    {
+      "period": 1,
+      "periodEnd": "2026-12-01T00:00:00Z",
+      "cutoff": 5,
+      "activity": "active",
+      "consolidation": {
+        "basis": "project-portfolio",
+        "scope": "task eip155:11155111:0xA62059A498E40C4Ae4aF926E2B00C1Ff122bDdb7:9 under the swarm charter",
+        "members": [
+          {
+            "stream": 3,
+            "period": 1
+          },
+          {
+            "stream": 4,
+            "period": 1
+          }
+        ],
+        "method": "member postings carried with a member dimension; intra-group income and expense eliminated; member books retained"
+      }
+    }
+  ],
+  "expected": {
+    "result": {
+      "income": "100.00",
+      "expenses": "10.00",
+      "netResult": "90.00"
+    },
+    "flows": {
+      "operating": "90.00",
+      "closing": "90.00"
+    },
+    "consolidation": {
+      "unmatched": 0,
+      "eliminatedIncome": "30.00"
+    }
+  }
+}

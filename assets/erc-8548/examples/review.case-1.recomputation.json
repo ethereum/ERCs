@@ -1,0 +1,26 @@
+{
+  "atb": "1.0",
+  "kind": "review",
+  "closeHash": "0xfef28d007c8469b6f212db39236694cd929c4847839968035398a9e7d5cac93b",
+  "closeVersion": 1,
+  "reviewer": "eip155:11155111:0xB4Af5c659BC10Cd0766CF0508b1f1Db34236c5E5",
+  "reviewKind": "recomputation",
+  "conclusion": "exceptions-noted",
+  "scope": {
+    "claims": ["amount", "classification", "coverage"],
+    "periods": [1],
+    "sources": ["the published journal (6 postings)", "ERC-20 Transfer logs of the settlement wallet", "provider invoices INV-1101 and INV-1130 as supplied by the issuer"],
+    "notCovered": ["the sponsor letter was not obtained from the sponsor; its classification as a non-repayable contribution rests on the issuer's copy"]
+  },
+  "procedures": [
+    "Rebuilt the trial balance and the four statements from the journal; roots and totals equal the close.",
+    "Matched the two cash postings (c1-p3, c1-p4) to Transfer logs by amount and counterparty.",
+    "Read both invoices; INV-1130 names the agent as debtor, supporting the attribution of the 90 to the Unit."
+  ],
+  "findings": [
+    {"claim": "amount", "result": "consistent", "note": "all amounts recomputed"},
+    {"claim": "classification", "posting": "c1-p6", "result": "exception", "note": "non-repayable nature of the sponsor settlement not confirmed with the sponsor; if repayable, the 90 is a borrowing and net assets are 30, not 120"},
+    {"claim": "coverage", "result": "consistent", "note": "one wallet and one provider declared; no other wallet observed paying the provider for this agent"}
+  ],
+  "evidence": ["log indices of the two Transfer events", "invoice hashes"]
+}

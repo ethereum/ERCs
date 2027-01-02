@@ -1,0 +1,190 @@
+{
+  "atb": "1.0",
+  "kind": "journal",
+  "case": "case-4e-partial-disposal-average",
+  "title": "Acceptance case 4e: the same sale under moving average cost",
+  "description": "The facts of case 4d under the moving-average base profile: the 2 ETH are pooled at 2,400 USD, the disposal relieves 1.5 x 1,200 = 1,800, the gain is 450 and 0.5 ETH is carried out at 600. The same transaction gives a different result under a different named profile, and the close says which profile applied.",
+  "stream": {
+    "streamId": 11,
+    "policy": "atb:policy:base-usd-accrual-average@1",
+    "unit": {
+      "registry": "0x0000000000000000000000000000000000008454",
+      "unitId": 11,
+      "version": 1,
+      "boundaryHash": "unit:agent-a"
+    },
+    "basis": "self",
+    "authorization": {
+      "kind": "definition-controller",
+      "document": "atb:authorization:example:agent-a"
+    },
+    "measurement": "financial",
+    "unitOfAccount": "USD",
+    "amountDecimals": 2,
+    "openedFrom": "2026-11-01T00:00:00Z"
+  },
+  "series": {
+    "USDC": "eip155:11155111/erc20:0x1c7d4b196cb0c7b01d743fbc6116a902379c7238",
+    "ETH": "eip155:11155111/slip44:60"
+  },
+  "postings": [
+    {
+      "ref": "c4e-p1",
+      "period": 1,
+      "occurredAt": "2026-11-01T00:00:00Z",
+      "kind": "carry-over",
+      "memo": "Opening: 100 USDC and 2 ETH in two cost lots (1 ETH at 1,000 USD, 1 ETH at 1,400 USD)",
+      "amounts": [
+        {
+          "account": "1000",
+          "amount": "100.00"
+        },
+        {
+          "account": "1400",
+          "amount": "2400.00"
+        },
+        {
+          "account": "3000",
+          "amount": "-2500.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "100000000",
+          "crossing": "in"
+        },
+        {
+          "account": "1400",
+          "series": "ETH",
+          "quantity": "2000000000000000000",
+          "crossing": "in"
+        }
+      ],
+      "measurement": {
+        "basis": "cost-lot",
+        "source": "opening lot records",
+        "lots": [
+          {
+            "lot": "ETH-2026-09-01",
+            "quantity": "1000000000000000000",
+            "cost": "1000.00",
+            "acquiredAt": "2026-09-01T00:00:00Z"
+          },
+          {
+            "lot": "ETH-2026-10-15",
+            "quantity": "1000000000000000000",
+            "cost": "1400.00",
+            "acquiredAt": "2026-10-15T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "ref": "c4e-p2",
+      "period": 1,
+      "occurredAt": "2026-11-12T00:00:00Z",
+      "kind": "normal",
+      "cashActivity": "investing",
+      "memo": "1.5 ETH sold for 2,250 USDC",
+      "amounts": [
+        {
+          "account": "1000",
+          "amount": "2250.00"
+        },
+        {
+          "account": "1400",
+          "amount": "-1800.00"
+        },
+        {
+          "account": "4200",
+          "amount": "-450.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1400",
+          "series": "ETH",
+          "quantity": "-1500000000000000000",
+          "crossing": "out"
+        },
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "2250000000",
+          "crossing": "in"
+        }
+      ],
+      "measurement": {
+        "basis": "fair-value-of-consideration",
+        "source": "2,250 USDC received at the trade time",
+        "relieved": [
+          {
+            "quantity": "1500000000000000000",
+            "cost": "1800.00"
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "claim": "occurrence",
+          "source": "onchain",
+          "ref": "swap transaction"
+        },
+        {
+          "claim": "amount",
+          "source": "onchain",
+          "ref": "USDC received"
+        }
+      ]
+    }
+  ],
+  "closes": [
+    {
+      "period": 1,
+      "periodEnd": "2026-12-01T00:00:00Z",
+      "cutoff": 2,
+      "activity": "active"
+    }
+  ],
+  "expected": {
+    "trialBalance": {
+      "1000": {
+        "closing": "2350.00"
+      },
+      "1400": {
+        "closing": "600.00"
+      },
+      "4200": {
+        "closing": "-450.00"
+      }
+    },
+    "quantity": {
+      "ETH": "500000000000000000",
+      "USDC": "2350000000"
+    },
+    "result": {
+      "income": "450.00",
+      "expenses": "0.00",
+      "netResult": "450.00"
+    },
+    "flows": {
+      "carriedIn": "100.00",
+      "operating": "0.00",
+      "investing": "2250.00",
+      "closing": "2350.00"
+    },
+    "lots": {
+      "method": "average",
+      "relievedCost": "1800.00",
+      "ties": true,
+      "closing": {
+        "average": {
+          "quantity": "500000000000000000",
+          "cost": "600.00"
+        }
+      }
+    }
+  }
+}

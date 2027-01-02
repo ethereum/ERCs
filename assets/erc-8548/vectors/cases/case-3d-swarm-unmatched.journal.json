@@ -1,0 +1,35 @@
+{
+  "atb": "1.0",
+  "kind": "journal",
+  "case": "case-3d-swarm-unmatched",
+  "title": "Acceptance case 3, negative variant: only A booked the intra-group service, so the elimination cannot match",
+  "description": "B did not record the 30 of service income. The project ledger shows an unmatched intra-group difference of 30 and no elimination may be posted against it. The resolver reports the difference instead of eliminating.",
+  "stream": {
+    "streamId": 5,
+    "unit": {"registry": "0x0000000000000000000000000000000000008454", "unitId": 5, "version": 1, "boundaryHash": "unit:swarm-ab"},
+    "basis": "self",
+    "authorization": {"kind": "definition-controller", "document": "atb:authorization:example:swarm-ab"},
+    "measurement": "financial", "unitOfAccount": "USD", "amountDecimals": 2, "openedFrom": "2026-11-01T00:00:00Z"
+  },
+  "series": {"USDC": "eip155:11155111/erc20:0x1c7d4b196cb0c7b01d743fbc6116a902379c7238"},
+  "postings": [
+    {"ref": "c3d-a1", "period": 1, "occurredAt": "2026-11-05T00:00:00Z", "kind": "normal", "cashActivity": "operating",
+     "amounts": [{"account": "1000", "amount": "100.00"}, {"account": "4000", "amount": "-100.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "100000000", "crossing": "in"}],
+     "dimensions": {"member": "A", "counterparty": "external client"}},
+    {"ref": "c3d-a2", "period": 1, "occurredAt": "2026-11-06T00:00:00Z", "kind": "normal", "cashActivity": "operating",
+     "amounts": [{"account": "5020", "amount": "30.00"}, {"account": "1000", "amount": "-30.00"}],
+     "dimensions": {"member": "A", "counterparty": "B", "intraGroup": true}},
+    {"ref": "c3d-b2", "period": 1, "occurredAt": "2026-11-07T00:00:00Z", "kind": "normal", "cashActivity": "operating",
+     "amounts": [{"account": "5000", "amount": "10.00"}, {"account": "1000", "amount": "-10.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "-10000000", "crossing": "out"}],
+     "dimensions": {"member": "B", "counterparty": "model provider"}}
+  ],
+  "closes": [
+    {"period": 1, "periodEnd": "2026-12-01T00:00:00Z", "cutoff": 3, "activity": "active",
+     "consolidation": {"basis": "project-portfolio", "members": [{"stream": 3, "period": 1}, {"stream": 4, "period": 1}], "method": "as case 3c"}}
+  ],
+  "expected": {
+    "consolidation": {"unmatched": 1, "difference": "-30.00"}
+  }
+}

@@ -1,0 +1,368 @@
+{
+  "atb": "1.0",
+  "kind": "journal",
+  "case": "case-8a-metered-escrow-buyer",
+  "title": "Acceptance case 8a: metered compute settled from escrow after the period, buyer's books",
+  "description": "An agent escrows 100 USDC for GPU compute metered in GPU-seconds at 0.01 USD. August usage, 6,000 GPU-seconds, is an expense and a payable of August under accrual recognition, measured by the metered record and not by the escrow release. In September, after the dispute window, 500 GPU-seconds are refunded: an estimate change posted in September (kind 2), August is not revised. Escrow releases 55 to the provider and returns 45 to the agent's free funds. August result -60.00, September +5.00; operating flows -100.00 (the deposit leaves the cash scope) and +45.00.",
+  "stream": {
+    "streamId": 15,
+    "unit": {
+      "registry": "0x0000000000000000000000000000000000008454",
+      "unitId": 15,
+      "version": 1,
+      "boundaryHash": "unit:agent-f"
+    },
+    "basis": "self",
+    "authorization": {
+      "kind": "definition-controller",
+      "document": "atb:authorization:example:agent-f"
+    },
+    "measurement": "financial",
+    "unitOfAccount": "USD",
+    "amountDecimals": 2,
+    "openedFrom": "2026-08-01T00:00:00Z"
+  },
+  "series": {
+    "USDC": "eip155:11155111/erc20:0x1c7d4b196cb0c7b01d743fbc6116a902379c7238"
+  },
+  "postings": [
+    {
+      "ref": "c8a-p0",
+      "period": 1,
+      "occurredAt": "2026-08-01T00:00:00Z",
+      "kind": "carry-over",
+      "memo": "Opening: 300 USDC",
+      "amounts": [
+        {
+          "account": "1000",
+          "amount": "300.00"
+        },
+        {
+          "account": "3000",
+          "amount": "-300.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "300000000",
+          "crossing": "in"
+        }
+      ]
+    },
+    {
+      "ref": "c8a-p1",
+      "period": 1,
+      "occurredAt": "2026-08-20T00:00:00Z",
+      "kind": "normal",
+      "cashActivity": "operating",
+      "memo": "Escrow for metered GPU compute, 100 USDC",
+      "amounts": [
+        {
+          "account": "1500",
+          "amount": "100.00"
+        },
+        {
+          "account": "1000",
+          "amount": "-100.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "-100000000",
+          "crossing": "internal"
+        },
+        {
+          "account": "1500",
+          "series": "USDC",
+          "quantity": "100000000",
+          "crossing": "internal"
+        }
+      ],
+      "dimensions": {
+        "provider": "compute provider C",
+        "counterparty": "compute provider C"
+      },
+      "measurement": {
+        "basis": "contract",
+        "source": "escrow deposit under compute order CO-0820"
+      },
+      "evidence": [
+        {
+          "claim": "occurrence",
+          "source": "onchain",
+          "ref": "escrow deposit"
+        }
+      ]
+    },
+    {
+      "ref": "c8a-p2",
+      "period": 1,
+      "occurredAt": "2026-08-31T23:00:00Z",
+      "kind": "normal",
+      "memo": "August usage, 6,000 GPU-seconds at 0.01: expense on consumption, payable to the provider",
+      "amounts": [
+        {
+          "account": "5010",
+          "amount": "60.00"
+        },
+        {
+          "account": "2000",
+          "amount": "-60.00"
+        }
+      ],
+      "dimensions": {
+        "provider": "compute provider C",
+        "counterparty": "compute provider C"
+      },
+      "measurement": {
+        "basis": "metered",
+        "source": "meter attestation of compute provider C",
+        "metered": {
+          "account": "5010",
+          "unit": "gpu-second",
+          "class": "a100-80gb",
+          "from": "2026-08-20T00:00:00Z",
+          "to": "2026-09-01T00:00:00Z",
+          "quantity": "6000",
+          "rate": "0.01",
+          "rounding": "half-even",
+          "attestation": "atb:example:meter:provider-c:2026-08"
+        }
+      },
+      "evidence": [
+        {
+          "claim": "occurrence",
+          "source": "counterparty",
+          "ref": "meter attestation 2026-08"
+        },
+        {
+          "claim": "amount",
+          "source": "contract",
+          "ref": "rate card of CO-0820"
+        }
+      ]
+    },
+    {
+      "ref": "c8a-p3",
+      "period": 2,
+      "occurredAt": "2026-09-10T00:00:00Z",
+      "kind": "prior-period-adjustment",
+      "correctionRef": "corr:c8-dispute-500s",
+      "memo": "Dispute upheld for 500 GPU-seconds of August: estimate change in September",
+      "amounts": [
+        {
+          "account": "2000",
+          "amount": "5.00"
+        },
+        {
+          "account": "5010",
+          "amount": "-5.00"
+        }
+      ],
+      "dimensions": {
+        "provider": "compute provider C",
+        "counterparty": "compute provider C"
+      },
+      "measurement": {
+        "basis": "metered",
+        "source": "dispute ruling under CO-0820",
+        "metered": {
+          "account": "5010",
+          "unit": "gpu-second",
+          "class": "a100-80gb",
+          "from": "2026-08-20T00:00:00Z",
+          "to": "2026-09-01T00:00:00Z",
+          "quantity": "500",
+          "rate": "0.01",
+          "rounding": "half-even",
+          "attestation": "atb:example:dispute-ruling:provider-c:2026-09-10"
+        }
+      },
+      "evidence": [
+        {
+          "claim": "amount",
+          "source": "counterparty",
+          "ref": "dispute ruling 2026-09-10"
+        }
+      ]
+    },
+    {
+      "ref": "c8a-p4",
+      "period": 2,
+      "occurredAt": "2026-09-10T00:00:00Z",
+      "kind": "normal",
+      "memo": "Escrow releases 55 to the provider; the payable is settled",
+      "amounts": [
+        {
+          "account": "2000",
+          "amount": "55.00"
+        },
+        {
+          "account": "1500",
+          "amount": "-55.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1500",
+          "series": "USDC",
+          "quantity": "-55000000",
+          "crossing": "out"
+        }
+      ],
+      "dimensions": {
+        "provider": "compute provider C",
+        "counterparty": "compute provider C"
+      },
+      "evidence": [
+        {
+          "claim": "occurrence",
+          "source": "onchain",
+          "ref": "escrow release"
+        }
+      ]
+    },
+    {
+      "ref": "c8a-p5",
+      "period": 2,
+      "occurredAt": "2026-09-10T00:00:00Z",
+      "kind": "normal",
+      "cashActivity": "operating",
+      "memo": "Escrow returns 45 to free funds: 40 unused, 5 refunded",
+      "amounts": [
+        {
+          "account": "1000",
+          "amount": "45.00"
+        },
+        {
+          "account": "1500",
+          "amount": "-45.00"
+        }
+      ],
+      "quantities": [
+        {
+          "account": "1500",
+          "series": "USDC",
+          "quantity": "-45000000",
+          "crossing": "internal"
+        },
+        {
+          "account": "1000",
+          "series": "USDC",
+          "quantity": "45000000",
+          "crossing": "internal"
+        }
+      ],
+      "dimensions": {
+        "provider": "compute provider C",
+        "counterparty": "compute provider C"
+      },
+      "evidence": [
+        {
+          "claim": "occurrence",
+          "source": "onchain",
+          "ref": "escrow refund"
+        }
+      ]
+    }
+  ],
+  "closes": [
+    {
+      "period": 1,
+      "periodEnd": "2026-09-01T00:00:00Z",
+      "cutoff": 3,
+      "activity": "active"
+    },
+    {
+      "period": 2,
+      "periodEnd": "2026-10-01T00:00:00Z",
+      "cutoff": 6,
+      "activity": "active"
+    }
+  ],
+  "expected": {
+    "closes": [
+      {
+        "period": 1,
+        "version": 1,
+        "authorization": {
+          "verified": true,
+          "basis": "verified-onchain"
+        },
+        "trialBalance": {
+          "1000": {
+            "closing": "200.00"
+          },
+          "1500": {
+            "closing": "100.00"
+          },
+          "2000": {
+            "closing": "-60.00"
+          },
+          "5010": {
+            "closing": "60.00"
+          }
+        },
+        "result": {
+          "income": "0.00",
+          "expenses": "60.00",
+          "netResult": "-60.00"
+        },
+        "flows": {
+          "carriedIn": "300.00",
+          "operating": "-100.00",
+          "closing": "200.00"
+        },
+        "position": {
+          "assets": "300.00",
+          "liabilities": "60.00",
+          "netAssets": "240.00"
+        },
+        "quantity": {
+          "USDC": "300000000"
+        }
+      },
+      {
+        "period": 2,
+        "version": 1,
+        "authorization": {
+          "verified": true,
+          "basis": "verified-onchain"
+        },
+        "trialBalance": {
+          "1000": {
+            "closing": "245.00"
+          },
+          "1500": {
+            "closing": "0.00"
+          },
+          "2000": {
+            "closing": "0.00"
+          }
+        },
+        "result": {
+          "income": "0.00",
+          "expenses": "-5.00",
+          "netResult": "5.00"
+        },
+        "flows": {
+          "opening": "200.00",
+          "operating": "45.00",
+          "closing": "245.00"
+        },
+        "position": {
+          "assets": "245.00",
+          "liabilities": "0.00",
+          "netAssets": "245.00"
+        },
+        "quantity": {
+          "USDC": "245000000"
+        }
+      }
+    ]
+  }
+}

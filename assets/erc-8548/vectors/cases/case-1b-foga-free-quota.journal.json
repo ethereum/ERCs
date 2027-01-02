@@ -1,0 +1,51 @@
+{
+  "atb": "1.0",
+  "kind": "journal",
+  "case": "case-1b-foga-free-quota",
+  "title": "Acceptance case 1b: the same agent, but the provider gives a revocable free quota instead of billing",
+  "description": "Only one fact changes: the agent never owed the 90. The free usage is recorded as a quantity with its source and terms and disclosed as external non-cash support; no expense and no contribution are booked. Expected: operating cash flow +50 unchanged, net result +70, non-cash contribution 0, one free-resource disclosure.",
+  "stream": {
+    "streamId": 1,
+    "unit": {"registry": "0x0000000000000000000000000000000000008454", "unitId": 1, "version": 1, "boundaryHash": "unit:foga-agent"},
+    "basis": "self",
+    "authorization": {"kind": "definition-controller", "document": "atb:authorization:example:foga"},
+    "measurement": "financial",
+    "unitOfAccount": "USD",
+    "amountDecimals": 2,
+    "openedFrom": "2026-11-01T00:00:00Z"
+  },
+  "series": {
+    "USDC": "eip155:11155111/erc20:0x1c7d4b196cb0c7b01d743fbc6116a902379c7238",
+    "FREE": "atb:series:x:provider.example:free-tier-tokens"
+  },
+  "postings": [
+    {"ref": "c1b-p1", "period": 1, "occurredAt": "2026-11-01T00:00:00Z", "kind": "carry-over",
+     "amounts": [{"account": "1000", "amount": "50.00"}, {"account": "3000", "amount": "-50.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "50000000", "crossing": "in"}]},
+    {"ref": "c1b-p2", "period": 1, "occurredAt": "2026-11-10T12:00:00Z", "kind": "normal",
+     "amounts": [{"account": "1100", "amount": "100.00"}, {"account": "4000", "amount": "-100.00"}],
+     "dimensions": {"taskRef": "erc8414:eip155:11155111:0xA62059A498E40C4Ae4aF926E2B00C1Ff122bDdb7:8"}},
+    {"ref": "c1b-p3", "period": 1, "occurredAt": "2026-11-12T09:00:00Z", "kind": "normal", "cashActivity": "operating",
+     "amounts": [{"account": "1000", "amount": "80.00"}, {"account": "1100", "amount": "-80.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "80000000", "crossing": "in"}]},
+    {"ref": "c1b-p4", "period": 1, "occurredAt": "2026-11-15T18:00:00Z", "kind": "normal", "cashActivity": "operating",
+     "amounts": [{"account": "5000", "amount": "30.00"}, {"account": "1000", "amount": "-30.00"}],
+     "quantities": [{"account": "1000", "series": "USDC", "quantity": "-30000000", "crossing": "out"}]},
+    {"ref": "c1b-p5", "period": 1, "occurredAt": "2026-11-28T00:00:00Z", "kind": "normal", "support": "free-resource", "memo": "Free-tier tokens granted for November, revocable at any time, no obligation to pay",
+     "quantities": [{"account": "1200", "series": "FREE", "quantity": "3000000", "crossing": "in"}],
+     "dimensions": {"provider": "model provider A", "terms": "revocable free tier; replacement cost at list price 90 USD (scenario only, not booked)"},
+     "evidence": [{"claim": "occurrence", "source": "counterparty", "ref": "provider dashboard export"}, {"claim": "classification", "source": "counterparty", "ref": "free-tier terms"}]},
+    {"ref": "c1b-p6", "period": 1, "occurredAt": "2026-11-30T23:00:00Z", "kind": "normal", "memo": "Free-tier tokens consumed",
+     "quantities": [{"account": "1200", "series": "FREE", "quantity": "-3000000", "crossing": "burn"}],
+     "evidence": [{"claim": "amount", "source": "counterparty", "ref": "usage report"}]}
+  ],
+  "closes": [
+    {"period": 1, "periodEnd": "2026-12-01T00:00:00Z", "cutoff": 6, "activity": "active"}
+  ],
+  "expected": {
+    "result": {"income": "100.00", "expenses": "30.00", "netResult": "70.00"},
+    "flows": {"operating": "50.00", "nonCashSupport": "0.00"},
+    "externalSupport": {"freeResources": 1, "obligationsSettled": 0},
+    "position": {"assets": "120.00", "netAssets": "120.00"}
+  }
+}
