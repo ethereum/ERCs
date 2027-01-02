@@ -19,7 +19,7 @@ library InvoiceCommitmentTypes {
     struct TaxEntry {
         string  taxType;
         string  taxScheme;
-        uint256 rateBps;
+        uint256 ratePpm;
         uint256 baseAmountMilliUnits;
         uint256 taxAmountMilliUnits;
     }

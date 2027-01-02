@@ -25,12 +25,12 @@ contract InvoiceCommitmentRegistryTest is Test {
 
     // Values from ../test-vector.json
     address constant VECTOR_REGISTRAR = 0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC;
-    bytes32 constant VECTOR_TYPE_HASH = 0xe3be698a8ebef06130c107864e1fd55347503e8353790df6740239e769774843;
+    bytes32 constant VECTOR_TYPE_HASH = 0xfdae289aa527d226e64a4e0d1bedc00808883b8c2556d63832880eefd418d3fd;
     bytes32 constant VECTOR_DOMAIN_SEPARATOR = 0x467bfe7d9ceda2584b60ada7083e181963441ad6470f336ed6aa8d83bf42d10d;
-    bytes32 constant VECTOR_STRUCT_HASH = 0x8028569f8ab993c10f27286b8b696cc2b59f645fccf51e6ee644f472d44c3f66;
-    bytes32 constant VECTOR_INVOICE_HASH = 0x07ccca61f28aa6619abd3347968dad01a4a62a23ff8c014e4c4a9a1522c6917f;
+    bytes32 constant VECTOR_STRUCT_HASH = 0x7f2e29a566404b02ed030f9fd9ad067fcc606a416371751d763b5218309f7e09;
+    bytes32 constant VECTOR_INVOICE_HASH = 0xb2320b9206ce6cd894f62fd964870a0b3e32bb210b3d2b76cd78f6e75960d5a1;
     bytes constant VECTOR_SIGNATURE =
-        hex"f61574b468cdb7b6add3628cd03a57eaca6a5d03a88f1e559964bebc382465454ed3f0772087e8289157d34e422331bf7ef4ad5913a759c3197ceaab1418dec61b";
+        hex"11942c41af58aa23d5fad1e7e309ba4e29b3bde1252402cb13198184855f710158219583d98aada54d235fbf324b99b68f5e75ff79aa261c3c469912c6e7dbcf1c";
 
     InvoiceCommitmentRegistry registry;
     HasherHarness hasher;
@@ -190,19 +190,21 @@ contract InvoiceCommitmentRegistryTest is Test {
         inv.recipient = 0x03Db40Dd9E316be8565f34312667Bb7BaCD021dd;
         inv.recipientTaxId = InvoiceCommitmentTypes.TaxIdentity("MX-RFC", "EMP010101AB1");
         inv.paymentToken = 0x3Af7F644A147F75004E022a8623bf14FEb9AFf6d;
-        inv.paymentAmount = 954000000;
+        inv.paymentAmount = 858000000;
         inv.fiatCurrency = "USD";
-        inv.fiatAmountMilliUnits = 954000;
+        inv.fiatAmountMilliUnits = 858000;
         inv.fxRateScaled = 100000000;
         inv.fxTimestamp = 1781967600;
         inv.jurisdiction = "MX";
         inv.nonce = 111988403478588315056925014945870799476414070605947860570734622184553906598122;
 
-        uint256[] memory taxRefs = new uint256[](2);
+        uint256[] memory taxRefs = new uint256[](3);
         taxRefs[1] = 1;
-        inv.taxes = new InvoiceCommitmentTypes.TaxEntry[](2);
-        inv.taxes[0] = InvoiceCommitmentTypes.TaxEntry("IVA", "MX-IVA-16", 1600, 900000, 144000);
-        inv.taxes[1] = InvoiceCommitmentTypes.TaxEntry("WITHHOLDING", "MX-ISR-10", 1000, 900000, 90000);
+        taxRefs[2] = 2;
+        inv.taxes = new InvoiceCommitmentTypes.TaxEntry[](3);
+        inv.taxes[0] = InvoiceCommitmentTypes.TaxEntry("IVA", "MX-IVA-16", 160000, 900000, 144000);
+        inv.taxes[1] = InvoiceCommitmentTypes.TaxEntry("WITHHOLDING", "MX-ISR-10", 100000, 900000, 90000);
+        inv.taxes[2] = InvoiceCommitmentTypes.TaxEntry("WITHHOLDING", "MX-IVA-RET", 106667, 900000, 96000);
         inv.lineItems = new InvoiceCommitmentTypes.LineItem[](1);
         inv.lineItems[0] = InvoiceCommitmentTypes.LineItem("Consulting services", 1000, "EA", 1000000, 1000000, taxRefs);
         inv.allowanceCharges = new InvoiceCommitmentTypes.AllowanceCharge[](1);

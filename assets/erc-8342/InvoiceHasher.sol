@@ -14,7 +14,7 @@ library InvoiceHasher {
     );
 
     bytes32 internal constant TAX_ENTRY_TYPEHASH = keccak256(
-        "TaxEntry(string taxType,string taxScheme,uint256 rateBps,uint256 baseAmountMilliUnits,uint256 taxAmountMilliUnits)"
+        "TaxEntry(string taxType,string taxScheme,uint256 ratePpm,uint256 baseAmountMilliUnits,uint256 taxAmountMilliUnits)"
     );
 
     bytes32 internal constant LINE_ITEM_TYPEHASH = keccak256(
@@ -31,7 +31,7 @@ library InvoiceHasher {
         "Invoice(string invoiceId,uint256 issueDate,uint256 dueDate,string paymentTerms,string purchaseOrderRef,address issuer,TaxIdentity issuerTaxId,address recipient,TaxIdentity recipientTaxId,address paymentToken,uint256 paymentAmount,string fiatCurrency,uint256 fiatAmountMilliUnits,uint256 fxRateScaled,address fxOracle,uint256 fxTimestamp,TaxEntry[] taxes,LineItem[] lineItems,AllowanceCharge[] allowanceCharges,string jurisdiction,bytes regulatoryData,uint256 nonce)"
         "AllowanceCharge(bool isCharge,string reasonCode,string reason,uint256 amountMilliUnits,uint256[] taxRefIndexes)"
         "LineItem(string description,uint256 quantityScaled,string unit,uint256 unitPriceMilliUnits,uint256 lineTotalMilliUnits,uint256[] taxRefIndexes)"
-        "TaxEntry(string taxType,string taxScheme,uint256 rateBps,uint256 baseAmountMilliUnits,uint256 taxAmountMilliUnits)"
+        "TaxEntry(string taxType,string taxScheme,uint256 ratePpm,uint256 baseAmountMilliUnits,uint256 taxAmountMilliUnits)"
         "TaxIdentity(string scheme,string id)"
     );
 
@@ -99,7 +99,7 @@ library InvoiceHasher {
             TAX_ENTRY_TYPEHASH,
             keccak256(bytes(t.taxType)),
             keccak256(bytes(t.taxScheme)),
-            t.rateBps,
+            t.ratePpm,
             t.baseAmountMilliUnits,
             t.taxAmountMilliUnits
         ));

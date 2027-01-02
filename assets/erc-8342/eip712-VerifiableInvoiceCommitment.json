@@ -140,7 +140,7 @@
                 "type": "string"
               },
               {
-                "name": "rateBps",
+                "name": "ratePpm",
                 "type": "uint256"
               },
               {
@@ -375,11 +375,11 @@
                 "format": "raw"
               },
               {
-                "path": "rateBps",
+                "path": "ratePpm",
                 "label": "Rate",
                 "format": "unit",
                 "params": {
-                  "decimals": 2,
+                  "decimals": 4,
                   "base": "%"
                 }
               },
