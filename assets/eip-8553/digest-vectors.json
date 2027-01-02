@@ -1,0 +1,55 @@
+{
+  "_about": "Withdrawal and cancel digests (the Digest construction section), and the key context, for fixed inputs. key and nextKey values are keccak256 of the named strings.",
+  "chainId": 4663,
+  "vault": "0x2e234DAe75C793f67A35089C9d99245E1C58470b",
+  "owner": "0x00000000000000000000000000000000000A11cE",
+  "key": {
+    "of": "k0"
+  },
+  "index": "0",
+  "withdraw": [
+    {
+      "tokens": [
+        "0x00000000000000000000000000000000000000F1",
+        "0x0000000000000000000000000000000000000000"
+      ],
+      "amounts": [
+        "5000000000000000000",
+        "7"
+      ],
+      "to": "0x0000000000000000000000000000000000000B0b",
+      "deadline": "1234567",
+      "nextKey": {
+        "of": "next"
+      },
+      "digest": "0xcfc011398870e015329d54d9c02289772c59c2f7b74d3c27e9974b07afe7e0a0"
+    },
+    {
+      "tokens": [
+        "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168"
+      ],
+      "amounts": [
+        "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+      ],
+      "to": "0x00000000000000000000000000000000000A11cE",
+      "deadline": "18446744073709551615",
+      "nextKey": {
+        "of": "next2"
+      },
+      "digest": "0x6f16413fc4375229290703edfbf8ab60b2942a2697b8d99270da058e07863c8c"
+    }
+  ],
+  "cancel": [
+    {
+      "deadline": "999",
+      "nextKey": {
+        "of": "next"
+      },
+      "digest": "0xef0105b8d510126d4edbb9c94efcba17eb751943997341e3056e7cd33fef72c3"
+    }
+  ],
+  "keyContext": {
+    "index": "3",
+    "ctx": "0x0b13c05fa9e07406d80f4c6eaa614f5469ef9191189eac89cf33b90ac00e7f8e"
+  }
+}
