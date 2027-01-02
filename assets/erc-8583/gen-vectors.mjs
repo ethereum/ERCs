@@ -37,6 +37,7 @@ const documents = [
   ["bill of lading, the same, carrier number unknown", "transportDocument", { number: "XYZ0123456", year }],
   ["bill of lading under a charter party", "transportDocument", { number: "1", ship, issued: "2026-03-12", year }],
   ["bill of lading dated 03/04/2026, read both ways", "transportDocument", { number: "1", ship, issued: ["2026-04-03", "2026-03-04"], year }],
+  ["bill of lading that shows only the name of the ship, number of the ship found", "transportDocument", { companies: [seller], number: "12345", shipFound: ship, issued: "2026-03-12", year }],
   ["road consignment note with a short number", "transportDocument", { companies: [seller], number: "CMR 5512", year }],
 ];
 const indicators = [

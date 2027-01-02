@@ -62,6 +62,7 @@ export function company(id) {
 
 // Each function returns every string for one number of one document, each string once.
 // `companies` lists every known identifier. `ship` and the dates may be lists too.
+// `ship` is an IMO number that the document shows, `shipFound` one taken from a ship register.
 // Not done here: finding the numbers. A document with several numbers, a mark such as "Rev. 1",
 // or a contract or an invoice behind it needs one call for each.
 
@@ -78,15 +79,17 @@ export function transportDocument(d) {
   let number = clean(d.number);
   const short = core(d.number);
   const strings = [];
+  const ships = all(d.ship ?? d.shipFound ?? []);
   if (number.length >= 8 && short.replace(/[A-Z]/g, "").length >= 6) {
     // Labels, carrier codes and leading zeros go, but at least eight characters stay.
     while (number.length > 8 && /^[A-Z0]/.test(number)) number = number.slice(1);
     strings.push(`TDE1:TRN:ANY:${year(d.year)}:${number}`);
     // With fewer than eight, a copy may lack what stands before the core.
-    if (short.length >= 8 || (d.ship === undefined && !d.companies?.length)) return strings;
+    if (short.length >= 8 || (!ships.length && !d.companies?.length)) return strings;
   }
-  if (d.ship === undefined) return strings.concat(numbered("TRN", d)); // of the carrier
-  for (const s of all(d.ship)) for (const i of all(d.issued)) strings.push(`TDE1:TRN:IMO:${imo(s)}:${date(i)}:${short}`);
+  // Of the carrier, unless the document shows the ship's number: another lender may not find it.
+  if (d.ship === undefined && (!ships.length || d.companies?.length)) strings.push(...numbered("TRN", d));
+  for (const s of ships) for (const i of all(d.issued)) strings.push(`TDE1:TRN:IMO:${imo(s)}:${date(i)}:${short}`);
   return unique(strings);
 }
 

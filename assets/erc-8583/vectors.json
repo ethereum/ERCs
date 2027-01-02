@@ -427,6 +427,26 @@
       ]
     },
     {
+      "name": "bill of lading that shows only the name of the ship, number of the ship found",
+      "kind": "transportDocument",
+      "input": {
+        "companies": [
+          {
+            "country": "DE",
+            "national": "DE 111 111 111"
+          }
+        ],
+        "number": "12345",
+        "shipFound": "IMO 0000000",
+        "issued": "2026-03-12",
+        "year": 2026
+      },
+      "strings": [
+        "TDE1:TRN:NAT:DE111111111:2026:12345",
+        "TDE1:TRN:IMO:0000000:20260312:12345"
+      ]
+    },
+    {
       "name": "road consignment note with a short number",
       "kind": "transportDocument",
       "input": {
@@ -626,6 +646,16 @@
       "string": "TDE1:TRN:IMO:0000000:20260304:1",
       "open": "0x048857001e73a6d8665e1a554451698da232eccb3b60b6a6a295cef3d21f59cf",
       "protected": "0x6b5372cf611abe61902640c6c0c96a34f4e11027a2909ee4664997fc7b1ecf80"
+    },
+    {
+      "string": "TDE1:TRN:NAT:DE111111111:2026:12345",
+      "open": "0x7bec3b563cbb6d3fc37e57c5e8cb4a3762b6d73ee387e5aab0972c40892a5ca7",
+      "protected": "0xe7223c362f6adeba67101012f5018cdd092b9f9f15e945cb82b544b940e7cb24"
+    },
+    {
+      "string": "TDE1:TRN:IMO:0000000:20260312:12345",
+      "open": "0xe234e2a4cbb75b3ca3c24f3c3d01bc4d97e8cec7ca3ea7b57599e96db6da914b",
+      "protected": "0x39d027569b3bb7aba4c0ac7a9f3c49a0c5e415a45b6cba8502815b78ffcf6664"
     },
     {
       "string": "TDE1:TRN:NAT:DE111111111:2026:5512",

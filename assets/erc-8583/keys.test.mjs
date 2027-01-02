@@ -154,6 +154,18 @@ test("bill number 1 of one ship differs between voyages", () => {
   assert.ok(meet(bill(["2026-04-03", "2026-03-04"]), bill("2026-03-04"))); // 03/04/2026
 });
 
+test("a short bill that shows only the name of the ship is met with and without its IMO number", () => {
+  const bill = (d) => K.transportDocument({ number: "12345", issued: "2026-03-12", year: 2026, ...d });
+  const found = bill({ companies: [seller], shipFound: "0000000" });
+  assert.equal(found.length, 2);
+  assert.ok(meet(found, bill({ companies: [seller] }))); // another lender did not find the number
+  assert.ok(meet(found, bill({ shipFound: "0000000" }))); // or does not know the carrier
+  assert.ok(!meet(bill({ companies: [seller] }), bill({ shipFound: "0000000" }))); // known limit
+  assert.equal(bill({ companies: [seller], ship: "0000000" }).length, 1); // printed, so every lender has it
+  // Six or seven digits: the string without carrier and ship as well.
+  assert.equal(bill({ companies: [seller], shipFound: "0000000", number: "XYZ0123456" }).length, 3);
+});
+
 // --- Different documents, and what still slips through ---
 
 test("a different kind, issuer, year or number gives a different string", () => {
