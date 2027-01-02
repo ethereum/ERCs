@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "type": "object",
     "description": "ERC7730 Clear Signing Specification Schema. Specification located at https://github.com/LedgerHQ/clear-signing-erc7730-registry/tree/master/specs",
 
@@ -847,9 +847,10 @@
                 },
                 "amount": {
                     "title": "Amount (Optional)",
-                    "type": ["integer", "object"],
+                    "type": ["integer", "string", "object"],
                     "anyOf": [
                         { "type": "integer" },
+                        { "type": "string", "pattern": "^(0x[0-9a-fA-F]+|[0-9]+)$" },
                         { "$ref": "#/$format/mapReference" }
                     ],
                     "description": "The associated amount in native currency, if the calldata can be associated with a container value."
