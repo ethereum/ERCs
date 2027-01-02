@@ -9,8 +9,7 @@ import {ITransferOracle} from "./interfaces/ITransferOracle.sol";
  * @title PermissionedERC20 Token
  * @notice An ERC20 token where transfers require validation from a Transfer Oracle.
  * @dev Inherits standard ERC20 functionality and Ownable for minting/burning control.
- *      Calls the associated Transfer Oracle's `canTransfer` method before executing
- *      standard transfers (excluding mints and burns).
+ *      See _update for the transfer rules.
  */
 contract PermissionedERC20 is ERC20, Ownable {
     // --- State Variables ---
@@ -30,6 +29,7 @@ contract PermissionedERC20 is ERC20, Ownable {
 
     // --- Errors ---
     error PermissionedERC20__ZeroAddressOracle();
+    error PermissionedERC20__ZeroAmount();
 
     // --- Constructor ---
 
@@ -56,16 +56,16 @@ contract PermissionedERC20 is ERC20, Ownable {
 
     /**
      * @notice Overrides the internal {ERC20-_update} function.
-     * @dev Before calling the parent `_update`, this hook checks with the `transferOracle`
-     *      if the transfer is permitted.
-     *      Minting (from == address(0)) and burning (to == address(0)) bypass the oracle check.
+     * @dev Rejects zero-value transfers between nonzero addresses before the oracle call.
+     *      Requires oracle approval before balances change for positive transfers.
+     *      Mints and burns bypass the oracle check.
      * @param from Sender address.
      * @param to Recipient address.
      * @param amount Amount to transfer.
      */
     function _update(address from, address to, uint256 amount) internal virtual override {
         if (from != address(0) && to != address(0)) {
-            // This is a standard transfer, check with the oracle.
+            if (amount == 0) revert PermissionedERC20__ZeroAmount();
             bytes32 proofId = transferOracle.canTransfer(address(this), from, to, amount);
             super._update(from, to, amount);
             emit TransferValidated(proofId);
@@ -91,7 +91,6 @@ contract PermissionedERC20 is ERC20, Ownable {
     /**
      * @notice Burns tokens from a specified account.
      * @dev Only callable by the owner.
-     *      Requires the owner to have sufficient allowance if burning from another account.
      *      Does not require oracle approval as it's a burn operation.
      * @param from The account to burn tokens from.
      * @param amount The amount of tokens to burn.
@@ -99,4 +98,4 @@ contract PermissionedERC20 is ERC20, Ownable {
     function burnFrom(address from, uint256 amount) external onlyOwner {
         _burn(from, amount);
     }
-} 
+}
